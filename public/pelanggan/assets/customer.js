@@ -541,7 +541,7 @@ function statusProgress(status) {
     if (status === 'dibatalkan' || status === 'ditolak') {
         return '<div class="detail-status-line"><span class="detail-step" style="color:var(--red); font-weight:700;">Pesanan ' + statusLabels[status] + '</span></div>';
     }
-    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 3: 1;
+    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 2: 1;
     return '<div class="detail-status-line">' + steps.map((s, i) => '<span class="detail-step ' + (i < complete ? 'done': '')
         + '">' + s + '</span>').join('') + '</div>'
 }
@@ -582,7 +582,7 @@ async function loadHistory() {
     $('#history-list').innerHTML = d.orders.length ? d.orders.map((o, i) => {
         const first = o.items[0] || {};
         return '<button type="button" class="history-card" data-order="' + Number(o.id) + '" style="--i:' + i + '"><div class="history-card-top"><div><b>'
-            + esc(o.kode) + '</b><p class="history-date">Dibuat ' + dateLabel(o.created_at) + ' · Kirim ' + dateLabel(o.tgl_kirim)
+            + esc(o.kode) + '</b><p class="history-date">Dibuat ' + dateLabel(o.created_at) + ' · Kirim ' + (o.tgl_kirim ? dateLabel(o.tgl_kirim, true) + ' WIB' : '-')
             + '</p><p class="history-date">' + (o.status_updated_at ? 'Status sejak ' + dateLabel(o.status_updated_at, true)
                 : 'Waktu perubahan status belum tercatat') + '</p></div><span class="status-label ' + esc(o.status) + '">'
             + esc(statusLabels[o.status] || o.status) + '</span></div>' +
@@ -775,17 +775,16 @@ async function openHistoryDetail(id) {
     const rejectionNotice = d.status === 'ditolak' && d.alasan_penolakan
         ? '<section class="rejection-notice" role="alert"><b>Pesanan ditolak</b><p>Alasan: ' + esc(d.alasan_penolakan) + '</p></section>'
         : '';
-    const hasPaymentWindow = ['menunggu_pembayaran', 'menunggu_validasi'].includes(d.status)
-        && canUploadProof && d.payment_expires_at;
+    const hasPaymentWindow = d.status === 'menunggu_pembayaran' && canUploadProof && d.payment_expires_at;
     const paymentTimerBox = hasPaymentWindow
-        ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Anda dapat mengirim atau mengganti bukti pembayaran selama waktu ini.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
+        ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Unggah bukti pembayaran sebelum waktu ini habis.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
         : '';
     $('#history-detail').innerHTML = '<div class="detail-product"><p class="eyebrow">DETAIL PESANAN</p><h2>' + esc(d.kode)
         + '</h2><div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
         + (d.status_updated_at ? 'Status sejak ' + dateLabel(d.status_updated_at, true): 'Waktu perubahan status belum tercatat')
         + '</p></div>' + statusProgress(d.status) + rejectionNotice + offerPanel + paymentTimerBox + '<section class="detail-section"><h3>Pesanan</h3>' + items + '</section><section class="detail-section"><h3>Alamat pengiriman</h3><div class="detail-schedule"><span>'
         + esc(d.nama_pemesan) + ' · ' + esc(d.telepon_penerima || '') + '<b>' + esc(d.alamat_pengiriman || 'Alamat belum tercatat')
-        + '</b></span><span>Tanggal kirim<b>' + dateLabel(d.tgl_kirim) + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
+        + '</b></span><span>Tanggal kirim<b>' + (d.tgl_kirim ? dateLabel(d.tgl_kirim, true) + ' WIB' : '-') + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
         + (d.total !== undefined && d.total !== null ? money(d.total) : 'Rp 0') + '</b></div>' 
         + menuNoticeSection
         + '<p id="payment-status" class="form-error" role="alert" tabindex="-1"></p><button type="button" id="retry-payment" class="customer-button secondary" hidden>Muat ulang status pembayaran</button>'
@@ -806,6 +805,7 @@ async function openHistoryDetail(id) {
 
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---
     clearTimeout(paymentExpiryTimer);
+    clearInterval(paymentCountdownInterval);
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
         const expiresAt = new Date(d.payment_expires_at).getTime();
@@ -916,6 +916,9 @@ async function openHistoryDetail(id) {
             return;
         }
         // Bukti sudah tersimpan; kegagalan refresh tidak boleh menawarkan upload ulang.
+        clearTimeout(paymentExpiryTimer);
+        clearInterval(paymentCountdownInterval);
+        $('#history-detail .payment-countdown')?.remove();
         form.hidden = true;
         if ($('#replace-proof')) $('#replace-proof').hidden = true;
         toast('Bukti pembayaran berhasil dikirim');

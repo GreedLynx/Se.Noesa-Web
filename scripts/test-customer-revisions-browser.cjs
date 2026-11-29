@@ -8,7 +8,10 @@ const { pathToFileURL } = require('node:url');
 
 const chrome = process.argv[2];
 const paymentOnly = process.argv.includes('--payment');
+const progressOnly = process.argv.includes('--progress');
+const deliveryTimeOnly = process.argv.includes('--delivery-time');
 const customerOnly = process.argv.includes('--customer');
+const authOnly = process.argv.includes('--auth');
 if (!chrome) throw Error('Berikan path Chrome sebagai argumen.');
 const root = process.cwd();
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'senoesa-revisions-'));
@@ -45,26 +48,50 @@ function run(name, page, markup, styles, code, width, height = 900, screenshot =
     console.log(`PASS: ${name} ${width}x${height}`);
 }
 
-for (const page of paymentOnly || customerOnly ? [] : ['login', 'register']) {
+for (const page of paymentOnly || customerOnly || deliveryTimeOnly ? [] : ['login', 'register']) {
     const source = read(`public/${page}.php`);
     const markup = `<main class="app auth">${stripPhp(source.slice(source.indexOf('<section'), source.lastIndexOf('<?php foot')))}</main>`;
     const checks = `${fail}
     window.addEventListener('load',()=>{try {
         const logos=document.querySelectorAll('.auth-logo');check(logos.length===1,'Tepat satu logo');
-        const logo=logos[0], hero=document.querySelector('.hero'), drift=hero.querySelector('.drift'), form=document.querySelector('form');
+        const logo=logos[0], app=document.querySelector('.app.auth'), hero=document.querySelector('.hero'), drift=hero.querySelector('.drift'), sheet=document.querySelector('.sheet'), form=document.querySelector('form'), submit=form.querySelector('button');
         check(logo.complete&&logo.naturalWidth>0,'Aset logo termuat');
-        const l=box(logo),h=box(hero);check(l.width>0&&l.height>0,'Logo terlihat');
+        const l=box(logo),h=box(hero),a=box(app),s=box(sheet);check(l.width>0&&l.height>0,'Logo terlihat');
         check(l.left>=h.left&&l.right<=h.right+1&&l.top>=h.top&&l.bottom<=h.bottom+1,'Logo dalam hero');
         check(getComputedStyle(logo).objectFit==='contain','Proporsi logo dipertahankan');
         const d=box(drift);check(d.width>=h.width+401&&d.height>=h.height+259,'Lapisan pattern menutup hero sepanjang animasi');
-        if(innerWidth>=760){check(Math.abs((l.left+l.right-h.left-h.right)/2)<2&&Math.abs((l.top+l.bottom-h.top-h.bottom)/2)<2,'Logo auth desktop di tengah hero');check(l.height>132,'Logo auth desktop diperbesar');}
+        if(innerWidth<760){
+            const ss=getComputedStyle(sheet),as=getComputedStyle(app),bs=getComputedStyle(document.body),vw=document.documentElement.clientWidth;
+            check(Math.abs(a.left)<1&&Math.abs(a.right-vw)<1&&a.right>=innerWidth-20,'Lebar .app.auth memenuhi viewport');
+            check(a.height>=innerHeight-1,'Tinggi .app.auth minimal setinggi viewport');
+            check(s.top>=h.bottom-1,'Sheet tidak menimpa hero');
+            check(parseFloat(ss.borderTopLeftRadius)===0&&parseFloat(ss.borderTopRightRadius)===0,'Sudut atas sheet rata pada mobile');
+            check(parseFloat(as.borderTopLeftRadius)===0&&as.boxShadow==='none','Container auth tanpa bingkai luar pada mobile');
+            check(parseFloat(bs.paddingLeft)===0&&parseFloat(bs.paddingRight)===0&&parseFloat(bs.paddingTop)===0,'Body tanpa padding luar pada mobile');
+            if(innerHeight>560){
+                check(l.height>=160&&l.height<=200,'Logo auth mobile diperbesar proporsional');
+                const text=document.querySelector('.hello');
+                if(text){
+                    const t=box(text);
+                    check(Math.abs(l.bottom-t.bottom)<=6,'Bagian bawah logo sejajar teks welcome');
+                    check(l.left>=t.right,'Logo tidak menimpa teks welcome secara horizontal');
+                }
+            }
+        }else{
+            check(Math.abs((l.left+l.right-h.left-h.right)/2)<2&&Math.abs((l.top+l.bottom-h.top-h.bottom)/2)<2,'Logo auth desktop di tengah hero');
+            check(l.height>132,'Logo auth desktop diperbesar');
+            check(s.left>=h.right-1,'Layout desktop dua kolom');
+        }
         const text=document.querySelector('.hello');if(text){const t=box(text);check(l.bottom<=t.top||l.left>=t.right||l.right<=t.left,'Logo tidak menimpa welcome');}
-        check(form.querySelector('button').getBoundingClientRect().width>0,'Submit dapat diakses');
+        check(submit.getBoundingClientRect().width>0,'Submit dapat diakses');
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
-        if(innerWidth>=760)check(box(document.querySelector('.sheet')).left>=h.right-1,'Layout desktop dua kolom');
+        submit.scrollIntoView({block:'center',inline:'nearest'});
+        const sb=submit.getBoundingClientRect();
+        check(sb.height>0&&sb.top>=0&&sb.bottom<=innerHeight+1,'Tombol submit dapat digulir ke viewport');
         parent.document.body.dataset.result='PASS';
     }catch(e){parent.document.body.dataset.result='FAIL: '+e.message;}});`;
-    for (const width of [320,390,759,760,1280]) run(page,page,markup,authCss,checks,width,900,[390,1280].includes(width));
+    for (const width of [320,390,430,431,759,760,1280]) run(page,page,markup,authCss,checks,width,900,[390,1280].includes(width));
+    run(`${page}-short`,page,markup,authCss,checks,390,480,false);
     run(`${page}-landscape`,page,markup,authCss,checks,844,390,true);
 }
 
@@ -73,20 +100,20 @@ const fixtures = [
     {id:2,nama:'Menu hampir habis',kategori:'makanan',gambar:'NK-01.png',harga:10000,min_pesan:4,minimum:4,kuota:50,sisa:24,available:true},
     {id:3,nama:'Menu habis',kategori:'makanan',gambar:'NK-01.png',harga:10000,min_pesan:4,minimum:4,kuota:50,sisa:0,available:false,stok_status:'full'}
 ];
-const mock = `window.fixtureProducts=${JSON.stringify(fixtures)};window.fixtureMode='normal';window.fixturePosts=0;
-const fixtureDetail={id:10,kode:'UJI-10',items:[],status:'menunggu_pembayaran',can_cancel:false,can_upload_proof:true,total:40000,tgl_kirim:'2030-01-10',created_at:'2030-01-01',payment_expires_at:new Date(Date.now()+3600000).toISOString(),foto_kiriman_list:[]};
-window.fetch=async(input,options={})=>{const u=String(input);if(options.method==='POST'){fixturePosts++;if(fixtureMode==='upload-network')throw Error('Offline');if(fixtureMode==='upload-json')return {ok:true,status:200,json:async()=>{throw SyntaxError('Invalid JSON')}};if(fixtureMode==='upload-422')return {ok:false,status:422,json:async()=>({error:'Gunakan gambar JPG, PNG, atau WebP'})};if(fixtureMode==='upload-500')return {ok:false,status:500,json:async()=>({error:'Gagal menyimpan bukti'})};if(fixtureMode==='upload-success-refresh-error'){fixtureMode='detail-error';return {ok:true,status:200,json:async()=>({ok:true})};}}
+const mock = `window.fixtureProducts=${JSON.stringify(fixtures)};window.fixtureMode='normal';window.fixturePosts=0;window.fixtureOrders=[];
+const fixtureDetail={id:10,kode:'UJI-10',items:[],status:'menunggu_pembayaran',can_cancel:false,can_upload_proof:true,total:40000,tgl_kirim:'2030-01-10T16:30:00+07:00',created_at:'2030-01-01',payment_expires_at:new Date(Date.now()+3600000).toISOString(),foto_kiriman_list:[]};
+window.fetch=async(input,options={})=>{const u=String(input);if(options.method==='POST'){fixturePosts++;if(fixtureMode==='capture-order'){window.fixtureOrderBody=JSON.parse(options.body);return {ok:false,status:422,json:async()=>({error:'Fixture berhenti sebelum menyimpan'})};}if(fixtureMode==='upload-network')throw Error('Offline');if(fixtureMode==='upload-json')return {ok:true,status:200,json:async()=>{throw SyntaxError('Invalid JSON')}};if(fixtureMode==='upload-422')return {ok:false,status:422,json:async()=>({error:'Gunakan gambar JPG, PNG, atau WebP'})};if(fixtureMode==='upload-500')return {ok:false,status:500,json:async()=>({error:'Gagal menyimpan bukti'})};if(fixtureMode==='upload-success'){fixtureDetail.status='menunggu_validasi';fixtureDetail.bukti_bayar='uploads/payments/fixture.png';return {ok:true,status:200,json:async()=>({ok:true})};}if(fixtureMode==='upload-success-refresh-error'){fixtureMode='detail-error';return {ok:true,status:200,json:async()=>({ok:true})};}}
 if(u.includes('orders.php?id=')){if(fixtureMode==='detail-error')throw Error('Offline');return {ok:true,status:200,json:async()=>fixtureDetail};}
 if(u.includes('payment-methods')){if(fixtureMode==='method-error')throw Error('Offline');return {ok:true,status:200,json:async()=>({items:fixtureMode==='qris-error'?[{nama:'QRIS',gambar:'uploads/payment-methods/fixture-missing.png'}]:[]})};}
-let d=u.includes('catalog.php')?{items:fixtureProducts,habis:[],schedule:null,tanggal:'2030-01-10',dailyStatus:'available',dailyCapacity:150,dailyRemaining:150}:u.includes('addresses=')?{addresses:[]}:u.includes('orders.php')?{orders:[]}:{};
+let d=u.includes('catalog.php')?{items:fixtureProducts,habis:[],schedule:null,tanggal:'2030-01-10',dailyStatus:'available',dailyCapacity:150,dailyRemaining:150}:u.includes('addresses=')?{addresses:[]}:u.includes('orders.php')?{orders:fixtureOrders}:{};
 return {ok:true,status:200,json:async()=>d};};`;
 const script = read('public/pelanggan/assets/customer.js');
-for (const page of paymentOnly ? ['history'] : ['catalog','history','notifications']) {
+for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly ? ['catalog','history'] : ['catalog','history','notifications']) {
     const file = page==='catalog'?'public/pelanggan/index.php':page==='history'?'public/pelanggan/riwayat.php':'public/pelanggan/menu-notifications.php';
     const markup = stripPhp(start) + content(file) + stripPhp(end);
     const checks = `${fail}
     window.addEventListener('load',()=>setTimeout(async()=>{try{
-        if(!${paymentOnly}){
+        if(!${paymentOnly}&&!${deliveryTimeOnly}){
         const area=document.querySelector('.customer-content');
         const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_se.noesa.png'));
         check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
@@ -96,6 +123,29 @@ for (const page of paymentOnly ? ['history'] : ['catalog','history','notificatio
         check(!!(policy.compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info sebelum tanggal');
         }
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
+        if(${deliveryTimeOnly}){
+            if(document.body.dataset.page==='catalog'){
+                cart[1]=4;await openCheckout();
+                const form=document.querySelector('#checkout-form'),time=form.elements.waktu_kirim;
+                check(time?.type==='time'&&time.value==='12:00','Jam awal 12:00 tersedia');
+                time.value='16:30';document.querySelector('#checkout-dialog').close();await openCheckout();
+                check(time.value==='16:30','Jam pilihan bertahan saat dialog dibuka ulang');
+                check(new FormData(form).get('waktu_kirim')==='16:30','FormData memuat jam pilihan');
+                form.elements.simpan_alamat.checked=false;fixtureMode='capture-order';
+                await submitOrder({preventDefault(){},currentTarget:form});
+                check(fixtureOrderBody.waktu_kirim==='16:30','Payload checkout mengirim jam pilihan');
+            }else{
+                fixtureOrders=[{...fixtureDetail,items:[{nama:'Menu uji',qty:4}]}];
+                await loadHistory();await openHistoryDetail(10);
+                check(document.querySelector('#history-list').innerText.includes('16.30')&&document.querySelector('#history-list').innerText.includes('WIB'),'Kartu riwayat menampilkan jam WIB');
+                check(document.querySelector('#history-detail').innerText.includes('16.30')&&document.querySelector('#history-detail').innerText.includes('WIB'),'Detail riwayat menampilkan jam WIB');
+                fixtureDetail.tgl_kirim='2030-01-12T16:30:00+07:00';await openHistoryDetail(10);
+                check(document.querySelector('#history-detail').innerText.includes('16.30'),'Jam tetap terlihat setelah tanggal berubah');
+                fixtureDetail.tgl_kirim=null;fixtureOrders[0].tgl_kirim=null;await loadHistory();await openHistoryDetail(10);
+                check(document.querySelector('#history-list').innerText.includes('Kirim -')&&!document.querySelector('#history-detail').innerText.includes('Tanggal kirim- WIB'),'Data lama tanpa tanggal tetap aman');
+            }
+            parent.document.body.dataset.result='PASS';return;
+        }
         if(document.body.dataset.page==='catalog'){
             const cards=document.querySelectorAll('.menu-card');check(cards.length===3,'Katalog asli dirender');
             check(!cards[0].innerText.includes('Sisa kuota'),'50% tidak tampil');check(cards[1].innerText.includes('24 porsi'),'Di bawah 50% tampil');check(cards[2].innerText.includes('Stok habis'),'Stok habis tetap tampil');
@@ -106,6 +156,27 @@ for (const page of paymentOnly ? ['history'] : ['catalog','history','notificatio
             await openCheckout();check(document.querySelector('#checkout-dialog').open,'Checkout terbuka');document.querySelector('#checkout-dialog').close();
         }
         if(document.body.dataset.page==='history'){
+            const doneSteps=()=>[...document.querySelectorAll('#history-detail .detail-step.done')].map(step=>step.textContent);
+            fixtureMode='normal';await openHistoryDetail(10);
+            check(doneSteps().join(',')==='Pesanan','Sebelum upload baru Pesanan ditandai');
+            check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
+            fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
+            check(doneSteps().join(',')==='Pesanan,Pembayaran','Setelah upload Verifikasi belum ditandai');
+            check(!document.querySelector('#payment-countdown'),'Sesudah upload hitung mundur hilang');
+            check(document.querySelector('#history-detail .status-label').textContent==='Menunggu verifikasi','Badge tetap menunggu verifikasi');
+            fixtureMode='normal';await openHistoryDetail(10);
+            check(doneSteps().join(',')==='Pesanan,Pembayaran','Muat ulang tetap pada Pembayaran');
+            check(!document.querySelector('#payment-countdown'),'Muat ulang tidak menyalakan timer lama');
+            fixtureDetail.status='diproses';await openHistoryDetail(10);
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin baru menandai Verifikasi');
+            fixtureDetail.status='selesai';await openHistoryDetail(10);
+            check(doneSteps().length===5,'Status selesai menandai seluruh tahap');
+            for(const status of ['ditolak','dibatalkan']){
+                fixtureDetail.status=status;await openHistoryDetail(10);
+                check(doneSteps().length===0&&document.querySelector('#history-detail .detail-status-line').textContent.includes('Pesanan'),'Status terminal tetap memakai tampilan ringkas '+status);
+            }
+            fixtureDetail.status='menunggu_pembayaran';fixtureDetail.bukti_bayar='';
+            if(${progressOnly}){parent.document.body.dataset.result='PASS';return;}
             fixtureMode='detail-error';await openHistoryDetail(10);check(document.querySelector('#history-dialog').open,'Error detail tetap membuka dialog');check(document.querySelector('[role="alert"]').checkVisibility(),'Error detail terlihat');
             fixtureMode='method-error';await openHistoryDetail(10);check(document.querySelector('#history-detail').innerText.includes('Metode pembayaran belum dapat dimuat'),'Error metode terlihat');
             check(!!document.querySelector('#proof-form'),'Form bukti tetap tersedia');
