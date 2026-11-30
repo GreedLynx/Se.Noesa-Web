@@ -639,11 +639,21 @@ async function openHistoryDetail(id) {
         : '';
     const proof = d.bukti_bayar ? '<img class="uploaded-proof" src="api/proof.php?order=' + Number(d.id)
         + '" alt="Bukti pembayaran" onerror="this.onerror=null;this.alt=\'Bukti tidak dapat ditampilkan\';this.style.opacity=\'.4\'">' : '';
-    const paymentData = await api('api/payment-methods.php');
-    const qris = paymentData.items.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentData.items.map(method => {
-        return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
-            + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
-    }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
+    let paymentError = false;
+    let paymentItems = [];
+    try {
+        const paymentData = await api('api/payment-methods.php');
+        if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
+        paymentItems = paymentData.items;
+    } catch (_) {
+        paymentError = true;
+    }
+    const qris = paymentError
+        ? '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div></section>'
+        : paymentItems.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentItems.map(method => {
+            return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
+                + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
+        }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
     const canUploadProof = d.can_upload_proof === true, hasProof = !!d.bukti_bayar;
     const proofForm = canUploadProof ? '<form class="proof-upload" id="proof-form" ' + (hasProof ? 'hidden': '') + '><label for="payer-name">Atas nama</label><input id="payer-name" name="nama_pembayar" type="text" maxlength="100" value="'
         + esc(d.nama_pembayar || d.nama_pemesan || '') + '" placeholder="Nama yang membayar" required><label for="proof-file">'
@@ -651,7 +661,8 @@ async function openHistoryDetail(id) {
         + Number(d.id) + '"><input type="hidden" name="action" value="upload_proof"><button class="customer-button primary">'
         + (hasProof ? 'Kirim bukti baru': 'Kirim bukti pembayaran') + '</button><p class="form-error" id="proof-error" role="alert"></p></form>': '';
 
-    const adminWhatsapp = (window.snoesaContact && window.snoesaContact.adminWhatsapp || '').trim();
+    const snoesaContact = typeof window !== 'undefined' ? window.snoesaContact : null;
+    const adminWhatsapp = (snoesaContact && snoesaContact.adminWhatsapp || '').trim();
     const socialUrl = value => {
         try {
             const url = new URL(String(value || ''));
@@ -663,8 +674,8 @@ async function openHistoryDetail(id) {
         ? `<a class="admin-wa-text" href="https://wa.me/${esc(whatsappDigits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp <span>${esc(adminWhatsapp)}</span></a>`
         : '<p class="admin-wa-text">Nomor kontak Admin belum tersedia. Silakan hubungi Admin melalui kanal resmi se.noesa.</p>';
     const socialChannels = [
-        ['Instagram', socialUrl(window.snoesaContact && window.snoesaContact.instagram), '◎'],
-        ['TikTok', socialUrl(window.snoesaContact && window.snoesaContact.tiktok), '<span class="ui-icon icon-musik-sosial" aria-hidden="true"></span>'],
+        ['Instagram', socialUrl(snoesaContact && snoesaContact.instagram), '◎'],
+        ['TikTok', socialUrl(snoesaContact && snoesaContact.tiktok), '<span class="ui-icon icon-musik-sosial" aria-hidden="true"></span>'],
     ].filter(([, url]) => url);
     const socialLine = socialChannels.length
         ? `<div class="admin-socials"><small>Ikuti info se.noesa</small><div>${socialChannels.map(([name, url, icon]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${name} se.noesa"><i aria-hidden="true">${icon}</i>${name}</a>`).join('')}</div></div>`
@@ -801,11 +812,15 @@ async function openHistoryDetail(id) {
         notice.scrollIntoView?.({block: 'nearest'});
         $('#retry-payment').hidden = !retry;
     };
-    $('#retry-payment').onclick = () => openHistoryDetail(id);
+    const retryPaymentButton = $('#retry-payment');
+    if (retryPaymentButton) {
+        retryPaymentButton.hidden = !paymentError;
+        retryPaymentButton.onclick = () => openHistoryDetail(id);
+    }
 
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---
     clearTimeout(paymentExpiryTimer);
-    clearInterval(paymentCountdownInterval);
+    if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
         const expiresAt = new Date(d.payment_expires_at).getTime();
@@ -822,12 +837,14 @@ async function openHistoryDetail(id) {
             countdown.textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
         };
         renderCountdown();
-        clearInterval(paymentCountdownInterval);
-        paymentCountdownInterval = setInterval(renderCountdown, 1000);
+        if (typeof paymentCountdownInterval !== 'undefined') {
+            clearInterval(paymentCountdownInterval);
+            paymentCountdownInterval = setInterval(renderCountdown, 1000);
+        }
         const remainingMs = expiresAt - Date.now();
         if (remainingMs > 0) {
             paymentExpiryTimer = setTimeout(() => {
-                clearInterval(paymentCountdownInterval);
+                if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
                 if ($('#history-dialog')?.open) {
                     openHistoryDetail(id);
                     loadHistory();
@@ -917,7 +934,7 @@ async function openHistoryDetail(id) {
         }
         // Bukti sudah tersimpan; kegagalan refresh tidak boleh menawarkan upload ulang.
         clearTimeout(paymentExpiryTimer);
-        clearInterval(paymentCountdownInterval);
+        if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
         $('#history-detail .payment-countdown')?.remove();
         form.hidden = true;
         if ($('#replace-proof')) $('#replace-proof').hidden = true;
