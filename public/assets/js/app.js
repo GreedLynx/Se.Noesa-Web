@@ -571,7 +571,12 @@ const PAGES = {
             ? `<div class="dbox"><b>Foto makanan siap kirim</b>${dispatchPhotos}
                 ${order.status === "diproses" && !readOnly ? '<form id="dispatch-photo-form" class="owner-upload"><label for="dispatch-photo">Tambah foto makanan yang akan dikirim</label><input id="dispatch-photo" name="foto_kiriman[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small>Pilih satu atau beberapa foto JPG, PNG, atau WebP. Maksimal 2 MB per foto.</small><button class="owner-secondary">Simpan foto</button><span id="dispatch-photo-error" class="owner-error"></span></form>' : ""}
             </div>` : "";
-        container.innerHTML = summary + paymentProof + (validation ? "" : rejection) + menu + menuNoticeSection + dispatch;
+        const leftCards = [summary, validation ? "" : rejection, menu, menuNoticeSection].filter(Boolean).join("");
+        const rightCards = [paymentProof, dispatch].filter(Boolean).join("");
+        container.innerHTML = [leftCards, rightCards]
+            .filter(Boolean)
+            .map((cards) => `<div class="detail-col">${cards}</div>`)
+            .join("");
 
             const rejectionDialog = $("#reject-order-dialog");
             const rejectionForm = $("#reject-order-form");

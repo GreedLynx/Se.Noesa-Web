@@ -1138,9 +1138,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .btn-logout:hover { background: var(--g); color: #fff; }
 
 @media (max-width: 480px) {
-  body[data-page="detail"] .nav {
-    display: none;
-  }
   body { justify-content: stretch; }
   .app:not(.auth):not(.splash) { width: 100%; max-width: none; min-height: 100dvh; padding: max(12px, env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom)); }
   .top { gap: 8px; padding: 5px 0 12px; }
@@ -2057,6 +2054,16 @@ body[data-page="detail"] .proof img {
     gap: 14px;
     align-items: start;
   }
+  body[data-page="detail"] #order-detail .detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  body[data-page="detail"] #order-detail .detail-col:only-child,
+  body[data-page="detail"] #order-detail > .owner-error {
+    grid-column: 1 / -1;
+  }
   body[data-page="detail"] #order-detail .dbox {
     margin: 0;
   }
@@ -2221,9 +2228,27 @@ body[data-page="detail"] .proof img {
   justify-content: space-between;
   gap: 6px;
   height: 185px;
-  padding: 24px 4px 4px;
+  padding: 24px 4px 8px;
   border-bottom: none;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gl) transparent;
+}
+
+.chart-container::-webkit-scrollbar {
+  height: 4px;
+}
+
+.chart-container::-webkit-scrollbar-thumb {
+  background: var(--gl);
+  border-radius: 999px;
+}
+
+.chart-container.is-loading {
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
 }
 
 .chart-col {
@@ -2231,11 +2256,19 @@ body[data-page="detail"] .proof img {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 32px;
+  min-width: 32px;
   height: 100%;
   position: relative;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chart-col:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .bar-wrapper {
@@ -2253,7 +2286,7 @@ body[data-page="detail"] .proof img {
   background: var(--gl);
   border-radius: 999px;
   box-shadow: none;
-  transition: background 0.25s var(--ease), transform 0.25s var(--ease), height 0.5s var(--ease);
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease), height 0.5s var(--ease), opacity 0.2s var(--ease);
 }
 
 .chart-bar.zero {
@@ -2267,6 +2300,22 @@ body[data-page="detail"] .proof img {
   background: var(--g);
   box-shadow: 0 4px 12px rgba(122, 143, 111, 0.28);
   transform: translateY(-2px);
+}
+
+.chart-container.has-selection .chart-col:not(.selected):not(:hover):not(.active) .chart-bar {
+  opacity: 0.58;
+}
+
+.chart-col.selected .chart-bar {
+  background: var(--green-dark, #3b513e);
+  box-shadow: 0 4px 14px rgba(59, 81, 62, 0.35);
+  transform: translateY(-2px);
+  min-height: 6px;
+}
+
+.chart-col.selected .chart-label {
+  color: var(--green-dark, #3b513e);
+  font-weight: 700;
 }
 
 .chart-tip {
