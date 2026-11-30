@@ -96,13 +96,17 @@ const dom = {
     '#holiday-error': {}, '#holiday-rows': {}, '#new-holiday': {},
 };
 let request, fail = false;
-let confirmationText = '';
+let confirmationText = '', confirmationHtml = '';
 const context = {
     $: selector => dom[selector],
     $$: selector => selector === '[data-edit-holiday]' ? [editButton] : [],
     esc: value => String(value).replaceAll('<', '&lt;'), toast() {},
     dateLabel: value => value, badge: value => value,
-    confirmDialog: async (_title, message) => { confirmationText = message; return true; },
+    confirmDialog: async (_title, message, _confirmLabel, _type, messageHtml) => {
+        confirmationText = message;
+        confirmationHtml = messageHtml ?? '';
+        return true;
+    },
     orderDetailUrl: id => `order-detail.php?id=${id}&return_to=schedules.php`,
     api: async (url, options) => {
         if (!options) {
@@ -129,8 +133,11 @@ vm.runInContext(source.slice(source.indexOf('async function loadHolidays()'), so
     elements.tanggal_selesai.value = '2030-11-24';
     await form.onsubmit({ preventDefault() {} });
     assert.deepEqual(request, { ...edit, tanggal_selesai: '2030-11-24' });
-    assert.match(confirmationText, /ORD-42.*Siti.*2030-11-21.*diproses/);
-    assert.match(confirmationText, /Pesanan tidak berubah otomatis/);
+    assert.match(confirmationText, /Terapkan tanggal libur 2030-11-20 s\/d 2030-11-24/);
+    assert.match(confirmationHtml, /1 pesanan terdampak/);
+    assert.match(confirmationHtml, /<span class="holiday-impact-pill"><strong>ORD-42<\/strong><span>Siti<\/span><\/span>/);
+    assert.match(confirmationHtml, /Pesanan tidak berubah otomatis/);
+    assert.ok(confirmationHtml.includes(confirmationText));
     assert.equal(dialog.open, false);
     dom['#new-holiday'].onclick();
     assert.equal(elements.id.value, '');

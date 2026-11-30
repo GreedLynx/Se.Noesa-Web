@@ -29,8 +29,8 @@ function request(query) {
 
 const eligible = request({ eligible: '1', q: '  ORD-42  ' });
 assert.equal(eligible.status, 200);
-assert.match(eligible.queries[0].sql, /NOT EXISTS[\s\S]*nama_pemesan ILIKE \?[\s\S]*ORDER BY[\s\S]*LIMIT 100/);
-assert.deepEqual(eligible.queries[0].params, ['%ORD-42%', '%ORD-42%']);
+assert.match(eligible.queries[0].sql, /LEFT JOIN pembayaran_terlambat[\s\S]*strpos\(UPPER\(p\.kode\), UPPER\(\?\)\) > 0[\s\S]*ORDER BY p\.created_at DESC LIMIT 50/);
+assert.deepEqual(eligible.queries[0].params, ['ORD-42']);
 const recorded = request({ q: '  Siti  ' });
 assert.equal(recorded.status, 200);
 assert.match(recorded.queries[0].sql, /JOIN pesanan[\s\S]*nama_pemesan ILIKE \? OR p\.kode ILIKE \?/);
@@ -52,7 +52,7 @@ vm.createContext(context);
 vm.runInContext(js.slice(js.indexOf('async function loadEligible()'), js.indexOf('async function loadList()')), context);
 context.loadEligible().then(() => {
     assert.equal(requested, 'api/late-payments.php?eligible=1&q=ORD-42');
-    assert.match(select.innerHTML, /Tidak ada pesanan yang cocok/);
+    assert.match(select.innerHTML, /Tidak ada pesanan yang dapat dipilih/);
     const admin = fs.readFileSync('public/admin/assets/admin.js', 'utf8');
     let sent;
     const uploadContext = {
@@ -62,7 +62,11 @@ context.loadEligible().then(() => {
         fetch: async (_url, options) => { sent = options; return { ok: true, status: 200, json: async () => ({ ok: true }) }; },
     };
     vm.createContext(uploadContext);
-    vm.runInContext(admin.slice(admin.indexOf('// Token CSRF'), admin.indexOf('async function uploadDispatchPhoto(')), uploadContext);
+    const apiStart = admin.indexOf('const csrfToken = () =>');
+    const apiEnd = admin.indexOf('async function uploadDispatchPhoto(', apiStart);
+    assert.notEqual(apiStart, -1, 'csrfToken/api block exists');
+    assert.notEqual(apiEnd, -1, 'uploadDispatchPhoto boundary exists');
+    vm.runInContext(admin.slice(apiStart, apiEnd), uploadContext);
     const proof = new uploadContext.FormData();
     return uploadContext.api('api/late-payments.php', { method: 'POST', body: proof }).then(() => {
         assert.equal(sent.body, proof, 'File bukti harus tetap berupa FormData');

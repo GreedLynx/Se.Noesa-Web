@@ -8,10 +8,11 @@ const end = source.indexOf('\nshell();', start);
 const uploadStart = source.indexOf('async function uploadDispatchPhoto(');
 const uploadEnd = source.indexOf('\nfunction toast(', uploadStart);
 // Helper CSRF didefinisikan sebelum api(); sertakan agar upload langsung punya token.
-const csrfHelpers = source.slice(
-    source.indexOf('// Token CSRF dari meta tag layout'),
-    source.indexOf('async function api('),
-);
+const csrfStart = source.indexOf('const csrfToken = () =>');
+const apiStart = source.indexOf('async function api(', csrfStart);
+assert.notEqual(csrfStart, -1, 'csrfToken helper exists');
+assert.notEqual(apiStart, -1, 'api boundary after csrfToken exists');
+const csrfHelpers = source.slice(csrfStart, apiStart);
 assert.notEqual(start, -1, 'orderDetail function exists');
 assert.notEqual(end, -1, 'orderDetail function boundary exists');
 assert.notEqual(uploadStart, -1, 'uploadDispatchPhoto function exists');
