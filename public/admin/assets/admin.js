@@ -226,7 +226,7 @@ async function loadHolidays() {
     const d = await api("api/holidays.php");
     const rows = d.items.map(holiday =>
         `<tr>
-      <td><b>${esc(holiday.tanggal_mulai)} s/d ${esc(holiday.tanggal_selesai)}</b></td>
+      <td><b>${esc(shortDate(holiday.tanggal_mulai))} s/d ${esc(shortDate(holiday.tanggal_selesai))}</b></td>
       <td><button class="button small secondary" data-edit-holiday="${holiday.id}">Edit</button>
           <button class="button small danger-outline" data-delete-holiday="${holiday.id}">Hapus</button></td>
     </tr>`
@@ -247,6 +247,10 @@ async function loadHolidays() {
         };
     });
 }
+function shortDate(ymd) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd ?? ""));
+    return match ? `${match[3]}/${match[2]}/${match[1].slice(2)}` : String(ymd ?? "");
+}
 function editHoliday(holiday = null) {
     const form = $("#holiday-form");
     form.reset();
@@ -259,8 +263,12 @@ function editHoliday(holiday = null) {
 }
 async function schedulesPage() {
     const form = $("#holiday-form");
+    const holidayDialog = $("#holiday-dialog");
+    holidayDialog?.addEventListener?.("click", (event) => {
+        if (event.target === holidayDialog) holidayDialog.close();
+    });
     $("#new-holiday").onclick = () => editHoliday();
-    $$('[data-close-dialog]').forEach(b => b.onclick = () => $("#holiday-dialog").close());
+    $$('[data-close-dialog]').forEach(b => b.onclick = () => holidayDialog.close());
     form.onsubmit = async e => {
         e.preventDefault();
         const isEdit = Boolean(form.elements.id.value);
@@ -445,7 +453,7 @@ async function dashboard() {
                         esc(o.kode) +
                         " · " +
                         esc(o.nama_pemesan) +
-                        '</b><span class="tag warning">Menunggu validasi</span></div><p>' +
+                        '</b><span class="tag warning">Menunggu verifikasi</span></div><p>' +
                         esc(o.keterangan || o.pax + " porsi") +
                         " · Kirim " +
                         dateLabel(o.tgl_kirim) +
@@ -454,7 +462,7 @@ async function dashboard() {
                         "</strong></a>",
                 )
                 .join("")
-        : '<div class="empty-state">Tidak ada pesanan yang menunggu validasi.</div>';
+        : '<div class="empty-state">Tidak ada pesanan yang menunggu verifikasi.</div>';
     $("#activity-list").innerHTML = d.recent.length
         ? d.recent.map((o) =>
             '<a class="activity-row" href="' + esc(orderDetailUrl(o.id)) +
@@ -1192,7 +1200,7 @@ async function orderDetail() {
         (isDineIn ? "Dine-in (Makan di tempat)" : "Delivery / Diantar") + '</b></div>';
 
     const validationView =
-        '<article class="panel order-summary"><div class="panel-heading"><div><p class="eyebrow">VALIDASI QRIS</p><h2>' +
+        '<article class="panel order-summary"><div class="panel-heading"><div><p class="eyebrow">VERIFIKASI QRIS</p><h2>' +
         esc(o.kode) + '</h2></div><span class="tag soft">' + dateLabel(o.created_at, true) +
         '</span></div>' + orderTypeRow + '<div class="detail-pair"><span>Waktu status</span><b>' +
         (o.status_updated_at ? dateLabel(o.status_updated_at, true) : "Belum tercatat") +
@@ -1274,6 +1282,12 @@ async function orderDetail() {
     const rejectionError = $("#rejection-reason-error");
     const rescheduleDialog = $("#reschedule-order-dialog");
     const rescheduleForm = $("#reschedule-order-form");
+    rejectionDialog?.addEventListener?.("click", (event) => {
+        if (event.target === rejectionDialog) rejectionDialog.close();
+    });
+    rescheduleDialog?.addEventListener?.("click", (event) => {
+        if (event.target === rescheduleDialog) rescheduleDialog.close();
+    });
     $$('[data-cancel-reschedule]').forEach(button => button.onclick = () => rescheduleDialog.close());
     rescheduleForm.onsubmit = async event => {
         event.preventDefault();
