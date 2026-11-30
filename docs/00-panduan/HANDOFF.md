@@ -1,5 +1,31 @@
 # Handoff Se.Noesa-Web
 
+## Implementasi Fase 4, Perbaikan UI Owner, Test Drift, & QA Browser (30 November 2026)
+- Tujuan: mengeksekusi Fase 4 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (penyelarasan *test-harness drift*, QA browser desktop/mobile, dan pembaruan dokumen) sekaligus dua revisi UI Owner tambahan (samakan warna logo mobile Owner dengan desktop, dan pindahkan kode produk menjadi `"Kode produk | nama produk"`).
+- Perubahan selesai:
+  - `public/assets/css/app.css`:
+    - Menghapus `filter: brightness(0) invert(1);` dari `body[data-role="owner"] .owner-brand-mark img` (`@media (max-width: 899px)`) sehingga logo mobile Owner memakai warna asli gelap yang sama dengan desktop Owner dan Pelanggan.
+    - Menghapus class `.kode` yang tidak terpakai dan menambahkan `min-width: 0` pada `.pr` dan `.pr div` agar tata letak 2 anak (`img` + `div`) pada daftar produk Owner rapi di desktop 2 kolom maupun mobile.
+    - Memperketat selektor mobile menjadi `body[data-role="owner"] .app:not(.auth):not(.splash)` (`L2577`) agar `padding-inline: 16px` tetap serasi dengan `.top` (`margin: -14px -16px 14px`) dan bebas overflow horizontal 2px pada viewport `390px` & `320px`.
+  - `public/assets/js/app.js`:
+    - `PAGES.products()` (`L721-723`): menghapus `<span class="kode">...</span>` di samping foto dan merender judul produk sebagai `<b>${esc(p.kode)} | ${esc(p.nama)}</b>` dengan escaping `esc()`/`Number()` yang aman.
+    - `PAGES.detail()` (`L549`): memperbaiki mojibake `Â·` menjadi `·` pada baris menu.
+  - `public/admin/api/late-payments.php:88`: memulihkan argumen `$search` pada `late_payment_list($search)` yang sempat hilang pada merge sebelumnya (ditemukan saat menyelaraskan `test-admin-late-payment-search.cjs`).
+  - `scripts/`: menyelaraskan 6 skrip uji `.cjs` yang mengalami *harness drift* tanpa melonggarkan asersi:
+    - `scripts/test-admin-order-detail.cjs`, `scripts/test-quota-ui.cjs`, `scripts/test-admin-dashboard.cjs`: memperbarui ekstraksi potongan `csrfToken`/`api` dari `admin.js` (plus `addEventListener`/`close`/`confirmDialog` & cek `[data-product]` di `test-quota-ui.cjs`).
+    - `scripts/test-holidays.cjs`: memperbarui mock & asersi `confirmDialog` untuk argumen ke-5 `messageHtml` (`.holiday-impact-pill` `ORD-42` & `Siti`).
+    - `scripts/test-admin-back-navigation.cjs`: menyesuaikan jumlah call site `orderDetailUrl` di `admin.js` (`6`, sesuai penghapusan `#affected-order-rows` di `24b58f0`).
+    - `scripts/test-admin-late-payment-search.cjs`: menyelaraskan asersi SQL `?eligible=1` (`LEFT JOIN pembayaran_terlambat ... LIMIT 50`) dan pesan kosong (`late-payments.js:50`).
+  - `docs/02-revisi-tugas/list-revisi.md`, `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md`, & `docs/00-panduan/HANDOFF.md`: menandai item Fase 1–4.2 selesai terverifikasi (menyisakan deploy Azure dan update spreadsheet eksternal).
+- Verifikasi yang dijalankan & hasil (setelah edit kode terakhir):
+  - `node --check public/assets/js/app.js`, `php -l` (`public/owner/dashboard.php`, `public/owner/api/dashboard.php`, `public/owner/products.php`, `public/admin/api/late-payments.php`), serta `git diff --check`: seluruhnya **exit 0**.
+  - **13/13 skrip uji Node `.cjs` PASS (exit 0):** `test-admin-order-detail.cjs`, `test-quota-ui.cjs`, `test-admin-dashboard.cjs`, `test-holidays.cjs`, `test-admin-back-navigation.cjs`, `test-admin-late-payment-search.cjs`, `test-admin-completed-order-sort.cjs`, `test-customer-payment-errors.cjs`, `test-customer-status-progress.cjs`, `test-customer-cart-quantity.cjs`, `test-order-cancellation-ui.cjs`, `test-icons.cjs`, dan `test-date-picker.cjs`.
+  - **QA Browser Edge Headless (`msedge.exe`):**
+    - `node scripts/test-date-picker.cjs ".../msedge.exe"`: **9/9 PASS** (`owner 1280px/390px/320px`, `pelanggan 1280px/390px/320px`, `admin 1280px`, `scrollWidth === 390` tanpa overflow).
+    - `node scripts/test-customer-revisions-browser.cjs ".../msedge.exe" --auth`: **18/18 PASS** (`login` & `register` `320px–1280px`, pendek & landscape).
+    - QA DOM/CSS/Layout simulasi API (`1280x900`, `390x844`, `320x700`): lulus untuk logo Owner desktop/mobile (`filter: "none"`), produk Owner `"Kode | Nama"` tanpa `.kode`/overflow, detail Owner 2 kolom & drawer mobile, dashboard Owner pilih bulan + drill-down, detail/jadwal Admin (`proofUrl`, `DD/MM/YY`, 3 backdrop dialog, `Verifikasi`), dan `F7` Pelanggan (`.payment-load-error` + `#retry-payment` + `#proof-form` tetap aktif).
+- Berikutnya: commit perubahan Fase 4 + perbaikan UI Owner dalam Bahasa Indonesia jika diminta, lalu update status spreadsheet **Kumpulan REVISI** setelah izin CLI `gsheets` disetujui (atau secara manual) dan ikuti checklist deploy Azure.
+
 ## Implementasi Fase 3 & Drill-down Grafik Owner (30 November 2026)
 - Tujuan: mengeksekusi Fase 3 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (filter tren Owner pilih bulan lalu tanggal dan perbaikan whitespace grid + drawer mobile detail pesanan Owner) serta menambahkan filter berlapis (*drill-down* klik batang grafik) di Dashboard Owner setelah pull `origin/dev` (`5bb8f0a`, tanpa konflik dengan Fase 1–2).
 - Perubahan selesai:

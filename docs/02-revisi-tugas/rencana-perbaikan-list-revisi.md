@@ -1,6 +1,6 @@
 # Rencana Perbaikan Daftar Revisi Tersisa (`list-revisi.md`)
 
-Status: **Fase 1, Fase 2, dan Fase 3 (termasuk drill-down grafik Owner) selesai diterapkan pada kode & uji lint/Node; Fase 4 perbaikan test drift & QA browser belum dikerjakan** (disusun dari hasil audit branch `feature/perbaikan-ui-pelanggan` @ `8efca7a` yang identik pohonnya dengan `origin/dev` @ `68f58a7`, tanpa membaca `.env` dan tanpa mengubah `docs/02-revisi-tugas/list-revisi.md`).
+Status: **Fase 1–4.2 (termasuk drill-down grafik Owner, penyelarasan warna logo mobile Owner, format `Kode | Nama` produk Owner, perbaikan `$search` `late-payments.php`, penyelarasan 6 skrip uji Node, dan QA browser Edge) selesai dan terverifikasi; tersisa pembaruan spreadsheet eksternal & checklist deploy Azure** (disusun dari hasil audit branch `feature/perbaikan-ui-pelanggan` tanpa membaca `.env`).
 
 ## Tujuan
 
