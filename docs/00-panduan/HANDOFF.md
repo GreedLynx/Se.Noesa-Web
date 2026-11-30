@@ -1,5 +1,37 @@
 # Handoff Se.Noesa-Web
 
+## Implementasi Fase 1 perbaikan list-revisi.md (30 November 2026)
+- Tujuan: mengeksekusi Fase 1 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (3 bug prioritas tinggi pada Admin, Pelanggan, dan Owner) tanpa mengubah `.env`, test harness, maupun item keputusan terbuka `PENDING`.
+- Perubahan selesai:
+  - `public/admin/assets/admin.js` (Fase 1.1): mengubah `proofUrl` saat `o.bukti_bayar` terisi menjadi `` `api/proof.php?order=${Number(o.id)}` `` dan mempertahankan fallback `<div class="proof-empty">` saat kosong.
+  - `public/pelanggan/assets/customer.js` (Fase 1.2): membungkus `api('api/payment-methods.php')` di `openHistoryDetail(id)` dengan `try/catch` lokal + validasi `Array.isArray(paymentData?.items)`, merender pesan error lokal `.payment-load-error` (`"Metode pembayaran belum dapat dimuat..."`) tanpa memblokir ringkasan maupun `#proof-form`, mengaktifkan `#retry-payment` saat `paymentError` bernilai `true`, serta menjaga akses `window.snoesaContact` dan `paymentCountdownInterval` agar kompatibel dengan VM uji.
+  - `public/assets/js/app.js` (Fase 1.3): menghapus `PAGES.dashboard()` lama beserta helper tak terpakai `short()` dan `countUp()` (menghilangkan race condition `api/dashboard.php?period=today` serta teks `"Botol minuman"`, `"KUANTITAS PAX"`, dan mojibake). `public/owner/dashboard.php` (`KUANTITAS PAX`) tidak diubah karena bersinggungan dengan `KEPUTUSAN-BISNIS-SE.NOESA.md` #13 (`PENDING`).
+  - `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` & `docs/00-panduan/HANDOFF.md`: memperbarui status Fase 1 menjadi selesai diterapkan pada kode.
+- Verifikasi yang dijalankan & hasil:
+  - `node --check` pada `public/admin/assets/admin.js`, `public/pelanggan/assets/customer.js`, `public/assets/js/app.js` serta `git diff --check`: semuanya lulus (exit 0).
+  - `node scripts/test-customer-payment-errors.cjs`, `node scripts/test-admin-completed-order-sort.cjs`, `node scripts/test-customer-status-progress.cjs`, `node scripts/test-customer-cart-quantity.cjs`, `node scripts/test-order-cancellation-ui.cjs`, dan `node scripts/test-icons.cjs`: seluruhnya **PASS** (exit 0).
+  - `node scripts/test-admin-order-detail.cjs`: asersi baris 83–218 (termasuk baris 142 `api/proof.php?order=42`) **PASS**, namun keluar dengan kode 1 di baris 234 (`ReferenceError: csrfToken is not defined` di `uploadDispatchPhoto`) akibat *pre-existing test-harness drift* di baris 12 (`'// Token CSRF dari meta tag layout'`).
+  - Belum dilakukan: verifikasi browser live untuk dashboard Owner (`owner/dashboard.php`), detail Admin/Pelanggan, serta Fase 2–4 dari rencana.
+- Catatan keputusan pengguna: halaman Notifikasi (`menu-notifications`) tetap dipertahankan apa adanya karena dampak penghapusannya belum sepenuhnya dipetakan.
+- Berikutnya: lanjutkan ke **Fase 2** (Admin minor & konsistensi istilah `Verifikasi`) dan/atau penyesuaian test harness di **Fase 4.1**, serta verifikasi browser desktop/mobile.
+
+## Plan perbaikan list-revisi.md (29 November 2026)
+- Tujuan: menyusun rencana implementasi dari `docs/02-revisi-tugas/list-revisi.md` dengan memisahkan item yang sudah selesai dari item yang masih perlu dikerjakan berdasarkan kode aktual.
+- Hasil: `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` selesai disusun dan diverifikasi oleh swarm (audit Admin, Pelanggan, Owner, penyusunan plan, dan verifikasi kode/test/`AGENTS.md`).
+  - **Dilewati (sudah ada/lulus):** backend `public/admin/api/proof.php`; `F7` Pelanggan untuk `try/catch` detail, fallback QRIS, placeholder kosong, dan handler upload; `B7` backdrop close pada `#product-dialog`, `#offline-order-dialog`, `#app-confirm-dialog`, `#mn-detail-dialog`, `#mn-create-dialog`; sebagian besar label `F35` yang sudah memakai `Verifikasi`; definisi `payment-expiration-worker` di `compose.yaml`; serta 4 suite regresi yang sudah PASS (`test-admin-completed-order-sort.cjs`, `test-customer-status-progress.cjs`, `test-customer-cart-quantity.cjs`, `test-order-cancellation-ui.cjs`).
+  - **Masih perlu dikerjakan (Fase 1–4):** `proofUrl` Admin (`admin.js`), `try/catch` `api/payment-methods.php` & `#retry-payment` Pelanggan (`customer.js`), hapus `PAGES.dashboard()` di `app.js` (dengan catatan `KUANTITAS PAX` di `owner/dashboard.php` bersinggungan dengan `KEPUTUSAN-BISNIS-SE.NOESA.md` #13 `PENDING`), format tanggal `DD/MM/YY` libur + 3 dialog `B7` tersisa + sisa label `F35` (`admin.js` & `app.js`), serta filter bulan-lalu-tanggal dan layout/mobile `.nav` Owner (menunggu konfirmasi desain Mitra per `AGENTS.md`).
+  - **Test:** `test-admin-order-detail.cjs` (FAIL L142) dan `test-customer-payment-errors.cjs` (FAIL L53) mengonfirmasi bug produksi; `test-holidays.cjs` (FAIL L132) dan `test-quota-ui.cjs` (FAIL L33) gagal karena *pre-existing test-harness drift*.
+- Berikutnya: eksekusi implementasi bertahap dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` setelah konfirmasi keputusan terbuka yang relevan.
+
+## Pembaruan AGENTS.md (29 November 2026)
+- Tujuan: menyelaraskan `AGENTS.md` di root repositori dengan struktur folder dokumentasi, spesifikasi, konfigurasi, serta status keputusan terbaru.
+- Perubahan selesai:
+  - `AGENTS.md`: memperbarui urutan baca ke `docs/00-panduan/HANDOFF.md`, `docs/00-panduan/peta-kode.md`, `docs/00-panduan/gaya-kode.md`, `docs/01-spesifikasi/aturan-bisnis.md`, `docs/01-spesifikasi/api.md`, `docs/01-spesifikasi/database.md`, dan `docs/02-revisi-tugas/` (serta mencatat bahwa `.opencode/revisi.md` tidak ada dan indeks dokumen ada di `docs/README.md`).
+  - Menyelaraskan aturan bisnis (merek `se.noesa` huruf kecil, minimal 4 porsi, kuota default 50 porsi/produk dengan kapasitas dapur 80% dan batas minimum pemakaian aktif, minimal H+7), rincian teknologi (Bootstrap belum dimuat di branch aktif, lokasi CSS/ikon/date-picker saat ini, `composer.json`), daftar kunci `.env` dari `config/config.php` (`DB_*`, `ADMIN_WHATSAPP`, `INSTAGRAM_URL`, `TIKTOK_URL`, `SMTP_*`), catatan ledger migrasi paralel & larangan menjalankan `database/schema.sql` pada DB berisi data, serta referensi `docs/05-keputusan-bisnis/KEPUTUSAN-BISNIS-SE.NOESA.md`.
+  - Memperbarui `## 3. Keputusan terbuka` (kuota harian sudah diimplementasikan, format upload aktif JPG/PNG/WebP maks. 2 MB; yang masih terbuka antara lain keputusan pemilik/mitra `PENDING`, rename `pesanan.pax`, cara muat Bootstrap, nasib CSS custom, dan pengaktifan SMTP/PIC lupa password) serta memperbarui path `docs/00-panduan/HANDOFF.md` di bagian Handoff.
+- Status & catatan: hanya dokumentasi (`AGENTS.md` dan `docs/00-panduan/HANDOFF.md`) yang diubah pada branch `feature/perbaikan-ui-pelanggan`; belum commit/push. Perhatikan juga masih ada `docs/revisi-halaman-owner.md` di root `docs/` yang belum dipindahkan karena di luar cakupan permintaan.
+- Berikutnya: lanjutkan verifikasi DB uji terisolasi untuk kuota atau tugas fitur berikutnya sesuai arahan pengguna.
+
 ## Implementasi auth mobile penuh dan batas kuota terpakai (27 November 2026)
 - Tujuan: menerapkan Tahap 1–3 dari `docs/02-revisi-tugas/rencana-auth-mobile-dan-batas-kuota.md` agar halaman `login` dan `register` mobile (`< 760px`) tampil penuh layar secara rata tanpa bingkai luar atau sudut putih menimpa hero, serta mencegah Admin menyimpan kuota efektif produk di bawah porsi pesanan aktif pada tanggal terdampak (mis. terpakai 40: 39 ditolak HTTP 409, 40 diterima) tanpa mengubah pesanan lama.
 - Perubahan selesai:
