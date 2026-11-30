@@ -546,7 +546,7 @@ const PAGES = {
             const menu = `<div class="dbox"><div class="row between"><b>Daftar menu</b><span class="tag">${menuItems.length} jenis</span></div>
             ${order.status === "diproses" ? '<p class="owner-muted">Centang setiap menu setelah jumlah dan jenis makanan dipastikan sesuai.</p>' : ""}
             ${menuItems.map((item) => `<label class="owner-menu-row"><input type="checkbox" data-item-check="${Number(item.item_id)}" ${item.sudah_dicek ? "checked" : ""} disabled>
-                <span><b>${esc(item.nama)}</b><small>${Number(item.qty).toLocaleString("id-ID")} porsi Â· ${money(item.harga)} / porsi</small></span><strong>${money(item.subtotal)}</strong></label>`).join("") || '<p class="owner-muted">Daftar menu tidak tersedia.</p>'}
+                <span><b>${esc(item.nama)}</b><small>${Number(item.qty).toLocaleString("id-ID")} porsi · ${money(item.harga)} / porsi</small></span><strong>${money(item.subtotal)}</strong></label>`).join("") || '<p class="owner-muted">Daftar menu tidak tersedia.</p>'}
         </div>`;
 
         const menuNotices = Array.isArray(order.menu_notifications) ? order.menu_notifications : [];
@@ -718,9 +718,9 @@ const PAGES = {
                 d.items
                     .map((p, i) => {
                         const pct = p.kuota>0?(p.sisa / p.kuota) * 100:0;
-                        const img = p.gambar ? `<img src="../${p.gambar}" alt="${p.nama}" onerror="this.src='../assets/img/produk/NK-01.png'">` : '<img src="../assets/img/produk/NK-01.png" alt="placeholder">';
+                        const img = p.gambar ? `<img src="../${esc(p.gambar)}" alt="${esc(p.nama)}" onerror="this.src='../assets/img/produk/NK-01.png'">` : '<img src="../assets/img/produk/NK-01.png" alt="placeholder">';
                         const unavailable = d.tanggal_libur ? "libur" : p.sisa <= 0 ? "habis" : "";
-                        return `<div class="pr" style="--i:${i}">${img}<span class="kode">${p.kode}</span><div><b>${p.nama}</b><small>${rp(p.harga)} · Kuota ${quotaLabel || 'tanggal pilihan'}: ${p.sisa} dari ${p.kuota} porsi${unavailable ? " · " + unavailable : ""}</small><div class="meter${!d.tanggal_libur && pct <= 20 ? " low" : ""}"><i data-w="${pct}"></i></div></div></div>`;
+                        return `<div class="pr" style="--i:${Number(i)}">${img}<div><b>${esc(p.kode)} | ${esc(p.nama)}</b><small>${rp(p.harga)} · Kuota ${esc(quotaLabel || 'tanggal pilihan')}: ${Number(p.sisa)} dari ${Number(p.kuota)} porsi${unavailable ? " · " + unavailable : ""}</small><div class="meter${!d.tanggal_libur && pct <= 20 ? " low" : ""}"><i data-w="${pct}"></i></div></div></div>`;
                     })
                     .join("") || '<p class="empty">Produk tidak ditemukan</p>';
             requestAnimationFrame(() =>

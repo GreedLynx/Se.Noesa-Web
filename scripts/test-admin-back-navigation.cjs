@@ -92,7 +92,7 @@ const result = spawnSync('php', [], { input: php, encoding: 'utf8' });
 assert.equal(result.status, 0, result.stderr);
 assert.deepEqual(JSON.parse(result.stdout), cases.map(([, expected]) => expected));
 assert.match(markup, /data-order-back href="<\?= htmlspecialchars\(\$backUrl/);
-assert.equal((source.match(/esc\(orderDetailUrl\((?:order|o)\.id\)\)/g) || []).length, 7);
+assert.equal((source.match(/esc\(orderDetailUrl\((?:order|o)\.id\)\)/g) || []).length, 6);
 assert.match(source, /location\.href = orderDetailUrl\(result\.id\)/);
 assert.match(source, /esc\(\$\('#order-back'\)\.getAttribute\('href'\)\)/);
 console.log('PASS: origin/filter round-trip, debounce, six entry links/offline, click modifiers, and PHP fallback/URL validation without DB');

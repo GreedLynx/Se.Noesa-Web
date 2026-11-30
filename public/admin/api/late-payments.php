@@ -85,4 +85,4 @@ if ($id !== null && $id > 0) {
     json(['item' => $row, 'logs' => late_payment_logs($id)]);
 }
 $available = late_payment_table_available();
-json(['items' => $available ? late_payment_list() : [], 'feature_available' => $available]);
+json(['items' => $available ? late_payment_list($search) : [], 'feature_available' => $available]);
