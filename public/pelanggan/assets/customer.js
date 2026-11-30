@@ -713,7 +713,7 @@ async function openHistoryDetail(id) {
           ? [d.foto_kiriman]
           : [];
     const deliveryPhotoSection = deliveryPhotos.length
-        ? '<section class="detail-section"><h3>Foto Siap Kirim</h3><div class="dispatch-photos">' + deliveryPhotos.map(path => {
+        ? '<section class="detail-section"><h3>Selesai dan Siap Kirim</h3><div class="dispatch-photos">' + deliveryPhotos.map(path => {
             const photoUrl = /^https?:\/\//.test(path) || path.startsWith('/')
                 ? path
                 : '../' + path.replace(/^\.\//, '');
