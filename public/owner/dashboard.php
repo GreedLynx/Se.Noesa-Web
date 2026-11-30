@@ -7,6 +7,111 @@ topbar('Dashboard');
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
+<style>
+.trend-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.month-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.date-pill-select {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 36px;
+}
+.date-pill-select:hover,
+.date-pill-select:focus-visible {
+    border-color: var(--green);
+    outline: none;
+    box-shadow: 0 4px 12px rgba(81, 107, 85, 0.08);
+}
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+#calendar-mount .flatpickr-prev-month.flatpickr-disabled,
+#calendar-mount .flatpickr-next-month.flatpickr-disabled {
+    opacity: 0.25;
+    pointer-events: none;
+}
+@media (max-width: 700px) {
+    .trend-filters,
+    .month-filter-group {
+        width: 100%;
+    }
+    .date-pill-select {
+        flex: 1;
+        min-width: 0;
+    }
+    .chart-selection-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .chart-selection-reset {
+        width: 100%;
+        text-align: center;
+    }
+}
+.chart-selection-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1px solid var(--gl);
+    font-size: 12px;
+    color: var(--gd);
+}
+.chart-selection-bar[hidden] {
+    display: none;
+}
+.chart-selection-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.chart-selection-reset {
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--green);
+    color: var(--green-dark);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+.chart-selection-reset:hover,
+.chart-selection-reset:focus-visible {
+    background: var(--green-dark);
+    color: #fff;
+    outline: none;
+}
+</style>
 
 <section class="rise">
     <h2 class="greet">Selamat Pagi, <span id="nama">Owner</span></h2>
@@ -30,22 +135,34 @@ topbar('Dashboard');
 <section class="card rise">
     <div class="row between dashboard-header" style="align-items: center; margin-bottom: 10px;">
         <h3>Tren Pesanan</h3>
-        <div class="date-filter-pills">
-            <button type="button" class="date-pill-btn" id="btn-start">
-                <span class="ui-icon icon-kalender" aria-hidden="true"></span>
-                <span id="lbl-start">-</span>
-            </button>
-            <span style="font-size: 12px; color: var(--muted);">s/d</span>
-            <button type="button" class="date-pill-btn" id="btn-end">
-                <span class="ui-icon icon-kalender" aria-hidden="true"></span>
-                <span id="lbl-end">-</span>
-            </button>
+        <div class="trend-filters">
+            <div class="month-filter-group">
+                <label for="filter-month" class="sr-only">Pilih Bulan</label>
+                <select id="filter-month" class="date-pill-select" aria-label="Pilih bulan"></select>
+                <label for="filter-year" class="sr-only">Pilih Tahun</label>
+                <select id="filter-year" class="date-pill-select" aria-label="Pilih tahun"></select>
+            </div>
+            <div class="date-filter-pills">
+                <button type="button" class="date-pill-btn" id="btn-start">
+                    <span class="ui-icon icon-kalender" aria-hidden="true"></span>
+                    <span id="lbl-start">-</span>
+                </button>
+                <span style="font-size: 12px; color: var(--muted);">s/d</span>
+                <button type="button" class="date-pill-btn" id="btn-end">
+                    <span class="ui-icon icon-kalender" aria-hidden="true"></span>
+                    <span id="lbl-end">-</span>
+                </button>
+            </div>
         </div>
     </div>
 
     <div class="chart-wrap" id="chart-wrap">
         <div class="chart-tip" id="chart-tip"></div>
         <div class="chart-container" id="bars"></div>
+    </div>
+    <div class="chart-selection-bar" id="chart-selection-bar" hidden>
+        <span class="chart-selection-text" id="chart-selection-text"></span>
+        <button type="button" class="chart-selection-reset" id="btn-reset-selection">Tampilkan seluruh rentang</button>
     </div>
 </section>
 
@@ -91,6 +208,8 @@ topbar('Dashboard');
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const filterMonth   = document.getElementById('filter-month');
+    const filterYear    = document.getElementById('filter-year');
     const dateModal     = document.getElementById('date-modal');
     const btnStart      = document.getElementById('btn-start');
     const btnEnd        = document.getElementById('btn-end');
@@ -101,21 +220,107 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnToday      = document.getElementById('btn-today');
     const calendarMount = document.getElementById('calendar-mount');
 
-    const now = new Date();
-    let startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    let endDate   = new Date(now);
-    let activeTarget = 'start';
-    let picker = null;
-    let ignoreChange = false;
+    const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const jakartaTodayStr = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(new Date());
+    const [todayYear, todayMonth, todayDay] = jakartaTodayStr.split('-').map(Number);
+    const todayDate = new Date(todayYear, todayMonth - 1, todayDay);
+
+    let selectedYear         = todayYear;
+    let selectedMonth        = todayMonth;
+    let startDate            = new Date(selectedYear, selectedMonth - 1, 1);
+    let endDate              = new Date(todayDate);
+    let activeTarget         = 'start';
+    let picker               = null;
+    let ignoreChange         = false;
+    let selectedBarDate      = null;
+    let activeFetchController = null;
+    let latestRequestSeq     = 0;
+    let renderedRangeKey     = null;
 
     const pad = n => String(n).padStart(2, '0');
     const fmtShort = d => d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const escHtml = str => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const formatYmdShort = ymdStr => {
+        const parts = String(ymdStr || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return String(ymdStr || '');
+        return fmtShort(new Date(parts[0], parts[1] - 1, parts[2]));
+    };
+
+    function getMonthBounds(year, month) {
+        const firstDay = new Date(year, month - 1, 1);
+        const lastDayOfMonth = new Date(year, month, 0);
+        const isCurrentMonth = (year === todayYear && month === todayMonth);
+        const maxDay = isCurrentMonth ? new Date(todayDate) : lastDayOfMonth;
+        return { firstDay, maxDay, isCurrentMonth };
+    }
+
+    function syncMonthSelectors() {
+        if (selectedYear > todayYear) selectedYear = todayYear;
+        if (selectedYear === todayYear && selectedMonth > todayMonth) {
+            selectedMonth = todayMonth;
+        }
+        Array.from(filterMonth.options).forEach(opt => {
+            const m = Number(opt.value);
+            opt.disabled = (selectedYear === todayYear && m > todayMonth);
+        });
+        filterYear.value  = String(selectedYear);
+        filterMonth.value = String(selectedMonth);
+    }
+
+    function initMonthSelectors() {
+        const minYear = Math.min(2024, todayYear - 2);
+        filterYear.innerHTML = '';
+        for (let y = minYear; y <= todayYear; y++) {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = String(y);
+            filterYear.appendChild(opt);
+        }
+
+        filterMonth.innerHTML = '';
+        MONTH_NAMES.forEach((name, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx + 1);
+            opt.textContent = name;
+            filterMonth.appendChild(opt);
+        });
+
+        syncMonthSelectors();
+    }
 
     function updateLabels() {
         lblStart.textContent = fmtShort(startDate);
         lblEnd.textContent   = fmtShort(endDate);
     }
+
+    function handleMonthChange() {
+        selectedYear  = Math.min(Number(filterYear.value) || todayYear, todayYear);
+        selectedMonth = Math.min(Math.max(Number(filterMonth.value) || todayMonth, 1), 12);
+        syncMonthSelectors();
+        const { firstDay, maxDay } = getMonthBounds(selectedYear, selectedMonth);
+        startDate = new Date(firstDay);
+        endDate   = new Date(maxDay);
+        selectedBarDate = null;
+        updateLabels();
+        fetchDashboardData();
+    }
+
+    filterMonth.addEventListener('change', handleMonthChange);
+    filterYear.addEventListener('change', handleMonthChange);
 
     function initPicker() {
         if (picker) return picker;
@@ -127,13 +332,18 @@ document.addEventListener('DOMContentLoaded', function() {
             dateFormat: 'Y-m-d',
             onChange: function(selectedDates) {
                 if (ignoreChange || !selectedDates[0]) return;
-                const d = selectedDates[0];
+                const { firstDay, maxDay } = getMonthBounds(selectedYear, selectedMonth);
+                const raw = selectedDates[0];
+                const d = new Date(raw.getFullYear(), raw.getMonth(), raw.getDate());
+                if (d < firstDay || d > maxDay) return;
                 if (activeTarget === 'start') {
                     startDate = d;
-                    if (endDate < startDate) endDate = startDate;
+                    if (endDate < startDate) endDate = new Date(startDate);
                 } else {
+                    if (d < startDate) return;
                     endDate = d;
                 }
+                selectedBarDate = null;
                 updateLabels();
                 dateModal.close();
                 fetchDashboardData();
@@ -145,16 +355,23 @@ document.addEventListener('DOMContentLoaded', function() {
     function openModal(target) {
         activeTarget = target;
         modalTitle.textContent = target === 'start' ? 'Pilih Tanggal Mulai' : 'Pilih Tanggal Selesai';
+        const { firstDay, maxDay, isCurrentMonth } = getMonthBounds(selectedYear, selectedMonth);
+        btnToday.hidden = !isCurrentMonth;
         dateModal.showModal();
         const p = initPicker();
         ignoreChange = true;
-        p.set('maxDate', 'today');
+        p.set('minDate', null);
+        p.set('maxDate', null);
         if (target === 'start') {
-            p.set('minDate', null);
+            p.set('minDate', firstDay);
+            p.set('maxDate', maxDay);
             p.setDate(startDate, false);
+            p.jumpToDate(startDate);
         } else {
             p.set('minDate', startDate);
+            p.set('maxDate', maxDay);
             p.setDate(endDate, false);
+            p.jumpToDate(endDate);
         }
         ignoreChange = false;
     }
@@ -167,24 +384,55 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     btnToday.addEventListener('click', () => {
-        const today = new Date();
+        const { isCurrentMonth } = getMonthBounds(selectedYear, selectedMonth);
+        if (!isCurrentMonth) return;
+        const today = new Date(todayDate);
         ignoreChange = true;
         picker.setDate(today, false);
         ignoreChange = false;
         if (activeTarget === 'start') {
             startDate = today;
-            if (endDate < startDate) endDate = startDate;
+            if (endDate < startDate) endDate = new Date(startDate);
         } else {
             endDate = today;
         }
+        selectedBarDate = null;
         updateLabels();
         dateModal.close();
         fetchDashboardData();
     });
 
-    const chartWrap = document.getElementById('chart-wrap');
-    const chartTip  = document.getElementById('chart-tip');
+    const chartWrap         = document.getElementById('chart-wrap');
+    const chartTip          = document.getElementById('chart-tip');
+    const barsEl            = document.getElementById('bars');
+    const hLabelEl          = document.getElementById('hLabel');
+    const totEl             = document.getElementById('tot');
+    const selectionBar      = document.getElementById('chart-selection-bar');
+    const selectionText     = document.getElementById('chart-selection-text');
+    const btnResetSelection = document.getElementById('btn-reset-selection');
     let activeCol = null;
+
+    function syncSelectionUI(activeDate) {
+        if (activeDate) {
+            const formatted = formatYmdShort(activeDate);
+            hLabelEl.textContent = `OMZET TERVERIFIKASI (${formatted})`;
+            totEl.textContent = `Rincian ${formatted}`;
+            selectionText.innerHTML = `Menampilkan rincian: <strong>${escHtml(formatted)}</strong>`;
+            selectionBar.hidden = false;
+        } else {
+            hLabelEl.textContent = 'OMZET TERVERIFIKASI (PERIODE INI)';
+            totEl.textContent = 'Total Periode';
+            selectionText.textContent = '';
+            selectionBar.hidden = true;
+        }
+
+        barsEl.classList.toggle('has-selection', Boolean(activeDate));
+        barsEl.querySelectorAll('.chart-col').forEach(col => {
+            const isSelected = Boolean(activeDate && col.dataset.date === activeDate);
+            col.classList.toggle('selected', isSelected);
+            col.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+    }
 
     function hideTip() {
         chartTip.classList.remove('show');
@@ -197,7 +445,7 @@ document.addEventListener('DOMContentLoaded', function() {
         activeCol = col;
         col.classList.add('active');
 
-        chartTip.innerHTML = `<small>${col.dataset.label}</small>Rp ${Number(col.dataset.val).toLocaleString('id-ID')}`;
+        chartTip.innerHTML = `<small>${escHtml(col.dataset.label)}</small>Rp ${Number(col.dataset.val).toLocaleString('id-ID')}`;
         const bar = col.querySelector('.chart-bar').getBoundingClientRect();
         const wrap = chartWrap.getBoundingClientRect();
         const tipW = chartTip.offsetWidth, tipH = chartTip.offsetHeight;
@@ -210,26 +458,86 @@ document.addEventListener('DOMContentLoaded', function() {
         chartTip.classList.add('show');
     }
 
+    function toggleBarSelection(date) {
+        if (!date) return;
+        selectedBarDate = (selectedBarDate === date) ? null : date;
+        syncSelectionUI(selectedBarDate);
+        fetchDashboardData();
+    }
+
     function bindChartTooltip() {
         hideTip();
-        document.querySelectorAll('#bars .chart-col').forEach(col => {
+        barsEl.querySelectorAll('.chart-col').forEach(col => {
             col.addEventListener('mouseenter', () => showTip(col));
             col.addEventListener('mouseleave', hideTip);
-            col.addEventListener('click', (e) => { e.stopPropagation(); showTip(col); });
+            col.addEventListener('focus', () => showTip(col));
+            col.addEventListener('blur', hideTip);
+            col.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showTip(col);
+                toggleBarSelection(col.dataset.date);
+            });
+            col.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showTip(col);
+                    toggleBarSelection(col.dataset.date);
+                }
+            });
         });
     }
+
+    btnResetSelection.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!selectedBarDate) return;
+        selectedBarDate = null;
+        syncSelectionUI(null);
+        fetchDashboardData();
+    });
+
+    barsEl.addEventListener('scroll', hideTip, { passive: true });
     document.addEventListener('click', hideTip);
 
     async function fetchDashboardData() {
         const start = ymd(startDate);
         const end   = ymd(endDate);
-        const barsEl = document.getElementById('bars');
-        barsEl.innerHTML = '<div style="width:100%;text-align:center;color:var(--muted);font-size:12px;padding:20px;">Memuat data...</div>';
+        const rangeKey = `${start}_${end}`;
+        const isSameRange = renderedRangeKey === rangeKey && barsEl.querySelector('.chart-col') !== null;
+
+        const reqId = ++latestRequestSeq;
+        if (activeFetchController) {
+            activeFetchController.abort();
+        }
+        activeFetchController = new AbortController();
+        const { signal } = activeFetchController;
+
+        if (!isSameRange) {
+            hideTip();
+            barsEl.innerHTML = '<div style="width:100%;text-align:center;color:var(--muted);font-size:12px;padding:20px;">Memuat data...</div>';
+            syncSelectionUI(selectedBarDate);
+        } else {
+            barsEl.classList.add('is-loading');
+        }
 
         try {
-            const response = await fetch(`api/dashboard.php?start_date=${start}&end_date=${end}`);
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            const data = await response.json();
+            const params = new URLSearchParams({
+                start_date: start,
+                end_date: end
+            });
+            if (selectedBarDate) {
+                params.set('selected', selectedBarDate);
+            }
+
+            const response = await fetch(`api/dashboard.php?${params.toString()}`, { signal });
+            const data = await response.json().catch(() => null);
+            if (reqId !== latestRequestSeq) return;
+            if (!response.ok || !data || data.error) {
+                throw new Error((data && data.error) ? data.error : ('HTTP ' + response.status));
+            }
+
+            const activeSelected = data.selected || null;
+            selectedBarDate = activeSelected;
 
             document.getElementById('omzet').textContent  = Number(data.omzet).toLocaleString('id-ID');
             document.getElementById('tiket').textContent  = 'Rp ' + Number(data.tiket).toLocaleString('id-ID');
@@ -243,26 +551,44 @@ document.addEventListener('DOMContentLoaded', function() {
             growthEl.style.color      = growthVal < 0 ? '#a5463b' : (growthVal > 0 ? '#3b513e' : '#687067');
 
             if (!data.chart || data.chart.length === 0) {
+                renderedRangeKey = null;
                 barsEl.innerHTML = '<div style="width:100%;text-align:center;color:var(--muted);font-size:12px;padding:20px;">Tidak ada data pada rentang ini.</div>';
+                syncSelectionUI(activeSelected);
             } else {
+                const prevScrollLeft = barsEl.scrollLeft;
+                const focusedDate = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('chart-col'))
+                    ? document.activeElement.dataset.date
+                    : null;
                 const maxVal = Math.max(...data.chart.map(x => Number(x.v)), 1);
                 const lastIdx = data.chart.length - 1;
                 barsEl.innerHTML = data.chart.map((item, idx) => {
-                    const val    = Number(item.v);
-                    const isZero = val === 0;
-                    const isLast = idx === lastIdx;
+                    const val        = Number(item.v);
+                    const isZero     = val === 0;
+                    const isLast     = idx === lastIdx;
+                    const isSelected = Boolean(activeSelected && item.k === activeSelected);
                     // Nilai 0 tetap jadi pil kecil (10px) kecuali item terakhir yang kosong/0 seperti pada gambar kiri
                     const height = (isZero && isLast) ? '0px' : (isZero ? '10px' : `max(18px, ${(val / maxVal) * 100}%)`);
 
                     return `
-                        <div class="chart-col ${isLast ? 'is-last' : ''}" data-val="${val}" data-label="${item.l}">
+                        <div class="chart-col ${isLast ? 'is-last' : ''} ${isSelected ? 'selected' : ''}" data-date="${escHtml(item.k)}" data-val="${val}" data-label="${escHtml(item.l)}" tabindex="0" role="button" aria-pressed="${isSelected ? 'true' : 'false'}" aria-label="Rincian ${escHtml(item.l)} (${escHtml(item.k)}): Rp ${val.toLocaleString('id-ID')}">
                             <div class="bar-wrapper">
                                 <div class="chart-bar ${isZero ? 'zero' : ''}" style="height:${height};"></div>
                             </div>
-                            <div class="chart-label">${item.l}</div>
+                            <div class="chart-label">${escHtml(item.l)}</div>
                         </div>`;
                 }).join('');
+                renderedRangeKey = rangeKey;
+                if (isSameRange) {
+                    barsEl.scrollLeft = prevScrollLeft;
+                }
                 bindChartTooltip();
+                syncSelectionUI(activeSelected);
+                if (focusedDate) {
+                    const targetCol = Array.from(barsEl.querySelectorAll('.chart-col')).find(el => el.dataset.date === focusedDate);
+                    if (targetCol) {
+                        targetCol.focus({ preventScroll: true });
+                    }
+                }
             }
 
             const kat = document.getElementById('kat');
@@ -295,11 +621,26 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>`).join('');
             }
         } catch (error) {
+            if (error && error.name === 'AbortError') return;
+            if (reqId !== latestRequestSeq) return;
             console.error('Gagal memuat data:', error);
-            barsEl.innerHTML = '<div style="width:100%;text-align:center;color:#a5463b;font-size:12px;padding:20px;">Gagal memuat data.</div>';
+            renderedRangeKey = null;
+            barsEl.innerHTML = '';
+            const errBox = document.createElement('div');
+            errBox.style.cssText = 'width:100%;text-align:center;color:#a5463b;font-size:12px;padding:20px;';
+            errBox.textContent = (error && error.message && !error.message.startsWith('HTTP '))
+                ? error.message
+                : 'Gagal memuat data.';
+            barsEl.appendChild(errBox);
+        } finally {
+            if (reqId === latestRequestSeq) {
+                activeFetchController = null;
+                barsEl.classList.remove('is-loading');
+            }
         }
     }
 
+    initMonthSelectors();
     updateLabels();
     fetchDashboardData();
 });
