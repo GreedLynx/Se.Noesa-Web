@@ -1,5 +1,21 @@
 # Handoff Se.Noesa-Web
 
+## Implementasi Fase 2 perbaikan list-revisi.md (30 November 2026)
+- Tujuan: mengeksekusi Fase 2 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (format tanggal libur `DD/MM/YY`, backdrop close 3 dialog Admin tersisa, dan konsistensi istilah `Verifikasi`) tanpa mengubah enum DB, tab key, atau action API.
+- Perubahan selesai:
+  - `public/admin/assets/admin.js`:
+    - Fase 2.1 (`D26`): menambah helper `shortDate(ymd)` (baris 250–253) untuk mengonversi `YYYY-MM-DD` menjadi `DD/MM/YY` dengan fallback aman, dan menerapkannya pada `loadHolidays()` (baris 229). Teks konfirmasi dialog simpan libur tetap dipertahankan.
+    - Fase 2.2 (`B7`): memasang listener klik backdrop satu kali saat inisialisasi pada `#holiday-dialog` (`schedulesPage()`, baris 266–269) serta `#reject-order-dialog` dan `#reschedule-order-dialog` (`orderDetail()`, baris 1285–1290) dengan `if (event.target === dialog) dialog.close()`. Penutupan `#reject-order-dialog` via backdrop memicu `onClose` sehingga Promise menolak aksi (`null`) tanpa memanggil API penolakan.
+    - Fase 2.3 (`F35`): mengganti sisa label UI Admin `'Menunggu validasi'` (baris 456), `'Tidak ada pesanan yang menunggu validasi.'` (baris 465), dan `'VALIDASI QRIS'` (baris 1203) menjadi `'Verifikasi'`, sambil mempertahankan `'menunggu_validasi'`, tab key `'validasi'`, dan action `'validate'`.
+  - `public/assets/js/app.js` (Fase 2.3 `F35`): mengganti `"VALIDASI PEMBAYARAN"` (baris 531), `"Validasi Pembayaran"` (baris 620), `"Validasi pembayaran pesanan ini? Status akan berubah menjadi Diproses."` (baris 622), dan `"Ya, Validasi"` (baris 624) menjadi `Verifikasi`, sambil mempertahankan `'menunggu_validasi'` dan `"validate"`.
+  - `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` & `docs/00-panduan/HANDOFF.md`: memperbarui status Fase 2 menjadi selesai pada kode & uji Node.
+- Verifikasi yang dijalankan & hasil:
+  - `node --check public/admin/assets/admin.js`, `node --check public/assets/js/app.js`, dan `git diff --check`: seluruhnya **exit 0**.
+  - `node scripts/test-icons.cjs`, `node scripts/test-admin-completed-order-sort.cjs`, `node scripts/test-customer-status-progress.cjs`, `node scripts/test-customer-cart-quantity.cjs`, dan `node scripts/test-order-cancellation-ui.cjs`: seluruhnya **PASS (exit 0)**.
+  - Belum dilakukan: commit Fase 2, verifikasi browser live untuk dialog/tabel Admin & label Owner, pengerjaan **Fase 3** (UI/UX Owner yang menunggu konfirmasi/revisi Mitra per `AGENTS.md`), serta penyesuaian test harness di **Fase 4.1**.
+- Catatan repo: branch `feature/perbaikan-ui-pelanggan` (`ahead 4` dari commit Fase 1+docs: `b6623ea`, `0b9fd31`, `2a9081a`, `1c9d79a`); `AGENTS.md` tetap untracked di working tree karena `.gitignore:40`, dan penghapusan pra-ada `Se.Noesa-Ikon-Semua-Role.figcraft` dibiarkan tidak tersentuh.
+- Berikutnya: commit Fase 2 per fitur bila diminta, atau konfirmasi apakah **Fase 3** (revisi Owner) sudah disetujui Mitra untuk dikerjakan, lalu lanjut **Fase 4** (perbaikan test drift & QA browser).
+
 ## Implementasi Fase 1 perbaikan list-revisi.md (30 November 2026)
 - Tujuan: mengeksekusi Fase 1 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (3 bug prioritas tinggi pada Admin, Pelanggan, dan Owner) tanpa mengubah `.env`, test harness, maupun item keputusan terbuka `PENDING`.
 - Perubahan selesai:

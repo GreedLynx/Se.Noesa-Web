@@ -1,6 +1,6 @@
 # Rencana Perbaikan Daftar Revisi Tersisa (`list-revisi.md`)
 
-Status: **Fase 1 selesai diterapkan pada kode & uji Node (belum QA browser live); Fase 2–4 belum dikerjakan** (disusun dari hasil audit branch `feature/perbaikan-ui-pelanggan` @ `8efca7a` yang identik pohonnya dengan `origin/dev` @ `68f58a7`, tanpa membaca `.env` dan tanpa mengubah `docs/02-revisi-tugas/list-revisi.md`).
+Status: **Fase 1 dan Fase 2 selesai diterapkan pada kode & uji Node (belum QA browser live); Fase 3–4 belum dikerjakan** (disusun dari hasil audit branch `feature/perbaikan-ui-pelanggan` @ `8efca7a` yang identik pohonnya dengan `origin/dev` @ `68f58a7`, tanpa membaca `.env` dan tanpa mengubah `docs/02-revisi-tugas/list-revisi.md`).
 
 ## Tujuan
 
