@@ -1,7 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID"),
-    short = (n) => "Rp " + (n / 1000).toFixed(1).replace(".0", "") + "k";
+const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
 );
@@ -145,17 +144,6 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 }
 // ------------------------------------
 
-function countUp(el, to, ms = 1100) {
-    const f = +el.dataset.from || 0,
-        t0 = performance.now();
-    el.dataset.from = to;
-    (function s(t) {
-        const p = Math.min((t - t0) / ms, 1),
-            e = 1 - Math.pow(1 - p, 4);
-        el.textContent = Math.round(f + (to - f) * e).toLocaleString("id-ID");
-        if (p < 1) requestAnimationFrame(s);
-    })(t0);
-}
 const stagger = (r) =>
     $$(".rise", r).forEach((e, i) => e.style.setProperty("--i", i));
 stagger();
@@ -372,107 +360,6 @@ const PAGES = {
                 saveButton.textContent = "Simpan Password Baru";
             }
         };
-    },
-    async dashboard() {
-        const L = {
-            today: [
-                "OMZET TERVERIFIKASI HARI INI",
-                "Total Hari Ini",
-                "KUANTITAS PAX",
-            ],
-            week: [
-                "OMZET TERVERIFIKASI 7 HARI TERAKHIR",
-                "Total 7 Hari",
-                "TOTAL TERJUAL",
-            ],
-            month: [
-                "OMZET TERVERIFIKASI BULAN INI",
-                "Total Bulan Ini",
-                "KUANTITAS PAX",
-            ],
-        };
-        const pageParams = new URLSearchParams(location.search);
-        const initialPeriod = ["today", "week", "month"].includes(pageParams.get("period")) ? pageParams.get("period") : "today";
-        const initialSelection = pageParams.get("selected");
-        let selected = null, requestId = 0;
-        function selectedLabel(period, key) {
-            if (period === "week") {
-                const [y, m, day] = key.split("-").map(Number);
-                return new Date(y, m - 1, day, 12).toLocaleDateString("id-ID", {
-                    weekday: "long", day: "numeric", month: "long",
-                });
-            }
-            const [y, m] = key.split("-").map(Number);
-            return new Date(y, m - 1, 1, 12).toLocaleDateString("id-ID", {
-                month: "long", year: "numeric",
-            });
-        }
-        async function load(p, chosen = null) {
-            const request = ++requestId;
-            const d = await api("api/dashboard.php?period=" + p + (chosen ? "&selected=" + encodeURIComponent(chosen) : ""));
-            if (request !== requestId) return;
-            selected = d.selected;
-            const pickedLabel = selected ? selectedLabel(p, selected) : null;
-            $("#hLabel").textContent = pickedLabel
-                ? "OMZET TERVERIFIKASI " + (p === "week" ? "HARI " : "BULAN ") + pickedLabel.toLocaleUpperCase("id-ID")
-                : L[p][0];
-            $("#tot").textContent = pickedLabel ? "Total " + pickedLabel : L[p][1];
-            $("#l2").textContent = L[p][2];
-            countUp($("#omzet"), d.omzet);
-            $("#tiket").textContent = short(d.tiket);
-            $("#items").textContent = d.items.toLocaleString("id-ID") + " Item";
-            $("#growth").textContent =
-                (d.growth >= 0 ? "â†— +" : "â†˜ ") + d.growth + "%";
-            $("#orders").textContent = d.orders + " Pesanan";
-            const max = Math.max(...d.chart.map((c) => Number(c.v)), 1),
-                hi = d.selected ? d.chart.findIndex((c) => c.k === d.selected) : p === "month" ? new Date().getMonth() : d.chart.length - 1;
-            const chartPeriod = p === "month" ? "month" : "week";
-            $("#bars").innerHTML = d.chart
-                .map(
-                    (c, i) => {
-                        const label = chartPeriod === "month"
-                            ? new Date(Number(c.k.slice(0, 4)), Number(c.k.slice(5, 7)) - 1, 1, 12).toLocaleDateString("id-ID", { month: "short" }).replace(/\.$/, "")
-                            : selectedLabel("week", c.k).split(" ")[0].slice(0, 3);
-                        return `<a class="bar${i === hi ? " hi" : ""}" href="dashboard.php?period=${chartPeriod}&amp;selected=${encodeURIComponent(c.k)}" title="${selectedLabel(chartPeriod, c.k)}: ${rp(c.v)}"><i style="--n:${i}"></i>${label}</a>`;
-                    },
-                )
-                .join("");
-            requestAnimationFrame(() =>
-                requestAnimationFrame(() =>
-                    $$("#bars .bar i").forEach(
-                        (el, i) =>
-                            (el.style.height =
-                                Math.max((d.chart[i].v / max) * 100, 10) + "%"),
-                    ),
-                ),
-            );
-            const kn = { makanan: "Makanan", minuman: "Minuman", snack: "Snack" };
-            $("#kat").innerHTML =
-                d.kategori
-                    .map(
-                        (k) =>
-                            `<div class="krow"><span>${kn[k.k]} (${short(k.h).replace("Rp ", "Rp ")})</span><b>${k.n} ${k.k === "minuman" ? "Botol minuman" : "Porsi"}</b></div>`,
-                    )
-                    .join("") || '<p class="empty">Belum ada data</p>';
-            $("#top").innerHTML = d.top
-                .map(
-                    (t, i) =>
-                        `<div class="prod rise" style="--i:${i}"><span class="rk">${i + 1}</span><img src="${productImage(t.gambar)}" alt=""><div><b>${t.nama}</b>${t.n} Terjual â€¢ ${rp(t.harga)}<span class="om"><span>Kontribusi Omzet</span><strong>${rp(t.om)}</strong></span></div></div>`,
-                )
-                .join("");
-        }
-        $$("#period button").forEach(
-            (b) =>
-                (b.onclick = () => {
-                    $$("#period button").forEach((x) =>
-                        x.classList.toggle("on", x === b),
-                    );
-                    selected = null;
-                    load(b.dataset.p);
-                }),
-        );
-        $$("#period button").forEach((b) => b.classList.toggle("on", b.dataset.p === initialPeriod));
-        load(initialPeriod, initialSelection);
     },
     async orders() {
         let tab = "semua",
