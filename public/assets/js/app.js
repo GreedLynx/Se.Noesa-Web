@@ -528,7 +528,7 @@ const PAGES = {
             <div class="jd"><span>Jadwal pengiriman</span><b>${esc(dateLabel(order.tgl_kirim, true))}</b></div></div>`;
         const validation = order.status === "menunggu_validasi";
         const summary = `<div class="dbox">
-            <div class="row between"><div><small>${validation ? "VALIDASI PEMBAYARAN" : "DETAIL PESANAN"}</small><b class="owner-order-code">${esc(order.kode)}</b></div>${statusBadge(order.status)}</div>
+            <div class="row between"><div><small>${validation ? "VERIFIKASI PEMBAYARAN" : "DETAIL PESANAN"}</small><b class="owner-order-code">${esc(order.kode)}</b></div>${statusBadge(order.status)}</div>
             <hr><div class="jd"><span>Dibuat</span><b>${esc(dateLabel(order.created_at, true))}</b></div>
             <div class="jd"><span>Waktu status</span><b>${esc(dateLabel(order.status_updated_at, true))}</b></div>
             <div class="jd"><span>Sumber pesanan</span><b>${order.sumber === "offline" ? "Offline (dicatat owner)" : "Online"}</b></div>
@@ -617,11 +617,11 @@ const PAGES = {
                         rejectionNote = submitted;
                     } else {
                         const confirmed = await confirmDialog(
-                            action === "validate" ? "Validasi Pembayaran" : "Selesaikan Pesanan",
+                            action === "validate" ? "Verifikasi Pembayaran" : "Selesaikan Pesanan",
                             action === "validate"
-                                ? "Validasi pembayaran pesanan ini? Status akan berubah menjadi Diproses."
+                                ? "Verifikasi pembayaran pesanan ini? Status akan berubah menjadi Diproses."
                                 : "Pesanan akan ditandai selesai dan siap dikirim. Pastikan semua menu sudah dicek dan foto makanan sudah diunggah.",
-                            action === "validate" ? "Ya, Validasi" : "Ya, Selesaikan",
+                            action === "validate" ? "Ya, Verifikasi" : "Ya, Selesaikan",
                         );
                         if (!confirmed) return;
                     }
