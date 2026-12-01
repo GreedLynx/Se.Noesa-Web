@@ -1,13 +1,18 @@
 # API
 
+Integrasi ikon dari `public/assets/component/` hanya mengubah presentasi halaman; endpoint, parameter, respons JSON, dan aksi tetap sama.
+
 Info pemesanan checkout Pelanggan berada sebelum field tanggal kirim; nama merek
 di UI Pelanggan dan splash ditulis `se.noesa`. Logo login/register dan background
 pola Pelanggan merupakan perubahan presentasi tanpa perubahan endpoint/payload.
 Posisi dan ukuran logo login/register desktop serta animasi pattern hanya diatur oleh CSS.
+Pada `public/assets/css/app.css`, breakpoint `< 760px` (`@media (max-width: 759px)`) yang di-scope ke `body[data-page="login"]` dan `body[data-page="register"]` membuat `.app.auth` memenuhi lebar dan tinggi viewport (`100vh`/`100dvh`) tanpa margin, border, radius, atau bayangan luar, serta mempertemukan `.hero` dan `.sheet` secara rata (`margin-top: 0`, `border-radius: 0`) dengan safe-area padding, penyesuaian lebar sempit (`< 360px`), dan viewport pendek (`max-height: 560px`). Layout desktop dua kolom `>= 760px` tetap dipertahankan (dengan penyesuaian layar pendek `max-height: 540px`). Perubahan ini hanya presentasi CSS tanpa mengubah endpoint atau payload autentikasi.
 Helper layout bersama memakai URL `assets/` untuk halaman autentikasi di public
 root dan `../assets/` untuk halaman Owner agar aset tetap termuat pada subdirektori.
 
 ## Pemberitahuan pembayaran dan angka sisa Pelanggan
+
+Bar perkembangan pada detail riwayat menampilkan Pembayaran sebagai tahap terakhir yang ditandai saat GET detail mengembalikan `menunggu_validasi`; Verifikasi baru ditandai ketika validasi Admin mengubah status ke `diproses`. Ini hanya pemetaan UI, tanpa perubahan payload atau transisi API.
 
 Kontrak `pelanggan/api/orders.php` (GET detail dan POST `action=upload_proof`) serta
 `pelanggan/api/payment-methods.php` tetap. `customer.js` menampilkan kegagalan
@@ -68,6 +73,7 @@ integer 0–2147483647 (default 50 bila tidak dikirim). Alias request `kuota_har
 dikirim. Nilai disimpan pada `produk.kuota_harian`; override tidak diubah.
 Harga >=1, minimum >=4. Gambar baru wajib untuk produk baru, edit boleh mempertahankan
 gambar. Respons sukses `{ok,id,gambar}`; input invalid HTTP 422. Role wajib Admin.
+Saat edit (`id > 0`), endpoint membungkus simpan dalam transaksi dengan `daily_quota_lock_tables()` dan memeriksa pemakaian aktif (`daily_reserved_clause()`) pada tanggal tanpa override melalui `daily_quota_find_usage_conflict(..., false)` sebelum `UPDATE` atau `move_uploaded_file()`. Bila `kuota_default` baru di bawah porsi terpakai pada salah satu tanggal non-override, server menolak **HTTP 409** dengan payload `{error, tanggal, terpakai, minimum_kuota}` tanpa mengubah metadata atau meninggalkan file upload baru (dan me-rollback serta menghapus upload baru pada kegagalan). Tanggal yang sudah memiliki override di `kuota_harian` tidak membatasi edit default; nilai `0` diizinkan bila tidak ada pemakaian aktif. UI Admin (`public/admin/assets/admin.js`) menampilkan pesan error ke `#product-error`.
 
 ### Pesanan offline Admin
 
@@ -271,8 +277,9 @@ POST `admin/api/kuota-harian.php` menerima:
 
 Save/reset mengembalikan `{ok,jumlah_tanggal}`, jumlah baris tersimpan/terhapus.
 Tanggal harus nyata, urut, maksimal 366 tanggal inklusif. Input invalid/aksi tidak
-dikenal HTTP 422; produk tidak ditemukan HTTP 404. Kuota 0 menutup produk pada
-tanggal itu. Save terbaru menimpa tanggal overlap. Reset tidak memulihkan histori.
+dikenal HTTP 422; produk/baris tidak ditemukan HTTP 404. Kuota 0 menutup produk pada
+tanggal itu bila tidak ada pemakaian aktif. Save terbaru menimpa tanggal overlap. Reset tidak memulihkan histori.
+Seluruh aksi tulis (`save`, `reset`, `delete`) berjalan dalam transaksi dengan `daily_quota_lock_tables()` (`delete` juga mengunci baris dengan `FOR UPDATE OF k`) dan memeriksa pemakaian aktif (`daily_reserved_clause()`) sebelum menulis: `save` memeriksa tiap tanggal dalam rentang terhadap `kuota` baru, sedangkan `reset` (`hasOverride = true`) dan `delete` memeriksa tanggal terdampak terhadap `produk.kuota_harian` (default) yang kembali berlaku. Bila ada tanggal konflik, seluruh rentang/penghapusan dibatalkan secara atomik dan server mengembalikan **HTTP 409** dengan payload `{error, tanggal, terpakai, minimum_kuota}`. Pada UI Admin (`public/admin/assets/admin.js`), pesan error dari form/rentang maupun tombol hapus tunggal `[data-delete-kuota]` ditampilkan pada `#product-error` (serta `toast()` untuk hapus tunggal).
 
 GET dengan produk_id mengembalikan `{items}` override per tanggal urut terbaru;
 tambahan tanggal mengembalikan satu baris atau null. Seluruh aksi wajib Admin.
@@ -281,13 +288,32 @@ tambahan tanggal mengembalikan satu baris atau null. Seluruh aksi wajib Admin.
 
 Halaman Jadwal mengelola tanggal libur; tanggal operasional lain selalu dianggap
 buka. GET `admin/api/holidays.php` mengembalikan
-`{items:[{id,tanggal_mulai,tanggal_selesai}]}`. POST menerima `action=save`
+`{items:[{id,tanggal_mulai,tanggal_selesai}]}`. Dengan query
+`preview_start` dan `preview_end` bertanggal YYYY-MM-DD, endpoint mengembalikan
+`{items:[{id,kode,nama_pemesan,tanggal_kirim,status}]}` berisi pesanan aktif
+dalam rentang tersebut. UI menampilkan hasil ini pada konfirmasi sebelum libur
+disimpan. POST menerima `action=save`
 (default) dengan `tanggal_mulai` dan `tanggal_selesai` YYYY-MM-DD, atau
 `action=delete` dengan `id`. Rentang inklusif dan harus berurutan. Role wajib
 Admin. `action=save` dengan `id` integer positif memperbarui rentang libur yang
 ada; tanpa `id` menambahkan rentang baru. ID invalid menghasilkan 422 dan ID
 yang sudah tidak ditemukan menghasilkan 404. Rentang tidak mengubah pesanan
 lama atau kuota produk/override tersimpan.
+
+### Pembayaran terlambat Admin
+
+GET `admin/api/late-payments.php?eligible=1&q=...` mencari pesanan
+`dibatalkan` yang belum mempunyai catatan rekonsiliasi menurut nama pemesan
+atau kode, lalu mengembalikan maksimal 100 hasil terbaru. GET
+`admin/api/late-payments.php?q=...` mencari catatan rekonsiliasi yang sudah
+dibuat dengan kriteria sama; tanpa `q` mengembalikan semua catatan. `q`
+harus string, atau respons 422. Pencarian tidak mengubah pesanan dan tidak
+membuktikan dana sudah diterima. POST `action=record`, `verify`, dan
+`follow_up` tetap mengikuti validasi dan audit yang sudah ada. Pencatatan
+bukti memakai multipart/form-data, sedangkan verifikasi memakai JSON.
+Tab Pembayaran terlambat pada daftar Pesanan menampilkan catatan tercatat;
+saat kata kunci diisi, tab juga menampilkan pesanan batal yang belum dicatat
+dengan tautan ke form pencatatan.
 
 ### Katalog dan checkout pelanggan
 
@@ -316,6 +342,7 @@ POST `pelanggan/api/orders.php` mengambil identitas dari session pelanggan, tgl_
 dan `items:[{id,qty}]`. Produk berulang digabung. Total maksimal 50 porsi per pesanan
 dan minimum tiap menu mengikuti `max(4, min_pesan)`. Harga dari database disimpan sebagai snapshot; alamat
 harus milik pelanggan. Kuota dan batas dapur 80% diperiksa dalam transaksi terkunci.
+Form Data pemesanan mengirim `waktu_kirim` dalam format `HH:mm` dengan nilai awal `12:00` yang dapat diubah. API menggabungkannya dengan `tgl_kirim` dalam zona Asia/Jakarta; pemanggil lama tanpa jam tetap memakai `12:00`. Respons daftar dan detail mengembalikan `tgl_kirim` yang memuat jam agar riwayat Pelanggan menampilkannya dalam WIB.
 Sukses `{ok,id,kode,total}` HTTP 201, validasi `{error}` HTTP 422.
 Penurunan kuota atau tanggal libur mempertahankan pesanan lama dan membatasi
 checkout baru; checkout tanggal libur ditolak dengan HTTP 422 meskipun request
@@ -347,6 +374,8 @@ dari field rekap yang hilang/tidak valid (gagal dimuat). Rekap yang gagal
 ditampilkan sebagai pesan tetap tanpa menghentikan statistik Dashboard lain.
 Payload `error` dari server tetap dianggap gagal meskipun HTTP berstatus 200.
 
+GET `owner/api/dashboard.php` (wajib role Owner melalui `require_owner()`) menerima rentang tanggal kustom `start_date` dan `end_date` (keduanya berformat `YYYY-MM-DD`, `Asia/Jakarta`) beserta parameter opsional `selected=YYYY-MM-DD` untuk drill-down satu hari, atau parameter kompatibilitas lama `period=today|week|month` (opsional `selected`). Pada mode rentang kustom, `start_date` dan `end_date` wajib valid secara kalender, memenuhi `start_date <= end_date`, dan berada dalam bulan serta tahun `Y-m` yang sama; jika salah satu tidak valid, `start_date > end_date`, atau rentang melintasi dua bulan berbeda, server menolak dengan **HTTP 422** `{ "error": "..." }`. Bila `selected` dikirim (tidak kosong), nilainya wajib berformat `YYYY-MM-DD`, valid secara kalender dalam `Asia/Jakarta`, dan berada dalam `[start_date, end_date]` (selain itu **HTTP 422** `{ "error": "..." }`). Saat `selected` aktif pada mode rentang kustom, `chart`, `start`, dan `end` tetap dihitung pada rentang penuh `[start_date, end_date]` agar semua batang tetap tampil, sedangkan `omzet`, `tiket`, `orders`, `items`, `kategori`, dan `top` difilter hanya untuk tanggal `selected` (dan `growth` membandingkan `selected` terhadap `selected - 1 day`), dengan field respons `selected` berisi `YYYY-MM-DD` (atau `null` bila tidak dipilih).
+
 Penolakan Admin action=reject tetap mengubah menunggu_validasi ke ditolak; sisa
 pulih melalui agregasi tanpa counter. Kalender, status HTTP lama, pembayaran,
 dispatch, dan alias respons laporan Owner tetap, kecuali tambahan pembatalan berikut.
@@ -365,7 +394,7 @@ Refund penuh ditangani Admin di luar aplikasi; endpoint tidak memindahkan uang.
 Multipart `action=upload_proof` mempertahankan field `id`, `nama_pembayar`, `proof`
 dan format file yang berlaku. Unpaid hanya menerima upload sebelum
 `created_at + 1 jam`, diperiksa memakai waktu database setelah row lock.
-Status `menunggu_validasi` boleh mengganti bukti tanpa tenggat satu jam lagi.
+Status `menunggu_validasi` boleh mengganti bukti tanpa tenggat satu jam lagi. Setelah Admin memvalidasi dan status menjadi `diproses`, penggantian ditutup.
 Konflik akibat kedaluwarsa/perubahan status menghasilkan 409 dan file baru dibuang.
 Bukti lama tetap disimpan. Respons sukses lama tetap `{ok,bukti_bayar}`.
 
@@ -373,11 +402,11 @@ GET detail `pelanggan/api/orders.php?id=...` menambah:
 
 - `can_cancel`, `can_upload_proof`: boolean izin saat respons dibuat; server tetap
   memeriksa ulang pada POST.
-- `payment_expires_at`: ISO 8601 ber-offset +07:00, satu jam sejak dibuat, atau NULL.
+- `payment_expires_at`: ISO 8601 ber-offset +07:00 hanya saat status `menunggu_pembayaran`; NULL setelah bukti diterima atau status berubah.
 - `cancel_before`: ISO 8601 +07:00, awal H-1 sebagai batas eksklusif, atau NULL.
 
-Frontend memakai field tersebut untuk tombol/form, menampilkan tenggat pembayaran
-dan ketentuan refund sebelum konfirmasi. Tidak ada countdown/pemicu job JavaScript.
+Frontend memakai field tersebut untuk tombol/form, menampilkan hitung mundur hanya sebelum bukti pertama diterima,
+dan ketentuan refund sebelum konfirmasi. Hitung mundur berhenti setelah upload berhasil. Job kedaluwarsa berjalan terpisah dari JavaScript.
 Tampilan pembatalan mempertahankan tombol merah penuh, kartu syarat, dan pesan
 batas H-2 terlewati yang sudah ada; izin tombol tetap mengikuti `can_cancel`.
 
@@ -510,5 +539,9 @@ dan mengubah `menunggu_validasi` menjadi `diproses`. Reject membatalkan pesanan
 serta mencatat sumber/status asal pembatalan; refund yang sudah dibayar tetap
 ditangani Admin di luar aplikasi. Versi lama, tawaran kedaluwarsa, atau status
 pesanan yang berubah menghasilkan HTTP 409. Endpoint GET hanya membaca tawaran.
+Detail pelanggan menampilkan arahan ringkas selama tawaran menunggu. Setelah
+pelanggan menolak, bagian Refund menunjukkan kode pesanan dan kanal kontak Admin
+yang sudah dikonfigurasi; tampilan ini tidak mengubah respons API atau status
+pembayaran.
 
-Background pola Pelanggan memakai aset statis `public/assets/img/Pattern_Se.Noesa_Background.png`; perubahan ini tidak mengubah kontrak endpoint API.
+Background pola Pelanggan memakai aset statis `public/assets/img/Pattern_se.noesa_Background.png`; perubahan ini tidak mengubah kontrak endpoint API.

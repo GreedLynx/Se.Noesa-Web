@@ -89,11 +89,12 @@ vm.runInContext(source.slice(source.indexOf('async function dashboard()'), sourc
         } }),
     };
     vm.createContext(apiContext);
+    const apiStart = source.indexOf('const csrfToken = () =>');
+    const apiEnd = source.indexOf('\nasync function uploadDispatchPhoto(', apiStart);
+    assert.notEqual(apiStart, -1, 'csrfToken/api block exists');
+    assert.notEqual(apiEnd, -1, 'uploadDispatchPhoto boundary exists');
     vm.runInContext(
-      source.slice(
-        source.indexOf("// Token CSRF dari meta tag layout"),
-        source.indexOf("\nasync function uploadDispatchPhoto("),
-      ),
+      source.slice(apiStart, apiEnd),
       apiContext,
     );
     apiResponse = { error: 'Rekap gagal dimuat' };

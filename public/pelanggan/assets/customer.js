@@ -50,6 +50,25 @@ function toast(message) {
     setTimeout(() => el.classList.remove('show'), 2600)
 }
 
+function confirmDialog(title, message, confirmLabel = 'Ya, Lanjutkan') {
+    return new Promise(resolve => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'customer-dialog customer-logout-confirm';
+        dialog.setAttribute('aria-labelledby', 'customer-confirm-title');
+        dialog.innerHTML = '<div class="cancel-order-icon" aria-hidden="true">?</div><h2 id="customer-confirm-title"></h2><p class="cancel-order-message"></p><div class="customer-logout-actions"><button type="button" data-cancel>Batal</button><button type="button" data-confirm></button></div>';
+        dialog.querySelector('#customer-confirm-title').textContent = title;
+        dialog.querySelector('.cancel-order-message').textContent = message;
+        dialog.querySelector('[data-confirm]').textContent = confirmLabel;
+        const done = value => { dialog.close(); dialog.remove(); resolve(value); };
+        dialog.querySelector('[data-cancel]').onclick = () => done(false);
+        dialog.querySelector('[data-confirm]').onclick = () => done(true);
+        dialog.oncancel = event => { event.preventDefault(); done(false); };
+        dialog.onclick = event => { if (event.target === dialog) done(false); };
+        document.body.appendChild(dialog);
+        dialog.showModal();
+    });
+}
+
 function confirmCancelOrder(message) {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
@@ -69,23 +88,14 @@ function confirmCancelOrder(message) {
 
 function wireLogout() {
     $$('[data-logout]').forEach(b => b.onclick = async () => {
+        const confirmed = await confirmDialog(
+            'Keluar Akun',
+            'Apakah Anda yakin ingin keluar dari akun pelanggan se.noesa?',
+            'Ya, Keluar',
+            'primary'
+        );
+        if (!confirmed) return;
         b.disabled = true;
-        const confirmed = await new Promise(resolve => {
-            const dialog = document.createElement('dialog');
-            dialog.className = 'customer-dialog customer-logout-confirm';
-            dialog.setAttribute('aria-labelledby', 'customer-logout-title');
-            dialog.innerHTML = '<h2 id="customer-logout-title">Yakin ingin keluar dari akun se.noesa?</h2><div class="customer-logout-actions"><button type="button" data-cancel>Batal</button><button type="button" data-yes>Ya, Keluar</button></div>';
-            const yes = dialog.querySelector('[data-yes]');
-            const no = dialog.querySelector('[data-cancel]');
-            const done = (v) => { dialog.close(); dialog.remove(); resolve(v); };
-            yes.onclick = () => done(true);
-            no.onclick = () => done(false);
-            dialog.oncancel = (event) => { event.preventDefault(); done(false); };
-            dialog.onclick = (e) => { if (e.target === dialog) done(false); };
-            document.body.appendChild(dialog);
-            dialog.showModal();
-        });
-        if (!confirmed) { b.disabled = false; return; }
         try {
             await api('../api/auth.php?a=logout');
             location.href = '../login.php'
@@ -314,8 +324,8 @@ function showProduct(product) {
         + esc(imagePath(product.gambar)) + '" alt="' + esc(product.nama) + '" onerror="this.src=\'../assets/img/produk/NK-01.png\'"><div class="detail-compact-copy"><span class="category-pill">'
         + esc(product.kategori) + '</span><h2>' + esc(product.nama) + '</h2><b>Deskripsi</b><p>Menu pilihan se.noesa, dibuat segar untuk menemani acara dan waktu makan Anda.</p></div><div class="product-facts"><span>Min. Pesan<b>'
         + productMinimum + ' porsi</b></span><span id="detail-stock"' + (showRemainingStock(product, sisaAfter) ? '' : ' hidden') + '>Sisa kuota<b id="detail-sisa">' + sisaAfter + ' porsi</b></span></div></div><div class="detail-compact-price">' + money(product.harga)
-        + ' / porsi</div><div class="quantity-line"><label for="quantity-value">Atur jumlah porsi</label><div class="quantity-control"><button type="button" data-qty="minus" aria-label="Kurangi">&minus;</button><input id="quantity-value" type="number" min="'
-        + minimum + '" max="' + maximum + '" step="1" inputmode="numeric" value="' + activeQty + '" aria-label="Jumlah porsi"><button type="button" data-qty="plus" aria-label="Tambah">+</button></div></div><button class="customer-button primary detail-add" id="add-to-cart">Pesan Sekarang</button></div>';
+        + ' / porsi</div><div class="quantity-line"><label for="quantity-value">Atur jumlah porsi</label><div class="quantity-control"><button type="button" data-qty="minus" aria-label="Kurangi"><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><input id="quantity-value" type="number" min="'
+        + minimum + '" max="' + maximum + '" step="1" inputmode="numeric" value="' + activeQty + '" aria-label="Jumlah porsi"><button type="button" data-qty="plus" aria-label="Tambah"><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div></div><button class="customer-button primary detail-add" id="add-to-cart">Pesan Sekarang</button></div>';
     const input = $('#quantity-value'), add = $('#add-to-cart'), sisaEl = $('#detail-sisa');
     function setQuantity(value, normalize = false) {
         if (value === '' && !normalize) {
@@ -407,7 +417,7 @@ function openCart() {
         const p = productCache[id];
         const min = Math.max(MIN_ORDER_QTY, Number(p?.min_pesan || 0));
         return p ? '<div class="cart-line"><img src="' + esc(imagePath(p.gambar)) + '" alt=""><span><b>' + esc(p.nama) + '</b><small>'
-            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '>&minus;</button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (orderFull || qty >= Number(p.sisa) ? ' disabled' : '') + '>+</button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua">&times;</button></div>': ''
+            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (orderFull || qty >= Number(p.sisa) ? ' disabled' : '') + '><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua"><span class="ui-icon icon-hapus" aria-hidden="true"></span></button></div>': ''
     }).join('');
     $$('[data-dec]').forEach(b => b.onclick = () => {
         const id = b.dataset.dec;
@@ -531,7 +541,7 @@ function statusProgress(status) {
     if (status === 'dibatalkan' || status === 'ditolak') {
         return '<div class="detail-status-line"><span class="detail-step" style="color:var(--red); font-weight:700;">Pesanan ' + statusLabels[status] + '</span></div>';
     }
-    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 3: 1;
+    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 2: 1;
     return '<div class="detail-status-line">' + steps.map((s, i) => '<span class="detail-step ' + (i < complete ? 'done': '')
         + '">' + s + '</span>').join('') + '</div>'
 }
@@ -572,17 +582,17 @@ async function loadHistory() {
     $('#history-list').innerHTML = d.orders.length ? d.orders.map((o, i) => {
         const first = o.items[0] || {};
         return '<button type="button" class="history-card" data-order="' + Number(o.id) + '" style="--i:' + i + '"><div class="history-card-top"><div><b>'
-            + esc(o.kode) + '</b><p class="history-date">Dibuat ' + dateLabel(o.created_at) + ' · Kirim ' + dateLabel(o.tgl_kirim)
+            + esc(o.kode) + '</b><p class="history-date">Dibuat ' + dateLabel(o.created_at) + ' · Kirim ' + (o.tgl_kirim ? dateLabel(o.tgl_kirim, true) + ' WIB' : '-')
             + '</p><p class="history-date">' + (o.status_updated_at ? 'Status sejak ' + dateLabel(o.status_updated_at, true)
                 : 'Waktu perubahan status belum tercatat') + '</p></div><span class="status-label ' + esc(o.status) + '">'
             + esc(statusLabels[o.status] || o.status) + '</span></div>' +
             (o.status === 'ditolak' && o.alasan_penolakan
                 ? '<p class="history-rejection-reason"><b>Alasan penolakan:</b> ' + esc(o.alasan_penolakan) + '</p>'
                 : '') + '<div class="history-products">' + (first.gambar ? '<img src="'
-            + esc(imagePath(first.gambar)) + '" alt="">': '<span class="history-icon">&#9634;</span>') + '<span><b>' + esc(first.nama || 'Pesanan se.noesa')
+            + esc(imagePath(first.gambar)) + '" alt="">': '<span class="history-icon"><span class="ui-icon icon-kosong" aria-hidden="true"></span></span>') + '<span><b>' + esc(first.nama || 'Pesanan se.noesa')
             + '</b><small>' + Number(first.qty || o.pax) + ' porsi' + (o.items.length > 1 ? ' + ' + (o.items.length - 1) + ' menu lainnya' : '')
             + '</small></span></div>' + (o.reschedule_pending ? '<p class="history-rejection-reason">Menunggu konfirmasi jadwal</p>' : '')
-            + '<div class="history-total"><span><small>TOTAL</small><strong>' + money(o.total) + '</strong></span><span class="open-detail">Detail &rarr;</span></div></button>'
+            + '<div class="history-total"><span><small>TOTAL</small><strong>' + money(o.total) + '</strong></span><span class="open-detail">Detail <span class="ui-icon icon-panah-kanan" aria-hidden="true"></span></span></div></button>'
     }).join(''): '<div class="empty-state">Belum ada pesanan pada kategori ini.</div>';
     $$('[data-order]').forEach(card => card.onclick = () => openHistoryDetail(Number(card.dataset.order)))
 }
@@ -629,11 +639,21 @@ async function openHistoryDetail(id) {
         : '';
     const proof = d.bukti_bayar ? '<img class="uploaded-proof" src="api/proof.php?order=' + Number(d.id)
         + '" alt="Bukti pembayaran" onerror="this.onerror=null;this.alt=\'Bukti tidak dapat ditampilkan\';this.style.opacity=\'.4\'">' : '';
-    const paymentData = await api('api/payment-methods.php');
-    const qris = paymentData.items.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentData.items.map(method => {
-        return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
-            + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
-    }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
+    let paymentError = false;
+    let paymentItems = [];
+    try {
+        const paymentData = await api('api/payment-methods.php');
+        if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
+        paymentItems = paymentData.items;
+    } catch (_) {
+        paymentError = true;
+    }
+    const qris = paymentError
+        ? '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div></section>'
+        : paymentItems.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentItems.map(method => {
+            return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
+                + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
+        }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
     const canUploadProof = d.can_upload_proof === true, hasProof = !!d.bukti_bayar;
     const proofForm = canUploadProof ? '<form class="proof-upload" id="proof-form" ' + (hasProof ? 'hidden': '') + '><label for="payer-name">Atas nama</label><input id="payer-name" name="nama_pembayar" type="text" maxlength="100" value="'
         + esc(d.nama_pembayar || d.nama_pemesan || '') + '" placeholder="Nama yang membayar" required><label for="proof-file">'
@@ -641,7 +661,8 @@ async function openHistoryDetail(id) {
         + Number(d.id) + '"><input type="hidden" name="action" value="upload_proof"><button class="customer-button primary">'
         + (hasProof ? 'Kirim bukti baru': 'Kirim bukti pembayaran') + '</button><p class="form-error" id="proof-error" role="alert"></p></form>': '';
 
-    const adminWhatsapp = (window.snoesaContact && window.snoesaContact.adminWhatsapp || '').trim();
+    const snoesaContact = typeof window !== 'undefined' ? window.snoesaContact : null;
+    const adminWhatsapp = (snoesaContact && snoesaContact.adminWhatsapp || '').trim();
     const socialUrl = value => {
         try {
             const url = new URL(String(value || ''));
@@ -651,13 +672,13 @@ async function openHistoryDetail(id) {
     const whatsappDigits = adminWhatsapp.replace(/\D/g, '');
     const contactLine = adminWhatsapp && whatsappDigits
         ? `<a class="admin-wa-text" href="https://wa.me/${esc(whatsappDigits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp <span>${esc(adminWhatsapp)}</span></a>`
-        : '<p class="admin-wa-text">Nomor kontak Admin belum tersedia. Silakan hubungi Admin melalui kanal resmi Se.Noesa.</p>';
+        : '<p class="admin-wa-text">Nomor kontak Admin belum tersedia. Silakan hubungi Admin melalui kanal resmi se.noesa.</p>';
     const socialChannels = [
-        ['Instagram', socialUrl(window.snoesaContact && window.snoesaContact.instagram), '◎'],
-        ['TikTok', socialUrl(window.snoesaContact && window.snoesaContact.tiktok), '♪'],
+        ['Instagram', socialUrl(snoesaContact && snoesaContact.instagram), '◎'],
+        ['TikTok', socialUrl(snoesaContact && snoesaContact.tiktok), '<span class="ui-icon icon-musik-sosial" aria-hidden="true"></span>'],
     ].filter(([, url]) => url);
     const socialLine = socialChannels.length
-        ? `<div class="admin-socials"><small>Ikuti info Se.Noesa</small><div>${socialChannels.map(([name, url, icon]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${name} Se.Noesa"><i aria-hidden="true">${icon}</i>${name}</a>`).join('')}</div></div>`
+        ? `<div class="admin-socials"><small>Ikuti info se.noesa</small><div>${socialChannels.map(([name, url, icon]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${name} se.noesa"><i aria-hidden="true">${icon}</i>${name}</a>`).join('')}</div></div>`
         : '';
     const expiredAdminContact = `
         <div class="payment-expired-notice">
@@ -668,7 +689,8 @@ async function openHistoryDetail(id) {
         </div>
     `;
 
-    const isPaymentExpiredWithoutProof = !hasProof && (
+    const rejectedReschedule = d.status === 'dibatalkan' && d.reschedule_offer?.status_tawaran === 'ditolak';
+    const isPaymentExpiredWithoutProof = !rejectedReschedule && !hasProof && (
         (d.status === 'menunggu_pembayaran' && !canUploadProof) ||
         d.status === 'dibatalkan'
     );
@@ -691,7 +713,7 @@ async function openHistoryDetail(id) {
           ? [d.foto_kiriman]
           : [];
     const deliveryPhotoSection = deliveryPhotos.length
-        ? '<section class="detail-section"><h3>Foto Siap Kirim</h3><div class="dispatch-photos">' + deliveryPhotos.map(path => {
+        ? '<section class="detail-section"><h3>Selesai dan Siap Kirim</h3><div class="dispatch-photos">' + deliveryPhotos.map(path => {
             const photoUrl = /^https?:\/\//.test(path) || path.startsWith('/')
                 ? path
                 : '../' + path.replace(/^\.\//, '');
@@ -708,7 +730,9 @@ async function openHistoryDetail(id) {
         + '</h3><p><b>Alasan:</b> ' + esc(offer.alasan) + '</p><div class="detail-schedule"><span>Tanggal sebelumnya<b>'
         + dateLabel(offer.tanggal_asal) + '</b></span><span>Tanggal usulan<b>' + dateLabel(offer.tanggal_usulan)
         + '</b></span></div>' + (offer.status_tawaran === 'menunggu'
-            ? '<p>Tanggapi sebelum ' + dateLabel(offer.berlaku_sampai, true) + ' WIB. Untuk pesanan yang menunggu pembayaran, tenggat pembayaran satu jam tetap berlaku.</p>'
+            ? '<p class="reschedule-deadline">Jawab sebelum <b>' + dateLabel(offer.berlaku_sampai, true) + ' WIB</b>.'
+                + (d.status === 'menunggu_pembayaran' ? ' Tenggat pembayaran satu jam tetap berlaku.' : '') + '</p>'
+                + '<p class="reschedule-payment-help">Sudah transfer? Simpan bukti pembayaran. Jika menolak jadwal, hubungi Admin untuk pemeriksaan dan refund.</p>'
                 + '<button type="button" class="customer-button primary" id="accept-reschedule">Terima jadwal</button> '
                 + '<button type="button" class="customer-button danger" id="reject-reschedule">Tolak jadwal</button><p class="form-error" id="reschedule-error" role="alert"></p>'
             : '<p>Status tawaran: ' + esc(offer.status_tawaran) + '</p>') + '</section>' : '';
@@ -749,6 +773,12 @@ async function openHistoryDetail(id) {
                 </div>
             `;
         }
+    } else if (rejectedReschedule) {
+        cancelSection = '<section class="detail-section"><h3>Refund</h3><div class="payment-expired-notice">'
+            + '<b>Tawaran jadwal ditolak. Pesanan telah dibatalkan.</b>'
+            + '<p>Jika sudah membayar, siapkan bukti transfer dan hubungi Admin dengan kode pesanan <b>' + esc(d.kode)
+            + '</b>. Admin akan memeriksa pembayaran dan mengurus refund di luar aplikasi.</p>'
+            + contactLine + socialLine + '</div></section>';
     } else if (d.status === 'dibatalkan' && hasProof) {
         cancelSection = '<section class="detail-section"><h3>Refund</h3><p>' + refundNotice + '</p></section>';
     }
@@ -756,17 +786,16 @@ async function openHistoryDetail(id) {
     const rejectionNotice = d.status === 'ditolak' && d.alasan_penolakan
         ? '<section class="rejection-notice" role="alert"><b>Pesanan ditolak</b><p>Alasan: ' + esc(d.alasan_penolakan) + '</p></section>'
         : '';
-    const hasPaymentWindow = ['menunggu_pembayaran', 'menunggu_validasi'].includes(d.status)
-        && canUploadProof && d.payment_expires_at;
+    const hasPaymentWindow = d.status === 'menunggu_pembayaran' && canUploadProof && d.payment_expires_at;
     const paymentTimerBox = hasPaymentWindow
-        ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Anda dapat mengirim atau mengganti bukti pembayaran selama waktu ini.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
+        ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Unggah bukti pembayaran sebelum waktu ini habis.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
         : '';
     $('#history-detail').innerHTML = '<div class="detail-product"><p class="eyebrow">DETAIL PESANAN</p><h2>' + esc(d.kode)
         + '</h2><div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
         + (d.status_updated_at ? 'Status sejak ' + dateLabel(d.status_updated_at, true): 'Waktu perubahan status belum tercatat')
         + '</p></div>' + statusProgress(d.status) + rejectionNotice + offerPanel + paymentTimerBox + '<section class="detail-section"><h3>Pesanan</h3>' + items + '</section><section class="detail-section"><h3>Alamat pengiriman</h3><div class="detail-schedule"><span>'
         + esc(d.nama_pemesan) + ' · ' + esc(d.telepon_penerima || '') + '<b>' + esc(d.alamat_pengiriman || 'Alamat belum tercatat')
-        + '</b></span><span>Tanggal kirim<b>' + dateLabel(d.tgl_kirim) + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
+        + '</b></span><span>Tanggal kirim<b>' + (d.tgl_kirim ? dateLabel(d.tgl_kirim, true) + ' WIB' : '-') + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
         + (d.total !== undefined && d.total !== null ? money(d.total) : 'Rp 0') + '</b></div>' 
         + menuNoticeSection
         + '<p id="payment-status" class="form-error" role="alert" tabindex="-1"></p><button type="button" id="retry-payment" class="customer-button secondary" hidden>Muat ulang status pembayaran</button>'
@@ -783,10 +812,15 @@ async function openHistoryDetail(id) {
         notice.scrollIntoView?.({block: 'nearest'});
         $('#retry-payment').hidden = !retry;
     };
-    $('#retry-payment').onclick = () => openHistoryDetail(id);
+    const retryPaymentButton = $('#retry-payment');
+    if (retryPaymentButton) {
+        retryPaymentButton.hidden = !paymentError;
+        retryPaymentButton.onclick = () => openHistoryDetail(id);
+    }
 
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---
     clearTimeout(paymentExpiryTimer);
+    if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
         const expiresAt = new Date(d.payment_expires_at).getTime();
@@ -803,12 +837,14 @@ async function openHistoryDetail(id) {
             countdown.textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
         };
         renderCountdown();
-        clearInterval(paymentCountdownInterval);
-        paymentCountdownInterval = setInterval(renderCountdown, 1000);
+        if (typeof paymentCountdownInterval !== 'undefined') {
+            clearInterval(paymentCountdownInterval);
+            paymentCountdownInterval = setInterval(renderCountdown, 1000);
+        }
         const remainingMs = expiresAt - Date.now();
         if (remainingMs > 0) {
             paymentExpiryTimer = setTimeout(() => {
-                clearInterval(paymentCountdownInterval);
+                if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
                 if ($('#history-dialog')?.open) {
                     openHistoryDetail(id);
                     loadHistory();
@@ -897,6 +933,9 @@ async function openHistoryDetail(id) {
             return;
         }
         // Bukti sudah tersimpan; kegagalan refresh tidak boleh menawarkan upload ulang.
+        clearTimeout(paymentExpiryTimer);
+        if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
+        $('#history-detail .payment-countdown')?.remove();
         form.hidden = true;
         if ($('#replace-proof')) $('#replace-proof').hidden = true;
         toast('Bukti pembayaran berhasil dikirim');
@@ -983,7 +1022,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 alertBox.style.background = '#fff3cd';
                 alertBox.style.borderColor = '#ffeeba';
                 alertBox.style.color = '#856404';
-                alertBox.innerHTML = '<b>⚠️ Tanggal Libur</b><br>se.noesa tidak beroperasi pada tanggal ini. Silakan ganti tanggal pengiriman.';
+                alertBox.innerHTML = '<b><span class="ui-icon icon-peringatan" aria-hidden="true"></span> Tanggal Libur</b><br>se.noesa tidak beroperasi pada tanggal ini. Silakan ganti tanggal pengiriman.';
                 return;
             }
 
@@ -991,7 +1030,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 alertBox.style.background = '#e0f2fe';
                 alertBox.style.borderColor = '#bae6fd';
                 alertBox.style.color = '#0369a1';
-                alertBox.innerHTML = '<b>ℹ️ Informasi</b><br>Keranjang masih kosong. Silakan pilih menu terlebih dahulu.';
+                alertBox.innerHTML = '<b><span class="ui-icon icon-informasi" aria-hidden="true"></span> Informasi</b><br>Keranjang masih kosong. Silakan pilih menu terlebih dahulu.';
                 return;
             }
 
@@ -1007,19 +1046,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (!produk) {
                     hasError = true;
-                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span>❌</span><span><b>${esc(fallbackName)}</b> tidak tersedia di tanggal ini.</span></li>`;
+                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span class="ui-icon icon-gagal" aria-hidden="true"></span><span><b>${esc(fallbackName)}</b> tidak tersedia di tanggal ini.</span></li>`;
                     continue;
                 }
 
                 const sisa = Number(produk.sisa ?? produk.kuota ?? 0);
                 if (sisa <= 0) {
                     hasError = true;
-                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span>❌</span><span><b>${esc(produk.nama)}</b> (Habis)</span></li>`;
+                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span class="ui-icon icon-gagal" aria-hidden="true"></span><span><b>${esc(produk.nama)}</b> (Habis)</span></li>`;
                 } else if (qty > sisa) {
                     hasError = true;
-                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span>❌</span><span><b>${esc(produk.nama)}</b> sisa ${sisa} porsi (Anda pesan ${qty}).</span></li>`;
+                    listHtml += `<li style="display:flex; gap:6px; color:#dc3545;"><span class="ui-icon icon-gagal" aria-hidden="true"></span><span><b>${esc(produk.nama)}</b> sisa ${sisa} porsi (Anda pesan ${qty}).</span></li>`;
                 } else {
-                    listHtml += `<li style="display:flex; gap:6px; color:#155724;"><span>✅</span><span><b>${esc(produk.nama)}</b> tersedia (Sisa: ${sisa} porsi).</span></li>`;
+                    listHtml += `<li style="display:flex; gap:6px; color:#155724;"><span class="ui-icon icon-berhasil" aria-hidden="true"></span><span><b>${esc(produk.nama)}</b> tersedia (Sisa: ${sisa} porsi).</span></li>`;
                 }
             }
             listHtml += '</ul>';
@@ -1032,7 +1071,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alertBox.style.background = '#fef2f2';
             alertBox.style.borderColor = '#fecaca';
             alertBox.style.color = '#991b1b';
-            alertBox.innerHTML = `❌ Gagal memeriksa menu: <b>${esc(error.message)}</b>.`;
+            alertBox.innerHTML = `<span class="ui-icon icon-gagal" aria-hidden="true"></span> Gagal memeriksa menu: <b>${esc(error.message)}</b>.`;
         }
     }
 

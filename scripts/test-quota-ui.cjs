@@ -8,8 +8,10 @@ const fs = require("node:fs"),
     ["public/assets/js/app.js", "opt"],
   ]) {
     const source = fs.readFileSync(file, "utf8");
-    const start = source.indexOf("// Token CSRF dari meta tag layout"),
+    const start = source.indexOf("const csrfToken = () =>"),
       end = source.indexOf("\nfunction toast(", start);
+    assert.notEqual(start, -1, "csrfToken helper exists in " + file);
+    assert.notEqual(end, -1, "toast boundary exists in " + file);
     let requested;
     const context = {
       URL,
@@ -55,7 +57,9 @@ const fs = require("node:fs"),
     textContent: "",
     classList: { remove() {}, add() {}, toggle() {} },
     querySelectorAll: () => [],
+    addEventListener() {},
     showModal() {},
+    close() {},
     reset() {},
   });
   const fields = {};
@@ -79,6 +83,7 @@ const fs = require("node:fs"),
   });
   const adminContext = {
     console,
+    window: {},
     FormData,
     URL,
     setTimeout: () => {},
@@ -94,7 +99,7 @@ const fs = require("node:fs"),
     adminContext,
   );
   vm.runInContext(
-    "api=async()=>({items:[]});refreshProducts=()=>{};loadKuotaHarian=async()=>{};toast=()=>{};",
+    "api=async()=>({items:[]});refreshProducts=()=>{};loadKuotaHarian=async()=>{};toast=()=>{};confirmDialog=async()=>true;",
     adminContext,
   );
   adminContext.editProduct({
@@ -163,8 +168,7 @@ const fs = require("node:fs"),
       addEventListener() {},
       getElementById() { return null; },
       querySelector: (s) => (elements[s] ??= element()),
-      querySelectorAll: () => [],
-      addEventListener() {},
+      querySelectorAll: (s) => (s === "[data-product]" && testCard ? [testCard] : []),
     },
     window: { snoesaContact: { adminWhatsapp: "" } },
     requestAnimationFrame: (fn) => fn(),

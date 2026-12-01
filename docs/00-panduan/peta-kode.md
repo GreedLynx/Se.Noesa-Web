@@ -1,11 +1,25 @@
 # Peta Kode
 
+## Ikon komponen dan website uji
+
+- Sumber 46 SVG transparan dan stylesheet CSS mask: `public/assets/component/*.svg`, `public/assets/component/icons.css`. Kelas `ui-icon icon-<nama>` memakai warna `currentColor`.
+- Layout Pelanggan, Admin, dan Owner memuat stylesheet tersebut. Navigasi dan dialog ada di masing-masing `partials/layout.php`; pemilih tanggal bersama ada di `public/assets/js/date-picker.js`.
+- Dialog produk dan pesanan offline Admin pada `public/admin/assets/admin.js` menutup saat backdrop ditekan; klik di isi dialog tidak menutupnya.
+- Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner ada di `public/owner/dashboard.php`, `orders.php`, dan `products.php`.
+- Halaman uji statis di `public/assets/component/preview.html`; katalog, preview, dan laporan uji ada di `docs/04-implementasi/`.
+
+
 ## Identitas, checkout, dan background Pelanggan
 
+- Pemilih jam pengiriman WIB berada di `public/pelanggan/partials/layout.php` pada form `#checkout-form`. `submitOrder()` di `public/pelanggan/assets/customer.js` mengirim `waktu_kirim` melalui `FormData`, sedangkan kartu/detail riwayat menampilkan jam dari `tgl_kirim` melalui `dateLabel(..., true)`. Uji browser form dan riwayat ada di `scripts/test-customer-revisions-browser.cjs` dengan opsi `--delivery-time`.
 - `public/login.php` dan `public/register.php` memakai gambar `.auth-logo` dari
-  `public/assets/img/logo-icon.png`; posisi dasar kanan atas dan override logo
-  login/register desktop yang besar di tengah hero berada di `public/assets/css/app.css`.
-  Referensi ada di `public/assets/img/desain/`.
+  `public/assets/img/logo-icon.png`; aturan mobile penuh rata tanpa bingkai luar
+  pada `< 760px` (`@media (max-width: 759px)` untuk `body[data-page="login"]` dan
+  `body[data-page="register"]`, `.auth-logo` `height: 168px; width: auto; top: auto;`
+  dengan `bottom: 24px` pada `login` dan `bottom: 12px` pada `register`),
+  penyesuaian `< 360px`/layar pendek `max-height: 560px` (`112px`/`92px`), serta
+  layout desktop dua kolom `>= 760px` dengan logo tengah hero berada di
+  `public/assets/css/app.css`. Referensi ada di `public/assets/img/desain/`.
 - Pattern animasi login/register memakai `.drift` dengan tile 402 x 260 px;
   `@keyframes drift` menggeser lapisan dengan `transform` sejauh satu tile.
 - `public/owner/partials/layout.php` menyimpan flag autentikasi untuk memilih prefix
@@ -14,9 +28,11 @@
   `#checkout-date`. Teks merek UI Pelanggan/shared splash memakai `se.noesa`.
 - `public/pelanggan/assets/customer.css` menempatkan pola 6% pada
   `.customer-main::after`, di atas latar mobile dan di bawah `.customer-content`.
-  Aset public `public/assets/img/Pattern_Se.Noesa_Background.png` disalin dari
-  `foto/Pattern_Se.Noesa_Background.png`; dekorasi tidak menerima pointer events.
-- `scripts/test-customer-revisions-browser.cjs` memeriksa login/register responsif,
+  Aset public `public/assets/img/Pattern_se.noesa_Background.png` disalin dari
+  `foto/Pattern_se.noesa_Background.png`; dekorasi tidak menerima pointer events.
+- `scripts/test-customer-revisions-browser.cjs` memeriksa login/register responsif
+  (termasuk mode `--auth` untuk `320, 390, 430, 431, 759, 760, 1280` x `900`,
+  `390x480`, dan `844x390`, serta ukuran dan kesejajaran `.auth-logo` mobile),
   identitas, urutan info, background, dan alur pelanggan dengan API fixture.
 
 Splash awal `public/index.php` memakai `public/assets/img/logo-icon.png`; ukuran responsif dan animasi `.logo-pop` berada di `public/assets/css/app.css`.
@@ -42,6 +58,10 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 
 ## Error pembayaran Pelanggan
 
+- Tenggat unggah pertama dan izin ganti bukti berada di `public/pelanggan/api/orders.php`; timer riwayat di `public/pelanggan/assets/customer.js`. `app/order-expiration.php` hanya membatalkan pesanan tanpa bukti. Uji batas waktu dan ganti bukti ada di `scripts/test-order-cancellation.php`.
+
+- Bar status pada pop up detail riwayat dirender oleh `statusProgress()` di `public/pelanggan/assets/customer.js`: `menunggu_validasi` menandai Pesanan dan Pembayaran saja; Verifikasi baru ditandai setelah Admin mengubah status ke `diproses`. Regresi ada di `scripts/test-customer-status-progress.cjs` dan fixture browser `scripts/test-customer-revisions-browser.cjs`.
+
 - `public/pelanggan/assets/customer.js`: `api()` meneruskan status HTTP dan hasil respons tidak valid; `openHistoryDetail(id)` menangani kegagalan detail/metode/QRIS, aksi muat ulang, dan submit bukti. Pesan tampil lokal dalam dialog pembayaran, tidak masuk halaman Notifikasi. POST yang berhasil dipisahkan dari refresh yang gagal; hasil belum pasti harus diperiksa melalui muat ulang tanpa auto-retry upload.
 - `public/pelanggan/assets/customer.css`: `.payment-load-error` memberi ruang untuk tombol tutup dialog.
 - `scripts/test-customer-payment-errors.cjs`: regresi pemuatan detail/metode/QRIS, validasi/konflik/sesi/server/jaringan/respons upload, submit ganda, dan upload sukses dengan refresh gagal.
@@ -57,7 +77,7 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 | Klik kembali biasa memakai replace; klik tab baru tetap native | `public/admin/assets/admin.js`, `bindOrderBack()` |
 | Uji konteks asal, debounce, click modifiers, dan validator PHP tanpa DB | `scripts/test-admin-back-navigation.cjs` |
 
-Rencana dan progress: `docs/rencana-navigasi-kembali-admin.md`.
+Rencana dan progress: `docs/02-revisi-tugas/rencana-navigasi-kembali-admin.md`.
 
 ## Kalender libur operasional
 
@@ -65,6 +85,7 @@ Rencana dan progress: `docs/rencana-navigasi-kembali-admin.md`.
 |---|---|
 | UI Admin tambah/edit/hapus rentang libur inklusif | `public/admin/schedules.php`, `public/admin/assets/admin.js` |
 | CRUD tanggal libur role Admin | `public/admin/api/holidays.php` |
+| Pratinjau pesanan aktif terdampak pada konfirmasi rentang libur | `public/admin/api/holidays.php`, `public/admin/assets/admin.js` |
 | Uji form tambah/edit dan validasi API libur tanpa database aplikasi | `scripts/test-holidays.cjs` |
 | Overlay kuota efektif semua produk menjadi 0 | `app/daily-quota.php`, `database/migrations/019_operational_holidays.sql` |
 | Peringatan tanggal libur dan blokir checkout pelanggan | `public/pelanggan/api/catalog.php`, `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js` |
@@ -84,8 +105,17 @@ mengelola periode PO.
 | Migrasi tabel tawaran satu baris per pesanan | `database/migrations/022_order_reschedule_offer.sql`, `database/schema.sql` |
 | Admin membuat/memperbarui tawaran dan menampilkan statusnya | `public/admin/api/orders.php`, `public/admin/order-detail.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
 | Pelanggan menerima/menolak tawaran dan melihat riwayatnya | `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js` |
+| Arahan ringkas saat tawaran aktif dan kontak Admin/refund setelah ditolak | `public/pelanggan/assets/customer.js`, `public/pelanggan/assets/customer.css`, `public/pelanggan/partials/layout.php` |
 | Validasi kuota tujuan saat tawaran diterima | `app/daily-quota.php`, `public/pelanggan/api/orders.php` |
 | Tutup tawaran unpaid saat tenggat pembayaran | `app/order-expiration.php`, `scripts/expire-unpaid-orders.php` |
+
+## Pencarian pembayaran terlambat
+
+| Kebutuhan | File |
+|---|---|
+| Cari pesanan batal yang belum dicatat, sebelum batas 100 hasil | `public/admin/late-payments.php`, `public/admin/assets/late-payments.js`, `public/admin/api/late-payments.php` |
+| Cari rekonsiliasi tercatat dan calon pesanan belum dicatat di tab Pesanan | `public/admin/orders.php`, `public/admin/assets/admin.js`, `public/admin/api/late-payments.php`, `app/late-payment.php` |
+| Uji parameter pencarian, query, dan pemuatan pilihan | `scripts/test-admin-late-payment-search.cjs` |
 
 ## Pembatalan pesanan dan kedaluwarsa pembayaran
 
@@ -165,10 +195,10 @@ Pesanan agar benturan grid desktop ikut diuji.
 |---|---|
 | Checkout, alamat, bukti bayar, riwayat pelanggan | `public/pelanggan/api/orders.php` |
 | Katalog pelanggan | `public/pelanggan/api/catalog.php` |
-| Penyimpanan dan daftar produk admin | `public/admin/api/products.php` |
+| Penyimpanan, daftar produk admin, dan batas kuota default non-override | `public/admin/api/products.php` |
 | Penolakan dan validasi pembayaran | `public/admin/api/orders.php` |
-| Save/reset override tanggal dan rentang inklusif | `public/admin/api/kuota-harian.php` |
-| Form default produk dan override rentang | `public/admin/products.php`, `public/admin/assets/admin.js` |
+| Save/reset/delete override tanggal dan rentang inklusif dengan cek atomik kuota terpakai | `public/admin/api/kuota-harian.php` |
+| Form default produk, override rentang, dan tampilan `#product-error` termasuk `[data-delete-kuota]` | `public/admin/products.php`, `public/admin/assets/admin.js` |
 | Koneksi PDO, prepared statement, session, role | `app/bootstrap.php` |
 | Sembunyikan argumen fungsi dari stack trace | `app/bootstrap.php`, `zend.exception_ignore_args` |
 | Pelaksana migrasi dengan pencatatan versi | `scripts/migrate.php` |
@@ -178,12 +208,12 @@ Pesanan agar benturan grid desktop ikut diuji.
 | Laporan dashboard Owner dengan alias respons kompatibel | `public/owner/api/dashboard.php` |
 | Kolom kuota harian master, sudah ada dalam working tree | `database/migrations/009_produk_kuota_harian.sql` |
 | Indeks agregasi baru | `database/migrations/010_stateless_quota_indexes.sql` |
-| Snapshot kuota dan validasi produk/dapur bersama | `app/daily-quota.php` |
+| Snapshot kuota, validasi produk/dapur, lock kanonik, dan guard kuota terpakai (`daily_quota_product_usage_by_date`, `daily_quota_find_usage_conflict`, `daily_quota_conflict_payload`) | `app/daily-quota.php` |
 | Pemilih tanggal kirim katalog | `public/pelanggan/index.php`, `public/pelanggan/assets/customer.js` |
 | Kapasitas dan produk kritis admin | `public/admin/api/dashboard.php` |
 | Produk owner, baca kuota tanpa aksi tulis | `public/owner/api/products.php` |
 | Pengujian PostgreSQL dengan tabel sementara | `scripts/test-daily-quota.php` |
-| Uji endpoint default/rentang Admin dan penolakan role dengan tabel TEMP | `scripts/test-quota-api.php` |
+| Uji endpoint default/rentang/hapus Admin, role-check, dan fixture batas 40 porsi dengan tabel TEMP | `scripts/test-quota-api.php` |
 | VIEW ringkasan per tanggal | `database/migrations/011_daily_quota_report.sql` |
 | Default dari override terbaru, CHECK default, dan VIEW efektif | `database/migrations/015_default_product_quota.sql` |
 | Uji filter tanggal dan keranjang JavaScript | `scripts/test-quota-ui.cjs` |
