@@ -171,14 +171,14 @@ for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly 
             check(doneSteps().join(',')==='Pesanan','Sebelum upload baru Pesanan ditandai');
             check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
             fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Setelah upload Verifikasi belum ditandai');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Setelah upload Verifikasi ikut ditandai saat menunggu verifikasi');
             check(!document.querySelector('#payment-countdown'),'Sesudah upload hitung mundur hilang');
             check(document.querySelector('#history-detail .status-label').textContent==='Menunggu verifikasi','Badge tetap menunggu verifikasi');
             fixtureMode='normal';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Muat ulang tetap pada Pembayaran');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Muat ulang tetap menandai sampai Verifikasi');
             check(!document.querySelector('#payment-countdown'),'Muat ulang tidak menyalakan timer lama');
             fixtureDetail.status='diproses';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin baru menandai Verifikasi');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin memajukan status ke Diproses');
             fixtureDetail.status='selesai';await openHistoryDetail(10);
             check(doneSteps().length===5,'Status selesai menandai seluruh tahap');
             for(const status of ['ditolak','dibatalkan']){
