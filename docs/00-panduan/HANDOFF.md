@@ -1,5 +1,24 @@
 # Handoff Se.Noesa-Web
 
+## Penuntasan Revisi Owner Read-Only & Sinkronisasi Catatan Pesanan (1 Desember 2026)
+- Tujuan: menyinkronkan tampilan **Owner** (*read-only*) terhadap data pesanan aktual (`reschedule_offer`, `reschedule_pending`, metadata pembatalan, `[Dine-in]`, `akun_pemesan`, `Offline (dicatat Admin)`), menambahkan tab `Dibatalkan`, mengubah satuan `' Item'` menjadi `' Porsi'`, memperbaiki jarak `Dibuat` vs `Jadwal pengiriman`, menjaga tombol `.btn-ic` tetap `42x42`, dan menghapus checklist mati di detail Owner tanpa mengubah `KUANTITAS PAX` (`KEPUTUSAN-BISNIS-SE.NOESA.md` #13 `PENDING`) atau desain besar yang menunggu Mitra.
+- Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`):
+  - `public/owner/orders.php:26` & `public/owner/dashboard.php:544` (`@owner-php-fixer`, #53): menambahkan `<button type="button" data-tab="dibatalkan">Dibatalkan <b id="cancelled-count">0</b></button>` di `#order-tabs` (memakai `data-tab` agar cocok dengan `app.js:410-415`) serta mengubah `#items` dari `' Item'` ke `' Porsi'`; `dashboard.php:129-130` (`PENDAPATAN /Hari` & `KUANTITAS PAX`) tetap utuh.
+  - `public/assets/js/app.js` (`@owner-js-fixer`, #55):
+    - `L210-228`: menambah helper pembatalan *read-only* (`ownerCancellationSourceLabel`, `ownerCancellationTime`, `ownerCancellationAttention`).
+    - `L406-431` (`PAGES.orders()`): memperbarui `#cancelled-count`, memperbaiki mojibake `Â·` -> `·` (`L423, L427`), menambahkan badge `.owner-reschedule-tag` (`reschedule_pending`) dan ringkasan `.owner-cancellation-summary` dengan `esc()`.
+    - `L546-646` (`PAGES.detail()`): menangani `[Dine-in]` (`Nama tamu`, `Jadwal Dine-in`, menyembunyikan `Alamat pengiriman`), memperbaiki `"Offline (dicatat owner)"` -> `"Offline (dicatat Admin)"`, menampilkan `Jenis pesanan` & `Akun pemesan`, memberi kelas `jd jd-schedule` (`L569`), merender kartu *read-only* `.owner-reschedule` & `.owner-cancellation` di `leftCards`, serta menghapus instruksi/checkbox checklist mati (`L615-616`) dan handler `check_item` (`L708-711`).
+  - `public/assets/css/app.css` (`@owner-css-fixer`, #54): menambahkan `.btn-ic { flex: none; }` (`L1016`) serta gaya ter-scope di bawah `body[data-page="orders"]` dan `body[data-page="detail"] #order-detail` (`L2015-2152`) untuk `.jd.jd-schedule`, `.owner-order-badges`, `.owner-reschedule-tag`, `.owner-cancellation-summary`, `.owner-reschedule*`, dan `.owner-cancellation*` tanpa memengaruhi halaman auth (`.app.auth`) maupun splash (`.app.splash`).
+  - `scripts/test-owner-revisions.cjs` (`@owner-verifier`, #56): suite baru VM + kontrak statis + Edge headless (`1280x900` & `390x900`) untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`.
+  - Dokumentasi diperbarui (`@owner-planner`, Task 5): `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@owner-verifier`, #56, setelah edit kode terakhir):
+  - `php -l` (`public/owner/orders.php`, `order-detail.php`, `dashboard.php`, `partials/layout.php`): `No syntax errors detected` (4/4 **exit 0**).
+  - `node --check public/assets/js/app.js`, `node --check scripts/test-owner-revisions.cjs`, dan `git diff --check`: **exit 0**.
+  - `node scripts/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless): **exit 0** (kontrak statis PASS, VM `PAGES.orders()` & `PAGES.detail()` PASS, Edge `1280x900` & `390x900` PASS untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`; tangkapan layar `1280x900` & `390x900` terverifikasi).
+  - Suite `.cjs` existing PASS (**exit 0**): `test-date-picker.cjs`, `test-icons.cjs`, `test-quota-ui.cjs` (4 `PASS:`), `test-admin-order-detail.cjs`, dan `test-customer-revisions-browser.cjs ... --auth` (18/18 `PASS:`, `BypassSandbox: true`).
+- Catatan non-blocking: `app.js:596` merender `<span>Alasan</span>` di `.owner-reschedule-reason` sedangkan `app.css:2090` menarget `.owner-reschedule-reason small`; label tetap terbaca baik pada `1280x900` & `390x900`.
+- Berikutnya: tunggu keputusan pemilik/mitra pada `KEPUTUSAN-BISNIS-SE.NOESA.md` #13 (`KUANTITAS PAX`) & desain Owner/Admin dari Mitra sebelum perubahan lanjutan; lanjutkan perbaikan case-sensitivity `Pattern_Se.Noesa*.png` (`customer.css`/`app.css`) untuk deploy Linux serta pembaruan spreadsheet eksternal bila diminta.
+
 ## Penuntasan Revisi Admin `ada yg kurang` & `X` (1 Desember 2026)
 - Tujuan: menuntaskan item Admin pada spreadsheet **Kumpulan REVISI** (`Sheet1`) yang berstatus **`X`** (teks kapasitas di sebelah `Pilih menu` pada Pesanan Offline) dan **`ada yg kurang`** (peringatan verifikasi keputusan FE dan perbaikan bug popup Admin) sesuai keputusan terkonfirmasi pengguna (`A1`: `"Sisa kuota dapur: <N> porsi"`, `A2`: tambah konfirmasi pada 4 form/aksi + perbaikan popup, kecualikan `check_item` dan 2 popup Pelanggan yang sudah aman).
 - Perubahan selesai:

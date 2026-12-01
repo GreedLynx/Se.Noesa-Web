@@ -6,7 +6,7 @@
 - Layout Pelanggan, Admin, dan Owner memuat stylesheet tersebut. Navigasi dan dialog ada di masing-masing `partials/layout.php`; pemilih tanggal bersama ada di `public/assets/js/date-picker.js`.
 - Dialog produk dan pesanan offline Admin pada `public/admin/assets/admin.js` menutup saat backdrop ditekan; klik di isi dialog tidak menutupnya.
 - `confirmDialog()` (`#app-confirm-dialog`) pada `public/admin/assets/admin.js` menangani penutupan via `Escape`/`cancel` (dengan guard `close` agar event tertunda tidak membatalkan dialog baru) serta dipakai oleh konfirmasi mutasi Admin termasuk `reject`, `offer_reschedule`, `#holiday-form`, `#product-form`, dan seluruh aksi di `public/admin/assets/late-payments.js` (`verify` `terverifikasi`/`tidak_valid`, `#late-record-form`, `#late-follow-form`); label kapasitas form Pesanan Offline (`#offline-menu-capacity` di `public/admin/orders.php`) menampilkan `Sisa kuota dapur: <N> porsi`. Regresi UI & Edge headless Admin berada di `scripts/test-admin-revisions.cjs`.
-- Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner ada di `public/owner/dashboard.php`, `orders.php`, dan `products.php`.
+- Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner (*read-only*, termasuk tab `Dibatalkan`, penanganan `[Dine-in]`, tawaran jadwal, pembatalan, dan penghapusan checklist mati) ada di `public/owner/dashboard.php`, `orders.php`, `order-detail.php`, `products.php`, `public/assets/js/app.js`, dan `public/assets/css/app.css`, dengan regresi VM & Edge headless di `scripts/test-owner-revisions.cjs`.
 - Halaman uji statis di `public/assets/component/preview.html`; katalog, preview, dan laporan uji ada di `docs/04-implementasi/`.
 
 
@@ -104,6 +104,7 @@ mengelola periode PO.
 |---|---|
 | Migrasi tabel tawaran satu baris per pesanan | `database/migrations/022_order_reschedule_offer.sql`, `database/schema.sql` |
 | Admin membuat/memperbarui tawaran dan menampilkan statusnya | `public/admin/api/orders.php`, `public/admin/order-detail.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
+| Owner membaca badge `reschedule_pending` & detail tawaran (*read-only*) | `public/owner/orders.php`, `public/owner/order-detail.php`, `public/assets/js/app.js`, `public/assets/css/app.css` |
 | Pelanggan menerima/menolak tawaran dan melihat riwayatnya | `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js` |
 | Arahan ringkas saat tawaran aktif dan kontak Admin/refund setelah ditolak | `public/pelanggan/assets/customer.js`, `public/pelanggan/assets/customer.css`, `public/pelanggan/partials/layout.php` |
 | Validasi kuota tujuan saat tawaran diterima | `app/daily-quota.php`, `public/pelanggan/api/orders.php` |
@@ -138,6 +139,8 @@ mengelola periode PO.
 | Tab/count Dibatalkan, ringkasan detail terstruktur, bukti/foto read-only, tombol Sudah ditinjau | `public/admin/orders.php`, `public/admin/order-detail.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
 | Hierarki antrean Dashboard, alasan prioritas, dan penjelasan tinjauan/refund | `public/admin/dashboard.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
 | Filter/count batal Admin/Owner, foto kiriman bersyarat status | `public/admin/api/orders.php`, `public/owner/api/orders.php` |
+| Tab/count `Dibatalkan`, ringkasan daftar & kartu pembatalan Owner (*read-only*) | `public/owner/orders.php`, `public/owner/order-detail.php`, `public/assets/js/app.js`, `public/assets/css/app.css` |
+| Uji revisi Owner VM & Edge headless (`orders`, `order-detail`, `login`/`splash`) | `scripts/test-owner-revisions.cjs` |
 | Uji PostgreSQL terisolasi, migrasi, endpoint, batas waktu dan balapan | `scripts/test-order-cancellation.php`, `scripts/test-daily-quota.php` |
 | Uji concurrency pembuatan notifikasi dengan dua koneksi PostgreSQL independen | `scripts/test-menu-notification-concurrency.php` |
 | Uji metadata/tinjauan pertama, notifikasi, balapan tinjauan dan fixture job | `scripts/test-order-cancellation.php`, `scripts/test-payment-deadline.php` |
