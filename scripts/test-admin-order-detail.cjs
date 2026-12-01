@@ -207,7 +207,17 @@ vm.runInContext(source.slice(start, end), context);
     assert.equal(rescheduleFields.tanggal_usulan.value, '2030-11-22');
     rescheduleFields.tanggal_usulan.value = '2030-11-23';
     rescheduleFields.alasan.value = 'Tanggal lama libur';
+    const postsBeforeReschedule = postedActions.length;
+    confirmed = false;
+    confirmation = '';
     await rescheduleForm.onsubmit({ preventDefault() {} });
+    assert.match(confirmation, /2030-11-23/);
+    assert.equal(postedActions.length, postsBeforeReschedule, 'Canceling offer_reschedule confirmation must abort POST');
+    assert.equal(rescheduleDialog.open, true, 'Canceling offer_reschedule keeps dialog open');
+    confirmed = true;
+    confirmation = '';
+    await rescheduleForm.onsubmit({ preventDefault() {} });
+    assert.match(confirmation, /2030-11-23/);
     assert.deepEqual(postedActions.at(-1), { action: 'offer_reschedule', id: 42,
         tanggal_usulan: '2030-11-23', alasan: 'Tanggal lama libur' });
     assert.equal(rescheduleDialog.open, false);
