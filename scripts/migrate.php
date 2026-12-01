@@ -18,20 +18,24 @@ if (!$files) {
 $pdo = db();
 $lockKey = 'senoesa_schema_migrations';
 // Advisory lock memastikan hanya satu proses migrasi berjalan pada satu waktu.
+// QUERY: Mengunci proses migrasi agar hanya satu runner mengubah skema pada satu waktu.
 $acquireLock = $pdo->prepare('SELECT pg_advisory_lock(hashtext(?))');
 $acquireLock->execute([$lockKey]);
 
 try {
     // Buat tabel pencatat versi migrasi jika belum tersedia.
+    // QUERY: Membuat tabel ledger yang mencatat migrasi yang sudah diterapkan.
     $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (
         version VARCHAR(255) PRIMARY KEY,
         applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )");
 
     // Siapkan query untuk mengecek versi dan mencatat migrasi yang berhasil.
+    // QUERY: Memeriksa apakah nama file migrasi sudah tercatat pada ledger.
     $check = $pdo->prepare('SELECT 1
         FROM schema_migrations
         WHERE version = ?');
+    // QUERY: Mencatat versi migrasi setelah file SQL berhasil dijalankan.
     $record = $pdo->prepare('INSERT INTO schema_migrations (version)
         VALUES (?)');
 
@@ -50,6 +54,7 @@ try {
 
         $pdo->beginTransaction();
         try {
+            // QUERY: Menjalankan pernyataan DDL/DML dari file migrasi yang sedang diproses.
             $pdo->exec($sql);
             $record->execute([$version]);
             $pdo->commit();
@@ -63,6 +68,7 @@ try {
     }
 } finally {
     // Lepaskan advisory lock walaupun proses migrasi gagal.
+    // QUERY: Melepaskan kunci proses migrasi setelah seluruh proses selesai.
     $releaseLock = $pdo->prepare('SELECT pg_advisory_unlock(hashtext(?))');
     $releaseLock->execute([$lockKey]);
 }

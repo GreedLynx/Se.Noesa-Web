@@ -1,3 +1,4 @@
+-- QUERY: Membuat tabel penawaran_jadwal_ulang beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS penawaran_jadwal_ulang (
     id SERIAL PRIMARY KEY,
     pesanan_id INT NOT NULL UNIQUE REFERENCES pesanan(id) ON DELETE CASCADE,

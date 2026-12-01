@@ -52,6 +52,7 @@ $habis = array_map(static function (array $product) use ($stockState): array {
     return !daily_product_available($product, $holiday) && $matchesView($product);
 })));
 // SELECT memilih satu jadwal PO aktif yang tanggal bukanya paling awal.
+// QUERY: Membaca/memeriksa data jadwal_po (SELECT).
 $schedule = q('SELECT id, tgl_buka, tgl_tutup, nama FROM jadwal_po WHERE aktif ORDER BY tgl_buka LIMIT 1')->fetch();
 
 json([

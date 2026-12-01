@@ -30,6 +30,7 @@ function menu_notice_lock_creation(int $productId): void
         throw new LogicException('Lock pembuatan notifikasi harus dipanggil di dalam transaksi.');
     }
 
+    // QUERY: Membaca/memeriksa data database (SELECT).
     q('SELECT pg_advisory_xact_lock(?::int, ?::int)', [
         MENU_NOTICE_CREATE_LOCK_NAMESPACE,
         $productId,
@@ -133,6 +134,7 @@ function menu_notice_payment_summary(array $row): array
 
 function menu_notice_product(int $productId): ?array
 {
+    // QUERY: Membaca/memeriksa data produk (SELECT).
     $product = q(
         'SELECT id, kode, nama, kuota_harian FROM produk WHERE id = ?',
         [$productId]
@@ -152,6 +154,7 @@ function menu_notice_targets(int $productId, bool $lockOrders = false): array
     $activeStatuses = menu_notice_active_status_sql();
     $lock = $lockOrders ? ' FOR SHARE OF p, d' : '';
 
+    // QUERY: Membaca/memeriksa data tanggal_libur_operasional, pemberitahuan_perubahan_menu_pesanan, detail_pesanan (SELECT).
     return q(
         "SELECT d.id AS detail_pesanan_id, d.qty, d.harga,
             p.id AS pesanan_id, p.kode AS kode_pesanan, p.nama_pemesan,
@@ -200,6 +203,7 @@ function menu_notice_targets(int $productId, bool $lockOrders = false): array
 /** Jumlah notifikasi berbeda yang belum dibaca oleh pelanggan. */
 function menu_notice_customer_unread_count(int $userId): int
 {
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
     return (int) q(
         "SELECT COUNT(DISTINCT r.pemberitahuan_id)
          FROM pemberitahuan_perubahan_menu_pesanan r
@@ -214,6 +218,7 @@ function menu_notice_customer_unread_count(int $userId): int
 
 function menu_notice_order_notifications(int $orderId, int $userId): array
 {
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, pemberitahuan_perubahan_menu, detail_pesanan (SELECT).
     return q(
         "SELECT n.id, n.kode_produk_snapshot, n.nama_produk_snapshot,
                 n.catatan_admin, n.created_at, r.id AS penerima_id,
@@ -279,6 +284,7 @@ function menu_notice_confirm_replacement(int $recipientId, int $adminId): array
         // setelah semua lock ini diperoleh.
         daily_quota_lock_tables();
 
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
         $row = q(
             "SELECT r.id, r.status_respons, r.produk_lama_id,
                     r.detail_pesanan_id,
@@ -323,6 +329,7 @@ function menu_notice_confirm_replacement(int $recipientId, int $adminId): array
             throw new DomainException('Snapshot menu pengganti tidak lengkap atau jumlahnya berubah.', 409);
         }
 
+        // QUERY: Membaca/memeriksa data produk (SELECT).
         $replacement = q(
             'SELECT id, harga
              FROM produk
@@ -360,6 +367,7 @@ function menu_notice_confirm_replacement(int $recipientId, int $adminId): array
             throw new DomainException('Total pesanan setelah perubahan berada di luar batas yang diizinkan.', 409);
         }
 
+        // QUERY: Memperbarui data detail_pesanan (UPDATE).
         q(
             'UPDATE detail_pesanan
              SET produk_id = ?, harga = ?, sudah_dicek = FALSE
@@ -370,6 +378,7 @@ function menu_notice_confirm_replacement(int $recipientId, int $adminId): array
                 (int) $row['detail_pesanan_id'],
             ]
         );
+        // QUERY: Memperbarui data pesanan (UPDATE).
         q(
             'UPDATE pesanan
              SET total = ?
@@ -384,6 +393,7 @@ function menu_notice_confirm_replacement(int $recipientId, int $adminId): array
         };
         $responseStatus = $difference === 0 ? 'selesai' : 'dikonfirmasi';
 
+        // QUERY: Memperbarui data pemberitahuan_perubahan_menu_pesanan (UPDATE).
         q(
             'UPDATE pemberitahuan_perubahan_menu_pesanan
              SET status_respons = ?,
@@ -456,6 +466,7 @@ function menu_notice_reject_replacement(int $recipientId, int $adminId, string $
     }
 
     try {
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
         $row = q(
             "SELECT r.id, r.status_respons, o.kode_opsi,
                     p.id AS pesanan_id, p.status AS status_pesanan, p.sumber
@@ -481,6 +492,7 @@ function menu_notice_reject_replacement(int $recipientId, int $adminId, string $
             throw new DomainException('Pesanan offline harus ditindaklanjuti secara manual.', 409);
         }
 
+        // QUERY: Memperbarui data pemberitahuan_perubahan_menu_pesanan (UPDATE).
         q(
             "UPDATE pemberitahuan_perubahan_menu_pesanan
              SET status_respons = 'selesai',
@@ -535,6 +547,7 @@ function menu_notice_close_for_order(
         throw new DomainException('Alasan penutupan maksimal 1000 karakter.', 422);
     }
 
+    // QUERY: Memperbarui data detail_pesanan, pemberitahuan_perubahan_menu_pesanan (UPDATE).
     return q(
         "UPDATE pemberitahuan_perubahan_menu_pesanan r
          SET status_respons = 'selesai',
@@ -561,6 +574,7 @@ function menu_notice_settle_difference(int $recipientId, int $adminId): array
     }
 
     try {
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan (SELECT).
         $row = q(
             "SELECT id, status_respons, status_penyelesaian_selisih
              FROM pemberitahuan_perubahan_menu_pesanan
@@ -576,6 +590,7 @@ function menu_notice_settle_difference(int $recipientId, int $adminId): array
             throw new DomainException('Tidak ada selisih harga yang menunggu penyelesaian.', 409);
         }
 
+        // QUERY: Memperbarui data pemberitahuan_perubahan_menu_pesanan (UPDATE).
         q(
             "UPDATE pemberitahuan_perubahan_menu_pesanan
              SET status_respons = 'selesai',
@@ -608,6 +623,7 @@ function menu_notice_complete_follow_up(int $recipientId, int $adminId, string $
     }
 
     try {
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
         $row = q(
             "SELECT r.id, r.status_respons, r.opsi_id, p.sumber, p.user_id
              FROM pemberitahuan_perubahan_menu_pesanan r
@@ -627,6 +643,7 @@ function menu_notice_complete_follow_up(int $recipientId, int $adminId, string $
         if ($isOffline) {
             $canComplete = $row['status_respons'] === 'menunggu_respons';
         } else {
+            // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_opsi (SELECT).
             $optionCode = q(
                 'SELECT kode_opsi FROM pemberitahuan_perubahan_menu_opsi WHERE id = ?',
                 [(int) $row['opsi_id']]
@@ -641,6 +658,7 @@ function menu_notice_complete_follow_up(int $recipientId, int $adminId, string $
             throw new DomainException('Catatan tindak lanjut wajib diisi.', 422);
         }
 
+        // QUERY: Memperbarui data pemberitahuan_perubahan_menu_pesanan (UPDATE).
         q(
             "UPDATE pemberitahuan_perubahan_menu_pesanan
              SET status_respons = 'selesai',

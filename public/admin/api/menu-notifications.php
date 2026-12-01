@@ -313,6 +313,7 @@ if ($method === 'POST') {
             ], 422);
         }
 
+        // QUERY: Menambahkan data pemberitahuan_perubahan_menu (INSERT INTO).
         $noticeId = (int) q(
             'INSERT INTO pemberitahuan_perubahan_menu
                 (produk_id, kode_produk_snapshot, nama_produk_snapshot, catatan_admin, created_by)
@@ -321,6 +322,7 @@ if ($method === 'POST') {
         )->fetchColumn();
 
         foreach ($options as $option) {
+            // QUERY: Menambahkan data pemberitahuan_perubahan_menu_opsi (INSERT INTO).
             q(
                 'INSERT INTO pemberitahuan_perubahan_menu_opsi
                     (pemberitahuan_id, kode_opsi, label, urutan)
@@ -330,6 +332,7 @@ if ($method === 'POST') {
         }
 
         foreach ($eligible as $target) {
+            // QUERY: Menambahkan data pemberitahuan_perubahan_menu_pesanan (INSERT INTO).
             q(
                 'INSERT INTO pemberitahuan_perubahan_menu_pesanan
                     (pemberitahuan_id, detail_pesanan_id, produk_lama_id,
@@ -411,6 +414,7 @@ if ($action === 'detail') {
         api_json(['error' => 'ID tidak valid'], 422);
     }
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu, users (SELECT).
     $notice = q(
         'SELECT n.*, u.username AS created_by_username
          FROM pemberitahuan_perubahan_menu n
@@ -422,6 +426,7 @@ if ($action === 'detail') {
         api_json(['error' => 'Notifikasi tidak ditemukan'], 404);
     }
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_opsi (SELECT).
     $options = q(
         'SELECT id, kode_opsi, label, urutan
          FROM pemberitahuan_perubahan_menu_opsi
@@ -435,6 +440,7 @@ if ($action === 'detail') {
     }
     unset($option);
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
     $rows = q(
         "SELECT r.id, r.detail_pesanan_id, r.status_respons, r.status_penyelesaian_selisih,
                 r.opsi_id, o.kode_opsi, o.label AS opsi_label,
@@ -571,7 +577,9 @@ if ($offset === false || $offset < 0) {
     $offset = 0;
 }
 
+// QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu (SELECT).
 $total = (int) q('SELECT COUNT(*) FROM pemberitahuan_perubahan_menu')->fetchColumn();
+// QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu, users, pemberitahuan_perubahan_menu_pesanan (SELECT).
 $items = q(
     "SELECT n.id, n.produk_id, n.kode_produk_snapshot, n.nama_produk_snapshot,
             n.catatan_admin, n.created_at, u.username AS created_by_username,

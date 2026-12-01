@@ -10,6 +10,7 @@ function late_payment_table_available(): bool
     static $available = null;
     if ($available === null) {
         try {
+            // QUERY: Membaca/memeriksa data database (SELECT).
             $available = (bool) q("SELECT to_regclass('pembayaran_terlambat') IS NOT NULL")->fetchColumn();
         } catch (Throwable $e) {
             $available = false;
@@ -40,6 +41,7 @@ function late_payment_parse_datetime($value): string
 
 function late_payment_log(int $id, string $action, ?string $before, ?string $after, ?string $reason, int $actorId): void
 {
+    // QUERY: Menambahkan data pembayaran_terlambat_log (INSERT INTO).
     q('INSERT INTO pembayaran_terlambat_log
         (rekonsiliasi_id, aksi, status_sebelum, status_sesudah, alasan, actor_id, created_at)
         VALUES (?, ?, ?, ?, ?, ?, clock_timestamp())',
@@ -49,6 +51,7 @@ function late_payment_log(int $id, string $action, ?string $before, ?string $aft
 function late_payment_get(int $id): ?array
 {
     if (!late_payment_table_available()) return null;
+    // QUERY: Membaca/memeriksa data pembayaran_terlambat, pesanan, users (SELECT).
     $row = q('SELECT r.*, p.kode kode_pesanan, p.nama_pemesan, p.telepon_penerima, p.total total_pesanan,
             p.status status_pesanan, p.tgl_kirim, p.created_at tanggal_pesanan,
             u.username admin_pencatat, v.username admin_verifikator
@@ -64,6 +67,7 @@ function late_payment_list(string $search = ''): array
 {
     if (!late_payment_table_available()) return [];
     $term = '%' . trim($search) . '%';
+    // QUERY: Membaca/memeriksa data pembayaran_terlambat, pesanan (SELECT).
     return q('SELECT r.id, r.pesanan_id, r.nominal_dilaporkan, r.waktu_transaksi,
             r.status_rekonsiliasi, r.dicatat_at, r.diverifikasi_at, r.tindak_lanjut,
             p.kode, p.nama_pemesan, p.telepon_penerima, p.total, p.status status_pesanan,
@@ -77,6 +81,7 @@ function late_payment_list(string $search = ''): array
 function late_payment_logs(int $id): array
 {
     if (!late_payment_table_available()) return [];
+    // QUERY: Membaca/memeriksa data pembayaran_terlambat_log, users (SELECT).
     return q('SELECT l.*, u.username actor
         FROM pembayaran_terlambat_log l
         LEFT JOIN users u ON u.id = l.actor_id
@@ -93,11 +98,13 @@ function late_payment_record(int $orderId, array $post, array $file, int $adminI
     if ($ownsTransaction) $db->beginTransaction();
     $stored = null;
     try {
+        // QUERY: Membaca/memeriksa data pesanan (SELECT).
         $order = q('SELECT id, status FROM pesanan WHERE id = ? FOR UPDATE', [$orderId])->fetch();
         if (!$order) throw new DomainException('Pesanan tidak ditemukan.');
         if (!in_array($order['status'], ['dibatalkan', 'ditolak'], true)) {
             throw new DomainException('Rekonsiliasi hanya untuk pesanan dibatalkan atau ditolak Admin.');
         }
+        // QUERY: Membaca/memeriksa data pembayaran_terlambat (SELECT).
         if (q('SELECT 1 FROM pembayaran_terlambat WHERE pesanan_id = ?', [$orderId])->fetchColumn()) {
             throw new DomainException('Pesanan ini sudah memiliki catatan rekonsiliasi.');
         }
@@ -111,6 +118,7 @@ function late_payment_record(int $orderId, array $post, array $file, int $adminI
         if (strlen($catatan) > 1000) throw new DomainException('Catatan Admin maksimal 1000 karakter.');
 
         $stored = proof_store($file, 'late-' . $orderId, $fromUpload);
+        // QUERY: Menambahkan data pembayaran_terlambat (INSERT INTO).
         $id = (int) q('INSERT INTO pembayaran_terlambat
             (pesanan_id, bukti_path, nominal_dilaporkan, waktu_transaksi, referensi_transaksi,
              status_rekonsiliasi, catatan_admin, dicatat_oleh, dicatat_at)
@@ -143,12 +151,14 @@ function late_payment_verify(int $id, string $status, string $note, int $adminId
     $ownsTransaction = !$db->inTransaction();
     if ($ownsTransaction) $db->beginTransaction();
     try {
+        // QUERY: Membaca/memeriksa data pembayaran_terlambat (SELECT).
         $row = q('SELECT id, status_rekonsiliasi FROM pembayaran_terlambat WHERE id = ? FOR UPDATE', [$id])->fetch();
         if (!$row) throw new DomainException('Catatan rekonsiliasi tidak ditemukan.');
         if ($row['status_rekonsiliasi'] !== 'menunggu_verifikasi') {
             throw new DomainException('Catatan ini sudah diverifikasi.');
         }
         $before = $row['status_rekonsiliasi'];
+        // QUERY: Memperbarui data pembayaran_terlambat (UPDATE).
         q('UPDATE pembayaran_terlambat
             SET status_rekonsiliasi = ?, diverifikasi_oleh = ?, diverifikasi_at = clock_timestamp(), hasil_catatan = ?
             WHERE id = ?', [$status, $adminId, $note !== '' ? $note : null, $id]);
@@ -183,6 +193,7 @@ function late_payment_follow_up(int $id, array $post, int $adminId): array
         // Ikuti urutan lock checkout sebelum mengunci order agar kuota tidak terjual ganda.
         if ($type === 'lanjutkan_pesanan') daily_quota_lock_tables();
 
+        // QUERY: Membaca/memeriksa data pembayaran_terlambat, pesanan, OF (SELECT).
         $row = q('SELECT r.id, r.status_rekonsiliasi, r.tindak_lanjut, r.pesanan_id, r.bukti_path,
                 p.status status_pesanan, p.tgl_kirim
             FROM pembayaran_terlambat r
@@ -205,6 +216,7 @@ function late_payment_follow_up(int $id, array $post, int $adminId): array
             if (!$orderId || $orderId < 1 || $orderId === (int) $row['pesanan_id']) {
                 throw new DomainException('Pesanan baru harus berbeda dari pesanan lama dan sudah dibuat setelah konfirmasi WhatsApp.');
             }
+            // QUERY: Membaca/memeriksa data pesanan (SELECT).
             if (!q('SELECT 1 FROM pesanan WHERE id = ?', [$orderId])->fetchColumn()) {
                 throw new DomainException('Pesanan baru tidak ditemukan.');
             }
@@ -223,12 +235,14 @@ function late_payment_follow_up(int $id, array $post, int $adminId): array
             }
             $zone = new DateTimeZone('Asia/Jakarta');
             $deliveryDate = (new DateTimeImmutable($row['tgl_kirim']))->setTimezone($zone)->format('Y-m-d');
+            // QUERY: Membaca/memeriksa data database (SELECT).
             $today = (string) q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
             if ($deliveryDate <= $today) {
                 throw new DomainException('Tanggal kirim pesanan lama sudah lewat. Hubungi pelanggan melalui WhatsApp untuk menawarkan tanggal/menu lain atau membuat pesanan baru.');
             }
 
             $quantities = [];
+            // QUERY: Membaca/memeriksa data detail_pesanan (SELECT).
             foreach (q('SELECT produk_id, SUM(qty) qty FROM detail_pesanan WHERE pesanan_id = ? GROUP BY produk_id ORDER BY produk_id',
                 [(int) $row['pesanan_id']])->fetchAll() as $item) {
                 $quantities[(int) $item['produk_id']] = (int) $item['qty'];
@@ -241,6 +255,7 @@ function late_payment_follow_up(int $id, array $post, int $adminId): array
             }
 
             $orderId = (int) $row['pesanan_id'];
+            // QUERY: Memperbarui data pesanan (UPDATE).
             $updated = q("UPDATE pesanan
                 SET status = 'diproses', status_updated_at = clock_timestamp(),
                     bukti_bayar = ?, alasan_penolakan = NULL
@@ -249,6 +264,7 @@ function late_payment_follow_up(int $id, array $post, int $adminId): array
             if ($updated !== 1) throw new DomainException('Status pesanan sudah berubah. Muat ulang lalu periksa kembali.');
         }
 
+        // QUERY: Memperbarui data pembayaran_terlambat (UPDATE).
         q('UPDATE pembayaran_terlambat
             SET tindak_lanjut = ?, tindak_lanjut_order_id = ?, tindak_lanjut_catatan = ?,
                 refund_nominal = ?, refund_tanggal = ?, refund_referensi = ?,

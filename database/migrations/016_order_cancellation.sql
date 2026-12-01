@@ -1,17 +1,23 @@
 -- Pertahankan riwayat pesanan; pembatalan melepaskan kuota melalui agregasi status.
+-- QUERY: Mengubah struktur tabel pesanan.
 ALTER TABLE pesanan DROP CONSTRAINT IF EXISTS pesanan_status_check;
+-- QUERY: Mengubah struktur tabel pesanan.
 ALTER TABLE pesanan ADD CONSTRAINT pesanan_status_check CHECK (
     status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'selesai', 'ditolak', 'dibatalkan')
 );
 
+-- QUERY: Membuat atau memperbarui VIEW v_kuota_harian untuk menyajikan hasil query laporan.
 CREATE OR REPLACE VIEW v_kuota_harian AS
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 WITH pemakaian AS (
+    -- QUERY: Membaca/mendefinisikan data untuk struktur database.
     SELECT d.produk_id, (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date tanggal,
            SUM(d.qty)::bigint terpakai
     FROM pesanan p JOIN detail_pesanan d ON d.pesanan_id = p.id
     WHERE p.status NOT IN ('ditolak', 'dibatalkan') AND p.tgl_kirim IS NOT NULL
     GROUP BY d.produk_id, (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date
 )
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 SELECT COALESCE(k.produk_id, u.produk_id) produk_id,
        COALESCE(k.tanggal, u.tanggal) tanggal,
        COALESCE(k.kuota, pr.kuota_harian) kuota,
