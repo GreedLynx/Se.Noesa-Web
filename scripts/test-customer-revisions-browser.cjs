@@ -1,57 +1,118 @@
 // Render markup/CSS aplikasi tanpa bootstrap atau database; API dimock di browser.
-const fs = require('node:fs');
-const path = require('node:path');
-const os = require('node:os');
-const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const { pathToFileURL } = require('node:url');
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const { pathToFileURL } = require("node:url");
 
 const chrome = process.argv[2];
-const paymentOnly = process.argv.includes('--payment');
-const progressOnly = process.argv.includes('--progress');
-const deliveryTimeOnly = process.argv.includes('--delivery-time');
-const customerOnly = process.argv.includes('--customer');
-const authOnly = process.argv.includes('--auth');
-if (!chrome) throw Error('Berikan path Chrome sebagai argumen.');
+const paymentOnly = process.argv.includes("--payment");
+const progressOnly = process.argv.includes("--progress");
+const deliveryTimeOnly = process.argv.includes("--delivery-time");
+const customerOnly = process.argv.includes("--customer");
+const authOnly = process.argv.includes("--auth");
+if (!chrome) throw Error("Berikan path Chrome sebagai argumen.");
 const root = process.cwd();
-const output = fs.mkdtempSync(path.join(os.tmpdir(), 'senoesa-revisions-'));
-const read = file => fs.readFileSync(file, 'utf8');
-const url = file => pathToFileURL(path.resolve(file)).href;
-const stripPhp = html => html.replace(/<\?(?:php|=)[\s\S]*?\?>/g, '');
-const css = files => files.map(file => read(file).replace(/url\((['"]?)(?!data:|https?:)([^)'"\s]+)\1\)/g,
-    (_, quote, value) => `url("${url(path.resolve(path.dirname(file), value))}")`)).join('\n');
-const customerCss = css(['public/pelanggan/assets/customer.css', 'public/pelanggan/assets/catalog-mobile.css',
-    'public/pelanggan/assets/quantity-input.css', 'public/pelanggan/assets/menu-notifications.css',
-    'public/assets/component/icons.css']);
-const authCss = css(['public/assets/css/app.css', 'public/assets/component/icons.css']);
-const assetBase = url('public/') + '/';
-const customerBase = url('public/pelanggan/') + '/';
-const layout = read('public/pelanggan/partials/layout.php');
+const output = fs.mkdtempSync(path.join(os.tmpdir(), "senoesa-revisions-"));
+const read = (file) => fs.readFileSync(file, "utf8");
+const url = (file) => pathToFileURL(path.resolve(file)).href;
+const stripPhp = (html) => html.replace(/<\?(?:php|=)[\s\S]*?\?>/g, "");
+const css = (files) =>
+  files
+    .map((file) =>
+      read(file).replace(
+        /url\((['"]?)(?!data:|https?:)([^)'"\s]+)\1\)/g,
+        (_, quote, value) =>
+          `url("${url(path.resolve(path.dirname(file), value))}")`,
+      ),
+    )
+    .join("\n");
+const customerCss = css([
+  "public/pelanggan/assets/customer.css",
+  "public/pelanggan/assets/catalog-mobile.css",
+  "public/pelanggan/assets/quantity-input.css",
+  "public/pelanggan/assets/menu-notifications.css",
+  "public/assets/component/icons.css",
+]);
+const authCss = css([
+  "public/assets/css/app.css",
+  "public/assets/component/icons.css",
+]);
+const assetBase = url("public/") + "/";
+const customerBase = url("public/pelanggan/") + "/";
+const layout = read("public/pelanggan/partials/layout.php");
 const shellStart = layout.indexOf('<div class="customer-shell">');
-const start = layout.slice(shellStart, layout.indexOf('<?php', layout.indexOf('<div class="customer-content">', shellStart)));
-const footerStart = layout.indexOf('</div>', layout.indexOf('function customer_foot'));
-const end = layout.slice(footerStart, layout.indexOf('    <script src="assets/customer.js'));
-const content = file => stripPhp(read(file).slice(read(file).indexOf('?>') + 2)).replace(/<script>[\s\S]*?<\/script>/g, '');
+const start = layout.slice(
+  shellStart,
+  layout.indexOf(
+    "<?php",
+    layout.indexOf('<div class="customer-content">', shellStart),
+  ),
+);
+const footerStart = layout.indexOf(
+  "</div>",
+  layout.indexOf("function customer_foot"),
+);
+const end = layout.slice(
+  footerStart,
+  layout.indexOf('    <script src="assets/customer.js'),
+);
+const content = (file) =>
+  stripPhp(read(file).slice(read(file).indexOf("?>") + 2)).replace(
+    /<script>[\s\S]*?<\/script>/g,
+    "",
+  );
 const fail = `const check=(v,m)=>{if(!v)throw Error(m)}; const box=e=>e.getBoundingClientRect();`;
 
-function run(name, page, markup, styles, code, width, height = 900, screenshot = false) {
-    const frame = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${page === 'login' || page === 'register' ? assetBase : customerBase}"><style>${styles}\n.rise{animation:none;opacity:1}</style></head><body data-page="${page}">${markup}<script>window.fixtureErrors=[];window.addEventListener('unhandledrejection',e=>fixtureErrors.push(String(e.reason)));window.addEventListener('error',e=>fixtureErrors.push(e.message));</script><script>${code}</script></body></html>`;
-    const file = path.join(output, `${name}-${width}.html`);
-    fs.writeFileSync(file, `<!doctype html><html><body style="margin:0"><iframe title="Fixture ${page}" style="border:0;width:${width}px;height:${height}px" srcdoc="${frame.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe></body></html>`);
-    const args = ['--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-        '--allow-file-access-from-files', `--user-data-dir=${path.join(output, 'profile')}`,
-        `--window-size=${Math.max(width, 800)},${height}`, '--virtual-time-budget=1500', '--dump-dom'];
-    if (screenshot) args.push(`--screenshot=${path.join(output, `${name}-${width}.png`)}`);
-    const result = spawnSync(chrome, [...args, pathToFileURL(file).href], {encoding: 'utf8', timeout: 30000});
-    assert.equal(result.status, 0, result.error?.message || result.stderr);
-    assert.equal(result.stdout.match(/data-result="([^"]*)"/)?.[1], 'PASS', `${name} ${width}px: ${result.stdout.slice(-1600)}`);
-    console.log(`PASS: ${name} ${width}x${height}`);
+function run(
+  name,
+  page,
+  markup,
+  styles,
+  code,
+  width,
+  height = 900,
+  screenshot = false,
+) {
+  const frame = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${page === "login" || page === "register" ? assetBase : customerBase}"><style>${styles}\n.rise{animation:none;opacity:1}</style></head><body data-page="${page}">${markup}<script>window.fixtureErrors=[];window.addEventListener('unhandledrejection',e=>fixtureErrors.push(String(e.reason)));window.addEventListener('error',e=>fixtureErrors.push(e.message));</script><script>${code}</script></body></html>`;
+  const file = path.join(output, `${name}-${width}.html`);
+  fs.writeFileSync(
+    file,
+    `<!doctype html><html><body style="margin:0"><iframe title="Fixture ${page}" style="border:0;width:${width}px;height:${height}px" srcdoc="${frame.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe></body></html>`,
+  );
+  const args = [
+    "--headless",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--allow-file-access-from-files",
+    `--user-data-dir=${path.join(output, "profile")}`,
+    `--window-size=${Math.max(width, 800)},${height}`,
+    "--virtual-time-budget=1500",
+    "--dump-dom",
+  ];
+  if (screenshot)
+    args.push(`--screenshot=${path.join(output, `${name}-${width}.png`)}`);
+  const result = spawnSync(chrome, [...args, pathToFileURL(file).href], {
+    encoding: "utf8",
+    timeout: 30000,
+  });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+  assert.equal(
+    result.stdout.match(/data-result="([^"]*)"/)?.[1],
+    "PASS",
+    `${name} ${width}px: ${result.stdout.slice(-1600)}`,
+  );
+  console.log(`PASS: ${name} ${width}x${height}`);
 }
 
-for (const page of paymentOnly || customerOnly || deliveryTimeOnly ? [] : ['login', 'register']) {
-    const source = read(`public/${page}.php`);
-    const markup = `<main class="app auth">${stripPhp(source.slice(source.indexOf('<section'), source.lastIndexOf('<?php foot')))}</main>`;
-    const checks = `${fail}
+for (const page of paymentOnly || customerOnly || deliveryTimeOnly
+  ? []
+  : ["login", "register"]) {
+  const source = read(`public/${page}.php`);
+  const markup = `<main class="app auth">${stripPhp(source.slice(source.indexOf("<section"), source.lastIndexOf("<?php foot")))}</main>`;
+  const checks = `${fail}
     window.addEventListener('load',()=>{try {
         const logos=document.querySelectorAll('.auth-logo');check(logos.length===1,'Tepat satu logo');
         const logo=logos[0], app=document.querySelector('.app.auth'), hero=document.querySelector('.hero'), drift=hero.querySelector('.drift'), sheet=document.querySelector('.sheet'), form=document.querySelector('form'), submit=form.querySelector('button');
@@ -90,15 +151,59 @@ for (const page of paymentOnly || customerOnly || deliveryTimeOnly ? [] : ['logi
         check(sb.height>0&&sb.top>=0&&sb.bottom<=innerHeight+1,'Tombol submit dapat digulir ke viewport');
         parent.document.body.dataset.result='PASS';
     }catch(e){parent.document.body.dataset.result='FAIL: '+e.message;}});`;
-    for (const width of [320,390,430,431,759,760,1280]) run(page,page,markup,authCss,checks,width,900,[390,1280].includes(width));
-    run(`${page}-short`,page,markup,authCss,checks,390,480,false);
-    run(`${page}-landscape`,page,markup,authCss,checks,844,390,true);
+  for (const width of [320, 390, 430, 431, 759, 760, 1280])
+    run(
+      page,
+      page,
+      markup,
+      authCss,
+      checks,
+      width,
+      900,
+      [390, 1280].includes(width),
+    );
+  run(`${page}-short`, page, markup, authCss, checks, 390, 480, false);
+  run(`${page}-landscape`, page, markup, authCss, checks, 844, 390, true);
 }
 
 const fixtures = [
-    {id:1,nama:'Menu tersedia',kategori:'makanan',gambar:'NK-01.png',harga:10000,min_pesan:4,minimum:4,kuota:50,sisa:25,available:true},
-    {id:2,nama:'Menu hampir habis',kategori:'makanan',gambar:'NK-01.png',harga:10000,min_pesan:4,minimum:4,kuota:50,sisa:24,available:true},
-    {id:3,nama:'Menu habis',kategori:'makanan',gambar:'NK-01.png',harga:10000,min_pesan:4,minimum:4,kuota:50,sisa:0,available:false,stok_status:'full'}
+  {
+    id: 1,
+    nama: "Menu tersedia",
+    kategori: "makanan",
+    gambar: "NK-01.png",
+    harga: 10000,
+    min_pesan: 4,
+    minimum: 4,
+    kuota: 50,
+    sisa: 25,
+    available: true,
+  },
+  {
+    id: 2,
+    nama: "Menu hampir habis",
+    kategori: "makanan",
+    gambar: "NK-01.png",
+    harga: 10000,
+    min_pesan: 4,
+    minimum: 4,
+    kuota: 50,
+    sisa: 24,
+    available: true,
+  },
+  {
+    id: 3,
+    nama: "Menu habis",
+    kategori: "makanan",
+    gambar: "NK-01.png",
+    harga: 10000,
+    min_pesan: 4,
+    minimum: 4,
+    kuota: 50,
+    sisa: 0,
+    available: false,
+    stok_status: "full",
+  },
 ];
 const mock = `window.fixtureProducts=${JSON.stringify(fixtures)};window.fixtureMode='normal';window.fixturePosts=0;window.fixtureOrders=[];
 const fixtureDetail={id:10,kode:'UJI-10',items:[],status:'menunggu_pembayaran',can_cancel:false,can_upload_proof:true,total:40000,tgl_kirim:'2030-01-10T16:30:00+07:00',created_at:'2030-01-01',payment_expires_at:new Date(Date.now()+3600000).toISOString(),foto_kiriman_list:[]};
@@ -107,15 +212,26 @@ if(u.includes('orders.php?id=')){if(fixtureMode==='detail-error')throw Error('Of
 if(u.includes('payment-methods')){if(fixtureMode==='method-error')throw Error('Offline');return {ok:true,status:200,json:async()=>({items:fixtureMode==='qris-error'?[{nama:'QRIS',gambar:'uploads/payment-methods/fixture-missing.png'}]:[]})};}
 let d=u.includes('catalog.php')?{items:fixtureProducts,habis:[],schedule:null,tanggal:'2030-01-10',dailyStatus:'available',dailyCapacity:150,dailyRemaining:150}:u.includes('addresses=')?{addresses:[]}:u.includes('orders.php')?{orders:fixtureOrders}:{};
 return {ok:true,status:200,json:async()=>d};};`;
-const script = read('public/pelanggan/assets/customer.js');
-for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly ? ['catalog','history'] : ['catalog','history','notifications']) {
-    const file = page==='catalog'?'public/pelanggan/index.php':page==='history'?'public/pelanggan/riwayat.php':'public/pelanggan/menu-notifications.php';
-    const markup = stripPhp(start) + content(file) + stripPhp(end);
-    const checks = `${fail}
+const script = read("public/pelanggan/assets/customer.js");
+for (const page of authOnly
+  ? []
+  : paymentOnly
+    ? ["history"]
+    : deliveryTimeOnly
+      ? ["catalog", "history"]
+      : ["catalog", "history", "notifications"]) {
+  const file =
+    page === "catalog"
+      ? "public/pelanggan/index.php"
+      : page === "history"
+        ? "public/pelanggan/riwayat.php"
+        : "public/pelanggan/menu-notifications.php";
+  const markup = stripPhp(start) + content(file) + stripPhp(end);
+  const checks = `${fail}
     window.addEventListener('load',()=>setTimeout(async()=>{try{
         if(!${paymentOnly}&&!${deliveryTimeOnly}){
         const area=document.querySelector('.customer-content');
-        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_se.noesa.png'));
+        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_Se.Noesa.png'));
         check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
         check(pattern.pointerEvents==='none','Pola tidak menghalangi interaksi');
         const policy=document.querySelector('.catalog-policy'),date=document.querySelector('label[for="checkout-date"]');
@@ -202,6 +318,16 @@ for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly 
         check(!fixtureErrors.length,'Tidak ada unhandled rejection: '+fixtureErrors.join(','));
         parent.document.body.dataset.result='PASS';
     }catch(e){parent.document.body.dataset.result='FAIL: '+e.message;console.error(e);}},200));`;
-    for (const width of [320,390,1280]) run(page,page,markup,customerCss,mock+'\n'+script+'\n'+checks,width,900,width===390);
+  for (const width of [320, 390, 1280])
+    run(
+      page,
+      page,
+      markup,
+      customerCss,
+      mock + "\n" + script + "\n" + checks,
+      width,
+      900,
+      width === 390,
+    );
 }
 console.log(`Screenshot/fixtures: ${output}`);
