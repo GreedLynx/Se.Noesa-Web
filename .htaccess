@@ -1,0 +1,15 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:app|config|database|scripts|storage|vendor|docs|\.git|\.aws|\.codex)(?:/|$) - [F,L,NC]
+    RewriteRule ^index\.php$ - [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Do not expose environment files or project metadata from the project root.
+<FilesMatch "^(\.env(?:\..*)?|composer\.(?:json|lock)|Dockerfile|compose\.yaml)$">
+    Require all denied
+</FilesMatch>

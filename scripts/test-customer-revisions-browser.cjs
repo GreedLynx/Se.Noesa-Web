@@ -115,7 +115,7 @@ for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly 
     window.addEventListener('load',()=>setTimeout(async()=>{try{
         if(!${paymentOnly}&&!${deliveryTimeOnly}){
         const area=document.querySelector('.customer-content');
-        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_se.noesa.png'));
+        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('patternSeNoesa.png'));
         check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
         check(pattern.pointerEvents==='none','Pola tidak menghalangi interaksi');
         const policy=document.querySelector('.catalog-policy'),date=document.querySelector('label[for="checkout-date"]');
