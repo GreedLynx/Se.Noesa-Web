@@ -12,6 +12,7 @@ function expire_unpaid_orders(): int
     try {
         // Kunci kandidat lebih dulu agar pembatalan dan penutupan notifikasi
         // berjalan dalam satu transaksi tanpa menimpa respons yang sudah selesai.
+        // QUERY: Membaca/memeriksa data pesanan (SELECT).
         $candidates = q(
             "SELECT id
             FROM pesanan
@@ -25,6 +26,7 @@ function expire_unpaid_orders(): int
         $cancelled = 0;
         foreach ($candidates as $candidateId) {
             // UPDATE bersyarat mengecek ulang status setelah menunggu mutasi pembayaran/pembatalan lain.
+            // QUERY: Memperbarui data pesanan (UPDATE).
             $affected = q(
                 "UPDATE pesanan
                 SET status = 'dibatalkan', status_updated_at = clock_timestamp(),
@@ -68,6 +70,7 @@ function expire_unpaid_orders_for_user(int $userId): int
 {
     if ($userId < 1) return 0;
 
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $ids = q(
         "SELECT id
         FROM pesanan
@@ -86,6 +89,7 @@ function expire_unpaid_orders_for_user(int $userId): int
         $ownsTransaction = !$db->inTransaction();
         if ($ownsTransaction) $db->beginTransaction();
         try {
+            // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $order = q(
                 "SELECT id
                 FROM pesanan
@@ -101,6 +105,7 @@ function expire_unpaid_orders_for_user(int $userId): int
                 continue;
             }
 
+            // QUERY: Memperbarui data pesanan (UPDATE).
             $updated = q(
                 "UPDATE pesanan
                 SET status = 'dibatalkan', status_updated_at = clock_timestamp(),

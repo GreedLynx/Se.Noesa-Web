@@ -22,6 +22,7 @@ if (count($argv) !== 2 || !in_array($mode, ['--inventory', '--dry-run', '--apply
 }
 
 try {
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $inventory = q("SELECT
         COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran') AS unpaid,
         COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran' AND NULLIF(BTRIM(bukti_bayar), '') IS NULL

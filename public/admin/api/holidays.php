@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = db();
     $db->beginTransaction();
     try {
+        // QUERY: Mengunci data tanggal_libur_operasional (LOCK TABLE).
         q('LOCK TABLE tanggal_libur_operasional IN SHARE ROW EXCLUSIVE MODE');
 
         if ($action === 'delete') {
@@ -27,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->rollBack();
                 json(['error' => 'ID tanggal libur tidak valid'], 422);
             }
+            // QUERY: Menghapus data tanggal_libur_operasional (DELETE FROM).
             $deleted = q('DELETE FROM tanggal_libur_operasional WHERE id = ?', [$id])->rowCount();
             $db->commit();
             json($deleted ? ['ok' => true] : ['error' => 'Tanggal libur tidak ditemukan'], $deleted ? 200 : 404);
@@ -58,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($id !== null) {
+            // QUERY: Memperbarui data tanggal_libur_operasional (UPDATE).
             $updated = q('UPDATE tanggal_libur_operasional
                 SET tanggal_mulai = ?, tanggal_selesai = ?
                 WHERE id = ?', [$start, $end, $id])->rowCount();
@@ -66,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 json(['error' => 'Tanggal libur tidak ditemukan'], 404);
             }
         } else {
+            // QUERY: Menambahkan data tanggal_libur_operasional (INSERT INTO).
             q('INSERT INTO tanggal_libur_operasional (tanggal_mulai, tanggal_selesai) VALUES (?, ?)', [$start, $end]);
         }
         $db->commit();
@@ -79,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// QUERY: Membaca/memeriksa data tanggal_libur_operasional (SELECT).
 $rows = q('SELECT id, tanggal_mulai, tanggal_selesai
     FROM tanggal_libur_operasional
     ORDER BY tanggal_mulai DESC, id DESC')->fetchAll();
@@ -88,6 +93,7 @@ if (isset($_GET['preview_start']) || isset($_GET['preview_end'])) {
     if (!valid_holiday_date($start) || !valid_holiday_date($end) || $start > $end) {
         json(['error' => 'Rentang pratinjau libur tidak valid'], 422);
     }
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $affected = q("SELECT id, kode, nama_pemesan,
             (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date AS tanggal_kirim, status
         FROM pesanan

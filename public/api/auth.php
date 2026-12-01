@@ -20,6 +20,7 @@ if ($action === 'login') {
     csrf_require();
     $identity = trim($request['identity'] ?? '');
     // SELECT mencari akun melalui email atau username dengan parameter terikat.
+    // QUERY: Membaca/memeriksa data users (SELECT).
     $user = q(
         "SELECT *
             FROM users
@@ -53,6 +54,7 @@ if ($action === 'register') {
     }
     try {
         // INSERT mendaftarkan akun baru dengan peran pelanggan.
+        // QUERY: Menambahkan data users (INSERT INTO).
         q(
             "INSERT INTO users (username, email, password_hash, phone, role)
                 VALUES (?, ?, ?, ?, 'pelanggan')",

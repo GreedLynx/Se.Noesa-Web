@@ -15,6 +15,7 @@ function reschedule_table_available(): bool
     static $available = null;
     if ($available === null) {
         try {
+            // QUERY: Membaca/memeriksa data database (SELECT).
             $available = (bool) q("SELECT to_regclass('public.penawaran_jadwal_ulang')")->fetchColumn();
         } catch (Throwable $e) {
             $available = false;
@@ -38,43 +39,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db = db();
             $db->beginTransaction();
             if ($decision === 'accept') {
+                // QUERY: Mengunci data produk (LOCK TABLE).
                 q('LOCK TABLE produk IN SHARE ROW EXCLUSIVE MODE');
+                // QUERY: Mengunci data kuota_harian (LOCK TABLE).
                 q('LOCK TABLE kuota_harian IN SHARE ROW EXCLUSIVE MODE');
+                // QUERY: Mengunci data tanggal_libur_operasional (LOCK TABLE).
                 q('LOCK TABLE tanggal_libur_operasional IN SHARE ROW EXCLUSIVE MODE');
             }
+            // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $order = q('SELECT id, status, tgl_kirim FROM pesanan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
             if (!$order) throw new OutOfBoundsException('Pesanan tidak ditemukan');
+            // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
             $offer = q('SELECT * FROM penawaran_jadwal_ulang WHERE pesanan_id = ? FOR UPDATE', [$id])->fetch();
             if (!$offer || $offer['status_tawaran'] !== 'menunggu' || $offer['status_asal'] !== $order['status']
                 || (string) $offer['dibuat_at'] !== $version) {
                 throw new DomainException('Tawaran sudah berubah atau tidak lagi tersedia. Muat ulang detail pesanan.');
             }
+            // QUERY: Membaca/memeriksa data database (SELECT).
             if (!(bool) q('SELECT CASE WHEN CAST(? AS timestamptz) > clock_timestamp() THEN 1 ELSE 0 END', [$offer['berlaku_sampai']])->fetchColumn()) {
+                // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'kedaluwarsa' WHERE id = ?", [$offer['id']]);
                 throw new DomainException('Masa berlaku tawaran jadwal sudah berakhir');
             }
             if ($decision === 'reject') {
+                // QUERY: Memperbarui data pesanan (UPDATE).
                 q("UPDATE pesanan SET status = 'dibatalkan', status_updated_at = clock_timestamp(),
                         sumber_pembatalan = 'pelanggan', status_sebelum_batal = status
                     WHERE id = ?", [$id]);
+                // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'ditolak', ditanggapi_at = clock_timestamp() WHERE id = ?", [$offer['id']]);
             } else {
                 $date = $offer['tanggal_usulan'];
+                // QUERY: Membaca/memeriksa data database (SELECT).
                 $today = q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
                 if ($date <= $today) throw new DomainException('Tanggal usulan sudah lewat. Minta Admin mengirim tanggal pengganti baru.');
+                // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
                 q('SELECT id FROM kuota_harian WHERE tanggal = ? ORDER BY produk_id FOR UPDATE', [$date])->fetchAll();
                 $quantities = [];
+                // QUERY: Membaca/memeriksa data detail_pesanan (SELECT).
                 foreach (q('SELECT produk_id, SUM(qty) qty FROM detail_pesanan WHERE pesanan_id = ? GROUP BY produk_id ORDER BY produk_id', [$id])->fetchAll() as $item) {
                     $quantities[(int) $item['produk_id']] = (int) $item['qty'];
                 }
                 if (!$quantities) throw new DomainException('Rincian pesanan tidak tersedia');
                 daily_quota_validate(daily_quota_snapshot($date), $quantities);
                 $targetStatus = $order['status'] === 'menunggu_validasi' ? 'diproses' : $order['status'];
+                // QUERY: Memperbarui data pesanan (UPDATE).
                 $updated = q("UPDATE pesanan SET tgl_kirim =
                         ((CAST(? AS date) + (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::time) AT TIME ZONE 'Asia/Jakarta'),
                         status = ?, status_updated_at = CASE WHEN status <> ? THEN clock_timestamp() ELSE status_updated_at END
                     WHERE id = ? AND user_id = ? AND status = ?", [$date, $targetStatus, $targetStatus, $id, $customer['id'], $order['status']])->rowCount();
                 if (!$updated) throw new DomainException('Status pesanan sudah berubah');
+                // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'diterima', ditanggapi_at = clock_timestamp() WHERE id = ?", [$offer['id']]);
             }
             $db->commit();
@@ -92,14 +107,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $db = db();
             $db->beginTransaction();
+            // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $order = q('SELECT id FROM pesanan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
             if (!$order) {
                 throw new OutOfBoundsException('Pesanan tidak ditemukan');
             }
+            // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
             if ((bool) q("SELECT CASE WHEN EXISTS(SELECT 1 FROM penawaran_jadwal_ulang WHERE pesanan_id = ? AND status_tawaran = 'menunggu' AND berlaku_sampai > clock_timestamp()) THEN 1 ELSE 0 END", [$id])->fetchColumn()) {
                 throw new DomainException('Gunakan tombol Tolak jadwal untuk merespons tawaran aktif');
             }
             // Waktu diperiksa setelah lock agar request yang menunggu tidak melewati H-2.
+            // QUERY: Memperbarui data pesanan (UPDATE).
             $affected = q("UPDATE pesanan SET status = 'dibatalkan', status_updated_at = clock_timestamp(),
                     sumber_pembatalan = 'pelanggan', status_sebelum_batal = status
                 WHERE id = ? AND user_id = ?
@@ -142,6 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $db = db();
             $db->beginTransaction();
+            // QUERY: Membaca/memeriksa data alamat_pelanggan (SELECT).
             $count = (int) q('SELECT COUNT(*) FROM alamat_pelanggan WHERE user_id = ?', [$customer['id']])->fetchColumn();
             if ($count >= 20) {
                 throw new DomainException('Maksimal 20 alamat tersimpan.');
@@ -149,8 +168,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $isDefault = !empty($request['is_default']) || $count === 0;
             if ($isDefault) {
                 // UPDATE mengosongkan alamat default lama agar hanya satu alamat yang menjadi default.
+                // QUERY: Memperbarui data alamat_pelanggan (UPDATE).
                 q('UPDATE alamat_pelanggan SET is_default = FALSE WHERE user_id = ?', [$customer['id']]);
             }
+            // QUERY: Menambahkan alamat pelanggan dan mengembalikan ID alamat baru.
             $statement = $db->prepare(
                 'INSERT INTO alamat_pelanggan (user_id, label, nama_penerima, telepon, alamat, is_default) VALUES (?, ?, ?, ?, ?, ?) RETURNING id'
             );
@@ -178,12 +199,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $db = db();
             $db->beginTransaction();
+            // QUERY: Membaca/memeriksa data alamat_pelanggan (SELECT).
             $found = q('SELECT id FROM alamat_pelanggan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
             if (!$found) {
                 throw new DomainException('Alamat tidak ditemukan');
             }
 
             // UPDATE menjadikan alamat terpilih sebagai default dan alamat lain bukan default.
+            // QUERY: Memperbarui data alamat_pelanggan (UPDATE).
             q('UPDATE alamat_pelanggan SET is_default = (id = ?) WHERE user_id = ?', [$id, $customer['id']]);
             $db->commit();
             json(['ok' => true]);
@@ -197,6 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
         // SELECT memastikan pesanan milik pelanggan yang sedang login sebelum menerima bukti pembayaran.
+        // QUERY: Membaca/memeriksa data pesanan (SELECT).
         $order = q('SELECT id, status, bukti_bayar, created_at FROM pesanan WHERE id = ? AND user_id = ?', [$id, $customer['id']])->fetch();
         if (!$order) json(['error' => 'Pesanan tidak ditemukan'], 404);
         if (!in_array($order['status'], ['menunggu_pembayaran', 'menunggu_validasi'], true)) {
@@ -205,9 +229,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             json(['error' => 'Bukti hanya dapat diunggah untuk pesanan yang menunggu pembayaran atau verifikasi'], 409);
         }
+        // QUERY: Membaca/memeriksa data database (SELECT).
         if ($order['status'] === 'menunggu_pembayaran' && !(bool) q("SELECT CASE WHEN clock_timestamp() < ?::timestamptz + interval '1 hour' THEN 1 ELSE 0 END", [$order['created_at']])->fetchColumn()) {
             json(['error' => 'Waktu satu jam untuk mengirim bukti pembayaran telah berakhir.'], 409);
         }
+        // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
         if ((bool) q("SELECT CASE WHEN EXISTS(SELECT 1 FROM penawaran_jadwal_ulang WHERE pesanan_id = ? AND status_tawaran = 'menunggu' AND berlaku_sampai > clock_timestamp()) THEN 1 ELSE 0 END", [$id])->fetchColumn()) {
             json(['error' => 'Selesaikan respons tawaran jadwal sebelum mengunggah bukti'], 409);
         }
@@ -225,11 +251,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db = db();
             $db->beginTransaction();
             // Pisahkan lock dan mutasi agar deadline memakai waktu setelah menunggu lock.
+            // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $locked = q('SELECT id FROM pesanan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
             if (!$locked) throw new DomainException('Pesanan tidak ditemukan');
+            // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
             if ((bool) q("SELECT CASE WHEN EXISTS(SELECT 1 FROM penawaran_jadwal_ulang WHERE pesanan_id = ? AND status_tawaran = 'menunggu' AND berlaku_sampai > clock_timestamp()) THEN 1 ELSE 0 END", [$id])->fetchColumn()) {
                 throw new DomainException('Tawaran jadwal sedang menunggu respons');
             }
+            // QUERY: Memperbarui data pesanan (UPDATE).
             $affected = q(
                 "UPDATE pesanan
                 SET bukti_bayar = ?, nama_pembayar = ?,
@@ -259,6 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $note = trim($request['keterangan'] ?? '');
     $addressId = (int) ($request['alamat_id'] ?? 0);
     // SELECT mengambil alamat tersimpan hanya jika memang dimiliki pelanggan yang sedang login.
+    // QUERY: Membaca/memeriksa data alamat_pelanggan (SELECT).
     $savedAddress = $addressId ? q('SELECT nama_penerima, telepon, alamat FROM alamat_pelanggan WHERE id = ? AND user_id = ?', [$addressId, $customer['id']])->fetch() : false;
     $recipient = trim($request['nama_penerima'] ?? '');
     $phone = trim($request['telepon'] ?? '');
@@ -312,11 +342,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // pelanggan, dan konfirmasi penggantian tidak saling mendahului.
         daily_quota_lock_tables();
         // SELECT ... FOR UPDATE mengunci baris kuota tanggal pengiriman sampai transaksi selesai.
+        // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
         q('SELECT id FROM kuota_harian WHERE tanggal = ? ORDER BY produk_id FOR UPDATE', [$date])->fetchAll();
         // SELECT ... FOR UPDATE memilih sekaligus mengunci jadwal PO aktif yang akan dipakai.
+        // QUERY: Membaca/memeriksa data jadwal_po (SELECT).
         $schedule = q('SELECT id FROM jadwal_po WHERE aktif ORDER BY tgl_buka LIMIT 1 FOR UPDATE')->fetch();
         if (!$schedule) {
             // INSERT membuat jadwal PO default hanya jika belum ada jadwal aktif.
+            // QUERY: Menambahkan data jadwal_po (INSERT INTO).
             $id = (int) q("INSERT INTO jadwal_po (nama, tgl_buka, tgl_tutup, kapasitas, aktif) VALUES ('Default', '2026-01-01', '2099-12-31', 50, true) RETURNING id")->fetchColumn();
             $schedule = ['id' => $id];
         }
@@ -335,6 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $code = 'SN-' . (new DateTimeImmutable('now', $zone))->format('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+        // QUERY: Menambahkan data pesanan (INSERT INTO).
         $orderId = (int) q(
             "INSERT INTO pesanan (kode, user_id, jadwal_id, nama_pemesan, keterangan, pax, total, status, tgl_kirim, alamat_pengiriman, telepon_penerima)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'menunggu_pembayaran', ?, ?, ?) RETURNING id",
@@ -343,6 +377,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($lines as $line) {
             $product = $line['product'];
             $quantity = $line['qty'];
+            // QUERY: Menambahkan data detail_pesanan (INSERT INTO).
             q('INSERT INTO detail_pesanan (pesanan_id, produk_id, qty, harga) VALUES (?, ?, ?, ?)', [$orderId, $product['id'], $quantity, $product['harga']]);
         }
         $db->commit();
@@ -363,6 +398,7 @@ if (!isset($_GET['addresses'])) {
 
 if (isset($_GET['addresses'])) {
     json([
+        // QUERY: Membaca/memeriksa data alamat_pelanggan (SELECT).
         'addresses' => q(
             'SELECT id, label, nama_penerima, telepon, alamat, is_default FROM alamat_pelanggan WHERE user_id = ? ORDER BY is_default DESC, id',
             [$customer['id']]
@@ -371,6 +407,7 @@ if (isset($_GET['addresses'])) {
 }
 
 if (isset($_GET['id'])) {
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $order = q(
         "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, status_updated_at, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
             CASE WHEN status = 'menunggu_pembayaran' THEN created_at + interval '1 hour' END AS payment_expires_at,
@@ -387,6 +424,7 @@ if (isset($_GET['id'])) {
     $order['reschedule_offer'] = null;
     $order['can_respond_reschedule'] = false;
     if (reschedule_table_available()) {
+        // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
         $offer = q("SELECT id, status_asal, tanggal_asal, alasan, tanggal_usulan,
                 CASE WHEN status_tawaran = 'menunggu' AND berlaku_sampai <= clock_timestamp() THEN 'kedaluwarsa' ELSE status_tawaran END status_tawaran,
                 dibuat_at, berlaku_sampai, ditanggapi_at
@@ -404,6 +442,7 @@ if (isset($_GET['id'])) {
     }
 
     // SELECT dengan JOIN menggabungkan detail pesanan dan data produk untuk halaman rincian.
+    // QUERY: Membaca/memeriksa data detail_pesanan, produk (SELECT).
     $order['items'] = q(
         'SELECT pr.nama, pr.gambar, d.qty, d.harga, d.qty * d.harga AS subtotal FROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id WHERE d.pesanan_id = ? ORDER BY pr.nama',
         [$order['id']]
@@ -412,6 +451,7 @@ if (isset($_GET['id'])) {
         (int) $order['id'],
         (int) $customer['id']
     );
+    // QUERY: Membaca/memeriksa data pesanan_foto_kiriman (SELECT).
     $order['foto_kiriman_list'] = q(
         'SELECT path FROM pesanan_foto_kiriman WHERE pesanan_id = ? ORDER BY id',
         [$order['id']]
@@ -432,6 +472,7 @@ if ($filter) $queryArgs[] = $status;
 $rescheduleColumn = reschedule_table_available()
     ? "EXISTS (SELECT 1 FROM penawaran_jadwal_ulang r WHERE r.pesanan_id = pesanan.id AND r.status_tawaran = 'menunggu' AND r.berlaku_sampai > clock_timestamp()) reschedule_pending"
     : "FALSE AS reschedule_pending";
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $orders = q(
     "SELECT id, kode, nama_pemesan, total, status, status_updated_at, alasan_penolakan, tgl_kirim, created_at,
         $rescheduleColumn
@@ -439,6 +480,7 @@ $orders = q(
     $queryArgs
 )->fetchAll();
 foreach ($orders as &$order) {
+    // QUERY: Membaca/memeriksa data detail_pesanan, produk (SELECT).
     $order['items'] = q(
         'SELECT pr.nama, pr.gambar, d.qty, d.harga FROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id WHERE d.pesanan_id = ? ORDER BY d.id LIMIT 3',
         [$order['id']]

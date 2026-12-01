@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(['error' => 'ID tidak valid'], 422);
         }
         // DELETE menghapus jadwal PO berdasarkan ID.
+        // QUERY: Menghapus data jadwal_po (DELETE FROM).
         $affectedRows = q('DELETE
             FROM jadwal_po
             WHERE id = ?', [$id])->rowCount();
@@ -44,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(['error' => 'aktif harus boolean'], 422);
         }
         // UPDATE mengaktifkan atau menonaktifkan jadwal PO.
+        // QUERY: Memperbarui data jadwal_po (UPDATE).
         q('UPDATE jadwal_po
             SET aktif = ?
             WHERE id = ?', [$aktif, $id]);
@@ -95,11 +97,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($id) {
         // UPDATE memperbarui jadwal PO yang sudah tersimpan.
+        // QUERY: Memperbarui data jadwal_po (UPDATE).
         q('UPDATE jadwal_po
             SET nama = ?, tgl_buka = ?, tgl_tutup = ?, kapasitas = ?, aktif = ?
             WHERE id = ?', [$nama, $tglBuka, $tglTutup, $kapasitas, $aktif, $id]);
     } else {
         // INSERT menambahkan jadwal PO baru.
+        // QUERY: Menambahkan data jadwal_po (INSERT INTO).
         q('INSERT INTO jadwal_po (nama, tgl_buka, tgl_tutup, kapasitas, aktif)
             VALUES (?, ?, ?, ?, ?)', [$nama, $tglBuka, $tglTutup, $kapasitas, $aktif]);
     }
@@ -107,6 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // SELECT menampilkan daftar jadwal dengan tanggal buka paling baru di urutan pertama.
+// QUERY: Membaca/memeriksa data jadwal_po (SELECT).
 $rows = q('SELECT id, nama, tgl_buka, tgl_tutup, kapasitas, aktif
     FROM jadwal_po
     ORDER BY tgl_buka DESC')->fetchAll();

@@ -48,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'delete') {
         try {
             // DELETE menghapus produk berdasarkan ID; foreign key menolak penghapusan jika sudah dipakai.
+            // QUERY: Menghapus data produk (DELETE FROM).
             $affectedRows = q('DELETE
                 FROM produk
                 WHERE id = ?', [(int) ($request['id'] ?? 0)])->rowCount();
@@ -127,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Lock kanonik sebelum memeriksa pemakaian agar checkout baru tidak menyelinap di tengah penyimpanan.
             daily_quota_lock_tables();
             // SELECT mengambil gambar lama agar tetap dipakai ketika produk diedit tanpa upload baru.
+            // QUERY: Membaca/memeriksa data produk (SELECT).
             $oldImage = q('SELECT gambar
                 FROM produk
                 WHERE id = ?', [$id])->fetchColumn();
@@ -165,12 +167,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($id > 0) {
             // UPDATE menyimpan perubahan pada produk yang sudah ada.
+            // QUERY: Memperbarui data produk (UPDATE).
             q('UPDATE produk
                 SET kode = ?, nama = ?, kategori = ?, harga = ?, min_pesan = ?, gambar = ?, kuota_harian = ?
                 WHERE id = ?', [$request['kode'], $request['nama'], $request['kategori'], $harga, $minimum, $image, $defaultQuota, $id]);
             $savedId = $id;
         } else {
             // INSERT produk baru dan RETURNING mengambil ID hasil insert.
+            // QUERY: Menambahkan data produk (INSERT INTO).
             $savedId = (int) q('INSERT INTO produk (kode, nama, kategori, harga, min_pesan, gambar, kuota_harian)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 RETURNING id', [$request['kode'], $request['nama'], $request['kategori'], $harga, $minimum, $image, $defaultQuota])->fetchColumn();

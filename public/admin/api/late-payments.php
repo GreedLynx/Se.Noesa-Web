@@ -49,6 +49,7 @@ if (!empty($_GET['eligible'])) {
     if (!late_payment_table_available()) json(['items' => [], 'feature_available' => false]);
     if (strlen($search) < 3) json(['items' => [], 'feature_available' => true, 'search_required' => true]);
     if (strlen($search) > 50) json(['error' => 'Kode pesanan maksimal 50 karakter'], 422);
+    // QUERY: Membaca/memeriksa data pesanan, pembayaran_terlambat (SELECT).
     $matches = q("SELECT p.id, p.kode, p.nama_pemesan, p.telepon_penerima, p.total,
             p.created_at, p.tgl_kirim, p.status, r.id rekonsiliasi_id
         FROM pesanan p

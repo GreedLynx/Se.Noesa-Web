@@ -14,6 +14,7 @@ if (strlen($password) < 8) {
     exit(2);
 }
 // UPDATE mengganti hash password hanya untuk akun dengan email dan peran admin yang diminta.
+// QUERY: Memperbarui data users (UPDATE).
 $updated = q("UPDATE users
     SET password_hash = ?
     WHERE email = ? AND role = 'admin'", [password_hash($password, PASSWORD_DEFAULT), $argv[1]])->rowCount();

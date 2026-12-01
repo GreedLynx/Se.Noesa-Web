@@ -1,6 +1,7 @@
 -- Rekonsiliasi pembayaran QRIS terlambat (keputusan bisnis: Admin Reconciliation).
 -- Catatan ini TIDAK mengubah pesanan lama, status pesanan, kuota, stok, atau checkout normal.
 
+-- QUERY: Membuat tabel pembayaran_terlambat beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS pembayaran_terlambat (
     id SERIAL PRIMARY KEY,
     pesanan_id INT NOT NULL UNIQUE REFERENCES pesanan(id) ON DELETE RESTRICT,
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS pembayaran_terlambat (
 );
 
 -- Audit trail append-only: agent aplikasi hanya boleh INSERT ke tabel ini.
+-- QUERY: Membuat tabel pembayaran_terlambat_log beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS pembayaran_terlambat_log (
     id SERIAL PRIMARY KEY,
     rekonsiliasi_id INT NOT NULL REFERENCES pembayaran_terlambat(id) ON DELETE RESTRICT,
@@ -59,6 +61,7 @@ CREATE TABLE IF NOT EXISTS pembayaran_terlambat_log (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- QUERY: Membuat fungsi database pembayaran_terlambat_log_immutable.
 CREATE OR REPLACE FUNCTION pembayaran_terlambat_log_immutable()
 RETURNS trigger AS $$
 BEGIN
@@ -66,15 +69,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- QUERY: Menghapus objek database struktur database bila ada.
 DROP TRIGGER IF EXISTS pembayaran_terlambat_log_no_update_delete
     ON pembayaran_terlambat_log;
+-- QUERY: Membuat trigger pembayaran_terlambat_log_no_update_delete untuk menjalankan aturan otomatis pada tabel.
 CREATE TRIGGER pembayaran_terlambat_log_no_update_delete
     BEFORE UPDATE OR DELETE ON pembayaran_terlambat_log
     FOR EACH ROW EXECUTE FUNCTION pembayaran_terlambat_log_immutable();
 
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pembayaran_terlambat_status_created_idx
     ON pembayaran_terlambat (status_rekonsiliasi, dicatat_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pembayaran_terlambat_dicatat_oleh_idx
     ON pembayaran_terlambat (dicatat_oleh, dicatat_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pembayaran_terlambat_log_rekonsiliasi_idx
     ON pembayaran_terlambat_log (rekonsiliasi_id, created_at);

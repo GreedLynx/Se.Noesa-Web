@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->beginTransaction();
         // Lock kanonik (produk -> kuota_harian -> tanggal_libur_operasional) menghindari deadlock dengan checkout.
         daily_quota_lock_tables();
+        // QUERY: Membaca/memeriksa data kuota_harian, produk, OF (SELECT).
         $row = q(
             'SELECT k.id, k.produk_id, k.tanggal, p.kuota_harian AS kuota_default
              FROM kuota_harian k
@@ -62,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(daily_quota_conflict_payload($conflict, $defaultQuota, 'reset'), 409);
         }
         // DELETE menghapus konfigurasi kuota harian berdasarkan ID.
+        // QUERY: Menghapus data kuota_harian (DELETE FROM).
         $affectedRows = q('DELETE
             FROM kuota_harian
             WHERE id = ?', [$id])->rowCount();
@@ -92,6 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     daily_quota_lock_tables();
 
     // SELECT memastikan produk yang akan diberi kuota memang terdaftar.
+    // QUERY: Membaca/memeriksa data produk (SELECT).
     $product = q('SELECT id, kuota_harian
         FROM produk
         WHERE id = ?', [$produkId])->fetch();
@@ -135,6 +138,7 @@ if ($tanggal !== null) {
 
 if ($produkId !== null && $tanggal !== null) {
     // SELECT mengambil satu konfigurasi kuota untuk kombinasi produk dan tanggal.
+    // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
     $row = q('SELECT id, produk_id, tanggal, kuota
         FROM kuota_harian
         WHERE produk_id = ? AND tanggal = ?', [(int) $produkId, $tanggal])->fetch();
@@ -143,6 +147,7 @@ if ($produkId !== null && $tanggal !== null) {
 
 if ($produkId !== null) {
     // SELECT menampilkan seluruh konfigurasi kuota produk, dari tanggal terbaru.
+    // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
     $items = q('SELECT id, produk_id, tanggal, kuota
         FROM kuota_harian
         WHERE produk_id = ?

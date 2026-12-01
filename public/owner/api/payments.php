@@ -33,6 +33,7 @@ function payment_delete_image(string $relative): void
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     json([
         // SELECT mengambil semua metode pembayaran untuk dikelola owner.
+        // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
         'items' => q('SELECT id, nama, gambar, aktif FROM metode_pembayaran ORDER BY id DESC')->fetchAll(),
     ]);
 }
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $aktif = ($_POST['aktif'] ?? '0') === '1';
             $existing = null;
             if ($id !== false && $id !== null) {
+                // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
                 $existing = q('SELECT id, gambar FROM metode_pembayaran WHERE id = ?', [$id])->fetch();
                 if (!$existing) json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
             } elseif (!empty($_POST['id'])) {
@@ -75,9 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$existing && $newPath === null) throw new DomainException('Unggah gambar QRIS terlebih dahulu.');
             if ($existing) {
                 $gambar = $newPath ?? $existing['gambar'];
+                // QUERY: Memperbarui data metode_pembayaran (UPDATE).
                 q('UPDATE metode_pembayaran SET nama = ?, gambar = ?, aktif = ?, updated_at = now() WHERE id = ?', [$nama, $gambar, $aktif, $id]);
                 if ($newPath !== null && $existing['gambar'] !== $newPath) payment_delete_image($existing['gambar']);
             } else {
+                // QUERY: Menambahkan data metode_pembayaran (INSERT INTO).
                 q('INSERT INTO metode_pembayaran (nama, gambar, aktif) VALUES (?, ?, ?)', [$nama, $newPath, $aktif]);
             }
             json(['ok' => true]);
@@ -85,14 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'toggle') {
             if (!$id) json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            // QUERY: Memperbarui data metode_pembayaran (UPDATE).
             q('UPDATE metode_pembayaran SET aktif = ?, updated_at = now() WHERE id = ?', [($_POST['aktif'] ?? '0') === '1', $id]);
             json(['ok' => true]);
         }
 
         if ($action === 'delete') {
             if (!$id) json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
             $existing = q('SELECT gambar FROM metode_pembayaran WHERE id = ?', [$id])->fetch();
             if (!$existing) json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
+            // QUERY: Menghapus data metode_pembayaran (DELETE FROM).
             q('DELETE FROM metode_pembayaran WHERE id = ?', [$id]);
             payment_delete_image($existing['gambar']);
             json(['ok' => true]);

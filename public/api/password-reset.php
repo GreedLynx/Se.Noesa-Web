@@ -31,6 +31,7 @@ if ($action === 'request') {
   $db->beginTransaction();
   try {
     // SELECT mencari akun berdasarkan email dan mengunci baris agar permintaan OTP tidak saling menimpa.
+    // QUERY: Membaca/memeriksa data users (SELECT).
     $matches = q('SELECT id,email FROM users WHERE LOWER(email)=? ORDER BY id LIMIT 2 FOR UPDATE', [$email])->fetchAll();
     $user = count($matches) === 1 ? $matches[0] : null;
     $otpId = null;
@@ -41,6 +42,7 @@ if ($action === 'request') {
       $otp = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
       $otpHash = password_hash($otp, PASSWORD_DEFAULT);
       // INSERT ... ON CONFLICT membuat atau memperbarui OTP dengan batas waktu kirim ulang.
+      // QUERY: Menambahkan data password_reset_otps (INSERT INTO).
       $challenge = q(
         "INSERT INTO password_reset_otps(user_id,otp_hash,expires_at,attempts,requested_at,used_at,created_at)
          VALUES(?,?,now()+interval '10 minutes',0,now(),NULL,now())
@@ -69,6 +71,7 @@ if ($action === 'request') {
       error_log('[se.noesa password reset] OTP email delivery failed (' . get_class($error) . ').');
       try {
         // UPDATE membatalkan OTP yang tidak terkirim agar kode itu tidak dapat digunakan.
+        // QUERY: Memperbarui data password_reset_otps (UPDATE).
         q(
           'UPDATE password_reset_otps SET used_at=now() WHERE id=? AND otp_hash=? AND used_at IS NULL',
           [$otpId, $otpHash]
@@ -107,6 +110,7 @@ if ($action === 'reset') {
   $db->beginTransaction();
   try {
     // SELECT mencari dan mengunci akun pemilik email selama proses reset.
+    // QUERY: Membaca/memeriksa data users (SELECT).
     $matches = q('SELECT id FROM users WHERE LOWER(email)=? ORDER BY id LIMIT 2 FOR UPDATE', [$email])->fetchAll();
     $user = count($matches) === 1 ? $matches[0] : null;
     if (!$user) {
@@ -115,6 +119,7 @@ if ($action === 'reset') {
     }
 
     // SELECT mengambil OTP aktif dan mengunci record agar pengecekan percobaan tetap konsisten.
+    // QUERY: Membaca/memeriksa data password_reset_otps (SELECT).
     $challenge = q(
       'SELECT id,otp_hash,attempts FROM password_reset_otps
        WHERE user_id=? AND used_at IS NULL AND expires_at>now() FOR UPDATE',
@@ -127,6 +132,7 @@ if ($action === 'reset') {
 
     if (!password_verify($otp, $challenge['otp_hash'])) {
       // UPDATE menambah jumlah percobaan dan menandai OTP terpakai setelah lima kali gagal.
+      // QUERY: Memperbarui data password_reset_otps (UPDATE).
       q(
         "UPDATE password_reset_otps
          SET attempts=attempts+1,
@@ -139,8 +145,10 @@ if ($action === 'reset') {
     }
 
     // UPDATE mengganti hash password hanya setelah OTP dinyatakan benar.
+    // QUERY: Memperbarui data users (UPDATE).
     q('UPDATE users SET password_hash=? WHERE id=?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
     // UPDATE menandai OTP terpakai sekali saja; RETURNING memastikan perubahan berhasil.
+    // QUERY: Memperbarui data password_reset_otps (UPDATE).
     $used = q(
       'UPDATE password_reset_otps SET used_at=now() WHERE id=? AND used_at IS NULL RETURNING id',
       [$challenge['id']]
