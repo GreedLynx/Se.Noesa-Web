@@ -5,6 +5,7 @@
 - Sumber 46 SVG transparan dan stylesheet CSS mask: `public/assets/component/*.svg`, `public/assets/component/icons.css`. Kelas `ui-icon icon-<nama>` memakai warna `currentColor`.
 - Layout Pelanggan, Admin, dan Owner memuat stylesheet tersebut. Navigasi dan dialog ada di masing-masing `partials/layout.php`; pemilih tanggal bersama ada di `public/assets/js/date-picker.js`.
 - Dialog produk dan pesanan offline Admin pada `public/admin/assets/admin.js` menutup saat backdrop ditekan; klik di isi dialog tidak menutupnya.
+- `confirmDialog()` (`#app-confirm-dialog`) pada `public/admin/assets/admin.js` menangani penutupan via `Escape`/`cancel` (dengan guard `close` agar event tertunda tidak membatalkan dialog baru) serta dipakai oleh konfirmasi mutasi Admin termasuk `reject`, `offer_reschedule`, `#holiday-form`, `#product-form`, dan seluruh aksi di `public/admin/assets/late-payments.js` (`verify` `terverifikasi`/`tidak_valid`, `#late-record-form`, `#late-follow-form`); label kapasitas form Pesanan Offline (`#offline-menu-capacity` di `public/admin/orders.php`) menampilkan `Sisa kuota dapur: <N> porsi`. Regresi UI & Edge headless Admin berada di `scripts/test-admin-revisions.cjs`.
 - Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner ada di `public/owner/dashboard.php`, `orders.php`, dan `products.php`.
 - Halaman uji statis di `public/assets/component/preview.html`; katalog, preview, dan laporan uji ada di `docs/04-implementasi/`.
 
@@ -24,8 +25,7 @@
   `@keyframes drift` menggeser lapisan dengan `transform` sejauh satu tile.
 - `public/owner/partials/layout.php` menyimpan flag autentikasi untuk memilih prefix
   aset `assets/` pada halaman auth public root, `../assets/` pada halaman Owner.
-- `public/pelanggan/partials/layout.php` menempatkan `.catalog-policy` sebelum
-  `#checkout-date`. Teks merek UI Pelanggan/shared splash memakai `se.noesa`.
+- `public/pelanggan/index.php` menempatkan `.catalog-policy--catalog` (`Info pemesanan`, termasuk butir `Pemesanan minimal H-7`) langsung di atas `.date-panel--delivery`, sedangkan `public/pelanggan/partials/layout.php` menempatkan `.catalog-policy` (dengan butir `Pemesanan minimal H-7`) di `#checkout-dialog` sebelum `#checkout-date`. Aturan lebar penuh dan jaraknya berada di `public/pelanggan/assets/customer.css`. Teks merek UI Pelanggan/shared splash memakai `se.noesa`.
 - `public/pelanggan/assets/customer.css` menempatkan pola 6% pada
   `.customer-main::after`, di atas latar mobile dan di bawah `.customer-content`.
   Aset public `public/assets/img/Pattern_se.noesa_Background.png` disalin dari
@@ -60,7 +60,7 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 
 - Tenggat unggah pertama dan izin ganti bukti berada di `public/pelanggan/api/orders.php`; timer riwayat di `public/pelanggan/assets/customer.js`. `app/order-expiration.php` hanya membatalkan pesanan tanpa bukti. Uji batas waktu dan ganti bukti ada di `scripts/test-order-cancellation.php`.
 
-- Bar status pada pop up detail riwayat dirender oleh `statusProgress()` di `public/pelanggan/assets/customer.js`: `menunggu_validasi` menandai Pesanan dan Pembayaran saja; Verifikasi baru ditandai setelah Admin mengubah status ke `diproses`. Regresi ada di `scripts/test-customer-status-progress.cjs` dan fixture browser `scripts/test-customer-revisions-browser.cjs`.
+- Bar status pada pop up detail riwayat dirender oleh `statusProgress()` di `public/pelanggan/assets/customer.js`: `menunggu_validasi` (`complete = 3`) menandai Pesanan, Pembayaran, dan Verifikasi saat menunggu verifikasi Admin, karena verifikasi Admin langsung mengubah status ke `diproses` (`complete = 4`). Regresi ada di `scripts/test-customer-status-progress.cjs` dan fixture browser `scripts/test-customer-revisions-browser.cjs`.
 
 - `public/pelanggan/assets/customer.js`: `api()` meneruskan status HTTP dan hasil respons tidak valid; `openHistoryDetail(id)` menangani kegagalan detail/metode/QRIS, aksi muat ulang, dan submit bukti. Pesan tampil lokal dalam dialog pembayaran, tidak masuk halaman Notifikasi. POST yang berhasil dipisahkan dari refresh yang gagal; hasil belum pasti harus diperiksa melalui muat ulang tanpa auto-retry upload.
 - `public/pelanggan/assets/customer.css`: `.payment-load-error` memberi ruang untuk tombol tutup dialog.

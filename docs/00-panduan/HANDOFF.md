@@ -1,5 +1,67 @@
 # Handoff Se.Noesa-Web
 
+## Penuntasan Revisi Admin `ada yg kurang` & `X` (1 Desember 2026)
+- Tujuan: menuntaskan item Admin pada spreadsheet **Kumpulan REVISI** (`Sheet1`) yang berstatus **`X`** (teks kapasitas di sebelah `Pilih menu` pada Pesanan Offline) dan **`ada yg kurang`** (peringatan verifikasi keputusan FE dan perbaikan bug popup Admin) sesuai keputusan terkonfirmasi pengguna (`A1`: `"Sisa kuota dapur: <N> porsi"`, `A2`: tambah konfirmasi pada 4 form/aksi + perbaikan popup, kecualikan `check_item` dan 2 popup Pelanggan yang sudah aman).
+- Perubahan selesai:
+  - `public/admin/assets/admin.js` (`@admin-js-fixer`, #34 & #36):
+    - `L755-756` (`loadOfflineProducts`): mengubah teks `#offline-menu-capacity` dari `"Sisa dapur "` menjadi `"Sisa kuota dapur: "` (`"Sisa kuota dapur: <N> porsi"`).
+    - `L137-174` (`confirmDialog`): menambah guard `settled`, listener `cancel` (`Escape`) & `close` dengan `if (!dialog.open) onCancel();` (mencegah event `close` tertunda membatalkan dialog baru yang langsung dibuka kembali), membersihkan seluruh handler/listener pada `cleanup()`, dan menjaga `if (dialog.open !== false) dialog.close();` agar kompatibel dengan VM stub.
+    - `L1318-1352` (`offer_reschedule` / `rescheduleForm.onsubmit`): validasi input lalu memanggil `confirmDialog("Kirim Tawaran Jadwal", ...)` (menyebutkan status pembayaran dianggap valid bila `o.status === "menunggu_validasi"`) sebelum `POST`; bila dibatalkan dialog form tetap terbuka/dapat diedit.
+    - `L1416-1422` (`reject`): setelah alasan penolakan diisi di `#reject-order-dialog`, memanggil `confirmDialog("Tolak Pembayaran", ..., "Ya, Tolak", "danger")` sebelum `POST`.
+    - `L317-334` (`#holiday-form`) & `L1088-1128` (`#product-form`): men-disable tombol submit selama `POST` berjalan dan mengaktifkan kembali pada `finally`.
+  - `public/admin/assets/late-payments.js` (`@late-payment-fixer`, #33):
+    - `L139-167` (`[data-late-verify]`): untuk `status === 'tidak_valid'` memanggil `confirmDialog('Tolak bukti pembayaran', 'Bukti pembayaran akan ditandai tidak valid dan tidak dapat dilanjutkan.', 'Ya, Tolak', 'danger')` dan men-disable tombol verifikasi selama `POST`.
+    - `L188-218` (`#late-follow-form`): menjalankan `reportValidity()`, memanggil `confirmDialog('Simpan Tindak Lanjut', ...)` (dengan pesan khusus `lanjutkan_pesanan` yang mengubah status ke `diproses`) sebelum `POST`, dan men-disable tombol submit via `try/finally`.
+    - `L238-291` (`#late-record-form`): memvalidasi `#late-order`, `nominal_dilaporkan`, `waktu_transaksi`, dan `proof` sebelum `confirmDialog('Catat Pembayaran Terlambat', ...)`, serta men-disable tombol submit via `try/finally`.
+  - `scripts/test-admin-order-detail.cjs` (`L210-225`) & `scripts/test-admin-revisions.cjs` (`@admin-verifier`, #39): menambah uji `offer_reschedule` `confirmDialog` (`false` membatalkan `POST`, `true` mengirim `POST`) tanpa melonggarkan asersi lama, serta menambah suite VM & Edge headless untuk `confirmDialog` `Escape`/race guard, `#offline-menu-capacity`, `reject` danger dialog, dan `late-payments.js`.
+  - Dokumentasi diperbarui (`@admin-planner`, Task 4): `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@admin-verifier`, #39, setelah edit kode terakhir):
+  - `php -l` (`public/admin/orders.php`, `order-detail.php`, `late-payments.php`, `products.php`, `schedules.php`, `dashboard.php`, `partials/layout.php`): `No syntax errors detected` (7/7 **exit 0**).
+  - `node --check` (`public/admin/assets/admin.js`, `public/admin/assets/late-payments.js`, `scripts/test-admin-order-detail.cjs`, `scripts/test-admin-revisions.cjs`) dan `git diff --check`: **exit 0**.
+  - **8/8 suite Node `.cjs` Admin PASS (exit 0):** `test-admin-order-detail.cjs`, `test-admin-dashboard.cjs`, `test-admin-back-navigation.cjs`, `test-admin-late-payment-search.cjs`, `test-admin-completed-order-sort.cjs`, `test-holidays.cjs`, `test-quota-ui.cjs` (4 `PASS:`), dan `test-admin-revisions.cjs` (4 VM `PASS:`).
+  - **Edge headless (`msedge.exe`, `BypassSandbox: true` setelah sandbox `ETIMEDOUT`):** `test-admin-revisions.cjs` (4 VM `PASS:` + 6 Edge `PASS:` pada `orders`, `order-detail`, `late-payments` di `1280x900` & `390x900`, termasuk tangkapan layar Pesanan Offline `Sisa kuota dapur: 60 porsi`) dan `test-date-picker.cjs` (1 VM `PASS:` + 8 DOM `PASS:`).
+- Berikutnya: lanjutkan audit/eksekusi batch Owner bila disetujui, commit perubahan terverifikasi pada branch kerja, dan perbarui status spreadsheet **Kumpulan REVISI** bila diminta.
+
+## Pembaruan Bar Status `menunggu_validasi` Pelanggan (1 Desember 2026)
+- Tujuan: menyelaraskan bar progres `statusProgress('menunggu_validasi')` pada detail riwayat Pelanggan agar menandai tahap `Verifikasi` (`complete = 3`) selama menunggu verifikasi Admin, karena verifikasi Admin langsung mengubah status pesanan ke `diproses` (`complete = 4`).
+- Perubahan selesai:
+  - `public/pelanggan/assets/customer.js:544` (`@js-fixer`): mengubah `statusProgress(status)` untuk `status === 'menunggu_validasi'` dari `complete = 2` menjadi `complete = 3` (menyorot `'Pesanan'`, `'Pembayaran'`, `'Verifikasi'`); status lain tetap (`menunggu_pembayaran`: 1, `diproses`: 4, `selesai`: 5, `dibatalkan`/`ditolak` tidak berubah).
+  - `scripts/test-customer-status-progress.cjs:13` & `scripts/test-customer-revisions-browser.cjs:174-180` (`@status-verifier`): memperbarui ekspektasi `menunggu_validasi` menjadi `['Pesanan', 'Pembayaran', 'Verifikasi']` tanpa melonggarkan asersi lain.
+  - Dokumentasi diperbarui (`@docs-updater`): `docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`, `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil:
+  - `@js-fixer`: `node --check public/pelanggan/assets/customer.js` -> **exit 0**; `git diff --check` -> **exit 0**.
+  - `@status-verifier` (setelah edit terakhir):
+    - `node --check` (`public/pelanggan/assets/customer.js`, `scripts/test-customer-status-progress.cjs`, `scripts/test-customer-revisions-browser.cjs`) & `git diff --check`: **exit 0**.
+    - **7/7 suite Node `.cjs` PASS (exit 0):**
+      - `node scripts/test-customer-status-progress.cjs` -> `PASS: bar status riwayat pelanggan mengikuti verifikasi Admin`
+      - `node scripts/test-order-cancellation-ui.cjs` -> `PASS: Detail mengikuti izin server, tenggat upload, konfirmasi refund, dan respons tawaran jadwal`
+      - `node scripts/test-customer-payment-errors.cjs` -> `PASS: Payment detail/method/QR failures, upload validation/conflict/session/network/JSON, duplicate guard and confirmed upload with failed refresh`
+      - `node scripts/test-customer-cart-quantity.cjs` -> `PASS: sisa porsi, batas cart, hapus, total, dan payload checkout`
+      - `node scripts/test-quota-ui.cjs` -> `PASS` (`admin.js`, `app.js`, Form Admin, Pergantian tanggal)
+      - `node scripts/test-icons.cjs` -> `PASS: 46 aset dan stylesheet cocok; tombol mata mengubah ikon serta label aksesibel`
+      - `node scripts/test-date-picker.cjs` -> `PASS: Kalender kabisat, pergantian bulan/tahun, tanggal tidak valid, dan batas min/max`
+    - **Browser Edge headless (`msedge.exe`, `BypassSandbox: true` setelah sandbox `ETIMEDOUT`):**
+      - `node scripts/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --payment --progress` -> **exit 0** (`PASS: history 320x900`, `PASS: history 390x900`, `PASS: history 1280x900`; screenshot `1280x900` modal detail riwayat `menunggu_validasi` dengan pill `Verifikasi` tersorot terverifikasi).
+      - `node scripts/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --delivery-time` -> **exit 0** (`PASS: catalog 320x900`, `PASS: catalog 390x900`, `PASS: catalog 1280x900`, `PASS: history 320x900`, `PASS: history 390x900`, `PASS: history 1280x900`).
+- Berikutnya: commit perubahan batch Pelanggan pada branch kerja, perbarui status spreadsheet **Kumpulan REVISI** bila diminta, dan jadwalkan batch berikutnya (termasuk perbaikan case-sensitivity `Pattern_Se.Noesa*.png` di `customer.css`/`app.css` untuk deploy Linux).
+
+## Penuntasan Revisi Pelanggan `ada yg kurang` (1 Desember 2026)
+- Tujuan: mengaudit dan menuntaskan item Pelanggan berstatus `ada yg kurang` sesuai arahan pengguna (fokus batch 1: Customer Hasil uji coba #4 & #10; Admin Pk.Unggul #1 #1 crosscheck customer dikonfirmasi sudah sesuai dan dikecualikan; item `Perubahan`/`under review`/out-of-scope dipisahkan ke batch berikutnya).
+- Hasil audit & keputusan cakupan (`docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`):
+  - **Already Done:** Customer Hasil uji coba #4 (`statusProgress()` & `statusLabels.menunggu_validasi` di `public/pelanggan/assets/customer.js:531-547, 794-796`, `public/pelanggan/riwayat.php:15`, `test-customer-status-progress.cjs` PASS) dan Admin Pk.Unggul #1 #1 crosscheck customer popups (`customer.js:72-87, 856-900`, `test-order-cancellation-ui.cjs` PASS, dikonfirmasi pengguna sudah aman).
+  - **Out-of-scope / temuan batch berikutnya:** `customer.css:162` (`Pattern_se.noesa_Background.png`) dan `app.css:965` (`Pattern_se.noesa.png`) memakai casing huruf kecil yang berbeda dari file di `public/assets/img/` (`Pattern_Se.Noesa_Background.png` & `Pattern_Se.Noesa.png` — berisiko 404 pada Linux/Azure), serta `scripts/test-customer-revisions-browser.cjs:118-119` masih mengecek `Pattern_se.noesa.png` dan `opacity <= .08` (vs `0.40`). Mitra #2 warna tampilan tetap `PENDING` (`KEPUTUSAN-BISNIS-SE.NOESA.md` #14); `Perubahan` #15 tidak terbaca karena `gsheets` prompt izin timeout.
+- Perubahan selesai (Customer Hasil uji coba #10):
+  - `public/pelanggan/index.php` (`L16-22`): menambah `<section class="catalog-policy catalog-policy--catalog" aria-label="Info pemesanan">` tepat di atas `<section class="date-panel date-panel--delivery">` (`L23`) dengan 3 butir informasi yang diawali `Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).`.
+  - `public/pelanggan/partials/layout.php` (`L129-135`): menambah butir pertama `Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).` pada `.catalog-policy` di `#checkout-dialog` (sebelum `label[for="checkout-date"]`).
+  - `public/pelanggan/assets/customer.css` (`L231-233, 2050-2064`): menambahkan `body[data-page="catalog"] .catalog-policy` ke aturan `width: 100%; min-width: 0;` dan gaya `.catalog-policy--catalog` (`margin: 0 0 16px` desktop, `0 0 12px` `@media(max-width:700px)`, latar solid `var(--soft)`).
+  - `scripts/test-customer-revisions-browser.cjs` (`L121-133`): menyelaraskan asersi untuk memverifikasi `.catalog-policy--catalog` di halaman `catalog` (sebelum `.date-panel--delivery`, berisi `Pemesanan minimal H-7`) dan `#checkout-dialog .catalog-policy` pada seluruh halaman Pelanggan (sebelum `label[for="checkout-date"]`, berisi `Pemesanan minimal H-7`), tanpa melonggarkan asersi lain.
+  - Dokumentasi diperbarui: `docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`, `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil:
+  - `php -l public/pelanggan/index.php` & `php -l public/pelanggan/partials/layout.php`, `node --check public/pelanggan/assets/customer.js` & `scripts/test-customer-revisions-browser.cjs`, serta `git diff --check`: seluruhnya **exit 0**.
+  - **7/7 suite Node `.cjs` PASS (exit 0):** `test-customer-status-progress.cjs`, `test-order-cancellation-ui.cjs`, `test-customer-payment-errors.cjs`, `test-customer-cart-quantity.cjs`, `test-quota-ui.cjs`, `test-icons.cjs`, dan `test-date-picker.cjs`.
+  - **Edge headless (`msedge.exe`, `BypassSandbox: true`):** `test-date-picker.cjs` (9/9 PASS `1280/390/320px`), `test-customer-revisions-browser.cjs --delivery-time` (`catalog` & `history` PASS `320x900`, `390x900`, `1280x900`), cek DOM/layout katalog (`1280x900` `scrollWidth=1265`, `policyBottom=361 <= deliveryTop=377`, `policyWidth=1057 === deliveryWidth=1057`; `390x900` `scrollWidth=375`, `policyBottom=304 <= deliveryTop=316`, `policyWidth=347 === deliveryWidth=347`; `320x900` `scrollWidth=305`, `policyBottom=348 <= deliveryTop=360`, `policyWidth=277 === deliveryWidth=277`), serta blok asersi policy `L121-133` PASS pada `catalog`, `history`, dan `notifications` (dengan tangkapan layar desktop `1280x900` & mobile `390x900` terverifikasi oleh `@verifier`).
+- Berikutnya: commit/review perubahan batch Pelanggan `ada yg kurang` pada branch kerja, perbarui status spreadsheet **Kumpulan REVISI** untuk Customer Hasil uji coba #4 & #10 bila diminta, dan jadwalkan batch berikutnya (termasuk perbaikan case-sensitivity `Pattern_Se.Noesa*.png` di `customer.css`/`app.css` untuk deploy Linux).
+
 ## Implementasi Fase 4, Perbaikan UI Owner, Test Drift, & QA Browser (30 November 2026)
 - Tujuan: mengeksekusi Fase 4 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (penyelarasan *test-harness drift*, QA browser desktop/mobile, dan pembaruan dokumen) sekaligus dua revisi UI Owner tambahan (samakan warna logo mobile Owner dengan desktop, dan pindahkan kode produk menjadi `"Kode produk | nama produk"`).
 - Perubahan selesai:
