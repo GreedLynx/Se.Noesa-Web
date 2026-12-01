@@ -229,6 +229,7 @@ a {
 
 html:has(body[data-page="catalog"]) { scrollbar-gutter:stable; }
 body[data-page="catalog"] .catalog-intro,
+body[data-page="catalog"] .catalog-policy,
 body[data-page="catalog"] .date-panel--delivery { width:100%; min-width:0; }
 
 .catalog-intro {
@@ -2046,11 +2047,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field { flex:1 1 100%; wid
     margin-top:4px
 }
 
+.catalog-policy--catalog {
+    margin:0 0 16px;
+    background:var(--soft)
+}
+
 @media(max-width:700px) {
     .catalog-policy {
         margin-bottom:11px;
         padding:9px 11px;
         font-size:10px
+    }
+    .catalog-policy--catalog {
+        margin:0 0 12px
     }
 }
 

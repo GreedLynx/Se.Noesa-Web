@@ -118,9 +118,19 @@ for (const page of authOnly ? [] : paymentOnly ? ['history'] : deliveryTimeOnly 
         const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_se.noesa.png'));
         check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
         check(pattern.pointerEvents==='none','Pola tidak menghalangi interaksi');
-        const policy=document.querySelector('.catalog-policy'),date=document.querySelector('label[for="checkout-date"]');
-        check(document.querySelectorAll('.catalog-policy').length===1,'Satu info pemesanan');
-        check(!!(policy.compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info sebelum tanggal');
+        if(document.body.dataset.page==='catalog'){
+            const catalogPolicies=document.querySelectorAll('.catalog-policy--catalog');
+            const deliveryPanel=document.querySelector('.date-panel--delivery');
+            check(catalogPolicies.length===1&&!!document.querySelector('.customer-content .catalog-policy--catalog'),'Satu info pemesanan di katalog');
+            check(!!(catalogPolicies[0].compareDocumentPosition(deliveryPanel)&Node.DOCUMENT_POSITION_FOLLOWING),'Info katalog sebelum tanggal pengiriman');
+            check(catalogPolicies[0].innerText.includes('Pemesanan minimal H-7'),'Info katalog memuat Pemesanan minimal H-7');
+        }
+        const checkoutPolicies=document.querySelectorAll('#checkout-dialog .catalog-policy');
+        const date=document.querySelector('label[for="checkout-date"]');
+        check(checkoutPolicies.length===1,'Satu info pemesanan di checkout');
+        check(document.querySelectorAll('.catalog-policy').length===(document.body.dataset.page==='catalog'?2:1),'Jumlah total info pemesanan sesuai halaman');
+        check(!!(checkoutPolicies[0].compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info checkout sebelum tanggal');
+        check(checkoutPolicies[0].textContent.includes('Pemesanan minimal H-7'),'Info checkout memuat Pemesanan minimal H-7');
         }
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
         if(${deliveryTimeOnly}){

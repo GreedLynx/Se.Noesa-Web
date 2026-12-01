@@ -13,6 +13,13 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
         <p class="catalog-description">Pilih menu favorit untuk pesanan berikutnya.</p>
     </div>
 </section>
+<section class="catalog-policy catalog-policy--catalog" aria-label="Info pemesanan">
+    <ul>
+        <li>Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).</li>
+        <li>Pastikan tanggal kirim dan jumlah porsi sesuai kebutuhan acara.</li>
+        <li>Kuota menu mengikuti tanggal pengiriman yang dipilih.</li>
+    </ul>
+</section>
 <section class="date-panel date-panel--delivery" aria-label="Pilih tanggal pengiriman">
     <div class="date-field">
         <label for="catalog-delivery-date">Tanggal pengiriman</label>
