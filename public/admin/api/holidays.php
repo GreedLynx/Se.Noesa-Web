@@ -59,11 +59,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(['error' => 'Tanggal mulai harus sama dengan atau sebelum tanggal akhir'], 422);
         }
 
-        // Tanggal mulai wajib setelah hari ini, termasuk saat mengedit libur.
+        // Seluruh rentang libur wajib berada setelah hari ini, termasuk saat mengedit.
         $today = q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
-        if ($start <= $today) {
+        if ($start <= $today || $end <= $today) {
             $db->rollBack();
-            json(['error' => 'Tanggal libur hanya dapat dimulai setelah hari ini'], 422);
+            json(['error' => 'Tanggal libur harus setelah tanggal hari ini'], 422);
         }
 
         if ($id !== null) {
