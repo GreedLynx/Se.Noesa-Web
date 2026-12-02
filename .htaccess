@@ -1,0 +1,18 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect page requests to clean URLs. Keep API endpoints unchanged.
+    RewriteCond %{THE_REQUEST} \s/+((?!api/|admin/api/|owner/api/|pelanggan/api/)[^\s?]+)\.php(?:[\s?]) [NC]
+    RewriteRule ^(.+)\.php$ /$1 [R=302,L,NE]
+
+    # Serve files and directories from the public web root.
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -d
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Map clean page URLs to their PHP files inside public/.
+    RewriteCond %{DOCUMENT_ROOT}/public/$1.php -f
+    RewriteRule ^(.+?)/?$ public/$1.php [L]
+</IfModule>
+
+Options -Indexes -MultiViews
