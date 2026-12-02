@@ -1,5 +1,12 @@
 # Handoff Se.Noesa-Web
 
+## Resolusi Konflik PR ke dev (2 Desember 2026)
+
+- Menggabungkan origin/dev (e0b81b2) ke feature/perbaikan-ui-pelanggan. Peta kode mempertahankan referensi Owner. CSS mempertahankan panel Info pemesanan, ukuran tombol ikon Owner, animasi splash, dan kapitalisasi nama aset dari dev.
+- Hasil merge otomatis sempat mengembalikan perilaku lama. Versi dev dipulihkan untuk kuota, konfirmasi penerimaan, jam pengiriman, dan tanggal libur. Tambahan keterangan H-7 dan perubahan bar Verifikasi dari branch fitur tetap diterapkan.
+- Verifikasi: tes bar status, lint orders.php, dan suite Owner Edge lulus. Edge dalam sandbox gagal menjalankan GPU. Di luar sandbox, percobaan awal sempat timeout. Percobaan terakhir lulus untuk katalog, riwayat, dan notifikasi pada 320, 390, dan 1280 piksel. Tes detail Admin lulus. Tes Node keranjang gagal juga dengan customer.js dari origin/dev, dan tes kuota UI gagal pada pemeriksaan hint yang tidak ditampilkan oleh versi dev. Tidak menjalankan migrasi atau menguji database aplikasi.
+
+
 ## Perbaikan Double-Escaping Judul Topbar Produk Owner (2 Desember 2026)
 - Tujuan: memperbaiki judul topbar pada halaman Produk Owner (`Sheet1!F56:G56`, `menu Produk > judulnya`) yang sebelumnya tampil literal `Produk &amp; Kuota` akibat double-escaping.
 - Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md` §4):

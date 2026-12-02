@@ -1,4 +1,5 @@
 -- DDL: buat tabel token reset password dengan satu record per pengguna.
+-- QUERY: Membuat tabel password_resets beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS password_resets (
   id BIGSERIAL PRIMARY KEY,
   user_id INT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -9,5 +10,6 @@ CREATE TABLE IF NOT EXISTS password_resets (
 );
 
 -- INDEX: percepat pencarian dan pembersihan token berdasarkan waktu kedaluwarsa.
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS password_resets_expiry_idx
   ON password_resets(expires_at);

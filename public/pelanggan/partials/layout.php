@@ -2,13 +2,13 @@
 require_once __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/menu-notifications.php';
 
-function customer_head(string $title, string $page): array
+function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
-    $GLOBALS['customer_page'] = $page;
-    $unreadNotifications = menu_notice_customer_unread_count((int) $customer['id']);
-    $GLOBALS['customer_unread'] = $unreadNotifications;
-    $css = fn($file) => filemtime(__DIR__ . '/../assets/' . $file);
+    $GLOBALS['customer_page'] =$page;
+    $unreadNotifications = menu_notice_customer_unread_count((int)$customer['id']);
+    $GLOBALS['customer_unread'] =$unreadNotifications;
+    $css = fn($file) => filemtime(__DIR__ . '/../assets/' .$file);
 ?>
 <!doctype html>
 <html lang="id">
@@ -49,7 +49,7 @@ function customer_head(string $title, string $page): array
                 <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="menu-notifications.php">
                     <span class="ui-icon icon-notifikasi" aria-hidden="true"></span>
                     <small>Notifikasi</small>
-                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?= $unreadNotifications ?></b>
+                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?=$unreadNotifications ?></b>
                 </a>
             </nav>
             <button class="rail-logout" type="button" data-logout aria-label="Keluar dari akun">
@@ -139,7 +139,19 @@ function customer_foot(): void
                 </label>
                 <label for="checkout-time">
                     Jam pengiriman (WIB)
-                    <input id="checkout-time" name="waktu_kirim" type="time" value="12:00" required>
+                    <select id="checkout-time" name="waktu_kirim" required>
+                        <option value="08:00">08:00 WIB</option>
+                        <option value="09:00">09:00 WIB</option>
+                        <option value="10:00">10:00 WIB</option>
+                        <option value="11:00">11:00 WIB</option>
+                        <option value="12:00" selected>12:00 WIB</option>
+                        <option value="13:00">13:00 WIB</option>
+                        <option value="14:00">14:00 WIB</option>
+                        <option value="15:00">15:00 WIB</option>
+                        <option value="16:00">16:00 WIB</option>
+                        <option value="17:00">17:00 WIB</option>
+                    </select>
+                    <small class="field-hint">Jam operasional pengiriman: 08:00 – 17:00 WIB.</small>
                 </label>
                 <label for="checkout-note">
                     Keterangan pesanan (opsional)

@@ -1,9 +1,11 @@
 -- Allow verified late payments to reactivate the original cancelled/rejected order
 -- after explicit WhatsApp confirmation and a fresh capacity/menu validation.
+-- QUERY: Mengubah struktur tabel pembayaran_terlambat.
 ALTER TABLE pembayaran_terlambat
     DROP CONSTRAINT IF EXISTS pembayaran_terlambat_tindak_lanjut_check,
     DROP CONSTRAINT IF EXISTS pembayaran_terlambat_follow_up_check;
 
+-- QUERY: Mengubah struktur tabel pembayaran_terlambat.
 ALTER TABLE pembayaran_terlambat
     ADD CONSTRAINT pembayaran_terlambat_tindak_lanjut_check
         CHECK (tindak_lanjut IS NULL OR tindak_lanjut IN ('lanjutkan_pesanan', 'pesanan_baru', 'refund')),

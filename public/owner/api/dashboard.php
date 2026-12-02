@@ -152,6 +152,7 @@ if (!$useCustomRange) {
 }
 
 // SELECT menghitung omzet dan jumlah pesanan pada rentang tanggal.
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $summarize = fn($fromDate, $toDate) => q(
     "SELECT COALESCE(SUM(total), 0) om, COUNT(*) n
      FROM pesanan
@@ -168,6 +169,7 @@ $currentSummary  = $summarize($summaryStartDate, $summaryEndDate);
 $previousSummary = $summarize($previousStartDate, $previousEndDate);
 
 // JOIN header dan detail pesanan, lalu SUM menghitung jumlah porsi pada periode.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan (SELECT).
 $items = (int) q(
     "SELECT COALESCE(SUM(d.qty), 0)
      FROM detail_pesanan d
@@ -181,6 +183,7 @@ $items = (int) q(
 // - month   : per bulan dalam tahun berjalan
 // - week    : 7 hari terakhir
 if ($period === 'custom') {
+    // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
     $chart = q(
         "SELECT to_char(d, 'DD/MM') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
          FROM generate_series(?::date, ?::date, '1 day') d
@@ -191,6 +194,7 @@ if ($period === 'custom') {
         $dateRange
     )->fetchAll();
 } elseif ($period === 'month') {
+    // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
     $chart = q(
         "SELECT to_char(m, 'Mon') l, to_char(m, 'YYYY-MM') k, COALESCE(SUM(s.total), 0) v
          FROM generate_series(
@@ -203,6 +207,7 @@ if ($period === 'custom') {
          ORDER BY m"
     )->fetchAll();
 } else {
+    // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
     $chart = q(
         "SELECT to_char(d, 'Dy') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
          FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, '1 day') d
@@ -214,6 +219,7 @@ if ($period === 'custom') {
 }
 
 // JOIN detail, pesanan, dan produk; GROUP BY kategori.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan, produk (SELECT).
 $categories = q(
     "SELECT pr.kategori k, MAX(pr.harga) h, SUM(d.qty) n
      FROM detail_pesanan d
@@ -225,6 +231,7 @@ $categories = q(
 )->fetchAll();
 
 // JOIN detail, pesanan, dan produk; top 5 produk terlaris.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan, produk (SELECT).
 $top = q(
     "SELECT pr.nama, pr.gambar, pr.harga, SUM(d.qty) n, SUM(d.qty * d.harga) om
      FROM detail_pesanan d

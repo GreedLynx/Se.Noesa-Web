@@ -5,6 +5,7 @@ require __DIR__ . '/../app/bootstrap.php';
 try {
     $pdo = db();
 
+    // QUERY: Membaca nama database, pengguna koneksi, dan alamat server aktif.
     $result = $pdo->query("
         SELECT
             current_database() AS database_name,

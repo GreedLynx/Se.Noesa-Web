@@ -58,8 +58,9 @@ try {
     $c = daily_quota_snapshot($clean);
     check((int) $c['dailyUsed'] === 0 && $c['dailyStatus'] === 'available', 'tanggal bersih tersedia');
     rejects($c, [1 => 3], 'Minimal', 'minimal 4 porsi per pesanan ditolak');
-    rejects($c, [1 => 51], 'maksimal 50', 'total 51 porsi ditolak');
-    rejects($c, [1 => 30, 2 => 30], 'maksimal 50', 'total 60 porsi ditolak');
+    $over50 = daily_quota_validate($c, [1 => 51]);
+    check(count($over50) === 1, 'pesanan di atas 50 porsi diterima jika kuota produk dan kapasitas harian cukup');
+    rejects($c, [1 => 30, 2 => 30], 'kuota harian', 'total 60 porsi ditolak saat melebihi kapasitas harian');
     rejects($c, [2 => 21], 'Stok Menu B', 'stok menu B (20) ditolak untuk 21 porsi');
     $ok = daily_quota_validate($c, [1 => 4, 2 => 10]);
     check(count($ok) === 2, 'checkout sah untuk minimum 4 porsi dan minimum produk 10 porsi');

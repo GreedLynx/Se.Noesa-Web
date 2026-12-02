@@ -63,6 +63,7 @@ if ($method === 'POST') {
             mnc_json(['error' => 'ID notifikasi tidak valid'], 422);
         }
 
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu, pemberitahuan_perubahan_menu_pesanan, detail_pesanan (SELECT).
         $owned = q(
             "SELECT 1
              FROM pemberitahuan_perubahan_menu n
@@ -82,6 +83,7 @@ if ($method === 'POST') {
             mnc_json(['error' => 'Notifikasi tidak ditemukan'], 404);
         }
 
+        // QUERY: Memperbarui data detail_pesanan, pesanan, pemberitahuan_perubahan_menu_pesanan (UPDATE).
         $updated = q(
             "UPDATE pemberitahuan_perubahan_menu_pesanan r
              SET dibaca_at = now()
@@ -127,6 +129,7 @@ if ($method === 'POST') {
         // Urutan lock kanonik yang sama dengan checkout dan konfirmasi penggantian.
         daily_quota_lock_tables();
 
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
         $row = q(
             "SELECT r.id, r.pemberitahuan_id, r.status_respons,
                     r.produk_lama_id, r.qty_lama, r.harga_lama,
@@ -160,6 +163,7 @@ if ($method === 'POST') {
             ], 409);
         }
 
+        // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_opsi (SELECT).
         $option = q(
             'SELECT id, kode_opsi, label
              FROM pemberitahuan_perubahan_menu_opsi
@@ -222,6 +226,7 @@ if ($method === 'POST') {
             $status = 'menunggu_konfirmasi';
         }
 
+        // QUERY: Memperbarui data pemberitahuan_perubahan_menu_pesanan (UPDATE).
         $updated = q(
             "UPDATE pemberitahuan_perubahan_menu_pesanan
              SET opsi_id = ?,
@@ -294,6 +299,7 @@ if ($action === 'detail') {
         mnc_json(['error' => 'ID notifikasi tidak valid'], 422);
     }
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu, pemberitahuan_perubahan_menu_pesanan, detail_pesanan (SELECT).
     $notice = q(
         "SELECT n.id, n.produk_id, n.kode_produk_snapshot, n.nama_produk_snapshot,
                 n.catatan_admin, n.created_at
@@ -314,6 +320,7 @@ if ($action === 'detail') {
         mnc_json(['error' => 'Notifikasi tidak ditemukan'], 404);
     }
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_opsi (SELECT).
     $options = q(
         'SELECT id, kode_opsi, label, urutan
          FROM pemberitahuan_perubahan_menu_opsi
@@ -332,6 +339,7 @@ if ($action === 'detail') {
         true
     );
 
+    // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
     $rows = q(
         "SELECT r.id, r.status_respons, r.status_penyelesaian_selisih,
                 r.opsi_id, o.kode_opsi, o.label AS opsi_label,
@@ -495,6 +503,7 @@ if ($offset === false || $offset < 0) {
     $offset = 0;
 }
 
+// QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
 $total = (int) q(
     "SELECT COUNT(DISTINCT r.pemberitahuan_id)
      FROM pemberitahuan_perubahan_menu_pesanan r
@@ -505,6 +514,7 @@ $total = (int) q(
     [$userId]
 )->fetchColumn();
 
+// QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu, pemberitahuan_perubahan_menu_pesanan, detail_pesanan (SELECT).
 $items = q(
     "SELECT n.id, n.produk_id, n.kode_produk_snapshot, n.nama_produk_snapshot,
             n.catatan_admin, n.created_at,

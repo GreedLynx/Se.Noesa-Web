@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') json(['error' => 'Method tidak didukun
 
 $lateId = isset($_GET['late']) ? filter_var($_GET['late'], FILTER_VALIDATE_INT) : null;
 if ($lateId && $lateId > 0) {
+    // QUERY: Membaca/memeriksa data pembayaran_terlambat (SELECT).
     $row = q('SELECT bukti_path FROM pembayaran_terlambat WHERE id = ?', [$lateId])->fetch();
     if (!$row) json(['error' => 'Bukti tidak ditemukan'], 404);
     proof_stream($row['bukti_path']);
@@ -18,6 +19,7 @@ if ($lateId && $lateId > 0) {
 
 $orderId = isset($_GET['order']) ? filter_var($_GET['order'], FILTER_VALIDATE_INT) : null;
 if ($orderId && $orderId > 0) {
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $row = q('SELECT bukti_bayar FROM pesanan WHERE id = ?', [$orderId])->fetch();
     if (!$row || empty($row['bukti_bayar'])) json(['error' => 'Bukti tidak ditemukan'], 404);
     proof_stream($row['bukti_bayar']);

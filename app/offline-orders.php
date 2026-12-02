@@ -73,6 +73,7 @@ function create_offline_order(array $request): array
 
     try {
         daily_quota_lock_tables();
+        // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
         q('SELECT id FROM kuota_harian WHERE tanggal = ? ORDER BY produk_id FOR UPDATE', [$date])->fetchAll();
 
         $snapshot = daily_quota_snapshot($date);
@@ -122,11 +123,13 @@ function create_offline_order(array $request): array
             }
         }
 
+        // QUERY: Membaca/memeriksa data jadwal_po (SELECT).
         $scheduleId = q('SELECT id FROM jadwal_po WHERE aktif ORDER BY tgl_buka LIMIT 1 FOR UPDATE')->fetchColumn();
         $code = 'SN-' . (new DateTimeImmutable('now', $zone))->format('ymd')
             . '-OF-' . strtoupper(bin2hex(random_bytes(3)));
         
         // Tidak ada kolom jenis_pesanan di query ini
+        // QUERY: Menambahkan data pesanan (INSERT INTO).
         $orderId = (int) q(
             "INSERT INTO pesanan
                 (kode, jadwal_id, nama_pemesan, keterangan, pax, total, status, sumber,
@@ -147,6 +150,7 @@ function create_offline_order(array $request): array
         )->fetchColumn();
 
         foreach ($lines as $line) {
+            // QUERY: Menambahkan data detail_pesanan (INSERT INTO).
             q(
                 'INSERT INTO detail_pesanan (pesanan_id, produk_id, qty, harga) VALUES (?, ?, ?, ?)',
                 [$orderId, $line['product']['id'], $line['qty'], $line['product']['harga']]

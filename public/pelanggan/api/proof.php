@@ -8,6 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') json(['error' => 'Method tidak didukun
 
 $orderId = isset($_GET['order']) ? filter_var($_GET['order'], FILTER_VALIDATE_INT) : null;
 if (!$orderId || $orderId < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $row = q('SELECT bukti_bayar FROM pesanan WHERE id = ? AND user_id = ?',
     [$orderId, me()['id']])->fetch();
 if (!$row || empty($row['bukti_bayar'])) json(['error' => 'Bukti tidak ditemukan'], 404);

@@ -2,6 +2,7 @@
 -- PERHATIAN: skrip inisialisasi ini menghapus tabel lama sebelum membuat ulang skema.
 -- Jalankan hanya untuk database baru atau database yang memang siap di-reset.
 -- DDL: hapus tabel berurutan dengan CASCADE agar relasi dependennya ikut dibersihkan.
+-- QUERY: Menghapus tabel lama yang disebutkan di bawah sebelum inisialisasi skema baru.
 DROP TABLE IF EXISTS 
   pemberitahuan_perubahan_menu_pesanan,
   pemberitahuan_perubahan_menu_opsi,
@@ -18,6 +19,7 @@ DROP TABLE IF EXISTS
 CASCADE;
 
 -- DDL: tabel akun dan role pengguna aplikasi.
+-- QUERY: Membuat tabel users beserta kolom dan constraint.
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
   username VARCHAR(50) UNIQUE NOT NULL,
@@ -29,6 +31,7 @@ CREATE TABLE users (
 );
 
 -- DDL: tabel token dan OTP untuk proses pemulihan password.
+-- QUERY: Membuat tabel password_resets beserta kolom dan constraint.
 CREATE TABLE password_resets (
   id BIGSERIAL PRIMARY KEY,
   user_id INT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -37,8 +40,10 @@ CREATE TABLE password_resets (
   used_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- QUERY: Membuat indeks password_resets_expiry_idx pada tabel password_resets agar pencarian lebih cepat.
 CREATE INDEX password_resets_expiry_idx ON password_resets(expires_at);
 
+-- QUERY: Membuat tabel password_reset_otps beserta kolom dan constraint.
 CREATE TABLE password_reset_otps (
   id BIGSERIAL PRIMARY KEY,
   user_id INT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -49,9 +54,11 @@ CREATE TABLE password_reset_otps (
   used_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- QUERY: Membuat indeks password_reset_otps_expiry_idx pada tabel password_reset_otps agar pencarian lebih cepat.
 CREATE INDEX password_reset_otps_expiry_idx ON password_reset_otps(expires_at);
 
 -- DDL: tabel master produk, harga, kategori, dan informasi kuota.
+-- QUERY: Membuat tabel produk beserta kolom dan constraint.
 CREATE TABLE produk (
   id SERIAL PRIMARY KEY,
   kode VARCHAR(10) UNIQUE NOT NULL,
@@ -66,6 +73,7 @@ CREATE TABLE produk (
 );
 
 -- DDL: tabel jadwal pre-order dan kapasitasnya.
+-- QUERY: Membuat tabel jadwal_po beserta kolom dan constraint.
 CREATE TABLE jadwal_po (
   id SERIAL PRIMARY KEY,
   nama VARCHAR(80),
@@ -77,6 +85,7 @@ CREATE TABLE jadwal_po (
 );
 
 -- DDL: tabel header pesanan, pemilik, status, total, dan informasi pengiriman.
+-- QUERY: Membuat tabel pesanan beserta kolom dan constraint.
 CREATE TABLE pesanan (
   id SERIAL PRIMARY KEY,
   kode VARCHAR(20) UNIQUE NOT NULL,
@@ -94,6 +103,7 @@ CREATE TABLE pesanan (
         'menunggu_validasi',
         'diproses',
         'selesai',
+        'diterima',
         'ditolak',
         'dibatalkan'
       )
@@ -108,6 +118,7 @@ CREATE TABLE pesanan (
 );
 
 -- DDL: satu tawaran jadwal pengganti per pesanan; status pesanan tetap sampai pelanggan menjawab.
+-- QUERY: Membuat tabel penawaran_jadwal_ulang beserta kolom dan constraint.
 CREATE TABLE penawaran_jadwal_ulang (
   id SERIAL PRIMARY KEY,
   pesanan_id INT NOT NULL UNIQUE REFERENCES pesanan(id) ON DELETE CASCADE,
@@ -127,6 +138,7 @@ CREATE TABLE penawaran_jadwal_ulang (
 );
 
 -- DDL: tabel baris item yang menghubungkan pesanan dengan produk.
+-- QUERY: Membuat tabel detail_pesanan beserta kolom dan constraint.
 CREATE TABLE detail_pesanan (
   id SERIAL PRIMARY KEY,
   pesanan_id INT REFERENCES pesanan(id) ON DELETE CASCADE,
@@ -137,6 +149,7 @@ CREATE TABLE detail_pesanan (
 );
 
 -- DDL: simpan pemberitahuan, opsi respons, dan keputusan perubahan menu per item pesanan.
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu beserta kolom dan constraint.
 CREATE TABLE pemberitahuan_perubahan_menu (
   id SERIAL PRIMARY KEY,
   produk_id INT REFERENCES produk(id) ON DELETE SET NULL,
@@ -147,6 +160,7 @@ CREATE TABLE pemberitahuan_perubahan_menu (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu_opsi beserta kolom dan constraint.
 CREATE TABLE pemberitahuan_perubahan_menu_opsi (
   id SERIAL PRIMARY KEY,
   pemberitahuan_id INT NOT NULL REFERENCES pemberitahuan_perubahan_menu(id) ON DELETE RESTRICT,
@@ -158,6 +172,7 @@ CREATE TABLE pemberitahuan_perubahan_menu_opsi (
   UNIQUE (pemberitahuan_id, id)
 );
 
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu_pesanan beserta kolom dan constraint.
 CREATE TABLE pemberitahuan_perubahan_menu_pesanan (
   id SERIAL PRIMARY KEY,
   pemberitahuan_id INT NOT NULL REFERENCES pemberitahuan_perubahan_menu(id) ON DELETE RESTRICT,
@@ -260,18 +275,24 @@ CREATE TABLE pemberitahuan_perubahan_menu_pesanan (
     ON DELETE RESTRICT
 );
 
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pemberitahuan_perubahan_menu_created_idx
   ON pemberitahuan_perubahan_menu (created_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pemberitahuan_perubahan_menu_produk_created_idx
   ON pemberitahuan_perubahan_menu (produk_id, created_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pemberitahuan_perubahan_menu_opsi_order_idx
   ON pemberitahuan_perubahan_menu_opsi (pemberitahuan_id, urutan, id);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pemberitahuan_perubahan_menu_pesanan_detail_idx
   ON pemberitahuan_perubahan_menu_pesanan (detail_pesanan_id);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pemberitahuan_perubahan_menu_pesanan_status_idx
   ON pemberitahuan_perubahan_menu_pesanan (status_respons, created_at DESC);
 
 -- DDL: rekonsiliasi pembayaran QRIS terlambat (tidak mengubah pesanan lama/kuota).
+-- QUERY: Membuat tabel pembayaran_terlambat beserta kolom dan constraint.
 CREATE TABLE pembayaran_terlambat (
   id SERIAL PRIMARY KEY,
   pesanan_id INT NOT NULL UNIQUE REFERENCES pesanan(id) ON DELETE RESTRICT,
@@ -317,6 +338,7 @@ CREATE TABLE pembayaran_terlambat (
   )
 );
 
+-- QUERY: Membuat tabel pembayaran_terlambat_log beserta kolom dan constraint.
 CREATE TABLE pembayaran_terlambat_log (
   id SERIAL PRIMARY KEY,
   rekonsiliasi_id INT NOT NULL REFERENCES pembayaran_terlambat(id) ON DELETE RESTRICT,
@@ -329,6 +351,7 @@ CREATE TABLE pembayaran_terlambat_log (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- QUERY: Membuat fungsi database pembayaran_terlambat_log_immutable.
 CREATE FUNCTION pembayaran_terlambat_log_immutable()
 RETURNS trigger AS $$
 BEGIN
@@ -336,25 +359,31 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- QUERY: Membuat trigger pembayaran_terlambat_log_no_update_delete untuk menjalankan aturan otomatis pada tabel.
 CREATE TRIGGER pembayaran_terlambat_log_no_update_delete
   BEFORE UPDATE OR DELETE ON pembayaran_terlambat_log
   FOR EACH ROW EXECUTE FUNCTION pembayaran_terlambat_log_immutable();
 
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pembayaran_terlambat_status_created_idx
   ON pembayaran_terlambat (status_rekonsiliasi, dicatat_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX pembayaran_terlambat_log_rekonsiliasi_idx
   ON pembayaran_terlambat_log (rekonsiliasi_id, created_at);
 
 -- DDL: simpan seluruh foto kiriman per pesanan; kolom pesanan.foto_kiriman tetap menjadi kompatibilitas foto lama.
+-- QUERY: Membuat tabel pesanan_foto_kiriman beserta kolom dan constraint.
 CREATE TABLE pesanan_foto_kiriman (
   id SERIAL PRIMARY KEY,
   pesanan_id INT NOT NULL REFERENCES pesanan(id) ON DELETE CASCADE,
   path VARCHAR(200) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- QUERY: Membuat indeks pesanan_foto_kiriman_order_idx pada tabel pesanan_foto_kiriman agar pencarian lebih cepat.
 CREATE INDEX pesanan_foto_kiriman_order_idx ON pesanan_foto_kiriman(pesanan_id, id);
 
 -- DDL: tabel alamat tersimpan milik pelanggan.
+-- QUERY: Membuat tabel alamat_pelanggan beserta kolom dan constraint.
 CREATE TABLE alamat_pelanggan (
   id SERIAL PRIMARY KEY,
   user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -366,13 +395,18 @@ CREATE TABLE alamat_pelanggan (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- QUERY: Mengubah struktur tabel pesanan.
 ALTER TABLE pesanan ADD COLUMN alamat_pengiriman TEXT;
+-- QUERY: Mengubah struktur tabel pesanan.
 ALTER TABLE pesanan ADD COLUMN telepon_penerima VARCHAR(20);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX ON pesanan(status, created_at);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX ON detail_pesanan(pesanan_id);
 
 -- SEED (login owner: owner@senoesa.id / owner123)
 -- Data contoh awal untuk akun owner dan pelanggan.
+-- QUERY: Menambahkan atau memindahkan data ke tabel users.
 INSERT INTO users (username, email, password_hash, phone, role)
 VALUES (
     'hendra',
@@ -389,6 +423,7 @@ VALUES (
     'pelanggan'
   );
 -- SEED: contoh data produk untuk katalog.
+-- QUERY: Menambahkan atau memindahkan data ke tabel produk.
 INSERT INTO produk (kode, nama, kategori, harga, kuota, terpakai, gambar)
 VALUES (
     'NK-01',
@@ -455,9 +490,11 @@ VALUES (
   );
 
 -- SEED: satu jadwal PO untuk contoh.
+-- QUERY: Menambahkan atau memindahkan data ke tabel jadwal_po.
 INSERT INTO jadwal_po (nama, tgl_buka, tgl_tutup, kapasitas)
 VALUES ('PO Oktober 2026', '2026-10-01', '2026-10-31', 2200);
 -- SEED: contoh header pesanan dalam beberapa status.
+-- QUERY: Menambahkan atau memindahkan data ke tabel pesanan.
 INSERT INTO pesanan (
     kode,
     user_id,
@@ -508,12 +545,14 @@ VALUES (
   );
 
 -- SEED: detail produk untuk pesanan contoh.
+-- QUERY: Menambahkan atau memindahkan data ke tabel detail_pesanan.
 INSERT INTO detail_pesanan (pesanan_id, produk_id, qty, harga)
 VALUES (1, 1, 100, 30000),
 (1, 7, 100, 5000),
 (2, 1, 220, 32000),
 (3, 7, 75, 5000);
 -- SELECT verifikasi: tampilkan akun yang sudah dimasukkan, urut berdasarkan ID.
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 SELECT id,
   username,
   email,
@@ -521,6 +560,7 @@ SELECT id,
 FROM users
 ORDER BY id;
 -- SELECT verifikasi yang sama untuk memastikan urutan data akun.
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 SELECT id,
   username,
   email,

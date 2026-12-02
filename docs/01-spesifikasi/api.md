@@ -218,7 +218,7 @@ tidak pernah dipakai sebagai bukti kepemilikan. Pesanan offline tidak pernah
 tampil di endpoint ini.
 
 - GET `?action=list&limit=20&offset=0` mengembalikan `{items,total,limit,offset,
-  belum_dibaca}`. Setiap item memuat snapshot produk, catatan Admin, jumlah
+belum_dibaca}`. Setiap item memuat snapshot produk, catatan Admin, jumlah
   pesanan/penerima, jumlah yang sudah merespons, status respons, dan
   `belum_dibaca` per notifikasi. `limit` dibatasi 1–100.
 - GET `?action=detail&id=...` mengembalikan header notifikasi, opsi respons, dan
@@ -431,16 +431,16 @@ dibatasi pencarian atau filter tinjauan.
 
 Daftar/detail Admin serta item pemberitahuan Dashboard menambahkan:
 
-| Field | Isi |
-|---|---|
-| `cancellation_source` | `pelanggan`, `otomatis`, atau NULL untuk riwayat yang belum tercatat. |
-| `status_before_cancel` | Status asal pembatalan, atau NULL bila tidak tercatat. |
-| `cancelled_at` | Waktu status pembatalan tercatat, ISO 8601 +07:00 atau NULL. |
-| `reviewed_at` | Waktu tinjauan pertama, ISO 8601 +07:00 atau NULL. |
-| `reviewed_by` | ID Admin peninjau pertama; NULL jika belum ditinjau/akun sudah dihapus. |
-| `reviewed_by_name` | Nama peninjau yang masih tersedia, atau NULL. |
-| `needs_payment_review` | Boolean: bukti tersimpan atau status asal menunggu_validasi/diproses. Ini bukan bukti pembayaran/refund sudah selesai. |
-| `production_stop_required` | Boolean: status asal diproses, sehingga persiapan perlu dihentikan. |
+| Field                      | Isi                                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `cancellation_source`      | `pelanggan`, `otomatis`, atau NULL untuk riwayat yang belum tercatat.                                                  |
+| `status_before_cancel`     | Status asal pembatalan, atau NULL bila tidak tercatat.                                                                 |
+| `cancelled_at`             | Waktu status pembatalan tercatat, ISO 8601 +07:00 atau NULL.                                                           |
+| `reviewed_at`              | Waktu tinjauan pertama, ISO 8601 +07:00 atau NULL.                                                                     |
+| `reviewed_by`              | ID Admin peninjau pertama; NULL jika belum ditinjau/akun sudah dihapus.                                                |
+| `reviewed_by_name`         | Nama peninjau yang masih tersedia, atau NULL.                                                                          |
+| `needs_payment_review`     | Boolean: bukti tersimpan atau status asal menunggu_validasi/diproses. Ini bukan bukti pembayaran/refund sudah selesai. |
+| `production_stop_required` | Boolean: status asal diproses, sehingga persiapan perlu dihentikan.                                                    |
 
 Pada pesanan bukan batal, metadata tinjauan/pembatalan NULL dan kedua flag false.
 Pesanan batal lama tetap memiliki sumber/status asal NULL dan tidak ditebak dari
@@ -542,4 +542,4 @@ pelanggan menolak, bagian Refund menunjukkan kode pesanan dan kanal kontak Admin
 yang sudah dikonfigurasi; tampilan ini tidak mengubah respons API atau status
 pembayaran.
 
-Background pola Pelanggan memakai aset statis `public/assets/img/Pattern_se.noesa_Background.png`; perubahan ini tidak mengubah kontrak endpoint API.
+Background pola Pelanggan memakai aset statis `public/assets/img/Pattern_Se.Noesa_Background.png`; perubahan ini tidak mengubah kontrak endpoint API.

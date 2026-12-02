@@ -102,11 +102,14 @@ function proof_stream(string $relative): void
 function proof_referenced(string $relative): bool
 {
     if ($relative === '') return false;
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $inOrders = (bool) q('SELECT 1 FROM pesanan WHERE bukti_bayar = ? LIMIT 1', [$relative])->fetchColumn();
     if ($inOrders) return true;
     // Late-payment table may not exist before migration 026 is applied.
+    // QUERY: Membaca/memeriksa data database (SELECT).
     $exists = (bool) q("SELECT to_regclass('pembayaran_terlambat') IS NOT NULL")->fetchColumn();
     if ($exists) {
+        // QUERY: Membaca/memeriksa data pembayaran_terlambat (SELECT).
         return (bool) q('SELECT 1 FROM pembayaran_terlambat WHERE bukti_path = ? LIMIT 1', [$relative])->fetchColumn();
     }
     return false;

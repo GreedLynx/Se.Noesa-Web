@@ -1,3 +1,4 @@
+-- QUERY: Mengubah struktur tabel pesanan.
 ALTER TABLE pesanan
     ADD COLUMN sumber_pembatalan VARCHAR(12)
         CHECK (sumber_pembatalan IN ('pelanggan', 'otomatis')),
@@ -6,11 +7,14 @@ ALTER TABLE pesanan
     ADD COLUMN pembatalan_ditinjau_at TIMESTAMPTZ,
     ADD COLUMN pembatalan_ditinjau_oleh INT REFERENCES users(id) ON DELETE SET NULL;
 
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX idx_pesanan_pembatalan_belum_ditinjau
     ON pesanan(status_updated_at DESC, id DESC)
     WHERE status = 'dibatalkan' AND pembatalan_ditinjau_at IS NULL;
 
+-- QUERY: Membuat atau memperbarui VIEW v_pembatalan_pesanan untuk menyajikan hasil query laporan.
 CREATE VIEW v_pembatalan_pesanan AS
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 SELECT p.id, p.kode, p.nama_pemesan, p.total, p.tgl_kirim,
        p.sumber_pembatalan AS cancellation_source,
        p.status_sebelum_batal AS status_before_cancel,

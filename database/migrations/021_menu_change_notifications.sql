@@ -1,3 +1,4 @@
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu (
     id SERIAL PRIMARY KEY,
     produk_id INT REFERENCES produk(id) ON DELETE SET NULL,
@@ -8,6 +9,7 @@ CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu_opsi beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu_opsi (
     id SERIAL PRIMARY KEY,
     pemberitahuan_id INT NOT NULL REFERENCES pemberitahuan_perubahan_menu(id) ON DELETE RESTRICT,
@@ -19,6 +21,7 @@ CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu_opsi (
     UNIQUE (pemberitahuan_id, id)
 );
 
+-- QUERY: Membuat tabel pemberitahuan_perubahan_menu_pesanan beserta kolom dan constraint.
 CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu_pesanan (
     id SERIAL PRIMARY KEY,
     pemberitahuan_id INT NOT NULL REFERENCES pemberitahuan_perubahan_menu(id) ON DELETE RESTRICT,
@@ -83,13 +86,18 @@ CREATE TABLE IF NOT EXISTS pemberitahuan_perubahan_menu_pesanan (
         ON DELETE RESTRICT
 );
 
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pemberitahuan_perubahan_menu_created_idx
     ON pemberitahuan_perubahan_menu (created_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pemberitahuan_perubahan_menu_produk_created_idx
     ON pemberitahuan_perubahan_menu (produk_id, created_at DESC);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pemberitahuan_perubahan_menu_opsi_order_idx
     ON pemberitahuan_perubahan_menu_opsi (pemberitahuan_id, urutan, id);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pemberitahuan_perubahan_menu_pesanan_detail_idx
     ON pemberitahuan_perubahan_menu_pesanan (detail_pesanan_id);
+-- QUERY: Membuat indeks untuk mempercepat pencarian pada struktur database.
 CREATE INDEX IF NOT EXISTS pemberitahuan_perubahan_menu_pesanan_status_idx
     ON pemberitahuan_perubahan_menu_pesanan (status_respons, created_at DESC);

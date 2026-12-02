@@ -771,6 +771,7 @@ td small.order-code {
   align-items: center;
   gap: 14px;
   margin-bottom: 16px;
+  min-width: 0;
 }
 .tabs,
 .filter-chips {
@@ -781,6 +782,14 @@ td small.order-code {
   border-radius: 11px;
   padding: 4px;
 }
+#order-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#order-tabs button { flex: 0 0 auto; }
 .tabs button,
 .filter-chips button {
   border: 0;
@@ -820,15 +829,24 @@ td small.order-code {
   color: var(--green-dark);
 }
 .search {
-  height: 39px;
+  height: 48px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 11px;
-  min-width: 230px;
+  gap: 10px;
+  padding: 0 15px;
+  flex: 0 1 345px;
+  min-width: 250px;
+  max-width: 100%;
   color: var(--brown);
+  background: #fff;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.search:focus-within {
+  border-color: var(--green);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(117, 141, 118, .12);
 }
 .late-page-head { display:flex; align-items:center; justify-content:space-between; gap:24px; }
 .late-page-copy { max-width:600px; }
@@ -914,14 +932,20 @@ td small.order-code {
   font-size: 20px;
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
+  color: var(--green-dark);
 }
 .search input {
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: 0;
-  font-size: 11px;
+  padding: 0;
+  background: transparent;
+  font-size: 13px;
   color: var(--ink);
 }
+.search input::placeholder { color: var(--muted); opacity: 1; }
 .table-wrap {
   overflow: auto;
 }
@@ -1514,7 +1538,9 @@ td small {
   .toolbar {
     align-items: stretch;
     flex-direction: column;
+    min-width: 0;
   }
+  #order-tabs { width: 100%; flex: 0 0 auto; }
   .tabs,
   .filter-chips {
     overflow: auto;
@@ -1527,6 +1553,7 @@ td small {
   .search {
     min-width: 0;
     width: 100%;
+    flex: 0 0 auto;
   }
   .table-wrap {
     display: none;

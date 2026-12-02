@@ -3,7 +3,6 @@
 
 // Minimum per menu dan maksimum per pesanan tidak menentukan kapasitas dapur harian.
 const SENOESA_MIN_PACKAGE_QTY = 4;
-const SENOESA_MAX_ORDER_QTY = 50;
 
 /** Minimum efektif untuk satu produk pada snapshot kuota. */
 function daily_product_min_qty(array $product): int
@@ -69,6 +68,7 @@ function daily_quota_snapshot($date, bool $report = false): array
         throw new DomainException('Tanggal kuota tidak valid. Gunakan YYYY-MM-DD.');
     }
 
+    // QUERY: Membaca/memeriksa data tanggal_libur_operasional (SELECT).
     $isHoliday = (bool) q('SELECT CASE WHEN EXISTS(
         SELECT 1 FROM tanggal_libur_operasional
         WHERE tanggal_mulai <= ? AND tanggal_selesai >= ?
@@ -78,6 +78,7 @@ function daily_quota_snapshot($date, bool $report = false): array
         . 'GREATEST(' . SENOESA_MIN_PACKAGE_QTY . ', pr.min_pesan) AS min_pesan, pr.kuota_harian AS kuota_default';
     if ($report) {
         // LEFT JOIN menjaga semua produk tetap tampil, termasuk yang belum memiliki konfigurasi kuota.
+        // QUERY: Membaca/memeriksa data produk, v_kuota_harian (SELECT).
         $items = q(
             "SELECT $fields, COALESCE(v.kuota, pr.kuota_harian) AS kuota_harian,
                 COALESCE(v.kuota, pr.kuota_harian) AS kuota, COALESCE(v.terpakai, 0) AS terpakai,
@@ -91,6 +92,7 @@ function daily_quota_snapshot($date, bool $report = false): array
         // Pesanan yang masih aktif menahan stok menu; dibatalkan/ditolak dan
         // unpaid yang sudah lewat tenggat tidak lagi menahan kuota.
         $reserved = daily_reserved_clause('p');
+        // QUERY: Membaca/memeriksa data produk, detail_pesanan, kuota_harian (SELECT).
         $items = q(
             "SELECT $fields, COALESCE(k.kuota, pr.kuota_harian) AS kuota_harian,
                 COALESCE(k.kuota, pr.kuota_harian) AS kuota, COALESCE(used.qty, 0) AS terpakai,
@@ -121,6 +123,7 @@ function daily_quota_snapshot($date, bool $report = false): array
     // Kuota efektif sudah menimpa default dengan override dan nol saat libur.
     $maximum = daily_kitchen_capacity($items);
     $rangeParams = [$start->format('Y-m-d H:i:sP'), $start->modify('+1 day')->format('Y-m-d H:i:sP')];
+    // QUERY: Membaca/memeriksa data detail_pesanan, pesanan (SELECT).
     $dailyUsed = $isHoliday ? 0 : (int) q(
         "SELECT COALESCE(SUM(d.qty), 0)
         FROM detail_pesanan d
@@ -157,12 +160,11 @@ function daily_quota_validate(array $snapshot, array $quantities): array
     if ($total < SENOESA_MIN_PACKAGE_QTY) {
         throw new DomainException('Minimal pesanan adalah ' . SENOESA_MIN_PACKAGE_QTY . ' porsi.');
     }
-    if ($total > SENOESA_MAX_ORDER_QTY) {
-        throw new DomainException('Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi.');
-    }
-
     $capacity = (int) ($snapshot['dailyCapacity'] ?? $snapshot['maxKitchen'] ?? 0);
     $used = (int) ($snapshot['dailyUsed'] ?? $snapshot['kitchenUsed'] ?? 0);
+    if ($capacity <= 0 || $used >= $capacity) {
+        throw new DomainException('Kuota harian untuk tanggal ini sudah penuh. Silakan pilih tanggal lain.');
+    }
     if ($used + $total > $capacity) {
         throw new DomainException('Kuota harian untuk tanggal ini tidak mencukupi. Sisa ' . max(0, $capacity - $used) . ' porsi.');
     }
@@ -215,8 +217,11 @@ function daily_quota_range($startDate, $endDate): array
  */
 function daily_quota_lock_tables(): void
 {
+    // QUERY: Mengunci data produk (LOCK TABLE).
     q('LOCK TABLE produk IN SHARE ROW EXCLUSIVE MODE');
+    // QUERY: Mengunci data kuota_harian (LOCK TABLE).
     q('LOCK TABLE kuota_harian IN SHARE ROW EXCLUSIVE MODE');
+    // QUERY: Mengunci data tanggal_libur_operasional (LOCK TABLE).
     q('LOCK TABLE tanggal_libur_operasional IN SHARE ROW EXCLUSIVE MODE');
 }
 
@@ -224,8 +229,10 @@ function daily_quota_lock_tables(): void
 function daily_quota_write_range(int $productId, string $start, string $end, ?int $quota): int
 {
     if ($quota === null) {
+        // QUERY: Menghapus data kuota_harian (DELETE FROM).
         return q('DELETE FROM kuota_harian WHERE produk_id = ? AND tanggal BETWEEN ? AND ?', [$productId, $start, $end])->rowCount();
     }
+    // QUERY: Menambahkan data generate_series, kuota_harian (INSERT INTO).
     return q("INSERT INTO kuota_harian (produk_id, tanggal, kuota)
         SELECT ?, day::date, ? FROM generate_series(?::timestamp, ?::timestamp, interval '1 day') day
         ON CONFLICT (produk_id, tanggal) DO UPDATE SET kuota = EXCLUDED.kuota",
@@ -277,6 +284,7 @@ function daily_quota_product_usage_by_date(
         )";
     }
 
+    // QUERY: Membaca/memeriksa data detail_pesanan, pesanan (SELECT).
     $rows = q(
         "SELECT (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date AS tanggal,
                 COALESCE(SUM(d.qty), 0) AS terpakai
