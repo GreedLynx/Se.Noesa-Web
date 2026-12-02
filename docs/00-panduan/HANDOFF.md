@@ -1,5 +1,24 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan Double-Escaping Judul Topbar Produk Owner (2 Desember 2026)
+- Tujuan: memperbaiki judul topbar pada halaman Produk Owner (`Sheet1!F56:G56`, `menu Produk > judulnya`) yang sebelumnya tampil literal `Produk &amp; Kuota` akibat double-escaping.
+- Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md` §4):
+  - `public/owner/products.php:4`: mengubah `topbar('Produk &amp; Kuota');` menjadi `topbar('Produk & Kuota');` sehingga `htmlspecialchars($title, ENT_QUOTES, 'UTF-8')` di `public/owner/partials/layout.php:55` merender `<h1>Produk &amp; Kuota</h1>` (`Produk & Kuota` di UI).
+  - `scripts/test-owner-revisions.cjs`: menambah asersi kontrak statis untuk `public/owner/products.php` (memastikan `topbar('Produk & Kuota')` ada dan `topbar('Produk &amp; Kuota')` tidak ada) serta guard `EBUSY`/`EPERM` (`maxRetries: 10, retryDelay: 200`) pada cleanup direktori sementara Edge di Windows.
+  - Dokumentasi diperbarui: `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md` dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@owner-title-verifier`, #68):
+  - Render check `php -r` (`public/owner/partials/layout.php` + `topbar('Produk & Kuota')`): menghasilkan `<h1>Produk &amp; Kuota</h1>` (bukan `&amp;amp;`).
+  - `php -l public/owner/products.php` (**exit 0**): `No syntax errors detected in public/owner/products.php`.
+  - `node --check scripts/test-owner-revisions.cjs` (**exit 0**) dan `git diff --check` (**exit 0**).
+  - `node scripts/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless setelah sandbox `ETIMEDOUT`, **exit 0**):
+    - `PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`
+    - `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`
+    - `PASS: Edge owner-orders 1280x900` & `PASS: Edge owner-orders 390x900`
+    - `PASS: Edge owner-order-detail 1280x900` & `PASS: Edge owner-order-detail 390x900`
+    - `PASS: Edge login-regression 1280x900` & `PASS: Edge login-regression 390x900`
+    - `PASS: Edge splash-regression 1280x900` & `PASS: Edge splash-regression 390x900`
+- Berikutnya: perubahan sudah siap di branch `feature/perbaikan-ui-pelanggan`; lanjutkan review/merge atau perbarui status spreadsheet bila diminta.
+
 ## Penuntasan Revisi Owner Read-Only & Sinkronisasi Catatan Pesanan (1 Desember 2026)
 - Tujuan: menyinkronkan tampilan **Owner** (*read-only*) terhadap data pesanan aktual (`reschedule_offer`, `reschedule_pending`, metadata pembatalan, `[Dine-in]`, `akun_pemesan`, `Offline (dicatat Admin)`), menambahkan tab `Dibatalkan`, mengubah satuan `' Item'` menjadi `' Porsi'`, memperbaiki jarak `Dibuat` vs `Jadwal pengiriman`, menjaga tombol `.btn-ic` tetap `42x42`, dan menghapus checklist mati di detail Owner tanpa mengubah `KUANTITAS PAX` (`KEPUTUSAN-BISNIS-SE.NOESA.md` #13 `PENDING`) atau desain besar yang menunggu Mitra.
 - Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`):

@@ -217,3 +217,18 @@ Setiap agen hanya menyentuh file miliknya sendiri:
 - `node scripts/test-admin-order-detail.cjs`: **exit 0** (`PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.`).
 - `node scripts/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --auth` (`BypassSandbox: true`): **exit 0** (18/18 `PASS:` pada `login` & `register` lintas `320`–`1280`, pendek, dan landscape).
 
+---
+
+## 4. Tindak Lanjut Perbaikan Judul Topbar Produk Owner (2 Desember 2026)
+
+- **Temuan (`Sheet1!F56:G56` — `menu Produk > judulnya`):** `public/owner/products.php:4` memanggil `topbar('Produk &amp; Kuota');`, sehingga `htmlspecialchars($title, ENT_QUOTES, 'UTF-8')` pada `public/owner/partials/layout.php:55` menghasilkan double-escaping `&amp;amp;` dan merender teks literal `Produk &amp; Kuota` di topbar Owner.
+- **Perbaikan:**
+  - `public/owner/products.php:4`: mengubah `topbar('Produk &amp; Kuota');` menjadi `topbar('Produk & Kuota');` agar HTML ter-render menjadi `<h1>Produk &amp; Kuota</h1>` (`Produk & Kuota` di browser).
+  - `scripts/test-owner-revisions.cjs`: menambah asersi kontrak statis bahwa `public/owner/products.php` memanggil `topbar('Produk & Kuota')` dan tidak mengandung `topbar('Produk &amp; Kuota')`, serta menambah retry/guard `EBUSY`/`EPERM` pada cleanup direktori sementara Edge di Windows.
+- **Output Verifikasi Teraktual (`@owner-title-verifier`, #68):**
+  - `php -r` render check (`topbar('Produk & Kuota')` via `public/owner/partials/layout.php`): menghasilkan `<h1>Produk &amp; Kuota</h1>` (bukan `&amp;amp;`).
+  - `php -l public/owner/products.php`: `No syntax errors detected in public/owner/products.php` (**exit 0**).
+  - `node --check scripts/test-owner-revisions.cjs`: **exit 0**.
+  - `git diff --check`: **exit 0**.
+  - `node scripts/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless setelah sandbox `ETIMEDOUT`): **exit 0** (`PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`, `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`, `PASS: Edge owner-orders 1280x900` & `390x900`, `PASS: Edge owner-order-detail 1280x900` & `390x900`, `PASS: Edge login-regression 1280x900` & `390x900`, `PASS: Edge splash-regression 1280x900` & `390x900`).
+
