@@ -459,6 +459,7 @@ async function openCheckout() {
     form.elements.tgl_kirim.min = $('#catalog-delivery-date').min;
     form.elements.tgl_kirim.removeAttribute('max');
     form.elements.tgl_kirim.value = $('#catalog-delivery-date').value;
+    form.elements.waktu_kirim.value = '12:00';
     $('#schedule-note').textContent = catalogClosed
         ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
         : 'Kuota mengikuti tanggal pengiriman yang dipilih. Pemesanan minimal 7 hari sebelumnya.';
@@ -473,6 +474,11 @@ async function submitOrder(e) {
         button = $('#submit-order');
     if (catalogClosed) {
         $('#checkout-error').textContent = 'Tanggal pengiriman ini libur. Silakan pilih tanggal lain.';
+        return;
+    }
+    const waktuKirim = form.elements.waktu_kirim.value;
+    if (!waktuKirim || waktuKirim < '08:00' || waktuKirim > '17:00') {
+        $('#checkout-error').textContent = 'Jam pengiriman hanya tersedia pada pukul 08:00 – 17:00 WIB.';
         return;
     }
     button.disabled = true;

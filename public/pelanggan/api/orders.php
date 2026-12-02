@@ -305,6 +305,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $date = $request['tgl_kirim'] ?? '';
     $time = trim((string) ($request['waktu_kirim'] ?? ''));
     $time = $time !== '' ? $time : '12:00';
+    if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time) || $time < '08:00' || $time > '17:00') {
+        json(['error' => 'Jam pengiriman hanya tersedia pada pukul 08:00 – 17:00 WIB'], 422);
+    }
     $note = trim($request['keterangan'] ?? '');
     $addressId = (int) ($request['alamat_id'] ?? 0);
     // SELECT mengambil alamat tersimpan hanya jika memang dimiliki pelanggan yang sedang login.
