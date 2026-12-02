@@ -180,8 +180,8 @@ $$(".eye").forEach(
             const i = b.previousElementSibling;
             i.type = i.type === "password" ? "text" : "password";
             b.setAttribute("aria-label", (i.type === "text" ? "Sembunyikan " : "Tampilkan ") + (i.name === "confirm" ? "konfirmasi password" : "password"));
-            b.querySelector(".ui-icon")?.classList.toggle("icon-mata", i.type === "password");
-            b.querySelector(".ui-icon")?.classList.toggle("icon-mata-tutup", i.type === "text");
+            b.querySelector(".ui-icon")?.classList.toggle("icon-mata-tutup", i.type === "password");
+            b.querySelector(".ui-icon")?.classList.toggle("icon-mata", i.type === "text");
         }),
 );
 
