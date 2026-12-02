@@ -1,0 +1,13 @@
+
+---
+deployment:
+  tasks:
+    - /bin/mkdir -p /home/senosamy/public_html
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/app /home/senosamy/public_html/
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/config /home/senosamy/public_html/
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/database /home/senosamy/public_html/
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/public /home/senosamy/public_html/
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/scripts /home/senosamy/public_html/
+    - /bin/cp -R /home/senosamy/Se.Noesa-Web/vendor /home/senosamy/public_html/
+    - /bin/cp /home/senosamy/Se.Noesa-Web/index.php /home/senosamy/public_html/
+    - /bin/cp /home/senosamy/Se.Noesa-Web/composer.json /home/senosamy/public_html/
