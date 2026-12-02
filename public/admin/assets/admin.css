@@ -771,6 +771,7 @@ td small.order-code {
   align-items: center;
   gap: 14px;
   margin-bottom: 16px;
+  min-width: 0;
 }
 .tabs,
 .filter-chips {
@@ -781,6 +782,14 @@ td small.order-code {
   border-radius: 11px;
   padding: 4px;
 }
+#order-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#order-tabs button { flex: 0 0 auto; }
 .tabs button,
 .filter-chips button {
   border: 0;
@@ -829,6 +838,7 @@ td small.order-code {
   padding: 0 15px;
   flex: 0 1 345px;
   min-width: 250px;
+  max-width: 100%;
   color: var(--brown);
   background: #fff;
   transition: border-color .2s, box-shadow .2s, background .2s;
@@ -1528,7 +1538,9 @@ td small {
   .toolbar {
     align-items: stretch;
     flex-direction: column;
+    min-width: 0;
   }
+  #order-tabs { width: 100%; flex: 0 0 auto; }
   .tabs,
   .filter-chips {
     overflow: auto;
@@ -1541,6 +1553,7 @@ td small {
   .search {
     min-width: 0;
     width: 100%;
+    flex: 0 0 auto;
   }
   .table-wrap {
     display: none;
