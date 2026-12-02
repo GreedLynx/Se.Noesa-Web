@@ -3,7 +3,6 @@
 
 // Minimum per menu dan maksimum per pesanan tidak menentukan kapasitas dapur harian.
 const SENOESA_MIN_PACKAGE_QTY = 4;
-const SENOESA_MAX_ORDER_QTY = 50;
 
 /** Minimum efektif untuk satu produk pada snapshot kuota. */
 function daily_product_min_qty(array $product): int
@@ -161,12 +160,11 @@ function daily_quota_validate(array $snapshot, array $quantities): array
     if ($total < SENOESA_MIN_PACKAGE_QTY) {
         throw new DomainException('Minimal pesanan adalah ' . SENOESA_MIN_PACKAGE_QTY . ' porsi.');
     }
-    if ($total > SENOESA_MAX_ORDER_QTY) {
-        throw new DomainException('Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi.');
-    }
-
     $capacity = (int) ($snapshot['dailyCapacity'] ?? $snapshot['maxKitchen'] ?? 0);
     $used = (int) ($snapshot['dailyUsed'] ?? $snapshot['kitchenUsed'] ?? 0);
+    if ($capacity <= 0 || $used >= $capacity) {
+        throw new DomainException('Kuota harian untuk tanggal ini sudah penuh. Silakan pilih tanggal lain.');
+    }
     if ($used + $total > $capacity) {
         throw new DomainException('Kuota harian untuk tanggal ini tidak mencukupi. Sisa ' . max(0, $capacity - $used) . ' porsi.');
     }

@@ -61,11 +61,4 @@ json([
     'schedule' => $schedule,
     'tanggal' => $snapshot['tanggal'],
     'tanggal_libur' => $snapshot['tanggal_libur'],
-    'maxKitchen' => $snapshot['maxKitchen'],
-    'kitchenUsed' => $snapshot['kitchenUsed'],
-    'kitchenRemaining' => $snapshot['kitchenRemaining'],
-    'dailyCapacity' => $snapshot['dailyCapacity'],
-    'dailyUsed' => $snapshot['dailyUsed'],
-    'dailyRemaining' => $snapshot['dailyRemaining'],
-    'dailyStatus' => $snapshot['dailyStatus'],
 ]);

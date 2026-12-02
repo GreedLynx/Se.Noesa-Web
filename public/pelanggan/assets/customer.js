@@ -1,4 +1,4 @@
-const MIN_ORDER_QTY = 4, MAX_ORDER_QTY = 50;
+const MIN_ORDER_QTY = 4;
 const cartTotalQty = () => Object.values(cart).reduce((sum, qty) => sum + Number(qty || 0), 0);
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -233,22 +233,6 @@ async function loadCatalog() {
         }
     }
     $('#checkout-button').disabled = catalogClosed;
-    const dailyHint = $('#daily-quota-hint');
-    if (dailyHint) {
-        const capacity = Number(d.dailyCapacity ?? 0);
-        const used = Number(d.dailyUsed ?? 0);
-        const remaining = Number(d.dailyRemaining ?? Math.max(0, capacity - used));
-        const label = d.dailyStatus === 'closed' ? 'Tanggal libur'
-            : d.dailyStatus === 'full' ? 'Kuota harian penuh'
-            : d.dailyStatus === 'nearly_full' ? 'Kuota harian hampir penuh'
-            : 'Kuota harian tersedia';
-        const hasIssue = !catalogClosed && ['full', 'nearly_full'].includes(d.dailyStatus);
-        dailyHint.textContent = hasIssue
-            ? label + ': sisa ' + remaining + ' dari ' + capacity + ' porsi.' : '';
-        dailyHint.hidden = !hasIssue;
-        dailyHint.dataset.status = catalogClosed ? 'closed' : (d.dailyStatus || 'available');
-    }
-
     const previous = productCache;
     productCache = Object.fromEntries(d.items.map(p => [p.id, p]));
     const invalid = Object.entries(cart)
@@ -316,8 +300,7 @@ function showProduct(product) {
     const productMinimum = Math.max(MIN_ORDER_QTY, Number(product.min_pesan));
     const minimum = Math.max(1, productMinimum - inCart);
     const available = Math.max(0, Number(product.sisa) - inCart);
-    const orderRoom = Math.max(0, MAX_ORDER_QTY - cartTotalQty());
-    const maximum = Math.min(available, orderRoom);
+    const maximum = available;
     activeQty = Math.min(maximum, minimum);
     const sisaAfter = available - activeQty;
     $('#detail-content').innerHTML = '<div class="detail-product detail-compact"><div class="detail-compact-hero"><img class="detail-compact-image" src="'
@@ -365,16 +348,11 @@ function showProduct(product) {
         input.disabled = true;
         add.disabled = true;
         add.textContent = catalogClosed ? 'Tanggal ini libur'
-            : orderRoom < minimum ? 'Satu pesanan maksimal ' + MAX_ORDER_QTY + ' porsi'
             : inCart ? 'Kuota tidak cukup untuk menambah porsi'
             : Number(product.sisa) <= 0 ? 'Kuota habis' : 'Stok kurang dari minimal pesanan';
     }
     add.onclick = () => {
         if (add.disabled) return;
-        if (cartTotalQty() + activeQty > MAX_ORDER_QTY) {
-            toast('Satu pesanan maksimal ' + MAX_ORDER_QTY + ' porsi.');
-            return;
-        }
         cart[product.id] = (cart[product.id] || 0) + activeQty;
         $('#detail-dialog').close();
         renderCart();
@@ -412,12 +390,11 @@ function openCart() {
         return;
     }
     const lines = $('#cart-lines');
-    const orderFull = cartTotalQty() >= MAX_ORDER_QTY;
     lines.innerHTML = Object.entries(cart).map(([id, qty]) => {
         const p = productCache[id];
         const min = Math.max(MIN_ORDER_QTY, Number(p?.min_pesan || 0));
         return p ? '<div class="cart-line"><img src="' + esc(imagePath(p.gambar)) + '" alt=""><span><b>' + esc(p.nama) + '</b><small>'
-            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (orderFull || qty >= Number(p.sisa) ? ' disabled' : '') + '><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua"><span class="ui-icon icon-hapus" aria-hidden="true"></span></button></div>': ''
+            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (qty >= Number(p.sisa) ? ' disabled' : '') + '><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua"><span class="ui-icon icon-hapus" aria-hidden="true"></span></button></div>': ''
     }).join('');
     $$('[data-dec]').forEach(b => b.onclick = () => {
         const id = b.dataset.dec;
@@ -431,7 +408,7 @@ function openCart() {
     $$('[data-inc]').forEach(b => b.onclick = () => {
         const id = b.dataset.inc;
         const p = productCache[id];
-        if (cart[id] >= Number(p?.sisa || 0) || cartTotalQty() >= MAX_ORDER_QTY) return;
+        if (cart[id] >= Number(p?.sisa || 0)) return;
         cart[id] += 1;
         renderCart();
         openCart()

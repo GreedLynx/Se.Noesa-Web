@@ -28,6 +28,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_require();
     $request = body();
 
+    if (($request['action'] ?? '') === 'confirm_received') {
+        $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
+        if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+        try {
+            $db = db();
+            $db->beginTransaction();
+            $affected = q("UPDATE pesanan SET status = 'diterima', status_updated_at = clock_timestamp()
+                WHERE id = ? AND user_id = ? AND status = 'selesai'", [$id, $customer['id']])->rowCount();
+            if (!$affected) throw new DomainException('Konfirmasi hanya tersedia untuk pesanan yang sudah selesai disiapkan.');
+            $db->commit();
+        } catch (DomainException $e) {
+            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            json(['error' => $e->getMessage()], 409);
+        } catch (Throwable $e) {
+            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            json(['error' => 'Konfirmasi penerimaan belum dapat disimpan'], 500);
+        }
+        json(['ok' => true, 'status' => 'diterima']);
+    }
+
     if (($request['action'] ?? '') === 'respond_reschedule') {
         $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
         $decision = $request['decision'] ?? '';
@@ -312,25 +332,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$delivery || ($dateErrors && ($dateErrors['warning_count'] || $dateErrors['error_count'])) || $deliveryTooSoon) {
         json(['error' => 'Tanggal pengiriman harus minimal 7 hari dari tanggal pemesanan'], 422);
     }
-    if (count($items) > 50) json(['error' => 'Maksimal 50 jenis menu per pesanan'], 422);
-
     $quantities = [];
-    $requestedTotal = 0;
     foreach ($items as $line) {
         if (!is_array($line)) json(['error' => 'Pilihan menu tidak valid'], 422);
         $productId = filter_var($line['id'] ?? null, FILTER_VALIDATE_INT);
         $quantity = filter_var($line['qty'] ?? null, FILTER_VALIDATE_INT);
-        if (!$productId || $productId < 1 || !$quantity || $quantity < 1 || $quantity > SENOESA_MAX_ORDER_QTY) {
+        if (!$productId || $productId < 1 || !$quantity || $quantity < 1) {
             json(['error' => 'Jumlah menu tidak valid'], 422);
         }
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
-        if ($quantities[$productId] > SENOESA_MAX_ORDER_QTY) {
-            json(['error' => 'Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi'], 422);
-        }
-        $requestedTotal += $quantity;
-        if ($requestedTotal > SENOESA_MAX_ORDER_QTY) {
-            json(['error' => 'Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi'], 422);
-        }
     }
 
     ksort($quantities);
@@ -421,6 +431,7 @@ if (isset($_GET['id'])) {
     )->fetch();
     if (!$order) json(['error' => 'Pesanan tidak ditemukan'], 404);
 
+    $order['can_confirm_received'] = $order['status'] === 'selesai';
     $order['reschedule_offer'] = null;
     $order['can_respond_reschedule'] = false;
     if (reschedule_table_available()) {
@@ -464,7 +475,7 @@ if (isset($_GET['id'])) {
 
 $status = $_GET['status'] ?? '';
 // UPDATE: Menambahkan 'dibatalkan' ke dalam status yang diizinkan
-$allowedStatuses = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'selesai', 'ditolak', 'dibatalkan'];
+$allowedStatuses = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'selesai', 'diterima', 'ditolak', 'dibatalkan'];
 $filter = in_array($status, $allowedStatuses, true) ? 'AND status = ?' : '';
 $queryArgs = [$customer['id']];
 if ($filter) $queryArgs[] = $status;
