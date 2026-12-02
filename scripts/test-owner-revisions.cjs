@@ -55,6 +55,18 @@ function runStaticContractTests() {
         'public/owner/dashboard.php mempertahankan KUANTITAS PAX (Keputusan #13 PENDING)',
     );
 
+    const productsPhp = read('public/owner/products.php');
+    assert.match(
+        productsPhp,
+        /topbar\('Produk & Kuota'\)/,
+        'public/owner/products.php memanggil topbar(\'Produk & Kuota\') tanpa entity HTML ganda',
+    );
+    assert.doesNotMatch(
+        productsPhp,
+        /topbar\('Produk &amp; Kuota'\)/,
+        'public/owner/products.php tidak memanggil topbar(\'Produk &amp; Kuota\')',
+    );
+
     const appCss = read('public/assets/css/app.css');
     assert.match(appCss, /\.btn-ic\s*\{[^}]*flex:\s*none;/, 'app.css memiliki .btn-ic { flex: none; }');
     assert.match(
@@ -716,7 +728,11 @@ function runBrowserTests() {
             });
         }
     } finally {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
+        try {
+            fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+        } catch (err) {
+            if (err?.code !== 'EBUSY' && err?.code !== 'EPERM') throw err;
+        }
     }
 }
 
