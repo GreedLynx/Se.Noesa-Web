@@ -275,6 +275,11 @@ async function schedulesPage() {
         const start = form.elements.tanggal_mulai.value;
         const end = form.elements.tanggal_selesai.value;
         $("#holiday-error").textContent = "";
+        const minHolidayDate = form.elements.tanggal_mulai.min;
+        if (!start || !end || start < minHolidayDate || end < minHolidayDate) {
+            $("#holiday-error").textContent = "Tanggal mulai dan akhir libur harus setelah tanggal hari ini.";
+            return;
+        }
         let affected;
         try {
             const preview = await api("api/holidays.php?preview_start=" + encodeURIComponent(start) + "&preview_end=" + encodeURIComponent(end));
