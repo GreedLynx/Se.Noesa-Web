@@ -13,6 +13,7 @@ assert.deepEqual(done('menunggu_pembayaran'), ['Pesanan']);
 assert.deepEqual(done('menunggu_validasi'), ['Pesanan', 'Pembayaran', 'Verifikasi']);
 assert.deepEqual(done('diproses'), ['Pesanan', 'Pembayaran', 'Verifikasi', 'Diproses']);
 assert.deepEqual(done('selesai'), ['Pesanan', 'Pembayaran', 'Verifikasi', 'Diproses', 'Selesai']);
+assert.deepEqual(done('diterima'), done('selesai'));
 for (const status of ['ditolak', 'dibatalkan']) {
     assert.deepEqual(done(status), []);
     assert.match(render(status), /Pesanan (Ditolak|Dibatalkan)/);

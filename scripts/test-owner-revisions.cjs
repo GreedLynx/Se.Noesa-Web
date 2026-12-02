@@ -278,6 +278,18 @@ async function runVmTests() {
     await flush();
     assert.ok(requests.at(-1).includes('tab=dibatalkan'), 'Klik tab dibatalkan memanggil api dengan tab=dibatalkan');
 
+    ordersPayload.counts.completed = 2;
+    ordersPayload.items = [
+        { id: 103, kode: 'ORD-103', nama_pemesan: 'Rina', status: 'selesai' },
+        { id: 104, kode: 'ORD-104', nama_pemesan: 'Budi', status: 'diterima' },
+    ];
+    tabButtons.find((button) => button.dataset.tab === 'selesai').onclick();
+    await flush();
+    assert.match(requests.at(-1), /tab=selesai/);
+    assert.equal(getEl('#completed-count').textContent, 2);
+    assert.match(getEl('#order-list').innerHTML, />Selesai<\/span>/);
+    assert.match(getEl('#order-list').innerHTML, />✓ Diterima<\/span>/);
+
     // 2B. Test PAGES.detail() - Cancelled + Reschedule pending + Offline + XSS
     getEl('#order-detail').dataset.id = '42';
     detailPayload = {
@@ -413,6 +425,31 @@ async function runVmTests() {
     assert.match(legacyCancelHtml, /Waktu status tercatat/);
     assert.match(legacyCancelHtml, /Belum tercatat \(data lama\)/);
     assert.match(legacyCancelHtml, /class="owner-cancellation-review is-unreviewed">Belum ditinjau oleh Admin\.<\/p>/);
+
+    detailPayload = {
+        id: 42, kode: 'ORD-42', status: 'selesai', sumber: 'online', akun_pemesan: 'rinase',
+        status_updated_at: '2030-11-18T18:30:00Z', bukti_bayar: 'uploads/payments/proof.jpg',
+        foto_kiriman_list: ['uploads/dispatch/dispatch-42.jpg'],
+    };
+    await context.__PAGES.detail();
+    assert.match(getEl('#order-detail').innerHTML, /Menunggu konfirmasi penerimaan/);
+    for (const settings of [
+        { sumber: 'offline', akun_pemesan: 'rinase' },
+        { sumber: 'online', akun_pemesan: null },
+        { sumber: 'online', akun_pemesan: 'Nama pemesan', can_confirm_received: false },
+    ]) {
+        Object.assign(detailPayload, settings);
+        await context.__PAGES.detail();
+        assert.doesNotMatch(getEl('#order-detail').innerHTML, /Menunggu konfirmasi penerimaan/);
+    }
+    detailPayload.status = 'diterima';
+    await context.__PAGES.detail();
+    const receivedHtml = getEl('#order-detail').innerHTML;
+    assert.match(receivedHtml, />✓ Diterima<\/span>/);
+    assert.match(receivedHtml, /Dikonfirmasi pelanggan<\/span><b>19 Nov 2030,? 01[.:]30 WIB/);
+    assert.match(receivedHtml, /api\/proof\.php\?order=42/);
+    assert.match(receivedHtml, /dispatch-42\.jpg/);
+    assert.doesNotMatch(receivedHtml, /Menunggu konfirmasi penerimaan|<form\b|data-order-action|data-item-check/);
 
     console.log('PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus');
 }

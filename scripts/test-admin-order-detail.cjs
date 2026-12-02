@@ -31,6 +31,8 @@ let fileInput = { files: [] };
 let uploadHandler;
 const uploadedPhotos = [];
 const postedActions = [];
+const itemBox = { dataset: { itemCheck: '1' }, checked: true, disabled: true };
+let itemBoxes = [];
 const timers = [];
 let reviewFails = false, confirmed = true, confirmation = '', reloaded = 0;
 const actionButtons = ['reject', 'validate', 'complete', 'review_cancellation', 'offer_reschedule'].map(orderAction => ({ dataset: { orderAction }, hidden: false, disabled: false, style: {} }));
@@ -52,7 +54,11 @@ const context = {
         if (!elements.has(selector)) elements.set(selector, element());
         return elements.get(selector);
     },
-    $$: selector => selector === '[data-order-action]' ? actionButtons : [],
+    $$: (selector) => {
+        if (selector === '[data-order-action]') return actionButtons;
+        if (selector === '[data-item-check]') return itemBoxes;
+        return [];
+    },
     api: async (url, options) => {
         if (options?.method === 'POST') {
             postedActions.push(JSON.parse(JSON.stringify(options.body)));
@@ -61,7 +67,6 @@ const context = {
         }
         return orderResponse;
     },
-    badge: () => '<span>Selesai</span>',
     dateLabel: () => '-',
     esc: (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
         '&': '&amp;',
@@ -78,6 +83,7 @@ const context = {
 };
 
 vm.createContext(context);
+vm.runInContext(source.slice(source.indexOf('function badge('), source.indexOf('function dateLabel(')), context);
 vm.runInContext(source.slice(source.indexOf('function cancellationSourceLabel('), source.indexOf('function countUp(')), context);
 vm.runInContext(source.slice(start, end), context);
 
@@ -87,6 +93,46 @@ vm.runInContext(source.slice(start, end), context);
     assert.match(detail, /Data daftar menu tidak tersedia/);
     assert.match(detail, /dispatch-42\.jpg/);
     assert.equal(elements.get('#detail-actions').hidden, true);
+
+    Object.assign(orderResponse, {
+        sumber: 'online',
+        akun_pemesan: 'rinase',
+        status_updated_at: '2030-11-18T18:30:00Z',
+        bukti_bayar: 'uploads/payments/proof.jpg',
+        menu: [{ nama: 'Menu uji', qty: 4, harga: 0, subtotal: 0, item_id: 1, sudah_dicek: true }],
+    });
+    await context.orderDetail();
+    assert.match(elements.get('#detail-status').outerHTML, />Selesai</);
+    assert.match(elements.get('#order-detail').innerHTML, /Menunggu konfirmasi penerimaan/);
+    for (const settings of [
+        { sumber: 'offline', akun_pemesan: 'rinase' },
+        { sumber: 'online', akun_pemesan: null },
+        { sumber: 'online', akun_pemesan: 'Nama pemesan', can_confirm_received: false },
+    ]) {
+        Object.assign(orderResponse, settings);
+        await context.orderDetail();
+        assert.doesNotMatch(elements.get('#order-detail').innerHTML, /Menunggu konfirmasi penerimaan/);
+    }
+    orderResponse.status = 'diterima';
+    orderResponse.can_offer_reschedule = true;
+    itemBoxes = [itemBox];
+    await context.orderDetail();
+    const receivedDetail = elements.get('#order-detail').innerHTML;
+    assert.match(elements.get('#detail-status').outerHTML, />✓ Diterima</);
+    assert.match(receivedDetail, /Dikonfirmasi pelanggan<\/span><b>19 Nov 2030,? 01[.:]30 WIB/);
+    assert.match(receivedDetail, /api\/proof\.php\?order=42/);
+    assert.match(receivedDetail, /dispatch-42\.jpg/);
+    assert.match(receivedDetail, /data-item-check="1" checked disabled/);
+    assert.doesNotMatch(receivedDetail, /Menunggu konfirmasi penerimaan|id="dispatch-photo-form"/);
+    assert.equal(elements.get('#detail-actions').hidden, true);
+    for (const button of actionButtons) await button.onclick();
+    await itemBox.onchange();
+    await rescheduleForm.onsubmit({ preventDefault() {} });
+    assert.equal(postedActions.length, 0, 'Received orders cannot be mutated from the detail UI');
+    itemBoxes = [];
+    delete orderResponse.menu;
+    delete orderResponse.can_offer_reschedule;
+    delete orderResponse.bukti_bayar;
 
     for (const [status, photo] of [['diproses', 'uploads/dispatch/old.jpg'], ['selesai', 'uploads/dispatch/old.jpg'], ['selesai', ''], ['diproses', ''], ['menunggu_validasi', '']]) {
         orderResponse.status = status;
@@ -249,7 +295,7 @@ vm.runInContext(source.slice(start, end), context);
         uploadContext.uploadDispatchPhoto(42, { name: 'menu.jpg' }),
         /Ukuran total upload melewati batas server/,
     );
-    console.log('PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.');
+    console.log('PASS: Detail Admin menjaga bukti dan foto, menampilkan penerimaan WIB, mengunci aksi setelah diterima, dan menangani tinjauan pembatalan.');
 })().catch((error) => {
     console.error(error);
     process.exitCode = 1;

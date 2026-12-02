@@ -1,5 +1,11 @@
 # API
 
+## Konfirmasi penerimaan pesanan
+
+- `POST pelanggan/api/orders.php` dengan `{action: 'confirm_received', id}` dan CSRF mengubah pesanan online milik pelanggan dari `selesai` menjadi `diterima` serta menyimpan waktu melalui `status_updated_at`. Respons berhasil `{ok: true, status: 'diterima'}`. ID tidak valid menerima HTTP 422. Pesanan milik akun lain, offline, belum selesai, atau sudah diterima menerima HTTP 409. Percobaan ulang tidak mengubah catatan pertama.
+- `GET pelanggan/api/orders.php?id=...` mengirim `can_confirm_received`; daftar `status=selesai` mencakup `selesai` dan `diterima`. Detail menyajikan foto kiriman seperti sebelumnya.
+- Admin dan Owner memakai `tab=selesai` untuk kedua status. `counts.completed` menghitung keduanya dan item tetap membawa status aslinya. Detail membawa `status_updated_at` dan `can_confirm_received` untuk menampilkan waktu konfirmasi atau keterangan menunggu. Owner tetap hanya baca.
+
 Integrasi ikon dari `public/assets/component/` hanya mengubah presentasi halaman; endpoint, parameter, respons JSON, dan aksi tetap sama.
 
 Box `Info pemesanan` (`.catalog-policy`, termasuk keterangan `Pemesanan minimal H-7`) tampil di katalog (`public/pelanggan/index.php`) tepat di atas pemilih tanggal pengiriman serta di dialog checkout (`public/pelanggan/partials/layout.php`) sebelum field tanggal kirim; nama merek di UI Pelanggan dan splash ditulis `se.noesa`. Logo login/register dan background pola Pelanggan merupakan perubahan presentasi tanpa perubahan endpoint/payload.

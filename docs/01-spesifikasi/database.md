@@ -1,5 +1,7 @@
 # Database
 
+Migrasi `029_order_receipt_confirmation.sql` memperluas CHECK `pesanan.status` agar menerima `diterima`. Waktu konfirmasi menggunakan `status_updated_at` saat pelanggan mengubah status dari `selesai`. `v_kuota_harian` tetap menghitung pemakaian pesanan yang diterima. `v_rekap_produksi_harian` sudah memasukkan status tersebut melalui aturan yang hanya mengecualikan pesanan ditolak dan dibatalkan.
+
 Pilihan jam pengiriman Pelanggan disimpan bersama tanggal pada `pesanan.tgl_kirim` (`TIMESTAMPTZ`) dalam zona Asia/Jakarta. Input waktu di form dan tampilan jam pada riwayat memakai kolom yang sudah ada, tanpa migrasi.
 
 Tenggat satu jam hanya berlaku untuk unggah bukti pertama saat status `menunggu_pembayaran`. Setelah bukti tersimpan, status `menunggu_validasi` mengizinkan penggantian tanpa tenggat asli sampai Admin memvalidasi. Perubahan ini memakai kolom dan status yang sudah ada, tanpa migrasi.

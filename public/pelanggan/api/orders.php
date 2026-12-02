@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db = db();
             $db->beginTransaction();
             $affected = q("UPDATE pesanan SET status = 'diterima', status_updated_at = clock_timestamp()
-                WHERE id = ? AND user_id = ? AND status = 'selesai'", [$id, $customer['id']])->rowCount();
+                WHERE id = ? AND user_id = ? AND sumber = 'online' AND status = 'selesai'", [$id, $customer['id']])->rowCount();
             if (!$affected) throw new DomainException('Konfirmasi hanya tersedia untuk pesanan yang sudah selesai disiapkan.');
             $db->commit();
         } catch (DomainException $e) {
@@ -422,7 +422,7 @@ if (isset($_GET['addresses'])) {
 if (isset($_GET['id'])) {
     // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $order = q(
-        "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, status_updated_at, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
+        "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, sumber, status_updated_at, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
             CASE WHEN status = 'menunggu_pembayaran' THEN created_at + interval '1 hour' END AS payment_expires_at,
             ((tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date - 1)::timestamp AT TIME ZONE 'Asia/Jakarta' AS cancel_before,
             COALESCE(status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses') AND
@@ -434,7 +434,7 @@ if (isset($_GET['id'])) {
     )->fetch();
     if (!$order) json(['error' => 'Pesanan tidak ditemukan'], 404);
 
-    $order['can_confirm_received'] = $order['status'] === 'selesai';
+    $order['can_confirm_received'] = $order['status'] === 'selesai' && $order['sumber'] === 'online';
     $order['reschedule_offer'] = null;
     $order['can_respond_reschedule'] = false;
     if (reschedule_table_available()) {
@@ -479,9 +479,10 @@ if (isset($_GET['id'])) {
 $status = $_GET['status'] ?? '';
 // UPDATE: Menambahkan 'dibatalkan' ke dalam status yang diizinkan
 $allowedStatuses = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'selesai', 'diterima', 'ditolak', 'dibatalkan'];
-$filter = in_array($status, $allowedStatuses, true) ? 'AND status = ?' : '';
+$filter = $status === 'selesai' ? "AND status IN ('selesai', 'diterima')"
+    : (in_array($status, $allowedStatuses, true) ? 'AND status = ?' : '');
 $queryArgs = [$customer['id']];
-if ($filter) $queryArgs[] = $status;
+if ($filter === 'AND status = ?') $queryArgs[] = $status;
 
 $rescheduleColumn = reschedule_table_available()
     ? "EXISTS (SELECT 1 FROM penawaran_jadwal_ulang r WHERE r.pesanan_id = pesanan.id AND r.status_tawaran = 'menunggu' AND r.berlaku_sampai > clock_timestamp()) reschedule_pending"
