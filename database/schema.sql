@@ -103,6 +103,7 @@ CREATE TABLE pesanan (
         'menunggu_validasi',
         'diproses',
         'selesai',
+        'diterima',
         'ditolak',
         'dibatalkan'
       )

@@ -59,6 +59,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(['error' => 'Tanggal mulai harus sama dengan atau sebelum tanggal akhir'], 422);
         }
 
+        // Tanggal mulai wajib setelah hari ini, termasuk saat mengedit libur.
+        $today = q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
+        if ($start <= $today) {
+            $db->rollBack();
+            json(['error' => 'Tanggal libur hanya dapat dimulai setelah hari ini'], 422);
+        }
+
         if ($id !== null) {
             // QUERY: Memperbarui data tanggal_libur_operasional (UPDATE).
             $updated = q('UPDATE tanggal_libur_operasional

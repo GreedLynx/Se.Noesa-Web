@@ -56,11 +56,11 @@ admin_head('Tanggal Libur', 'schedules');
         <div class="form-row">
             <label>
                 Tanggal mulai libur
-                <input name="tanggal_mulai" type="date" required>
+                <input name="tanggal_mulai" type="date" min="<?= (new DateTimeImmutable('tomorrow', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d') ?>" required>
             </label>
             <label>
                 Tanggal akhir libur
-                <input name="tanggal_selesai" type="date" required>
+                <input name="tanggal_selesai" type="date" min="<?= (new DateTimeImmutable('tomorrow', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d') ?>" required>
             </label>
         </div>
         <p class="muted">Tanggal mulai dan akhir termasuk dalam rentang libur. Pesanan yang sudah ada tidak berubah otomatis.</p>
