@@ -140,23 +140,14 @@ function customer_foot(): void
                     Jam pengiriman (WIB)
                     <select id="checkout-time" name="waktu_kirim" required>
                         <option value="08:00">08:00 WIB</option>
-                        <option value="08:30">08:30 WIB</option>
                         <option value="09:00">09:00 WIB</option>
-                        <option value="09:30">09:30 WIB</option>
                         <option value="10:00">10:00 WIB</option>
-                        <option value="10:30">10:30 WIB</option>
                         <option value="11:00">11:00 WIB</option>
-                        <option value="11:30">11:30 WIB</option>
                         <option value="12:00" selected>12:00 WIB</option>
-                        <option value="12:30">12:30 WIB</option>
                         <option value="13:00">13:00 WIB</option>
-                        <option value="13:30">13:30 WIB</option>
                         <option value="14:00">14:00 WIB</option>
-                        <option value="14:30">14:30 WIB</option>
                         <option value="15:00">15:00 WIB</option>
-                        <option value="15:30">15:30 WIB</option>
                         <option value="16:00">16:00 WIB</option>
-                        <option value="16:30">16:30 WIB</option>
                         <option value="17:00">17:00 WIB</option>
                     </select>
                     <small class="field-hint">Jam operasional pengiriman: 08:00 – 17:00 WIB.</small>
