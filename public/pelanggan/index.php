@@ -25,11 +25,10 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
     <div class="date-field">
         <label for="catalog-delivery-date">Tanggal pengiriman</label>
         <input class="form-control" id="catalog-delivery-date" type="date" min="<?= $firstDelivery ?>" value="<?= $firstDelivery ?>"
-            aria-describedby="delivery-hint quota-full-hint daily-quota-hint" data-date-picker data-availability-url="api/availability.php" required>
+            aria-describedby="delivery-hint quota-full-hint" data-date-picker data-availability-url="api/availability.php" required>
     </div>
     <p class="date-panel-hint" id="delivery-hint" role="status" hidden></p>
     <p class="date-panel-hint" id="quota-full-hint" role="status" hidden></p>
-    <p class="date-panel-hint" id="daily-quota-hint" role="status" hidden></p>
 </section>
 <div class="catalog-toolbar">
     <div class="category-tabs" id="catalog-category-tabs" aria-label="Filter kategori">
