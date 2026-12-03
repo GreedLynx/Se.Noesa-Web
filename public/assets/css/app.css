@@ -154,7 +154,7 @@ svg {
 .hero.short {
   height: 190px;
 }
-body:is([data-page="login"], [data-page="register"]) .auth-logo {
+body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .auth-logo {
   position: absolute;
   z-index: 1;
   top: 24px;
@@ -2209,7 +2209,8 @@ svg {
 
 @media (min-width: 760px) {
   body[data-page="login"],
-  body[data-page="register"] {
+  body[data-page="register"],
+  body[data-page="forgot-password"] {
     align-items: center;
     padding: 24px;
     background:
@@ -2238,7 +2239,7 @@ svg {
     height: 100%;
     min-height: 0;
   }
-  body:is([data-page="login"], [data-page="register"]) .app.auth .auth-logo {
+  body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .app.auth .auth-logo {
     top: 50%;
     left: 50%;
     right: auto;
@@ -4274,7 +4275,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 
 @media (max-width: 759px) {
   body[data-page="login"],
-  body[data-page="register"] {
+  body[data-page="register"],
+  body[data-page="forgot-password"] {
     display: block;
     min-height: 100vh;
     min-height: 100dvh;
@@ -4285,7 +4287,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
   }
 
   body[data-page="login"] .app.auth,
-  body[data-page="register"] .app.auth {
+  body[data-page="register"] .app.auth,
+  body[data-page="forgot-password"] .app.auth {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -4303,7 +4306,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
   }
 
   body[data-page="login"] .app.auth .hero,
-  body[data-page="register"] .app.auth .hero {
+  body[data-page="register"] .app.auth .hero,
+  body[data-page="forgot-password"] .app.auth .hero {
     flex: none;
     padding: max(20px, env(safe-area-inset-top))
       max(clamp(20px, 6vw, 38px), env(safe-area-inset-right)) 24px
@@ -4311,7 +4315,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
   }
 
   body[data-page="login"] .app.auth .auth-logo,
-  body[data-page="register"] .app.auth .auth-logo {
+  body[data-page="register"] .app.auth .auth-logo,
+  body[data-page="forgot-password"] .app.auth .auth-logo {
     top: auto;
     bottom: 24px;
     right: max(clamp(36px, 12vw, 110px), env(safe-area-inset-right));
@@ -4319,12 +4324,14 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     height: 168px;
   }
 
-  body[data-page="register"] .app.auth .auth-logo {
+  body[data-page="register"] .app.auth .auth-logo,
+  body[data-page="forgot-password"] .app.auth .auth-logo {
     bottom: 12px;
   }
 
   body[data-page="login"] .app.auth .sheet,
-  body[data-page="register"] .app.auth .sheet {
+  body[data-page="register"] .app.auth .sheet,
+  body[data-page="forgot-password"] .app.auth .sheet {
     flex: 1 0 auto;
     min-height: 0;
     margin-top: 0;
@@ -4337,19 +4344,24 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 
   body[data-page="login"] .app.auth .sheet > .back,
   body[data-page="register"] .app.auth .sheet > .back,
+  body[data-page="forgot-password"] .app.auth .sheet > .back,
   body[data-page="login"] .app.auth .sheet > .title,
   body[data-page="register"] .app.auth .sheet > .title,
+  body[data-page="forgot-password"] .app.auth .sheet > .title,
   body[data-page="login"] .app.auth .sheet form,
   body[data-page="register"] .app.auth .sheet form,
+  body[data-page="forgot-password"] .app.auth .sheet form,
   body[data-page="login"] .app.auth .sheet > .alt,
-  body[data-page="register"] .app.auth .sheet > .alt {
+  body[data-page="register"] .app.auth .sheet > .alt,
+  body[data-page="forgot-password"] .app.auth .sheet > .alt {
     width: 100%;
     max-width: 480px;
     margin-inline: auto;
   }
 
   body[data-page="login"] .app.auth .title,
-  body[data-page="register"] .app.auth .title {
+  body[data-page="register"] .app.auth .title,
+  body[data-page="forgot-password"] .app.auth .title {
     margin-top: 6px;
     margin-bottom: 20px;
   }
@@ -4365,13 +4377,15 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
   }
 
   body[data-page="login"] .app.auth .title,
-  body[data-page="register"] .app.auth .title {
+  body[data-page="register"] .app.auth .title,
+  body[data-page="forgot-password"] .app.auth .title {
     font-size: 30px;
     margin-bottom: 16px;
   }
 
   body[data-page="login"] .app.auth .field,
-  body[data-page="register"] .app.auth .field {
+  body[data-page="register"] .app.auth .field,
+  body[data-page="forgot-password"] .app.auth .field {
     gap: 10px;
     padding: 11px 14px;
     margin-bottom: 16px;
@@ -4384,7 +4398,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     padding-bottom: 18px;
   }
 
-  body[data-page="register"] .app.auth .hero.short {
+  body[data-page="register"] .app.auth .hero.short,
+  body[data-page="forgot-password"] .app.auth .hero.short {
     height: 120px;
   }
 
@@ -4395,7 +4410,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     height: 112px;
   }
 
-  body[data-page="register"] .app.auth .auth-logo {
+  body[data-page="register"] .app.auth .auth-logo,
+  body[data-page="forgot-password"] .app.auth .auth-logo {
     top: auto;
     bottom: 14px;
     width: auto;
@@ -4411,25 +4427,29 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
   }
 
   body[data-page="login"] .app.auth .sheet,
-  body[data-page="register"] .app.auth .sheet {
+  body[data-page="register"] .app.auth .sheet,
+  body[data-page="forgot-password"] .app.auth .sheet {
     padding-top: 18px;
   }
 
   body[data-page="login"] .app.auth .title,
-  body[data-page="register"] .app.auth .title {
+  body[data-page="register"] .app.auth .title,
+  body[data-page="forgot-password"] .app.auth .title {
     font-size: 28px;
     margin-bottom: 14px;
   }
 
   body[data-page="login"] .app.auth .field,
-  body[data-page="register"] .app.auth .field {
+  body[data-page="register"] .app.auth .field,
+  body[data-page="forgot-password"] .app.auth .field {
     margin-bottom: 14px;
   }
 }
 
 @media (min-width: 760px) and (max-height: 540px) {
   body[data-page="login"],
-  body[data-page="register"] {
+  body[data-page="register"],
+  body[data-page="forgot-password"] {
     padding: 16px;
   }
 
@@ -4442,7 +4462,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     padding: 18px 28px;
   }
 
-  body:is([data-page="login"], [data-page="register"]) .app.auth .auth-logo {
+  body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .app.auth .auth-logo {
     height: max(134px, 34vh);
   }
 
