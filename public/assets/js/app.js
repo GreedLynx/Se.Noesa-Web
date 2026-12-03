@@ -207,6 +207,38 @@ $$("[data-logout]").forEach(
             }
         }),
 );
+function ownerCancellationSourceLabel(source) {
+    return source === "pelanggan"
+        ? "Dibatalkan oleh pelanggan"
+        : source === "otomatis"
+            ? "Otomatis · 1 jam tanpa bukti bayar"
+            : "Sumber belum tercatat (data lama)";
+}
+function ownerOrderStatusBadge(status) {
+    const labels = {
+        menunggu_pembayaran: "Menunggu pembayaran",
+        menunggu_validasi: "Menunggu verifikasi",
+        diproses: "Sedang diproses",
+        selesai: "Selesai",
+        diterima: "✓ Diterima",
+        ditolak: "Ditolak",
+        dibatalkan: "Dibatalkan",
+    };
+    const completedStyle = status === "diterima" ? " selesai" : "";
+    return `<span class="owner-status ${esc(status)}${completedStyle}">${labels[status] || esc(status)}</span>`;
+}
+function ownerOrderStatusTime(value) {
+    if (!value) return "Belum tercatat";
+    return new Date(value).toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
+    }) + " WIB";
+}
+function ownerCancellationAttention(order) {
+    if (!order.status_before_cancel) return "Riwayat lama belum mencatat status asal. Periksa detail dan bukti sebelum menentukan tindak lanjut.";
+    if (order.production_stop_required) return "Prioritas: hentikan persiapan/pengiriman, lalu periksa status pembayaran.";
+    if (order.needs_payment_review) return "Periksa mutasi rekening. Bukti unggahan belum memastikan pembayaran benar-benar masuk.";
+    return "Periksa detail pesanan untuk memastikan tindak lanjut yang diperlukan.";
+}
 const PAGES = {
     splash() {
         setTimeout(() => {
@@ -375,15 +407,10 @@ const PAGES = {
                 ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }
                 : { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
         };
-        const labels = {
-            menunggu_pembayaran: "Menunggu pembayaran",
-            menunggu_validasi: "Menunggu verifikasi",
-            diproses: "Sedang diproses",
-            selesai: "Selesai",
-            ditolak: "Ditolak",
-            dibatalkan: "Dibatalkan",
+        const cancellationSummary = (order) => {
+            if (order.status !== "dibatalkan") return "";
+            return `<div class="owner-cancellation-summary"><small>${esc(ownerCancellationSourceLabel(order.cancellation_source))}</small><small>${order.cancellation_source ? "Dibatalkan: " : "Waktu status tercatat: "}${esc(ownerOrderStatusTime(order.cancelled_at))}</small><small>${order.reviewed_at ? "Sudah ditinjau" : "Belum ditinjau"}</small></div>`;
         };
-        const statusBadge = (status) => `<span class="owner-status ${esc(status)}">${labels[status] || esc(status)}</span>`;
         async function load() {
             try {
                 const d = await api(`api/orders.php?tab=${tab}&q=${encodeURIComponent(search.value)}`);
@@ -393,13 +420,16 @@ const PAGES = {
                 $("#processing-count").textContent = d.counts.processing;
                 $("#completed-count").textContent = d.counts.completed;
                 $("#rejected-count").textContent = d.counts.rejected;
+                const cancelledEl = $("#cancelled-count");
+                if (cancelledEl) cancelledEl.textContent = d.counts.cancelled ?? 0;
                 const capacity = d.capacity || { kapasitas: 0, pakai: 0 };
                 $("#orders-capacity").textContent =
-                    `${Number(capacity.pakai).toLocaleString("id-ID")} / ${Number(capacity.kapasitas).toLocaleString("id-ID")} porsi Â· sisa ${Math.max(0, capacity.kapasitas - capacity.pakai).toLocaleString("id-ID")} porsi`;
+                    `${Number(capacity.pakai).toLocaleString("id-ID")} / ${Number(capacity.kapasitas).toLocaleString("id-ID")} porsi · sisa ${Math.max(0, capacity.kapasitas - capacity.pakai).toLocaleString("id-ID")} porsi`;
                 list.innerHTML = d.items.map((order, index) =>
                     `<a class="ord owner-order" style="--i:${index}" href="order-detail.php?id=${Number(order.id)}">
-                        <div class="h"><span>${esc(order.kode)}${order.sumber === "offline" ? ' <i class="owner-source">Offline</i>' : ""}</span>${statusBadge(order.status)}</div>
-                        <div class="b"><div><b>${esc(order.nama_pemesan)}</b><small>${esc(order.keterangan || "Tanpa catatan")} Â· Kirim ${esc(dateLabel(order.tgl_kirim))}</small></div><strong>${money(order.total)}</strong></div>
+                        <div class="h"><span>${esc(order.kode)}${order.sumber === "offline" ? ' <i class="owner-source">Offline</i>' : ""}</span><span class="owner-order-badges">${order.reschedule_pending ? '<span class="owner-reschedule-tag">Menunggu konfirmasi jadwal</span>' : ""}${ownerOrderStatusBadge(order.status)}</span></div>
+                        <div class="b"><div><b>${esc(order.nama_pemesan)}</b><small>${esc(order.keterangan || "Tanpa catatan")} · Kirim ${esc(dateLabel(order.tgl_kirim))}</small></div><strong>${money(order.total)}</strong></div>
+                        ${cancellationSummary(order)}
                         <div class="owner-order-meta"><span>${order.status_updated_at ? "Status sejak " + esc(dateLabel(order.status_updated_at, true)) : "Dibuat " + esc(dateLabel(order.created_at, true))}</span><span>Lihat detail &rarr;</span></div>
                     </a>`
                 ).join("") || '<p class="empty">Tidak ada pesanan untuk filter ini.</p>';
@@ -500,15 +530,6 @@ const PAGES = {
                 ? { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }
                 : { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
         };
-        const labels = {
-            menunggu_pembayaran: "Menunggu pembayaran",
-            menunggu_validasi: "Menunggu verifikasi",
-            diproses: "Sedang diproses",
-            selesai: "Selesai",
-            ditolak: "Ditolak",
-            dibatalkan: "Dibatalkan",
-        };
-        const statusBadge = (status) => `<span class="owner-status ${esc(status)}">${labels[status] || esc(status)}</span>`;
         if (!id) {
             container.innerHTML = '<p class="owner-error">Kode pesanan tidak valid.</p>';
             return;
@@ -517,6 +538,9 @@ const PAGES = {
         const proofUrl = (path) => path ? `../admin/api/proof.php?order=${id}` : "";
         try {
             const order = await api("api/orders.php?id=" + id);
+            const isDineIn = String(order.keterangan || "").startsWith("[Dine-in]");
+            const scheduleLabel = isDineIn ? "Jadwal Dine-in" : "Jadwal pengiriman";
+            const recipientLabel = isDineIn ? "Nama tamu" : "Nama penerima";
             const rawProof = order.bukti_bayar || "";
         const proof = rawProof
             ? `<a class="proof" href="${esc(proofUrl(rawProof))}" target="_blank" rel="noopener"><img src="${esc(proofUrl(rawProof))}" alt="Bukti transfer pelanggan" onerror="this.onerror=null;this.hidden=true;this.parentElement.insertAdjacentHTML('beforeend','<span class=&quot;owner-proof-empty&quot;>Bukti tidak dapat ditampilkan</span>')"></a>`
@@ -525,28 +549,72 @@ const PAGES = {
             <div class="jd"><span>Nama pengirim</span><b>${esc(order.nama_pembayar || "-")}</b></div>
             <div class="jd"><span>Nama pemesan</span><b>${esc(order.nama_pemesan || "-")}</b></div>
             <div class="jd"><span>Nominal tagihan</span><b>${money(order.total)}</b></div>
-            <div class="jd"><span>Jadwal pengiriman</span><b>${esc(dateLabel(order.tgl_kirim, true))}</b></div></div>`;
+            <div class="jd"><span>${scheduleLabel}</span><b>${esc(dateLabel(order.tgl_kirim, true))}</b></div></div>`;
         const validation = order.status === "menunggu_validasi";
+        const received = order.status === "diterima";
+        const statusTime = received ? ownerOrderStatusTime(order.status_updated_at)
+            : (order.status_updated_at ? dateLabel(order.status_updated_at, true) : "Belum tercatat");
+        const awaitingReception = order.status === "selesai" && order.sumber === "online"
+            && order.akun_pemesan && order.can_confirm_received !== false;
         const summary = `<div class="dbox">
-            <div class="row between"><div><small>${validation ? "VERIFIKASI PEMBAYARAN" : "DETAIL PESANAN"}</small><b class="owner-order-code">${esc(order.kode)}</b></div>${statusBadge(order.status)}</div>
-            <hr><div class="jd"><span>Dibuat</span><b>${esc(dateLabel(order.created_at, true))}</b></div>
-            <div class="jd"><span>Waktu status</span><b>${esc(dateLabel(order.status_updated_at, true))}</b></div>
-            <div class="jd"><span>Sumber pesanan</span><b>${order.sumber === "offline" ? "Offline (dicatat owner)" : "Online"}</b></div>
-            <div class="jd"><span>Nama penerima</span><b>${esc(order.nama_pemesan || "-")}</b></div>
+            <div class="row between"><div><small>${validation ? "VERIFIKASI PEMBAYARAN" : "DETAIL PESANAN"}</small><b class="owner-order-code">${esc(order.kode)}</b></div>${ownerOrderStatusBadge(order.status)}</div>
+            <hr><div class="jd jd-created"><span>Dibuat</span><b>${esc(dateLabel(order.created_at, true))}</b></div>
+            <div class="jd"><span>${received ? "Dikonfirmasi pelanggan" : "Waktu status"}</span><b>${esc(statusTime)}</b></div>
+            ${awaitingReception ? '<p class="owner-muted">Menunggu konfirmasi penerimaan</p>' : ""}
+            <div class="jd"><span>Jenis pesanan</span><b>${isDineIn ? "Dine-in (Makan di tempat)" : "Delivery / Diantar"}</b></div>
+            <div class="jd"><span>Sumber pesanan</span><b>${order.sumber === "offline" ? "Offline (dicatat Admin)" : "Online"}</b></div>
+            <div class="jd"><span>Akun pemesan</span><b>${esc(order.akun_pemesan || "-")}</b></div>
+            <div class="jd"><span>${recipientLabel}</span><b>${esc(order.nama_pemesan || "-")}</b></div>
             <div class="jd"><span>Kontak penerima</span><b>${esc(order.telepon_penerima || order.phone || "-")}</b></div>
-            <div class="jd"><span>Alamat pengiriman</span><b>${esc(order.alamat_pengiriman || "-")}</b></div>
-            <div class="jd"><span>Jadwal pengiriman</span><b>${esc(dateLabel(order.tgl_kirim, true))}</b></div>
+            ${isDineIn ? "" : `<div class="jd"><span>Alamat pengiriman</span><b>${esc(order.alamat_pengiriman || "-")}</b></div>`}
+            <div class="jd jd-schedule"><span>${scheduleLabel}</span><b>${esc(dateLabel(order.tgl_kirim, true))}</b></div>
             <div class="jd"><span>Catatan pesanan</span><b>${esc(order.keterangan || "-")}</b></div>
             <div class="jd owner-total"><span>Total pesanan</span><b>${money(order.total)}</b></div>
         </div>`;
         const paymentProof = `<div class="dbox"><b>Bukti transfer pelanggan</b>${proof}</div>${receipt}`;
         const rejection = order.status === "ditolak" && order.alasan_penolakan
             ? `<div class="dbox owner-rejection"><b>Alasan penolakan</b><p>${esc(order.alasan_penolakan)}</p></div>` : "";
+        const offer = order.reschedule_offer;
+        const rescheduleLabels = {
+            menunggu: "Menunggu",
+            diterima: "Diterima",
+            ditolak: "Ditolak",
+            kedaluwarsa: "Kedaluwarsa",
+            dibatalkan: "Dibatalkan",
+        };
+        const formatOfferDate = (value) => {
+            if (!value) return "-";
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? String(value) : dateLabel(value);
+        };
+        const rescheduleCard = offer
+            ? `<div class="dbox owner-reschedule">
+                <div class="row between"><b>Tawaran jadwal pengganti</b><span class="tag">${esc(rescheduleLabels[offer.status_tawaran] || offer.status_tawaran || "-")}</span></div>
+                <div class="jd"><span>Tanggal asal</span><b>${esc(formatOfferDate(offer.tanggal_asal))}</b></div>
+                <div class="jd"><span>Tanggal usulan</span><b>${esc(formatOfferDate(offer.tanggal_usulan))}</b></div>
+                <div class="jd"><span>Berlaku sampai</span><b>${esc(dateLabel(offer.berlaku_sampai, true))}</b></div>
+                ${offer.ditanggapi_at ? `<div class="jd"><span>Ditanggapi pada</span><b>${esc(dateLabel(offer.ditanggapi_at, true))}</b></div>` : ""}
+                <div class="owner-reschedule-reason"><span>Alasan</span><p>${esc(offer.alasan || "-")}</p></div>
+                ${offer.status_tawaran === "menunggu" ? '<p class="owner-reschedule-note">Menunggu jawaban pelanggan. Produksi dijeda sementara sampai pelanggan menanggapi.</p>' : ""}
+            </div>`
+            : "";
+        const cancellationCard = order.status === "dibatalkan"
+            ? `<div class="dbox owner-cancellation">
+                <small class="owner-cancellation-eyebrow">RIWAYAT &amp; TINDAK LANJUT</small>
+                <b>Pembatalan pesanan</b>
+                <div class="jd"><span>Sumber pembatalan</span><b>${esc(ownerCancellationSourceLabel(order.cancellation_source))}</b></div>
+                <div class="jd"><span>${order.cancellation_source ? "Waktu dibatalkan" : "Waktu status tercatat"}</span><b>${esc(ownerOrderStatusTime(order.cancelled_at))}</b></div>
+                <div class="jd"><span>Status sebelumnya</span><b>${order.status_before_cancel ? ownerOrderStatusBadge(order.status_before_cancel) : "Belum tercatat (data lama)"}</b></div>
+                <div class="owner-cancellation-note"><b>Yang perlu diperiksa</b><p>${esc(ownerCancellationAttention(order))}</p></div>
+                <p class="owner-cancellation-review ${order.reviewed_at ? "is-reviewed" : "is-unreviewed"}">${order.reviewed_at
+                    ? `Sudah ditinjau oleh <b>${esc(order.reviewed_by_name || "Admin")}</b> pada ${esc(ownerOrderStatusTime(order.reviewed_at))}.`
+                    : "Belum ditinjau oleh Admin."}</p>
+            </div>`
+            : "";
             const menuItems = Array.isArray(order.menu) ? order.menu : [];
             const menu = `<div class="dbox"><div class="row between"><b>Daftar menu</b><span class="tag">${menuItems.length} jenis</span></div>
-            ${order.status === "diproses" ? '<p class="owner-muted">Centang setiap menu setelah jumlah dan jenis makanan dipastikan sesuai.</p>' : ""}
-            ${menuItems.map((item) => `<label class="owner-menu-row"><input type="checkbox" data-item-check="${Number(item.item_id)}" ${item.sudah_dicek ? "checked" : ""} disabled>
-                <span><b>${esc(item.nama)}</b><small>${Number(item.qty).toLocaleString("id-ID")} porsi · ${money(item.harga)} / porsi</small></span><strong>${money(item.subtotal)}</strong></label>`).join("") || '<p class="owner-muted">Daftar menu tidak tersedia.</p>'}
+            ${menuItems.map((item) => `<div class="owner-menu-row">
+                <span><b>${esc(item.nama)}</b><small>${Number(item.qty).toLocaleString("id-ID")} porsi · ${money(item.harga)} / porsi</small></span><strong>${money(item.subtotal)}</strong></div>`).join("") || '<p class="owner-muted">Daftar menu tidak tersedia.</p>'}
         </div>`;
 
         const menuNotices = Array.isArray(order.menu_notifications) ? order.menu_notifications : [];
@@ -567,16 +635,21 @@ const PAGES = {
         const dispatchPhotos = photos.length
             ? `<div class="owner-dispatch-photos">${photos.map((photo) => `<a href="${esc(imageUrl(photo))}" target="_blank" rel="noopener"><img src="${esc(imageUrl(photo))}" alt="Foto makanan yang akan dikirim" onerror="this.src='../assets/img/produk/NK-01.png'"></a>`).join("")}</div>`
             : '<p class="owner-muted">Belum ada foto makanan yang diunggah.</p>';
-        const dispatch = ["diproses", "selesai"].includes(order.status)
+        const dispatch = ["diproses", "selesai", "diterima"].includes(order.status)
             ? `<div class="dbox"><b>Foto makanan siap kirim</b>${dispatchPhotos}
                 ${order.status === "diproses" && !readOnly ? '<form id="dispatch-photo-form" class="owner-upload"><label for="dispatch-photo">Tambah foto makanan yang akan dikirim</label><input id="dispatch-photo" name="foto_kiriman[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small>Pilih satu atau beberapa foto JPG, PNG, atau WebP. Maksimal 2 MB per foto.</small><button class="owner-secondary">Simpan foto</button><span id="dispatch-photo-error" class="owner-error"></span></form>' : ""}
             </div>` : "";
-        const leftCards = [summary, validation ? "" : rejection, menu, menuNoticeSection].filter(Boolean).join("");
+        const leftCards = [summary, cancellationCard, validation ? "" : rejection, rescheduleCard, menu, menuNoticeSection].filter(Boolean).join("");
         const rightCards = [paymentProof, dispatch].filter(Boolean).join("");
         container.innerHTML = [leftCards, rightCards]
             .filter(Boolean)
             .map((cards) => `<div class="detail-col">${cards}</div>`)
             .join("");
+
+            if (readOnly) {
+                if (actions) actions.hidden = true;
+                return;
+            }
 
             const rejectionDialog = $("#reject-order-dialog");
             const rejectionForm = $("#reject-order-form");
@@ -587,11 +660,12 @@ const PAGES = {
                 menunggu_validasi: ["reject", "validate"],
                 diproses: ["complete"],
             }[order.status] || [];
-            if (actions) actions.hidden = !availableActions.length || readOnly;
-            if (!readOnly) $$("[data-order-action]").forEach((button) => {
+            if (actions) actions.hidden = !availableActions.length;
+            $$("[data-order-action]").forEach((button) => {
                 const action = button.dataset.orderAction;
                 button.hidden = !availableActions.includes(action);
                 button.onclick = async () => {
+                    if (button.hidden || button.disabled) return;
                     let rejectionNote = "";
                     if (action === "reject") {
                         rejectionReason.value = "";
@@ -638,22 +712,6 @@ const PAGES = {
                     } catch (error) {
                         toast(error.message);
                         button.disabled = false;
-                    }
-                };
-            });
-            $$("[data-item-check]").forEach((checkbox) => {
-                checkbox.onchange = async () => {
-                    checkbox.disabled = true;
-                    try {
-                        await api("api/orders.php", {
-                            method: "POST",
-                            body: { action: "check_item", id, item_id: Number(checkbox.dataset.itemCheck), checked: checkbox.checked },
-                        });
-                    } catch (error) {
-                        checkbox.checked = !checkbox.checked;
-                        toast(error.message);
-                    } finally {
-                        checkbox.disabled = false;
                     }
                 };
             });

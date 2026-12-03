@@ -2,13 +2,13 @@
 require_once __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/menu-notifications.php';
 
-function customer_head(string $title, string $page): array
+function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
-    $GLOBALS['customer_page'] = $page;
-    $unreadNotifications = menu_notice_customer_unread_count((int) $customer['id']);
-    $GLOBALS['customer_unread'] = $unreadNotifications;
-    $css = fn($file) => filemtime(__DIR__ . '/../assets/' . $file);
+    $GLOBALS['customer_page'] =$page;
+    $unreadNotifications = menu_notice_customer_unread_count((int)$customer['id']);
+    $GLOBALS['customer_unread'] =$unreadNotifications;
+    $css = fn($file) => filemtime(__DIR__ . '/../assets/' .$file);
 ?>
 <!doctype html>
 <html lang="id">
@@ -49,7 +49,7 @@ function customer_head(string $title, string $page): array
                 <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="menu-notifications.php">
                     <span class="ui-icon icon-notifikasi" aria-hidden="true"></span>
                     <small>Notifikasi</small>
-                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?= $unreadNotifications ?></b>
+                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?=$unreadNotifications ?></b>
                 </a>
             </nav>
             <button class="rail-logout" type="button" data-logout aria-label="Keluar dari akun">
@@ -128,6 +128,7 @@ function customer_foot(): void
                 </div>
                 <div class="catalog-policy" style="margin-top:10px">
                     <ul>
+                        <li>Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).</li>
                         <li>Pastikan tanggal kirim dan jumlah porsi sesuai kebutuhan acara.</li>
                         <li>Kuota menu mengikuti tanggal pengiriman yang dipilih.</li>
                     </ul>

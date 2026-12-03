@@ -61,7 +61,7 @@ if ($quota['tanggal_libur']) {
 // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
 $chart = q(
     "SELECT d::date AS hari, to_char(d, 'Dy') AS label,
-        COUNT(p.id) FILTER (WHERE p.status = 'selesai') AS jumlah
+        COUNT(p.id) FILTER (WHERE p.status IN ('selesai', 'diterima')) AS jumlah
     FROM generate_series(current_date - 6, current_date, '1 day') d
     LEFT JOIN pesanan p ON p.created_at::date = d
     GROUP BY d

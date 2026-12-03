@@ -429,6 +429,8 @@ if (isset($_GET['id'])) {
         && in_array($order['status'], ['menunggu_pembayaran', 'menunggu_validasi', 'diproses'], true)
         && ($order['status'] !== 'menunggu_validasi' || !empty($order['bukti_bayar']))
         && $oldClosed && $offerOpen && $paymentOpen;
+    $order['can_confirm_received'] = $order['status'] === 'selesai' && $order['sumber'] === 'online'
+        && !empty($order['user_id']);
     $order['menu_notifications'] = menu_notice_order_notifications(
         (int) $order['id'],
         (int) ($order['user_id'] ?? 0)
@@ -437,10 +439,10 @@ if (isset($_GET['id'])) {
 }
 $tab = $_GET['tab'] ?? 'validasi';
 $statusFilter = match ($tab) {
-    'semua' => "('menunggu_pembayaran','menunggu_validasi','diproses','selesai','ditolak','dibatalkan')",
+    'semua' => "('menunggu_pembayaran','menunggu_validasi','diproses','selesai','diterima','ditolak','dibatalkan')",
     'pembayaran' => "('menunggu_pembayaran')",
     'proses' => "('diproses')",
-    'selesai' => "('selesai')",
+    'selesai' => "('selesai','diterima')",
     'ditolak' => "('ditolak')",
     'dibatalkan' => "('dibatalkan')",
     default => "('menunggu_validasi')"
@@ -452,8 +454,8 @@ if (!in_array($review, ['', 'unreviewed', 'reviewed'], true)) {
 $reviewFilter = $tab === 'dibatalkan' && $review !== ''
     ? ($review === 'unreviewed' ? 'AND c.reviewed_at IS NULL' : 'AND c.reviewed_at IS NOT NULL') : '';
 $orderBy = $tab === 'dibatalkan' ? 'p.status_updated_at DESC NULLS LAST, p.id DESC'
-    : "CASE p.status WHEN 'menunggu_pembayaran' THEN 0 WHEN 'menunggu_validasi' THEN 1 WHEN 'diproses' THEN 2 WHEN 'selesai' THEN 3 ELSE 4 END,
-        CASE WHEN p.status = 'selesai' THEN COALESCE(p.status_updated_at, p.created_at) END DESC,
+    : "CASE p.status WHEN 'menunggu_pembayaran' THEN 0 WHEN 'menunggu_validasi' THEN 1 WHEN 'diproses' THEN 2 WHEN 'selesai' THEN 3 WHEN 'diterima' THEN 3 ELSE 4 END,
+        CASE WHEN p.status IN ('selesai', 'diterima') THEN COALESCE(p.status_updated_at, p.created_at) END DESC,
         p.created_at DESC";
 $search = '%' . trim($_GET['q'] ?? '') . '%';
 // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang, pesanan, v_pembatalan_pesanan (SELECT).
@@ -472,7 +474,7 @@ $items = array_map(static function (array $item): array {
     return $item;
 }, $items);
 // QUERY: Membaca/memeriksa data pesanan (SELECT).
-$count = q("SELECT COUNT(*) total, COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran') payment, COUNT(*) FILTER (WHERE status = 'menunggu_validasi') pending, COUNT(*) FILTER (WHERE status = 'diproses') processing, COUNT(*) FILTER (WHERE status = 'selesai') completed, COUNT(*) FILTER (WHERE status = 'ditolak') rejected, COUNT(*) FILTER (WHERE status = 'dibatalkan') cancelled,
+$count = q("SELECT COUNT(*) total, COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran') payment, COUNT(*) FILTER (WHERE status = 'menunggu_validasi') pending, COUNT(*) FILTER (WHERE status = 'diproses') processing, COUNT(*) FILTER (WHERE status IN ('selesai', 'diterima')) completed, COUNT(*) FILTER (WHERE status = 'ditolak') rejected, COUNT(*) FILTER (WHERE status = 'dibatalkan') cancelled,
         COUNT(*) FILTER (WHERE status = 'dibatalkan' AND pembatalan_ditinjau_at IS NULL) cancellation_unreviewed
     FROM pesanan")->fetch();
 $date = $_GET['tgl_kirim'] ?? (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');

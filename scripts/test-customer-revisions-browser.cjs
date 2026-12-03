@@ -8,6 +8,7 @@ const { pathToFileURL } = require("node:url");
 
 const chrome = process.argv[2];
 const paymentOnly = process.argv.includes("--payment");
+const receiptOnly = process.argv.includes("--receipt");
 const progressOnly = process.argv.includes("--progress");
 const deliveryTimeOnly = process.argv.includes("--delivery-time");
 const customerOnly = process.argv.includes("--customer");
@@ -75,7 +76,7 @@ function run(
   height = 900,
   screenshot = false,
 ) {
-  const frame = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${page === "login" || page === "register" ? assetBase : customerBase}"><style>${styles}\n.rise{animation:none;opacity:1}</style></head><body data-page="${page}">${markup}<script>window.fixtureErrors=[];window.addEventListener('unhandledrejection',e=>fixtureErrors.push(String(e.reason)));window.addEventListener('error',e=>fixtureErrors.push(e.message));</script><script>${code}</script></body></html>`;
+  const frame = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="fixture-csrf"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${page === "login" || page === "register" ? assetBase : customerBase}"><style>${styles}\n.rise{animation:none;opacity:1}</style></head><body data-page="${page}">${markup}<script>window.fixtureErrors=[];window.addEventListener('unhandledrejection',e=>fixtureErrors.push(String(e.reason)));window.addEventListener('error',e=>fixtureErrors.push(e.message));</script><script>${code}</script></body></html>`;
   const file = path.join(output, `${name}-${width}.html`);
   fs.writeFileSync(
     file,
@@ -107,7 +108,7 @@ function run(
   console.log(`PASS: ${name} ${width}x${height}`);
 }
 
-for (const page of paymentOnly || customerOnly || deliveryTimeOnly
+for (const page of paymentOnly || receiptOnly || customerOnly || deliveryTimeOnly
   ? []
   : ["login", "register"]) {
   const source = read(`public/${page}.php`);
@@ -211,11 +212,30 @@ window.fetch=async(input,options={})=>{const u=String(input);if(options.method==
 if(u.includes('orders.php?id=')){if(fixtureMode==='detail-error')throw Error('Offline');return {ok:true,status:200,json:async()=>fixtureDetail};}
 if(u.includes('payment-methods')){if(fixtureMode==='method-error')throw Error('Offline');return {ok:true,status:200,json:async()=>({items:fixtureMode==='qris-error'?[{nama:'QRIS',gambar:'uploads/payment-methods/fixture-missing.png'}]:[]})};}
 let d=u.includes('catalog.php')?{items:fixtureProducts,habis:[],schedule:null,tanggal:'2030-01-10',dailyStatus:'available',dailyCapacity:150,dailyRemaining:150}:u.includes('addresses=')?{addresses:[]}:u.includes('orders.php')?{orders:fixtureOrders}:{};
-return {ok:true,status:200,json:async()=>d};};`;
+return {ok:true,status:200,json:async()=>d};};
+const baseFetch=window.fetch;
+let receiptMode='', receiptPosts=0, receiptRequests=[], completeFilterReads=0, finishReceiptPost;
+window.fetch=async(input,options={})=>{
+    if(input==='api/orders.php?status=selesai'&&receiptMode){
+        completeFilterReads++;
+        return {ok:true,json:async()=>({orders:[fixtureDetail,{...fixtureDetail,id:11,kode:'UJI-11',status:'selesai'}]})};
+    }
+    const body=typeof options.body==='string'?JSON.parse(options.body):null;
+    if(body?.action!=='confirm_received')return baseFetch(input,options);
+    receiptPosts++;
+    receiptRequests.push({input,method:options.method,token:options.headers['X-CSRF-Token'],body});
+    if(receiptMode==='server-error')return {ok:false,status:500,json:async()=>({error:'Konfirmasi penerimaan belum dapat disimpan'})};
+    if(receiptMode==='network-error')throw Error('Offline');
+    await new Promise(resolve=>finishReceiptPost=resolve);
+    fixtureDetail.status='diterima';
+    fixtureDetail.can_confirm_received=false;
+    if(receiptMode==='refresh-error')fixtureMode='detail-error';
+    return {ok:true,json:async()=>({ok:true,status:'diterima'})};
+};`;
 const script = read("public/pelanggan/assets/customer.js");
 for (const page of authOnly
   ? []
-  : paymentOnly
+  : paymentOnly || receiptOnly
     ? ["history"]
     : deliveryTimeOnly
       ? ["catalog", "history"]
@@ -229,14 +249,24 @@ for (const page of authOnly
   const markup = stripPhp(start) + content(file) + stripPhp(end);
   const checks = `${fail}
     window.addEventListener('load',()=>setTimeout(async()=>{try{
-        if(!${paymentOnly}&&!${deliveryTimeOnly}){
+        if(!${paymentOnly}&&!${receiptOnly}&&!${deliveryTimeOnly}){
         const area=document.querySelector('.customer-content');
-        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_Se.Noesa.png'));
-        check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
+        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_Se.Noesa_Background.png'));
+        check(pattern&&Number(pattern.opacity)===0.4,'Pola latar memakai opacity 0.4');
         check(pattern.pointerEvents==='none','Pola tidak menghalangi interaksi');
-        const policy=document.querySelector('.catalog-policy'),date=document.querySelector('label[for="checkout-date"]');
-        check(document.querySelectorAll('.catalog-policy').length===1,'Satu info pemesanan');
-        check(!!(policy.compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info sebelum tanggal');
+        if(document.body.dataset.page==='catalog'){
+            const catalogPolicies=document.querySelectorAll('.catalog-policy--catalog');
+            const deliveryPanel=document.querySelector('.date-panel--delivery');
+            check(catalogPolicies.length===1&&!!document.querySelector('.customer-content .catalog-policy--catalog'),'Satu info pemesanan di katalog');
+            check(!!(catalogPolicies[0].compareDocumentPosition(deliveryPanel)&Node.DOCUMENT_POSITION_FOLLOWING),'Info katalog sebelum tanggal pengiriman');
+            check(catalogPolicies[0].innerText.includes('Pemesanan minimal H-7'),'Info katalog memuat Pemesanan minimal H-7');
+        }
+        const checkoutPolicies=document.querySelectorAll('#checkout-dialog .catalog-policy');
+        const date=document.querySelector('label[for="checkout-date"]');
+        check(checkoutPolicies.length===1,'Satu info pemesanan di checkout');
+        check(document.querySelectorAll('.catalog-policy').length===(document.body.dataset.page==='catalog'?2:1),'Jumlah total info pemesanan sesuai halaman');
+        check(!!(checkoutPolicies[0].compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info checkout sebelum tanggal');
+        check(checkoutPolicies[0].textContent.includes('Pemesanan minimal H-7'),'Info checkout memuat Pemesanan minimal H-7');
         }
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
         if(${deliveryTimeOnly}){
@@ -273,18 +303,62 @@ for (const page of authOnly
         }
         if(document.body.dataset.page==='history'){
             const doneSteps=()=>[...document.querySelectorAll('#history-detail .detail-step.done')].map(step=>step.textContent);
+            if(${receiptOnly} || !${paymentOnly}){
+                const select=s=>document.querySelector(s);
+                const receipt=()=>select('#confirm-received');
+                const readStatus=()=>select('#history-detail .status-label').textContent;
+                const choose=async confirm=>{
+                    const attempt=receipt().onclick();
+                    check(select('#customer-confirm-title').textContent==='Konfirmasi Pesanan Diterima','Dialog penerimaan terbuka');
+                    select(confirm?'[data-confirm]':'[data-cancel]').click();
+                    return attempt;
+                };
+                Object.assign(fixtureDetail,{status:'selesai',can_confirm_received:false,can_upload_proof:false,foto_kiriman_list:['uploads/dispatch/fixture.jpg']});
+                await openHistoryDetail(10);
+                check(!receipt(),'Server menentukan izin konfirmasi');
+                fixtureDetail.can_confirm_received=true;
+                await openHistoryDetail(10);
+                check(receipt()&&readStatus()==='Selesai'&&doneSteps().length===5,'Pesanan selesai dapat dikonfirmasi');
+                await choose(false);
+                check(receiptPosts===0&&!receipt().disabled,'Batal tidak mengirim POST dan tombol kembali aktif');
+                receiptMode='server-error';await choose(true);
+                check(select('#receipt-error').checkVisibility()&&select('#receipt-error').textContent.includes('belum dapat disimpan')&&!receipt().disabled,'Kegagalan server ditampilkan dan dapat dicoba lagi');
+                receiptMode='network-error';await choose(true);
+                check(receipt().disabled&&select('#reload-receipt').checkVisibility(),'Hasil tidak pasti mewajibkan muat ulang');
+                await select('#reload-receipt').onclick();
+                check(!receipt().disabled&&receiptPosts===2,'Muat ulang mengecek status tanpa mengirim ulang POST');
+                select('#history-dialog').close();
+                select('#history-tabs [data-status="selesai"]').click();
+                await loadHistory();
+                await openHistoryDetail(10);
+                const reads=completeFilterReads;
+                receiptMode='refresh-error';
+                const success=choose(true);
+                await Promise.resolve();
+                check(receipt().disabled,'Tombol nonaktif selama POST');
+                await receipt().onclick();
+                check(receiptPosts===3&&receiptRequests.every(r=>r.input==='api/orders.php'&&r.method==='POST'&&r.token==='fixture-csrf'&&r.body.id===10),'Klik ganda hanya mengirim satu POST dengan CSRF dan ID yang benar');
+                finishReceiptPost();await success;
+                check(!receipt()&&select('#history-detail').innerText.includes('berhasil dikonfirmasi'),'POST berhasil tetap dilaporkan saat detail gagal dimuat ulang');
+                check(completeFilterReads===reads+1&&[...document.querySelectorAll('#history-list .status-label')].map(e=>e.textContent).join(',')==='Diterima,Selesai','Daftar Selesai dimuat ulang melalui filter server dan menampilkan kedua status');
+                fixtureMode='normal';await select('#retry-payment').onclick();
+                check(readStatus()==='Diterima'&&!receipt()&&doneSteps().length===5&&!!select('#history-detail .dispatch-photo-link'),'Detail Diterima mempertahankan progres selesai dan foto kiriman');
+                check(receiptPosts===3&&!fixtureErrors.length,'Tidak ada POST ulang atau error JavaScript');
+                if(${receiptOnly}){parent.document.body.dataset.result='PASS';return;}
+                Object.assign(fixtureDetail,{status:'menunggu_pembayaran',can_upload_proof:true,foto_kiriman_list:[]});
+            }
             fixtureMode='normal';await openHistoryDetail(10);
             check(doneSteps().join(',')==='Pesanan','Sebelum upload baru Pesanan ditandai');
             check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
             fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Setelah upload Verifikasi belum ditandai');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Setelah upload Verifikasi ikut ditandai saat menunggu verifikasi');
             check(!document.querySelector('#payment-countdown'),'Sesudah upload hitung mundur hilang');
             check(document.querySelector('#history-detail .status-label').textContent==='Menunggu verifikasi','Badge tetap menunggu verifikasi');
             fixtureMode='normal';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Muat ulang tetap pada Pembayaran');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Muat ulang tetap menandai sampai Verifikasi');
             check(!document.querySelector('#payment-countdown'),'Muat ulang tidak menyalakan timer lama');
             fixtureDetail.status='diproses';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin baru menandai Verifikasi');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin memajukan status ke Diproses');
             fixtureDetail.status='selesai';await openHistoryDetail(10);
             check(doneSteps().length===5,'Status selesai menandai seluruh tahap');
             for(const status of ['ditolak','dibatalkan']){

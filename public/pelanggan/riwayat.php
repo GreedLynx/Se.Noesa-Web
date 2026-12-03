@@ -14,7 +14,8 @@ customer_head('Riwayat Pesanan', 'history'); ?>
     <button data-status="menunggu_pembayaran">Menunggu pembayaran</button>
     <button data-status="menunggu_validasi">Menunggu verifikasi</button>
     <button data-status="diproses">Diproses</button>
-    <button data-status="selesai">Selesai</button>
+    <!-- Filter Selesai mencakup pesanan selesai dan diterima. -->
+    <button type="button" data-status="selesai">Selesai</button>
     <button data-status="ditolak">Ditolak</button>
     <button data-status="dibatalkan">Dibatalkan</button> <!-- Tombol Baru Ditambahkan -->
 </div>

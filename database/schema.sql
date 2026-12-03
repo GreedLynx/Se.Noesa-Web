@@ -97,7 +97,7 @@ CREATE TABLE pesanan (
   total INT NOT NULL DEFAULT 0 CHECK(total >= 0),
   sumber VARCHAR(10) NOT NULL DEFAULT 'online' CHECK (sumber IN ('online', 'offline')),
   status VARCHAR(24) NOT NULL DEFAULT 'menunggu_pembayaran'
-    CHECK (
+    CONSTRAINT pesanan_status_check CHECK (
       status IN (
         'menunggu_pembayaran',
         'menunggu_validasi',

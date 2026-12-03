@@ -88,11 +88,15 @@ function cancellation_api(string $role, string $method, array $payload, array $f
     $_POST = $method === 'POST' ? $payload : [];
     $_FILES = $files;
     // Aksi pelanggan memakai endpoint pelanggan; mutasi lain diuji pada endpoint Admin asli.
-    $customerAction = in_array($payload['action'] ?? '', ['cancel_order', 'upload_proof'], true);
+    $customerAction = in_array($payload['action'] ?? '', ['cancel_order', 'upload_proof', 'confirm_received'], true);
     $area = $customerAction
         ? 'pelanggan'
         : (($method === 'POST' || in_array($role, ['admin', 'owner'], true)) ? 'admin' : 'pelanggan');
     $source = cancellation_source(__DIR__ . '/../public/' . $area . '/api/orders.php');
+    // The HTTP endpoint defines its own helper on each request; eval shares one PHP process.
+    if (function_exists('reschedule_table_available')) {
+        $source = preg_replace('/^function reschedule_table_available\(\): bool\R\{.*?^\}\R/ms', '', $source);
+    }
     if ($GLOBALS['cancellation_fail_db'] ?? false) $source = str_replace('db()', 'cancellation_failed_db()', $source);
     $source = str_replace('json(', 'cancellation_json(', $source);
     // Seperti harness kuota: tangkap respons tanpa exit; validasi dan SQL tetap asli.
@@ -132,12 +136,12 @@ function cancellation_menu_api(
     }
     return new CancellationResponse($decoded['data'] ?? [], (int) ($decoded['status'] ?? 500));
 }
-function cancellation_dashboard(array $query = []): CancellationResponse
+function cancellation_dashboard(array $query = [], string $role = 'admin'): CancellationResponse
 {
-    $_SESSION['user'] = ['id' => 3, 'role' => 'admin'];
+    $_SESSION['user'] = ['id' => 3, 'role' => $role, 'username' => 'Penguji'];
     $_SERVER['REQUEST_METHOD'] = 'GET';
     $_GET = $query;
-    $source = str_replace('json(', 'cancellation_json(', cancellation_source(__DIR__ . '/../public/admin/api/dashboard.php'));
+    $source = str_replace('json(', 'cancellation_json(', cancellation_source(__DIR__ . '/../public/' . $role . '/api/dashboard.php'));
     try {
         eval('?>' . $source);
     } catch (CancellationResponse $response) {
@@ -209,6 +213,7 @@ if (($argv[1] ?? '') === '--race') {
         'complete' => ['action' => 'complete', 'id' => 1],
         'dispatch' => ['action' => 'upload_dispatch', 'id' => 1],
         'review' => ['action' => 'review_cancellation', 'id' => 1],
+        'receipt' => ['action' => 'confirm_received', 'id' => 1],
         default => ['action' => 'cancel_order', 'id' => 1],
     };
     $response = cancellation_api(in_array($kind, ['validate', 'complete', 'dispatch', 'review'], true) ? 'admin' : 'pelanggan', 'POST', $payload,
@@ -323,6 +328,46 @@ try {
         $response->data['foto_kiriman'] === $response->data['foto_kiriman_list'][0], 'Upload galeri menyimpan tiga foto dan mempertahankan respons foto tunggal');
     foreach (['admin', 'pelanggan'] as $role) {
         cancellation_check(count(cancellation_api($role, 'GET', ['id' => 1])->data['foto_kiriman_list']) === 3, 'Detail ' . $role . ' mengembalikan tiga foto');
+    }
+    db()->exec(file_get_contents(__DIR__ . '/../database/migrations/029_order_receipt_confirmation.sql'));
+    $receiptPayload = ['action' => 'confirm_received', 'id' => 1];
+    cancellation_check(cancellation_api('pelanggan', 'POST', $receiptPayload)->status === 409, 'Pesanan diproses belum bisa dikonfirmasi');
+    q("UPDATE pesanan SET status='selesai', sumber='offline' WHERE id=1");
+    cancellation_check(cancellation_api('pelanggan', 'POST', $receiptPayload)->status === 409, 'Pesanan offline tidak dapat dikonfirmasi');
+    q("UPDATE pesanan SET sumber='online' WHERE id=1");
+    cancellation_check(cancellation_api('pelanggan', 'GET', ['id' => 1])->data['can_confirm_received'] === true, 'Pesanan online selesai dapat dikonfirmasi');
+    cancellation_check(cancellation_api('other', 'POST', $receiptPayload)->status === 409
+        && cancellation_api('owner', 'POST', $receiptPayload)->status === 403, 'Konfirmasi menolak pelanggan lain dan Owner');
+    $receiptChildren = [cancellation_child(['--race', 'receipt']), cancellation_child(['--race', 'receipt'])];
+    $receiptStatuses = [];
+    foreach ($receiptChildren as $child) {
+        [$exit, $output, $errors] = cancellation_finish($child);
+        cancellation_check($exit === 0 && $errors === '', 'Permintaan konfirmasi paralel menghasilkan respons');
+        $receiptStatuses[] = json_decode(substr($output, strpos($output, '{')), true)['status'] ?? null;
+    }
+    sort($receiptStatuses);
+    cancellation_check($receiptStatuses === [200, 409], 'Hanya satu konfirmasi paralel yang berhasil');
+    $received = cancellation_api('pelanggan', 'GET', ['id' => 1])->data;
+    cancellation_check($received['status'] === 'diterima' && !$received['can_confirm_received']
+        && count($received['foto_kiriman_list']) === 3 && $received['status_updated_at'] !== null, 'Detail diterima tetap menampilkan foto dan waktu, tanpa izin konfirmasi ulang');
+    cancellation_check(cancellation_api('pelanggan', 'GET', ['status' => 'selesai'])->data['orders'][0]['status'] === 'diterima', 'Filter selesai Pelanggan memuat diterima');
+    foreach (['admin', 'owner'] as $role) {
+        $completed = cancellation_api($role, 'GET', ['tab' => 'selesai'])->data;
+        cancellation_check($completed['items'][0]['status'] === 'diterima' && (int) $completed['counts']['completed'] === 1, 'Filter dan jumlah selesai ' . $role . ' mencakup diterima');
+    }
+    cancellation_check(daily_quota_snapshot('2030-11-20')['kitchenUsed'] === 4
+        && (int) q('SELECT porsi FROM v_rekap_produksi_harian WHERE pesanan_id=1')->fetchColumn() === 4, 'Pesanan diterima tetap memakai kuota dan masuk rekap produksi');
+    $ownerSummary = cancellation_dashboard(['start_date' => '2030-11-18', 'end_date' => '2030-11-20'], 'owner')->data;
+    cancellation_check($ownerSummary['orders'] === 1 && $ownerSummary['omzet'] === 40000, 'Pendapatan dan hitungan Owner tetap mencakup pesanan diterima');
+    q("INSERT INTO pesanan (id, kode, nama_pemesan, status, status_updated_at)
+        VALUES (2, 'UJI-2', 'Selesai belum diterima', 'selesai', '2030-11-18 23:45+07')");
+    $mixed = cancellation_api('admin', 'GET', ['tab' => 'selesai'])->data;
+    cancellation_check(array_column($mixed['items'], 'status') === ['diterima', 'selesai']
+        && (int) $mixed['counts']['completed'] === 2, 'Tab Selesai mengurutkan dua status berdasarkan waktu pembaruan');
+    q('DELETE FROM pesanan WHERE id=2');
+    if (($argv[1] ?? '') === '--receipt-only') {
+        echo "Seluruh uji konfirmasi penerimaan lulus.\n";
+        return;
     }
     foreach (['menunggu_pembayaran', 'menunggu_validasi', 'diproses'] as $status) {
         $reset($status);
