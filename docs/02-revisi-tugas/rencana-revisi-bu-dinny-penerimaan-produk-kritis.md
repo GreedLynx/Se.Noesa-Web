@@ -4,7 +4,7 @@
 
 Pelanggan dapat mengonfirmasi penerimaan pesanan dari riwayat dan melihat hasilnya setelah halaman dimuat ulang. Admin dan Owner dapat melihat penanda produk kritis berdasarkan tanggal jika aturan opsional itu disetujui.
 
-Status rencana (3 Desember 2026): poin 2 sudah diimplementasikan dan diverifikasi di branch `feature/konfirmasi-penerimaan`. Migrasi `029_order_receipt_confirmation.sql` sudah disetujui tim untuk implementasi dan diuji di PostgreSQL terisolasi. Penerapan pada database aplikasi masih menunggu. Sumber: [Revisi Bu Dinny](https://app.notion.com/p/42a2239784028066b00ecadc5a4645ce). Penyesuaian jam pengiriman sudah tersedia.
+Status rencana (3 Desember 2026): poin 2 sudah diimplementasikan dan diverifikasi di branch `feature/konfirmasi-penerimaan`. Migrasi `029_order_receipt_confirmation.sql` lulus uji PostgreSQL terisolasi. Pengguna mengonfirmasi migrasi berhasil diterapkan di Supabase dan fitur konfirmasi penerimaan berhasil digunakan di `senosa.my.id`. Sumber: [Revisi Bu Dinny](https://app.notion.com/p/42a2239784028066b00ecadc5a4645ce). Penyesuaian jam pengiriman sudah tersedia.
 
 Keputusan pengguna: **poin 3 ditunda** sampai ada arahan baru. Fase 3 disimpan sebagai referensi dan dikeluarkan dari cakupan eksekusi saat ini. Konfirmasi penerimaan tetap mengikuti rencana dan prasyaratnya.
 
