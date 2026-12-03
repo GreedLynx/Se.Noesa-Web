@@ -2,9 +2,7 @@
 
 Integrasi ikon dari `public/assets/component/` hanya mengubah presentasi halaman; endpoint, parameter, respons JSON, dan aksi tetap sama.
 
-Info pemesanan checkout Pelanggan berada sebelum field tanggal kirim; nama merek
-di UI Pelanggan dan splash ditulis `se.noesa`. Logo login/register dan background
-pola Pelanggan merupakan perubahan presentasi tanpa perubahan endpoint/payload.
+Box `Info pemesanan` (`.catalog-policy`, termasuk keterangan `Pemesanan minimal H-7`) tampil di katalog (`public/pelanggan/index.php`) tepat di atas pemilih tanggal pengiriman serta di dialog checkout (`public/pelanggan/partials/layout.php`) sebelum field tanggal kirim; nama merek di UI Pelanggan dan splash ditulis `se.noesa`. Logo login/register dan background pola Pelanggan merupakan perubahan presentasi tanpa perubahan endpoint/payload.
 Posisi dan ukuran logo login/register desktop serta animasi pattern hanya diatur oleh CSS.
 Pada `public/assets/css/app.css`, breakpoint `< 760px` (`@media (max-width: 759px)`) yang di-scope ke `body[data-page="login"]` dan `body[data-page="register"]` membuat `.app.auth` memenuhi lebar dan tinggi viewport (`100vh`/`100dvh`) tanpa margin, border, radius, atau bayangan luar, serta mempertemukan `.hero` dan `.sheet` secara rata (`margin-top: 0`, `border-radius: 0`) dengan safe-area padding, penyesuaian lebar sempit (`< 360px`), dan viewport pendek (`max-height: 560px`). Layout desktop dua kolom `>= 760px` tetap dipertahankan (dengan penyesuaian layar pendek `max-height: 540px`). Perubahan ini hanya presentasi CSS tanpa mengubah endpoint atau payload autentikasi.
 Helper layout bersama memakai URL `assets/` untuk halaman autentikasi di public
@@ -12,7 +10,7 @@ root dan `../assets/` untuk halaman Owner agar aset tetap termuat pada subdirekt
 
 ## Pemberitahuan pembayaran dan angka sisa Pelanggan
 
-Bar perkembangan pada detail riwayat menampilkan Pembayaran sebagai tahap terakhir yang ditandai saat GET detail mengembalikan `menunggu_validasi`; Verifikasi baru ditandai ketika validasi Admin mengubah status ke `diproses`. Ini hanya pemetaan UI, tanpa perubahan payload atau transisi API.
+Bar perkembangan pada detail riwayat menandai Pesanan, Pembayaran, dan Verifikasi (`complete = 3`) saat GET detail mengembalikan `menunggu_validasi` (menunggu verifikasi Admin), karena validasi Admin langsung mengubah status ke `diproses` (`complete = 4`). Ini hanya pemetaan UI, tanpa perubahan payload atau transisi API.
 
 Kontrak `pelanggan/api/orders.php` (GET detail dan POST `action=upload_proof`) serta
 `pelanggan/api/payment-methods.php` tetap. `customer.js` menampilkan kegagalan

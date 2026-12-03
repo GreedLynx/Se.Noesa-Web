@@ -128,6 +128,7 @@ function customer_foot(): void
                 </div>
                 <div class="catalog-policy" style="margin-top:10px">
                     <ul>
+                        <li>Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).</li>
                         <li>Pastikan tanggal kirim dan jumlah porsi sesuai kebutuhan acara.</li>
                         <li>Kuota menu mengikuti tanggal pengiriman yang dipilih.</li>
                     </ul>

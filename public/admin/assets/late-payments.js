@@ -136,18 +136,34 @@
                     + d.logs.map(l => `<tr><td>${fmt(l.created_at)}</td><td>${esc(l.aksi)}</td><td>${esc(l.status_sebelum || '-')}</td><td>${esc(l.status_sesudah || '-')}</td><td>${esc(l.alasan || '-')}</td><td>${esc(l.actor || '-')}</td></tr>`).join('') + '</tbody></table></div></section>'
                 : '';
             panel.hidden = false;
-            $$('[data-late-verify]').forEach(b => b.onclick = async () => {
+            const verifyButtons = $$('[data-late-verify]');
+            verifyButtons.forEach(b => b.onclick = async () => {
                 const status = b.dataset.lateVerify;
                 const note = $('#late-verify-comment')?.value || '';
                 if (status === 'tidak_valid' && !note.trim()) { toast('Alasan penolakan wajib diisi'); return; }
-                const ok = await confirmDialog(status === 'terverifikasi' ? 'Verifikasi pembayaran' : 'Tolak pembayaran',
-                    'Pembayaran akan diverifikasi. Status pesanan tetap sampai tindak lanjut dicatat.', 'Ya, lanjutkan');
+                const ok = status === 'tidak_valid'
+                    ? await confirmDialog(
+                        'Tolak bukti pembayaran',
+                        'Bukti pembayaran akan ditandai tidak valid dan tidak dapat dilanjutkan.',
+                        'Ya, Tolak',
+                        'danger',
+                    )
+                    : await confirmDialog(
+                        'Verifikasi pembayaran',
+                        'Pembayaran akan diverifikasi. Status pesanan tetap sampai tindak lanjut dicatat.',
+                        'Ya, lanjutkan',
+                        'primary',
+                    );
                 if (!ok) return;
+                verifyButtons.forEach(btn => { btn.disabled = true; });
                 try {
                     await post({ action: 'verify', id, status, hasil_catatan: note });
                     toast('Hasil verifikasi tersimpan');
                     await openDetail(id); await loadList();
-                } catch (e) { toast(e.message); }
+                } catch (e) {
+                    verifyButtons.forEach(btn => { btn.disabled = false; });
+                    toast(e.message);
+                }
             });
             const follow = $('#late-follow-form');
             if (follow) {
@@ -170,15 +186,36 @@
                 typeSelect.onchange = updateFollowFields;
                 updateFollowFields();
                 follow.onsubmit = async e => {
-                e.preventDefault();
-                const data = Object.fromEntries(new FormData(follow));
-                data.action = 'follow_up'; data.id = id;
-                try {
-                    await post(data);
-                    toast('Tindak lanjut tersimpan');
-                    await openDetail(id); await loadList();
-                } catch (err) { toast(err.message); }
-            };
+                    e.preventDefault();
+                    if (typeof follow.reportValidity === 'function' && !follow.reportValidity()) return;
+                    const data = Object.fromEntries(new FormData(follow));
+                    const followMessages = {
+                        lanjutkan_pesanan: 'Lanjutkan pesanan ini? Status pesanan akan diubah menjadi diproses.',
+                        pesanan_baru: 'Simpan tindak lanjut dengan pesanan baru? Catatan tindak lanjut tidak dapat diubah setelah disimpan.',
+                        refund: 'Simpan tindak lanjut refund untuk pembayaran terlambat ini? Catatan tindak lanjut tidak dapat diubah setelah disimpan.',
+                    };
+                    const confirmMessage = followMessages[data.tindak_lanjut]
+                        || 'Simpan tindak lanjut pembayaran terlambat ini?';
+                    const ok = await confirmDialog(
+                        'Simpan Tindak Lanjut',
+                        confirmMessage,
+                        'Ya, Simpan',
+                        'primary',
+                    );
+                    if (!ok) return;
+                    const submitBtn = follow.querySelector?.('button[type="submit"]') || $('button[type="submit"]', follow);
+                    if (submitBtn) submitBtn.disabled = true;
+                    data.action = 'follow_up'; data.id = id;
+                    try {
+                        await post(data);
+                        toast('Tindak lanjut tersimpan');
+                        await openDetail(id); await loadList();
+                    } catch (err) {
+                        toast(err.message);
+                    } finally {
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                };
             }
         } catch (e) { box.innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
     }
@@ -201,13 +238,41 @@
         $('#late-record-form').onsubmit = async e => {
             e.preventDefault();
             const form = e.currentTarget;
-            const data = new FormData(form);
             const error = $('#late-record-error');
             error.textContent = '';
-            if (!$('#late-order').value) {
+            if (!$('#late-order')?.value) {
                 error.textContent = 'Cari dan pilih kode pesanan yang cocok terlebih dahulu.';
                 return;
             }
+            if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+            const nominalEl = form.elements?.nominal_dilaporkan;
+            if (nominalEl) {
+                const nominalRaw = String(nominalEl.value ?? '').trim();
+                if (nominalRaw === '' || !Number.isInteger(Number(nominalRaw)) || Number(nominalRaw) < 0) {
+                    error.textContent = 'Nominal pembayaran tidak valid.';
+                    return;
+                }
+            }
+            const waktuEl = form.elements?.waktu_transaksi;
+            if (waktuEl && !String(waktuEl.value ?? '').trim()) {
+                error.textContent = 'Waktu transaksi wajib diisi.';
+                return;
+            }
+            const proofEl = form.elements?.proof;
+            if (proofEl && !proofEl.files?.length && !proofEl.value) {
+                error.textContent = 'Pilih file bukti pembayaran terlebih dahulu.';
+                return;
+            }
+            const ok = await confirmDialog(
+                'Catat Pembayaran Terlambat',
+                'Simpan catatan bukti pembayaran terlambat untuk diverifikasi?',
+                'Ya, Simpan',
+                'primary',
+            );
+            if (!ok) return;
+            const submitBtn = form.querySelector?.('button[type="submit"]') || $('button[type="submit"]', form);
+            if (submitBtn) submitBtn.disabled = true;
+            const data = new FormData(form);
             data.append('action', 'record');
             try {
                 await post(data, true);
@@ -218,7 +283,11 @@
                 $('#late-order').innerHTML = '<option value="">Cari kode pesanan terlebih dahulu</option>';
                 $('#late-order-search-result').textContent = '';
                 await loadList();
-            } catch (err) { error.textContent = err.message; }
+            } catch (err) {
+                error.textContent = err.message;
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
         };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

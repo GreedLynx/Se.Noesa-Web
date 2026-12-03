@@ -231,12 +231,22 @@ for (const page of authOnly
     window.addEventListener('load',()=>setTimeout(async()=>{try{
         if(!${paymentOnly}&&!${deliveryTimeOnly}){
         const area=document.querySelector('.customer-content');
-        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_Se.Noesa.png'));
-        check(pattern&&Number(pattern.opacity)>0&&Number(pattern.opacity)<=.08,'Pola rendah opacity tersedia');
+        const pattern=[document.querySelector('.customer-main'),area].flatMap(e=>['::before','::after'].map(p=>getComputedStyle(e,p))).find(s=>s.backgroundImage.includes('Pattern_Se.Noesa_Background.png'));
+        check(pattern&&Number(pattern.opacity)===0.4,'Pola latar memakai opacity 0.4');
         check(pattern.pointerEvents==='none','Pola tidak menghalangi interaksi');
-        const policy=document.querySelector('.catalog-policy'),date=document.querySelector('label[for="checkout-date"]');
-        check(document.querySelectorAll('.catalog-policy').length===1,'Satu info pemesanan');
-        check(!!(policy.compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info sebelum tanggal');
+        if(document.body.dataset.page==='catalog'){
+            const catalogPolicies=document.querySelectorAll('.catalog-policy--catalog');
+            const deliveryPanel=document.querySelector('.date-panel--delivery');
+            check(catalogPolicies.length===1&&!!document.querySelector('.customer-content .catalog-policy--catalog'),'Satu info pemesanan di katalog');
+            check(!!(catalogPolicies[0].compareDocumentPosition(deliveryPanel)&Node.DOCUMENT_POSITION_FOLLOWING),'Info katalog sebelum tanggal pengiriman');
+            check(catalogPolicies[0].innerText.includes('Pemesanan minimal H-7'),'Info katalog memuat Pemesanan minimal H-7');
+        }
+        const checkoutPolicies=document.querySelectorAll('#checkout-dialog .catalog-policy');
+        const date=document.querySelector('label[for="checkout-date"]');
+        check(checkoutPolicies.length===1,'Satu info pemesanan di checkout');
+        check(document.querySelectorAll('.catalog-policy').length===(document.body.dataset.page==='catalog'?2:1),'Jumlah total info pemesanan sesuai halaman');
+        check(!!(checkoutPolicies[0].compareDocumentPosition(date)&Node.DOCUMENT_POSITION_FOLLOWING),'Info checkout sebelum tanggal');
+        check(checkoutPolicies[0].textContent.includes('Pemesanan minimal H-7'),'Info checkout memuat Pemesanan minimal H-7');
         }
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
         if(${deliveryTimeOnly}){
@@ -277,14 +287,14 @@ for (const page of authOnly
             check(doneSteps().join(',')==='Pesanan','Sebelum upload baru Pesanan ditandai');
             check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
             fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Setelah upload Verifikasi belum ditandai');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Setelah upload Verifikasi ikut ditandai saat menunggu verifikasi');
             check(!document.querySelector('#payment-countdown'),'Sesudah upload hitung mundur hilang');
             check(document.querySelector('#history-detail .status-label').textContent==='Menunggu verifikasi','Badge tetap menunggu verifikasi');
             fixtureMode='normal';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran','Muat ulang tetap pada Pembayaran');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Muat ulang tetap menandai sampai Verifikasi');
             check(!document.querySelector('#payment-countdown'),'Muat ulang tidak menyalakan timer lama');
             fixtureDetail.status='diproses';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin baru menandai Verifikasi');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi,Diproses','Validasi Admin memajukan status ke Diproses');
             fixtureDetail.status='selesai';await openHistoryDetail(10);
             check(doneSteps().length===5,'Status selesai menandai seluruh tahap');
             for(const status of ['ditolak','dibatalkan']){

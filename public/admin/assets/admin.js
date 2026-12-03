@@ -134,24 +134,39 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 
         dialog.showModal();
 
-        const close = (result) => {
-            dialog.close();
-            cleanup();
-            resolve(result);
-        };
-
-        const onCancel = () => close(false);
-        const onConfirm = () => close(true);
+        let settled = false;
         const closeBtns = $$("[data-close-confirm]", dialog);
 
         const cleanup = () => {
             closeBtns.forEach(b => b.onclick = null);
             btnYes.onclick = null;
             dialog.onclick = null;
+            dialog.removeEventListener?.("cancel", onDialogCancel);
+            dialog.removeEventListener?.("close", onDialogClose);
+        };
+
+        const close = (result) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (dialog.open !== false) dialog.close();
+            resolve(result);
+        };
+
+        const onCancel = () => close(false);
+        const onConfirm = () => close(true);
+        const onDialogCancel = (e) => {
+            e?.preventDefault?.();
+            onCancel();
+        };
+        const onDialogClose = () => {
+            if (!dialog.open) onCancel();
         };
 
         closeBtns.forEach(b => b.onclick = onCancel);
         btnYes.onclick = onConfirm;
+        dialog.addEventListener?.("cancel", onDialogCancel);
+        dialog.addEventListener?.("close", onDialogClose);
 
         dialog.onclick = (e) => {
             if (e.target === dialog) onCancel();
@@ -304,6 +319,8 @@ async function schedulesPage() {
         );
         if (!confirmed) return;
 
+        const submitBtn = $('button[type="submit"], button:not([type="button"])', form);
+        if (submitBtn) submitBtn.disabled = true;
         const body = {
             action: "save",
             ...(isEdit ? { id: Number(form.elements.id.value) } : {}),
@@ -317,6 +334,8 @@ async function schedulesPage() {
             loadHolidays();
         } catch (err) {
             $("#holiday-error").textContent = err.message;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     };
     loadHolidays();
@@ -738,7 +757,7 @@ function ordersPage() {
                 offlineProducts.reduce((sum, product) => sum + Number(product.kuota), 0) * 0.8,
             );
             const kitchenUsed = offlineProducts.reduce((sum, product) => sum + Number(product.terpakai), 0);
-            $("#offline-menu-capacity").textContent = "Sisa dapur " +
+            $("#offline-menu-capacity").textContent = "Sisa kuota dapur: " +
                 Math.max(0, kitchenMaximum - kitchenUsed).toLocaleString("id-ID") + " porsi";
             renderOfflineProducts();
         } catch (error) {
@@ -1071,6 +1090,8 @@ function productsPage() {
         );
         if (!confirmed) return;
 
+        const submitBtn = $('button[type="submit"], button:not([type="button"])', f);
+        if (submitBtn) submitBtn.disabled = true;
         const body = new FormData(f);
         body.set("action", "save");
         try {
@@ -1107,6 +1128,8 @@ function productsPage() {
             toast("Produk dan gambar tersimpan. Daftar admin diperbarui.");
         } catch (err) {
             $("#product-error").textContent = err.message;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     };
     refreshProducts();
@@ -1297,20 +1320,39 @@ async function orderDetail() {
     rescheduleForm.onsubmit = async event => {
         event.preventDefault();
         const submit = $('button[type="submit"]', rescheduleForm);
-        submit.disabled = true;
+        const tanggalUsulan = rescheduleForm.elements.tanggal_usulan.value;
+        const alasan = rescheduleForm.elements.alasan.value.trim();
         $("#reschedule-order-error").textContent = "";
+        if (!tanggalUsulan || !alasan) {
+            $("#reschedule-order-error").textContent = "Tanggal usulan dan alasan perubahan jadwal wajib diisi.";
+            return;
+        }
+        const confirmMsg = o.status === "menunggu_validasi"
+            ? `Kirim tawaran jadwal pengiriman ke ${tanggalUsulan}? Pembayaran pesanan dianggap valid dan jika pelanggan menerima, pesanan langsung berstatus Diproses.`
+            : `Kirim tawaran jadwal pengiriman ke ${tanggalUsulan} kepada pelanggan?`;
+        const confirmed = await confirmDialog(
+            "Kirim Tawaran Jadwal",
+            confirmMsg,
+            "Ya, Kirim",
+            "primary"
+        );
+        if (!confirmed) {
+            if (submit) submit.disabled = false;
+            return;
+        }
+        if (submit) submit.disabled = true;
         try {
             await api("api/orders.php", { method: "POST", body: {
                 action: "offer_reschedule", id,
-                tanggal_usulan: rescheduleForm.elements.tanggal_usulan.value,
-                alasan: rescheduleForm.elements.alasan.value.trim(),
+                tanggal_usulan: tanggalUsulan,
+                alasan,
             } });
             rescheduleDialog.close();
             toast("Tawaran jadwal terkirim");
             setTimeout(() => location.reload(), 400);
         } catch (error) {
             $("#reschedule-order-error").textContent = error.message;
-            submit.disabled = false;
+            if (submit) submit.disabled = false;
         }
     };
     $$("[data-cancel-rejection]").forEach((button) => {
@@ -1376,6 +1418,13 @@ async function orderDetail() {
                 });
                 if (submitted === null) return;
                 rejectionNote = submitted;
+                const confirmed = await confirmDialog(
+                    "Tolak Pembayaran",
+                    "Tolak pembayaran pesanan ini? Alasan penolakan akan dikirim ke pelanggan.",
+                    "Ya, Tolak",
+                    "danger"
+                );
+                if (!confirmed) return;
             }
             if (action === "validate") {
                 const confirmed = await confirmDialog(
