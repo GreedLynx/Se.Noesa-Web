@@ -485,8 +485,8 @@ async function submitOrder(e) {
         return;
     }
     const waktuKirim = form.elements.waktu_kirim.value;
-    if (!waktuKirim || waktuKirim < '08:00' || waktuKirim > '17:00') {
-        $('#checkout-error').textContent = 'Jam pengiriman hanya tersedia pada pukul 08:00 – 17:00 WIB.';
+    if (!waktuKirim || waktuKirim < '07:00' || waktuKirim > '17:00') {
+        $('#checkout-error').textContent = 'Jam pengiriman hanya tersedia pada pukul 07.00–17.00 WIB.';
         return;
     }
     button.disabled = true;
@@ -1034,12 +1034,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const checkoutForm = $('#checkout-form');
     const checkoutDateInput = checkoutForm?.elements?.tgl_kirim || document.getElementById('checkout-date');
     if (!checkoutDateInput) return;
-
-    const checkoutTimeInput = checkoutForm?.elements?.waktu_kirim || document.getElementById('checkout-time');
-    if (checkoutTimeInput) {
-        checkoutTimeInput.min = '07:00';
-        checkoutTimeInput.max = '17:00';
-    }
 
     const scheduleNote = document.getElementById('schedule-note');
     if (scheduleNote) scheduleNote.style.display = 'none';

@@ -139,7 +139,11 @@ function customer_foot(): void
                 </label>
                 <label for="checkout-time">
                     Jam pengiriman (WIB)
-                    <input id="checkout-time" name="waktu_kirim" type="time" min="07:00" max="17:00" step="60" value="12:00" required>
+                    <select id="checkout-time" name="waktu_kirim" required>
+                        <?php for ($hour = 7; $hour <= 17; $hour++): ?>
+                            <option value="<?= sprintf('%02d:00', $hour) ?>" <?= $hour === 12 ? 'selected' : '' ?>><?= sprintf('%02d.00', $hour) ?></option>
+                        <?php endfor; ?>
+                    </select>
                     <small class="field-hint">Pengiriman tersedia pukul 07.00–17.00 WIB. Untuk waktu di luar jam tersebut, silakan hubungi Admin.</small>
                 </label>
                 <label for="checkout-note">
