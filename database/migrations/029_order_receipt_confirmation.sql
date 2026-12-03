@@ -9,7 +9,7 @@ ALTER TABLE pesanan
     );
 
 -- Pesanan diterima tetap memakai kuota produk pada tanggal pengiriman.
-CREATE OR REPLACE VIEW v_kuota_harian ASjh
+CREATE OR REPLACE VIEW v_kuota_harian AS
 WITH pemakaian AS (
     SELECT d.produk_id, (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date tanggal,
            SUM(d.qty)::bigint terpakai
