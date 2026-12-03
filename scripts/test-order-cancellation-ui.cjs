@@ -25,16 +25,17 @@ const context = {
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail('), source.indexOf('\nconst page =')), context);
 (async () => {
-    for (const [status, canCancel, canUpload, proof] of [
+    for (const [status, canCancel, canUpload, proof, cancellationSource] of [
         ['menunggu_pembayaran', true, true, null],
         ['menunggu_pembayaran', true, false, null],
         ['menunggu_validasi', true, true, 'uploads/payments/old.png'],
         ['diproses', true, false, 'uploads/payments/old.png'],
         ['diproses', false, false, 'uploads/payments/old.png'],
-        ['dibatalkan', false, false, 'uploads/payments/old.png']
+        ['dibatalkan', false, false, 'uploads/payments/old.png', 'pelanggan']
     ]) {
         detail = { id: 1, kode: 'UJI', items: [], status, can_cancel: canCancel, can_upload_proof: canUpload,
-            bukti_bayar: proof, cancel_before: '2030-11-19T00:00:00+07:00', payment_expires_at: '2030-11-18T13:00:00+07:00' };
+            bukti_bayar: proof, cancellation_source: cancellationSource,
+            cancel_before: '2030-11-19T00:00:00+07:00', payment_expires_at: '2030-11-18T13:00:00+07:00' };
         await context.openHistoryDetail(1);
         const html = elements['#history-detail'].innerHTML;
         assert.equal(html.includes('id="cancel-order-btn"'), canCancel);
@@ -48,7 +49,12 @@ vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail(')
             assert.match(confirmation, /refund penuh ditangani Admin di luar aplikasi/);
         }
         if (status === 'diproses' && !canCancel) assert.match(html, /Batas Waktu Pembatalan Terlewati/);
-        if (status === 'dibatalkan') assert.match(html, /<h3>Refund<\/h3>/);
+        if (status === 'dibatalkan') {
+            assert.match(html, /<h3>Refund<\/h3>/);
+            assert.match(html, /Pesanan dibatalkan atas permintaan Anda\./);
+            assert.match(html, /Bukti pembayaran Anda sudah tersimpan\. Hubungi Admin dengan kode pesanan <strong>UJI<\/strong>/);
+            assert.doesNotMatch(html, /Bukti pembayaran belum diunggah|kirim bukti transfer/);
+        }
         if (status === 'menunggu_pembayaran' && !canUpload) assert.match(html, /Tenggat waktu upload bukti pembayaran telah berakhir/);
     }
     for (const [source, previous, message] of [
@@ -62,6 +68,7 @@ vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail(')
         const html = elements['#history-detail'].innerHTML;
         assert.ok(html.includes(message), `Keterangan pembatalan untuk sumber ${source}`);
         assert.equal(html.includes('Tenggat waktu upload bukti pembayaran telah berakhir.'), source === 'otomatis');
+        if (source !== 'otomatis') assert.match(html, /Bukti pembayaran belum diunggah\. Jika Anda sudah transfer, kirim bukti transfer/);
         assert.doesNotMatch(html, /id="(?:cancel-order-btn|proof-form)"/);
     }
     detail = { id: 2, kode: 'RESCHEDULE', items: [], status: 'menunggu_pembayaran', can_cancel: true,
@@ -84,6 +91,11 @@ vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail(')
     detail.can_respond_reschedule = false;
     await context.openHistoryDetail(2);
     assert.match(elements['#history-detail'].innerHTML, /Tawaran jadwal ditolak. Pesanan telah dibatalkan./);
+    assert.match(elements['#history-detail'].innerHTML, /Bukti pembayaran belum diunggah/);
+    detail.bukti_bayar = 'uploads/payments/old.png';
+    await context.openHistoryDetail(2);
+    assert.match(elements['#history-detail'].innerHTML, /Tawaran jadwal ditolak. Pesanan telah dibatalkan./);
+    assert.match(elements['#history-detail'].innerHTML, /Bukti pembayaran Anda sudah tersimpan/);
     detail = { id: 1, items: [], status: 'selesai', can_cancel: false, can_upload_proof: false,
         foto_kiriman_list: ['uploads/dispatch/one.jpg', 'uploads/dispatch/two.jpg', 'uploads/dispatch/three.jpg'] };
     await context.openHistoryDetail(1);

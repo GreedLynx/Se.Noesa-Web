@@ -766,19 +766,18 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
                 </div>
             `;
         }
-    } else if (rejectedReschedule) {
-        cancelSection = '<section class="detail-section"><h3>Refund</h3><div class="payment-expired-notice">'
-            + '<b>Tawaran jadwal ditolak. Pesanan telah dibatalkan.</b>'
-            + '<p>Jika sudah membayar, siapkan bukti transfer dan hubungi Admin dengan kode pesanan <b>' + esc(d.kode)
-            + '</b>. Admin akan memeriksa pembayaran dan mengurus refund di luar aplikasi.</p>'
-            + contactLine + socialLine + '</div></section>';
     } else if (d.status === 'dibatalkan' && !isPaymentExpiredWithoutProof) {
-        const title = hasProof ? 'Refund' : 'Pembatalan';
-        const message = d.cancellation_source === 'pelanggan'
+        const title = hasProof || rejectedReschedule ? 'Refund' : 'Pembatalan';
+        const cancellationMessage = d.cancellation_source === 'pelanggan'
             ? 'Pesanan dibatalkan atas permintaan Anda.'
             : 'Pesanan telah dibatalkan.';
+        const message = rejectedReschedule ? 'Tawaran jadwal ditolak. Pesanan telah dibatalkan.' : cancellationMessage;
+        const orderCode = `<strong>${esc(d.kode)}</strong>`;
+        const refundHelp = hasProof
+            ? `Bukti pembayaran Anda sudah tersimpan. Hubungi Admin dengan kode pesanan ${orderCode} untuk pemeriksaan pembayaran dan pengembalian dana penuh di luar aplikasi.`
+            : `Bukti pembayaran belum diunggah. Jika Anda sudah transfer, kirim bukti transfer dan kode pesanan ${orderCode} ke Admin untuk pemeriksaan dan pengembalian dana penuh di luar aplikasi.`;
         cancelSection = `<section class="detail-section"><h3>${title}</h3><div class="payment-expired-notice">
-            <b>${message}</b><p>${refundNotice}</p>${contactLine}${socialLine}
+            <b>${message}</b><p>${refundHelp}</p>${contactLine}${socialLine}
         </div></section>`;
     }
 

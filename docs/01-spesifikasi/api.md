@@ -415,6 +415,7 @@ Frontend memakai field tersebut untuk tombol/form, menampilkan hitung mundur han
 dan ketentuan refund sebelum konfirmasi. Hitung mundur berhenti setelah upload berhasil. Job kedaluwarsa berjalan terpisah dari JavaScript.
 Tampilan pembatalan mempertahankan tombol merah penuh, kartu syarat, dan pesan
 batas H-2 terlewati yang sudah ada; izin tombol tetap mengikuti `can_cancel`.
+Pada kartu pembatalan, bukti yang sudah tersimpan memicu petunjuk untuk menghubungi Admin dengan kode pesanan. Jika belum ada bukti, petunjuk pengembalian dana meminta bukti transfer hanya jika pelanggan sudah membayar.
 
 GET pesanan Admin menambah `tab=dibatalkan`; `tab=semua` mencakup status batal dan
 `counts.cancelled` menghitungnya. Owner menambah `tab=semua|dibatalkan` dan

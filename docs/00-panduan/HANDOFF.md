@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Penyesuaian isi kartu pembatalan Pelanggan (3 Desember 2026)
+
+- Sesuai arahan pengguna, perubahan dikerjakan langsung di worktree `dev` yang aktif. Detail pembatalan dengan bukti tersimpan meminta pelanggan menghubungi Admin dengan kode pesanan. Untuk pelanggan tanpa bukti, petunjuk meminta bukti transfer jika sudah membayar. Penolakan tawaran jadwal memakai petunjuk yang sama sesuai kondisi bukti dan tetap menyebut penolakannya.
+- Uji Node pembatalan dan error pembayaran lulus, termasuk pembatalan manual, penolakan tawaran, dan pembatalan otomatis. Reviewer tidak menemukan regresi. Perubahan lokal belum dideploy dan tidak mengubah API atau database.
+
 ## Pesan pembatalan Pelanggan dan panel verifikasi Admin (3 Desember 2026)
 
 - Tujuan: detail Riwayat Pelanggan harus membedakan batal atas permintaan pelanggan dengan batal otomatis karena tenggat bukti pembayaran. Pengguna melaporkan contoh `SN-261129-EA084D`. Dashboard Admin menampilkan maksimal dua pesanan di panel **Pesanan menunggu verifikasi**.
