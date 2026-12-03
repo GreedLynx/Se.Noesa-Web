@@ -1,3 +1,5 @@
+
+
 -- Konfirmasi penerimaan memakai status dan waktu pembaruan yang sudah ada.
 ALTER TABLE pesanan
     DROP CONSTRAINT IF EXISTS pesanan_status_check,
@@ -7,7 +9,7 @@ ALTER TABLE pesanan
     );
 
 -- Pesanan diterima tetap memakai kuota produk pada tanggal pengiriman.
-CREATE OR REPLACE VIEW v_kuota_harian AS
+CREATE OR REPLACE VIEW v_kuota_harian ASjh
 WITH pemakaian AS (
     SELECT d.produk_id, (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date tanggal,
            SUM(d.qty)::bigint terpakai
