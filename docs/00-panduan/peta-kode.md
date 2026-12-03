@@ -131,6 +131,7 @@ mengelola periode PO.
 | Alasan penolakan Admin tersimpan dan terlihat pada detail pelanggan/Admin | `public/admin/api/orders.php`, `public/admin/assets/admin.js`, `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`, `database/migrations/020_order_rejection_reason.sql` |
 | Cancel milik sendiri sampai H-2, upload sebelum satu jam, izin/waktu detail | `public/pelanggan/api/orders.php` |
 | Tampilan pembatalan lama (tombol merah/kartu syarat/pesan H-2), izin server dan refund | `public/pelanggan/assets/customer.js` |
+| Keterangan pembatalan manual, otomatis, dan riwayat lama di detail Pelanggan | `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`, `scripts/test-order-cancellation-ui.cjs` |
 | Inventaris/dry-run dan job CLI kedaluwarsa, tanpa route publik | `scripts/expire-unpaid-orders.php` |
 | UPDATE kedaluwarsa bersama untuk job; tidak dipanggil GET katalog/riwayat | `app/order-expiration.php` |
 | Galeri foto kiriman (kandidat dari perubahan masuk) dan backfill foto lama | `database/migrations/016_multiple_dispatch_photos.sql`, API/detail Admin dan pelanggan |
@@ -143,6 +144,7 @@ mengelola periode PO.
 | Pemberitahuan belum ditinjau seluruh umur dan maksimal dua tautan prioritas di bawah rekap produksi | `public/admin/api/dashboard.php`, `public/admin/dashboard.php`, `public/admin/assets/admin.js` |
 | Tab/count Dibatalkan, ringkasan detail terstruktur, bukti/foto read-only, tombol Sudah ditinjau | `public/admin/orders.php`, `public/admin/order-detail.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
 | Hierarki antrean Dashboard, alasan prioritas, dan penjelasan tinjauan/refund | `public/admin/dashboard.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
+| Panel **Pesanan menunggu verifikasi** menampilkan dua pesanan tertua | `public/admin/api/dashboard.php` (`priority`), `public/admin/dashboard.php` (`priority-panel`), `scripts/test-admin-dashboard.cjs` |
 | Filter/count batal Admin/Owner, foto kiriman bersyarat status | `public/admin/api/orders.php`, `public/owner/api/orders.php` |
 | Tab/count `Dibatalkan`, ringkasan daftar & kartu pembatalan Owner (*read-only*) | `public/owner/orders.php`, `public/owner/order-detail.php`, `public/assets/js/app.js`, `public/assets/css/app.css` |
 | Uji revisi Owner VM & Edge headless (`orders`, `order-detail`, `login`/`splash`) | `scripts/test-owner-revisions.cjs` |

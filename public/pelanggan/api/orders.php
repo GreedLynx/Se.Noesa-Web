@@ -423,6 +423,8 @@ if (isset($_GET['id'])) {
     // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $order = q(
         "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, sumber, status_updated_at, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
+            CASE WHEN status = 'dibatalkan' THEN sumber_pembatalan END AS cancellation_source,
+            CASE WHEN status = 'dibatalkan' THEN status_sebelum_batal END AS status_before_cancel,
             CASE WHEN status = 'menunggu_pembayaran' THEN created_at + interval '1 hour' END AS payment_expires_at,
             ((tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date - 1)::timestamp AT TIME ZONE 'Asia/Jakarta' AS cancel_before,
             COALESCE(status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses') AND

@@ -1,5 +1,20 @@
 # Handoff Se.Noesa-Web
 
+## Pesan pembatalan Pelanggan dan panel verifikasi Admin (3 Desember 2026)
+
+- Tujuan: detail Riwayat Pelanggan harus membedakan batal atas permintaan pelanggan dengan batal otomatis karena tenggat bukti pembayaran. Pengguna melaporkan contoh `SN-261129-EA084D`. Dashboard Admin menampilkan maksimal dua pesanan di panel **Pesanan menunggu verifikasi**.
+- `public/pelanggan/api/orders.php` mengirim sumber dan status asal pembatalan milik pelanggan. `public/pelanggan/assets/customer.js` menampilkan kartu pembatalan dan info refund yang sesuai. Riwayat lama tanpa metadata mendapat pesan umum. `public/admin/api/dashboard.php` mengambil dua pesanan menunggu verifikasi tertua dan mempertahankan hitungan seluruh antrean.
+- Regresi Node dan PHP lint lulus. Edge lulus untuk katalog, riwayat, dan notifikasi di 320, 390, dan 1280 piksel. Uji PostgreSQL terisolasi lulus untuk metadata, kepemilikan, dan dua pesanan prioritas. Suite penuh berhenti pada uji unggah usia 59:59 dan salinan `origin/dev` menghasilkan kegagalan yang sama. Reviewer tidak menemukan regresi pada diff.
+- Perubahan memakai skema yang sudah ada. Berikutnya, deploy kode untuk memeriksa tampilan pesanan yang dilaporkan pada situs. Data produksi belum diperiksa.
+
+## Konfirmasi penerimaan berhasil di senosa.my.id (3 Desember 2026)
+
+- Pengguna melaporkan bahwa migrasi `029_order_receipt_confirmation.sql` berhasil diterapkan di Supabase dan tombol **Konfirmasi Pesanan Diterima** berhasil digunakan di `senosa.my.id`. Pencatatan di `schema_migrations` belum diperiksa.
+- Pengguna melaporkan `php scripts/migrate.php` berhenti di PowerShell dengan `File .env tidak ditemukan!`. `config/config.php` mencari konfigurasi di folder induk repo (`Coding_PBL/.env` pada checkout ini), sehingga percobaan lokal belum membuka koneksi atau menerapkan migrasi. Gunakan terminal hosting yang sudah dikonfigurasi atau koneksi Supabase yang benar dari PowerShell.
+- Pengguna mengonfirmasi error muncul setelah menekan **Konfirmasi Pesanan Diterima**. Request terkait adalah `POST /pelanggan/api/orders.php` dengan `action=confirm_received`. Akses publik tanpa sesi ke endpoint mendapat 401 JSON dan aset `customer.js` mendapat 200.
+- PostgreSQL 15 terisolasi mereproduksi HTTP 500 saat CHECK lama menolak `diterima` dengan SQLSTATE `23514` pada `pesanan_status_check`. Setelah migrasi `029_order_receipt_confirmation.sql`, suite konfirmasi lulus, termasuk dua POST paralel, foto, filter, kuota, dan laporan. Percobaan pertama membuat salinan harness sementara gagal karena penggantian `__DIR__` mengenai literal PHP. Pengulangan yang menjaga literal lulus.
+- Versi SQL yang benar sudah ada di `origin/dev` setelah PR #109 dan belum ada pada `origin/main` saat pemeriksaan. Investigasi ini tidak mengubah kode aplikasi atau mengakses database produksi.
+
 ## Sinkronisasi PR #106 dengan dev (3 Desember 2026)
 
 - GitHub melaporkan konflik saat `feature/konfirmasi-penerimaan` (`c75e79a`) dibandingkan dengan `dev` (`92935cc`). Merge lokal berjalan bersih dan menghasilkan isi aplikasi yang sama dengan branch konfirmasi. Commit merge membawa riwayat `dev` terbaru agar GitHub dapat menghitung ulang status PR.

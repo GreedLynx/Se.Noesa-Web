@@ -684,8 +684,8 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
 
     const rejectedReschedule = d.status === 'dibatalkan' && d.reschedule_offer?.status_tawaran === 'ditolak';
     const isPaymentExpiredWithoutProof = !rejectedReschedule && !hasProof && (
-        (d.status === 'menunggu_pembayaran' && !canUploadProof) ||
-        d.status === 'dibatalkan'
+        (d.status === 'menunggu_pembayaran' && d.payment_expires_at && !canUploadProof && d.can_respond_reschedule !== true) ||
+        (d.status === 'dibatalkan' && d.cancellation_source === 'otomatis' && d.status_before_cancel === 'menunggu_pembayaran')
     );
 
     const proofSection = canUploadProof
@@ -772,8 +772,14 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
             + '<p>Jika sudah membayar, siapkan bukti transfer dan hubungi Admin dengan kode pesanan <b>' + esc(d.kode)
             + '</b>. Admin akan memeriksa pembayaran dan mengurus refund di luar aplikasi.</p>'
             + contactLine + socialLine + '</div></section>';
-    } else if (d.status === 'dibatalkan' && hasProof) {
-        cancelSection = '<section class="detail-section"><h3>Refund</h3><p>' + refundNotice + '</p></section>';
+    } else if (d.status === 'dibatalkan' && !isPaymentExpiredWithoutProof) {
+        const title = hasProof ? 'Refund' : 'Pembatalan';
+        const message = d.cancellation_source === 'pelanggan'
+            ? 'Pesanan dibatalkan atas permintaan Anda.'
+            : 'Pesanan telah dibatalkan.';
+        cancelSection = `<section class="detail-section"><h3>${title}</h3><div class="payment-expired-notice">
+            <b>${message}</b><p>${refundNotice}</p>${contactLine}${socialLine}
+        </div></section>`;
     }
 
     const rejectionNotice = d.status === 'ditolak' && d.alasan_penolakan

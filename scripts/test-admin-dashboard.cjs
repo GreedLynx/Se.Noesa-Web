@@ -6,6 +6,8 @@ const source = fs.readFileSync('public/admin/assets/admin.js', 'utf8');
 const dashboardMarkup = fs.readFileSync('public/admin/dashboard.php', 'utf8');
 const dashboardApi = fs.readFileSync('public/admin/api/dashboard.php', 'utf8');
 assert.ok(dashboardMarkup.indexOf('id="production-title"') < dashboardMarkup.indexOf('id="cancellation-title"'), 'cancellation panel follows production recap');
+const priorityQuery = dashboardApi.slice(dashboardApi.indexOf('$priority = q('), dashboardApi.indexOf('$recent = q('));
+assert.match(priorityQuery, /WHERE p\.status = 'menunggu_validasi'\s+ORDER BY p\.created_at ASC, p\.id ASC\s+LIMIT 2\b/);
 assert.match(dashboardApi.slice(dashboardApi.indexOf('$cancellations = q(')), /LIMIT 2/);
 const nodes = new Map();
 const element = selector => {

@@ -366,6 +366,7 @@ maxKitchen,kitchenUsed,kitchenRemaining dan `tanggal_libur`. Owner tetap GET-onl
 Laporan memakai VIEW; checkout memakai prepared query langsung dengan hasil setara.
 
 GET `admin/api/dashboard.php` menambahkan `production_date`, `tanggal_libur`, dan `production`.
+Field `priority` memuat maksimal dua pesanan `menunggu_validasi` terlama, diurutkan berdasarkan `created_at` lalu `id` secara menaik. `pending` tetap menghitung seluruh antrean dan tautan **Lihat semua** membuka daftar pesanan Admin.
 Data dikelompokkan per menu untuk tanggal kirim yang diminta; `total_porsi`
 menjumlahkan detail pesanan selain `ditolak`/`dibatalkan`, dan setiap menu
 menyertakan daftar `pesanan` berisi id, kode, status, dan jumlah porsinya.
@@ -408,6 +409,7 @@ GET detail `pelanggan/api/orders.php?id=...` menambah:
   memeriksa ulang pada POST.
 - `payment_expires_at`: ISO 8601 ber-offset +07:00 hanya saat status `menunggu_pembayaran`; NULL setelah bukti diterima atau status berubah.
 - `cancel_before`: ISO 8601 +07:00, awal H-1 sebagai batas eksklusif, atau NULL.
+- `cancellation_source`, `status_before_cancel`: sumber dan status sebelum batal dari pesanan milik pelanggan. Nilainya NULL jika belum tercatat atau pesanan tidak berstatus `dibatalkan`. Detail menampilkan pesan tenggat habis sesudah pembatalan hanya untuk sumber `otomatis` dari `menunggu_pembayaran` tanpa bukti.
 
 Frontend memakai field tersebut untuk tombol/form, menampilkan hitung mundur hanya sebelum bukti pertama diterima,
 dan ketentuan refund sebelum konfirmasi. Hitung mundur berhenti setelah upload berhasil. Job kedaluwarsa berjalan terpisah dari JavaScript.

@@ -401,6 +401,9 @@ try {
         $detail['cancel_before'] === '2030-11-19T00:00:00+07:00', 'Kontrak waktu ISO dan H-2 tetap Jakarta saat zona DB berbeda');
     cancellation_check(daily_quota_snapshot('2030-11-20')['kitchenUsed'] === 4, 'Pesanan aktif memakai kuota');
     $cancel();
+    $customerCancelled = cancellation_api('pelanggan', 'GET', ['id' => 1])->data;
+    cancellation_check($customerCancelled['cancellation_source'] === 'pelanggan' && $customerCancelled['status_before_cancel'] === 'menunggu_pembayaran'
+        && cancellation_api('other', 'GET', ['id' => 1])->status === 404, 'Detail pembatalan manual menyertakan sumber dan status asal hanya untuk pemilik');
     $snapshot = daily_quota_snapshot('2030-11-20');
     cancellation_check($snapshot['kitchenUsed'] === 0 && (int) $snapshot['items'][0]['sisa'] === 50 &&
         $snapshot === daily_quota_snapshot('2030-11-20', true), 'Pembatalan memulihkan kuota produk/dapur; VIEW dan checkout sama');
@@ -442,7 +445,19 @@ try {
             VALUES (?, ?, 1, 'Pembatalan uji', 'dibatalkan', '2000-01-01 08:00+07', ?, ?, ?)",
             [$id, 'BATAL-' . $id, $id === 10 ? 'pelanggan' : 'otomatis', $id === 10 ? 'diproses' : 'menunggu_pembayaran', $id === 11 ? 'uploads/payments/old.png' : null]);
     }
+    $autoCancelled = cancellation_api('pelanggan', 'GET', ['id' => 12])->data;
+    $legacyCancelled = cancellation_api('pelanggan', 'GET', ['id' => 1])->data;
+    cancellation_check($autoCancelled['cancellation_source'] === 'otomatis' && $autoCancelled['status_before_cancel'] === 'menunggu_pembayaran'
+        && $legacyCancelled['cancellation_source'] === null && $legacyCancelled['status_before_cancel'] === null,
+        'Detail Pelanggan membedakan pembatalan otomatis dan data lama tanpa sumber');
+    q("INSERT INTO pesanan (id, kode, nama_pemesan, status, created_at) VALUES
+        (3, 'VALIDASI-3', 'Penguji', 'menunggu_validasi', '2030-11-19 09:00+07'),
+        (4, 'VALIDASI-4', 'Penguji', 'menunggu_validasi', '2030-11-19 09:00+07'),
+        (5, 'VALIDASI-5', 'Penguji', 'menunggu_validasi', '2030-11-19 08:00+07')");
     $dashboard = cancellation_dashboard(['tgl_kirim' => '2030-11-20'])->data;
+    cancellation_check($dashboard['pending'] === 3 && array_column($dashboard['priority'], 'kode') === ['VALIDASI-5', 'VALIDASI-3'],
+        'Panel verifikasi menampilkan dua pesanan tertua dengan total antrean tetap tiga');
+    q('DELETE FROM pesanan WHERE id BETWEEN 3 AND 5');
     cancellation_check($dashboard['cancellations']['unreviewed_count'] === 8 && $dashboard['cancellations']['urgent_count'] === 2 &&
         count($dashboard['cancellations']['items']) === 2 && (int) $dashboard['cancellations']['items'][0]['id'] === 10 &&
         $dashboard['cancellations']['items'][0]['production_stop_required'] === true,

@@ -67,14 +67,14 @@ $chart = q(
     GROUP BY d
     ORDER BY d"
 )->fetchAll();
-// SELECT mengambil lima pesanan tertua yang menunggu validasi untuk dijadikan prioritas.
+// SELECT mengambil dua pesanan tertua yang menunggu validasi untuk dijadikan prioritas.
 // QUERY: Membaca/memeriksa data pesanan (SELECT).
 $priority = q(
     "SELECT p.id, p.kode, p.nama_pemesan, p.keterangan, p.pax, p.total, p.status, p.tgl_kirim, p.created_at
     FROM pesanan p
     WHERE p.status = 'menunggu_validasi'
-    ORDER BY p.created_at ASC
-    LIMIT 5"
+    ORDER BY p.created_at ASC, p.id ASC
+    LIMIT 2"
 )->fetchAll();
 // SELECT mengambil enam pesanan terbaru tanpa membatasi status.
 // QUERY: Membaca/memeriksa data pesanan (SELECT).

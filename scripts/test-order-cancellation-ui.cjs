@@ -51,7 +51,21 @@ vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail(')
         if (status === 'dibatalkan') assert.match(html, /<h3>Refund<\/h3>/);
         if (status === 'menunggu_pembayaran' && !canUpload) assert.match(html, /Tenggat waktu upload bukti pembayaran telah berakhir/);
     }
-    detail = { id: 2, kode: 'RESCHEDULE', items: [], status: 'diproses', can_cancel: true,
+    for (const [source, previous, message] of [
+        ['pelanggan', 'menunggu_pembayaran', 'Pesanan dibatalkan atas permintaan Anda.'],
+        ['otomatis', 'menunggu_pembayaran', 'Tenggat waktu upload bukti pembayaran telah berakhir.'],
+        [null, null, 'Pesanan telah dibatalkan.']
+    ]) {
+        detail = { id: 1, kode: 'UJI', items: [], status: 'dibatalkan',
+            cancellation_source: source, status_before_cancel: previous };
+        await context.openHistoryDetail(1);
+        const html = elements['#history-detail'].innerHTML;
+        assert.ok(html.includes(message), `Keterangan pembatalan untuk sumber ${source}`);
+        assert.equal(html.includes('Tenggat waktu upload bukti pembayaran telah berakhir.'), source === 'otomatis');
+        assert.doesNotMatch(html, /id="(?:cancel-order-btn|proof-form)"/);
+    }
+    detail = { id: 2, kode: 'RESCHEDULE', items: [], status: 'menunggu_pembayaran', can_cancel: true,
+        payment_expires_at: '2030-11-19T12:00:00+07:00',
         can_upload_proof: false, reschedule_offer: { status_tawaran: 'menunggu', alasan: 'Tanggal lama ditutup',
             tanggal_asal: '2030-11-20', tanggal_usulan: '2030-11-22', berlaku_sampai: '2030-11-19T12:00:00+07:00', dibuat_at: '2030-11-18T12:00:00+07:00' },
         can_respond_reschedule: true };
@@ -63,6 +77,13 @@ vm.runInContext(source.slice(source.indexOf('async function openHistoryDetail(')
     assert.match(offerHtml, /id="reject-reschedule"/);
     assert.doesNotMatch(offerHtml, /id="cancel-order-btn"/);
     assert.doesNotMatch(offerHtml, /id="proof-form"/);
+    assert.doesNotMatch(offerHtml, /Tenggat waktu upload bukti pembayaran telah berakhir/);
+    detail.status = 'dibatalkan';
+    detail.cancellation_source = 'pelanggan';
+    detail.reschedule_offer.status_tawaran = 'ditolak';
+    detail.can_respond_reschedule = false;
+    await context.openHistoryDetail(2);
+    assert.match(elements['#history-detail'].innerHTML, /Tawaran jadwal ditolak. Pesanan telah dibatalkan./);
     detail = { id: 1, items: [], status: 'selesai', can_cancel: false, can_upload_proof: false,
         foto_kiriman_list: ['uploads/dispatch/one.jpg', 'uploads/dispatch/two.jpg', 'uploads/dispatch/three.jpg'] };
     await context.openHistoryDetail(1);
