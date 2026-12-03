@@ -471,6 +471,14 @@ async function submitOrder(e) {
     e.preventDefault();
     const form = e.currentTarget,
         button = $('#submit-order');
+    const deliveryTime = form.elements.waktu_kirim.value;
+    if (deliveryTime < '07:00' || deliveryTime > '17:00') {
+        const contact = (window.snoesaContact?.adminWhatsapp || '').trim();
+        const digits = contact.replace(/\D/g, '');
+        const link = digits ? ` <a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp ${esc(contact)}</a>.` : ' Silakan hubungi Admin.';
+        $('#checkout-error').innerHTML = 'Jam pengiriman hanya tersedia pukul 07.00–17.00 WIB.' + link;
+        return;
+    }
     if (catalogClosed) {
         $('#checkout-error').textContent = 'Tanggal pengiriman ini libur. Silakan pilih tanggal lain.';
         return;
@@ -969,6 +977,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const checkoutForm = $('#checkout-form');
     const checkoutDateInput = checkoutForm?.elements?.tgl_kirim || document.getElementById('checkout-date');
     if (!checkoutDateInput) return;
+
+    const checkoutTimeInput = checkoutForm?.elements?.waktu_kirim || document.getElementById('checkout-time');
+    if (checkoutTimeInput) {
+        checkoutTimeInput.min = '07:00';
+        checkoutTimeInput.max = '17:00';
+    }
 
     const scheduleNote = document.getElementById('schedule-note');
     if (scheduleNote) scheduleNote.style.display = 'none';
