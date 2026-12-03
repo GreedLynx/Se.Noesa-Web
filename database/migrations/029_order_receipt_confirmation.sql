@@ -1,3 +1,5 @@
+
+
 -- Konfirmasi penerimaan memakai status dan waktu pembaruan yang sudah ada.
 ALTER TABLE pesanan
     DROP CONSTRAINT IF EXISTS pesanan_status_check,
