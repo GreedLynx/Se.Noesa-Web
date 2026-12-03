@@ -6,6 +6,7 @@
 - `public/pelanggan/api/orders.php` mengirim sumber dan status asal pembatalan milik pelanggan. `public/pelanggan/assets/customer.js` menampilkan kartu pembatalan dan info refund yang sesuai. Riwayat lama tanpa metadata mendapat pesan umum. `public/admin/api/dashboard.php` mengambil dua pesanan menunggu verifikasi tertua dan mempertahankan hitungan seluruh antrean.
 - Regresi Node dan PHP lint lulus. Edge lulus untuk katalog, riwayat, dan notifikasi di 320, 390, dan 1280 piksel. Uji PostgreSQL terisolasi lulus untuk metadata, kepemilikan, dan dua pesanan prioritas. Suite penuh berhenti pada uji unggah usia 59:59 dan salinan `origin/dev` menghasilkan kegagalan yang sama. Reviewer tidak menemukan regresi pada diff.
 - Perubahan memakai skema yang sudah ada. Berikutnya, deploy kode untuk memeriksa tampilan pesanan yang dilaporkan pada situs. Data produksi belum diperiksa.
+- Setelah pengguna menarik `origin/dev` (`0ff1c4f`), merge di branch perbaikan (`004589f`) memuat revisi halaman lupa kata sandi. Tidak ada tumpang tindih dengan file perbaikan. Empat suite Node dan lint PHP lulus saat diuji ulang sebelum integrasi ke `dev` lokal.
 
 ## Konfirmasi penerimaan berhasil di senosa.my.id (3 Desember 2026)
 
