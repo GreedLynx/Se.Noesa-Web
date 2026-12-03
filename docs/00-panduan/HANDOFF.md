@@ -1,5 +1,9 @@
 # Handoff Se.Noesa-Web
 
+## Sinkronisasi PR #106 dengan dev (3 Desember 2026)
+
+- GitHub melaporkan konflik saat `feature/konfirmasi-penerimaan` (`c75e79a`) dibandingkan dengan `dev` (`92935cc`). Merge lokal berjalan bersih dan menghasilkan isi aplikasi yang sama dengan branch konfirmasi. Commit merge membawa riwayat `dev` terbaru agar GitHub dapat menghitung ulang status PR.
+
 ## Konfirmasi Penerimaan Pesanan (3 Desember 2026)
 
 - Poin 2 Revisi Bu Dinny sudah diimplementasikan di `feature/konfirmasi-penerimaan`. Pelanggan mengonfirmasi dari detail Riwayat untuk pesanan online miliknya yang berstatus `selesai`. Admin dan Owner melihat **✓ Diterima** dengan waktu WIB di tab **Selesai**. Poin produk kritis berdasarkan tanggal tetap ditunda.
