@@ -516,6 +516,7 @@ const statusLabels = {
     menunggu_validasi: 'Menunggu verifikasi', 
     diproses: 'Diproses',
     selesai: 'Selesai', 
+    diterima: 'Diterima',
     ditolak: 'Ditolak',
     dibatalkan: 'Dibatalkan'
 };
@@ -524,12 +525,13 @@ function statusProgress(status) {
     if (status === 'dibatalkan' || status === 'ditolak') {
         return '<div class="detail-status-line"><span class="detail-step" style="color:var(--red); font-weight:700;">Pesanan ' + statusLabels[status] + '</span></div>';
     }
-    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 3: 1;
+    const complete = ['selesai', 'diterima'].includes(status) ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 3: 1;
     return '<div class="detail-status-line">' + steps.map((s, i) => '<span class="detail-step ' + (i < complete ? 'done': '')
         + '">' + s + '</span>').join('') + '</div>'
 }
 
 let historyStatus = '', historyTimer, paymentExpiryTimer = null, paymentCountdownInterval = null;
+const pendingReceiptOrders = new Set();
 function historyPage() {
     const dialog = $('#history-dialog');
     $$('[data-close-history]').forEach(b => b.onclick = () => {
@@ -590,13 +592,13 @@ function dateLabel(value, withTime = false) {
     })
 }
 
-async function openHistoryDetail(id) {
+async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum dapat dimuat. Periksa koneksi lalu coba lagi.') {
     let d;
     try {
         d = await api('api/orders.php?id=' + id);
         if (!d || typeof d !== 'object' || !d.id) throw Error('Detail tidak valid');
     } catch (err) {
-        $('#history-detail').innerHTML = '<div class="payment-load-error"><p class="form-error" role="alert">Detail pesanan belum dapat dimuat. Periksa koneksi lalu coba lagi.</p><button type="button" class="customer-button secondary" id="retry-payment">Muat ulang detail</button></div>';
+        $('#history-detail').innerHTML = '<div class="payment-load-error"><p class="form-error" role="alert">' + esc(loadErrorMessage) + '</p><button type="button" class="customer-button secondary" id="retry-payment">Muat ulang detail</button></div>';
         $('#retry-payment').onclick = () => openHistoryDetail(id);
         if (!$('#history-dialog').open) $('#history-dialog').showModal();
         return false;
@@ -773,6 +775,13 @@ async function openHistoryDetail(id) {
     const paymentTimerBox = hasPaymentWindow
         ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Unggah bukti pembayaran sebelum waktu ini habis.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
         : '';
+    const receiptSection = d.can_confirm_received === true && d.status === 'selesai'
+        ? `<section class="detail-section">
+            <button type="button" class="customer-button primary" id="confirm-received" data-receipt-order="${Number(d.id)}"${pendingReceiptOrders.has(id) ? ' disabled' : ''}>Konfirmasi Pesanan Diterima</button>
+            <p id="receipt-error" class="form-error" role="alert"></p>
+            <button type="button" class="customer-button secondary" id="reload-receipt" hidden>Muat ulang status pesanan</button>
+        </section>`
+        : '';
     $('#history-detail').innerHTML = '<div class="detail-product"><p class="eyebrow">DETAIL PESANAN</p><h2>' + esc(d.kode)
         + '</h2><div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
         + (d.status_updated_at ? 'Status sejak ' + dateLabel(d.status_updated_at, true): 'Waktu perubahan status belum tercatat')
@@ -784,6 +793,7 @@ async function openHistoryDetail(id) {
         + '<p id="payment-status" class="form-error" role="alert" tabindex="-1"></p><button type="button" id="retry-payment" class="customer-button secondary" hidden>Muat ulang status pembayaran</button>'
         + proofSection 
         + deliveryPhotoSection 
+        + receiptSection
         + cancelSection 
         + '</div>';
         
@@ -799,6 +809,47 @@ async function openHistoryDetail(id) {
     if (retryPaymentButton) {
         retryPaymentButton.hidden = !paymentError;
         retryPaymentButton.onclick = () => openHistoryDetail(id);
+    }
+
+    const receiptButton = $('#confirm-received');
+    if (receiptButton) {
+        const currentReceiptButton = () => $('#history-dialog').open
+            ? $(`[data-receipt-order="${Number(d.id)}"]`)
+            : null;
+        $('#reload-receipt').onclick = () => Promise.all([openHistoryDetail(id), loadHistory()]);
+        receiptButton.onclick = async () => {
+            if (receiptButton.disabled || pendingReceiptOrders.has(id)) return;
+            pendingReceiptOrders.add(id);
+            receiptButton.disabled = true;
+            try {
+                const confirmed = await confirmDialog('Konfirmasi Pesanan Diterima',
+                    'Apakah Anda sudah menerima pesanan ' + d.kode + '?', 'Ya, Sudah Diterima');
+                if (!confirmed) {
+                    receiptButton.disabled = false;
+                    return;
+                }
+                $('#receipt-error').textContent = '';
+                const result = await api('api/orders.php', {method: 'POST', body: {action: 'confirm_received', id: d.id}});
+                if (result?.ok !== true) throw Error('Hasil konfirmasi belum dapat dipastikan.');
+            } catch (err) {
+                const button = currentReceiptButton();
+                if (!button || err.status === 401) return;
+                const needsReload = !err.status || err.uncertain || err.status === 409;
+                $('#receipt-error').textContent = needsReload
+                    ? 'Muat ulang status pesanan sebelum mencoba konfirmasi lagi.'
+                    : err.message;
+                $('#reload-receipt').hidden = !needsReload;
+                button.disabled = needsReload;
+                return;
+            } finally {
+                pendingReceiptOrders.delete(id);
+            }
+            toast('Penerimaan pesanan berhasil dikonfirmasi');
+            const refreshDetail = currentReceiptButton()
+                ? openHistoryDetail(id, 'Penerimaan pesanan berhasil dikonfirmasi. Muat ulang detail untuk melihat status terbaru.')
+                : null;
+            await Promise.all([refreshDetail, loadHistory()]);
+        };
     }
 
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---

@@ -1,5 +1,11 @@
 # Peta Kode
 
+## Konfirmasi penerimaan pesanan
+
+- Alur Pelanggan: `public/pelanggan/riwayat.php`, `public/pelanggan/assets/customer.js` (`openHistoryDetail()`), dan `public/pelanggan/api/orders.php` (`confirm_received`, `can_confirm_received`).
+- Daftar dan detail Admin/Owner: `public/admin/api/orders.php` (dipakai pula oleh `public/owner/api/orders.php`), `public/admin/assets/admin.js`, `public/assets/js/app.js`. Agregat selesai ada di API `dashboard.php` masing-masing role.
+- Kuota dan VIEW: `app/daily-quota.php`, `database/migrations/029_order_receipt_confirmation.sql`. Uji PostgreSQL terisolasi: `scripts/test-order-cancellation.php --receipt-only`. Uji browser dengan API tiruan: `scripts/test-customer-revisions-browser.cjs <edge> --receipt` dan `scripts/test-owner-revisions.cjs <edge>`.
+
 ## Ikon komponen dan website uji
 
 - Sumber 46 SVG transparan dan stylesheet CSS mask: `public/assets/component/*.svg`, `public/assets/component/icons.css`. Kelas `ui-icon icon-<nama>` memakai warna `currentColor`.

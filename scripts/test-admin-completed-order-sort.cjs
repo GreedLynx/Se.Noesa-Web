@@ -33,6 +33,7 @@ const statusRank = {
   menunggu_validasi: 1,
   diproses: 2,
   selesai: 3,
+  diterima: 3,
 };
 for (const [status, rank] of Object.entries(statusRank)) {
   assert.match(
@@ -48,8 +49,8 @@ assert.match(
 );
 assert.match(
   defaultBranch,
-  /CASE WHEN p\.status = 'selesai' THEN COALESCE\(p\.status_updated_at, p\.created_at\) END DESC/,
-  'completed orders must sort by their latest status date, falling back to creation date',
+  /CASE WHEN p\.status IN \('selesai', 'diterima'\) THEN COALESCE\(p\.status_updated_at, p\.created_at\) END DESC/,
+  'completed and received orders share the same latest-status sort',
 );
 assert.match(
   defaultBranch,
@@ -59,7 +60,7 @@ assert.match(
 
 // Urutan klausa harus stabil: rank status, lalu tanggal selesai, lalu created_at.
 const rankIndex = defaultBranch.indexOf('CASE p.status');
-const completedIndex = defaultBranch.indexOf("CASE WHEN p.status = 'selesai'");
+const completedIndex = defaultBranch.indexOf("CASE WHEN p.status IN ('selesai', 'diterima')");
 const createdIndex = defaultBranch.lastIndexOf('p.created_at DESC');
 assert.ok(
   rankIndex >= 0 && rankIndex < completedIndex && completedIndex < createdIndex,

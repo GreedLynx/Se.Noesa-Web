@@ -1,5 +1,35 @@
 # Handoff Se.Noesa-Web
 
+## Sinkronisasi PR #106 dengan dev (3 Desember 2026)
+
+- GitHub melaporkan konflik saat `feature/konfirmasi-penerimaan` (`c75e79a`) dibandingkan dengan `dev` (`92935cc`). Merge lokal berjalan bersih dan menghasilkan isi aplikasi yang sama dengan branch konfirmasi. Commit merge membawa riwayat `dev` terbaru agar GitHub dapat menghitung ulang status PR.
+
+## Konfirmasi Penerimaan Pesanan (3 Desember 2026)
+
+- Poin 2 Revisi Bu Dinny sudah diimplementasikan di `feature/konfirmasi-penerimaan`. Pelanggan mengonfirmasi dari detail Riwayat untuk pesanan online miliknya yang berstatus `selesai`. Admin dan Owner melihat **✓ Diterima** dengan waktu WIB di tab **Selesai**. Poin produk kritis berdasarkan tanggal tetap ditunda.
+- Migrasi `029_order_receipt_confirmation.sql` menambah status `diterima` pada CHECK dan mempertahankan pemakaian dalam VIEW kuota. Kuota, rekap, pendapatan serta akses foto dipertahankan. Waktu penerimaan memakai `status_updated_at`. Jalankan migrasi tersebut sebelum memakai fitur di lingkungan aplikasi.
+- `scripts/test-order-cancellation.php --receipt-only` lulus pada PostgreSQL 15 terisolasi, termasuk satu keberhasilan dari dua POST paralel, kepemilikan, foto, filter, kuota, produksi, dan omzet. Tes Edge Pelanggan, suite Admin/Owner, lint dan diff check lulus. Suite penuh gagal pada upload usia 59:59 yang juga gagal di HEAD. Tes kuota UI masih gagal pada hint katalog dari baseline.
+- API, aturan bisnis, database, peta kode, dan rencana sudah diperbarui. Belum menerapkan migrasi pada database aplikasi atau memperbarui tracker eksternal.
+
+## Tampilan Konfirmasi Penerimaan Admin dan Owner (3 Desember 2026)
+
+- Poin 2 sudah disetujui. `public/admin/assets/admin.js` dan `public/assets/js/app.js` menampilkan **Selesai** serta **✓ Diterima** dalam tab **Selesai** yang sudah ada. Detail menggunakan `status_updated_at` dalam WIB dan menampilkan keterangan menunggu hanya untuk pesanan online dengan akun yang memenuhi syarat.
+- Bukti pembayaran dan foto kiriman tetap terlihat. Aksi perubahan pada detail Admin terkunci setelah penerimaan, dan detail Owner hanya baca. Backend, migrasi, dan alur Pelanggan dikerjakan paralel.
+- Uji detail Admin, navigasi Admin, dashboard Admin, serta kontrak, VM, dan delapan skenario Edge Owner lulus. Edge memerlukan eksekusi di luar sandbox karena gagal menjalankan GPU. `test-quota-ui.cjs` gagal pada pemeriksaan hint katalog Pelanggan, dan kegagalan yang sama muncul dengan kode JavaScript dari `HEAD`.
+- Berikutnya, verifikasi integrasi gabungan pada PostgreSQL uji terisolasi. Sesi UI Admin/Owner tidak mengakses `.env` atau database aplikasi.
+
+## Persiapan Konfirmasi Penerimaan (3 Desember 2026)
+
+- Pengguna meminta eksekusi poin 2 pada rencana Revisi Bu Dinny. Poin 3 tetap ditunda. Persetujuan tim untuk perubahan CHECK status di database lama diminta sebelum implementasi.
+- Baseline lulus untuk `scripts/test-customer-status-progress.cjs`, `scripts/test-admin-order-detail.cjs`, dan lint `public/pelanggan/api/orders.php`. PostgreSQL 15 dan `pdo_pgsql` tersedia, tetapi `SENOESA_TEST_PGPORT` belum tersedia. Belum menjalankan migrasi, memakai `.env`, atau mengubah kode aplikasi.
+
+## Rencana Revisi Bu Dinny (3 Desember 2026)
+
+- Rencana poin 2 dan 3 tersimpan di `docs/02-revisi-tugas/rencana-revisi-bu-dinny-penerimaan-produk-kritis.md`. Jam pengiriman sudah tersedia dan berada di luar cakupan.
+- Konfirmasi penerimaan sudah punya handler API. Berikutnya, minta persetujuan perubahan CHECK untuk database lama, jaga perhitungan kuota dan laporan untuk status `diterima`, lalu pasang aksi di riwayat Pelanggan.
+- Tampilan Admin dan Owner disetujui: **Selesai** dan **✓ Diterima** dibedakan lewat label dalam tab **Selesai**, dengan status menunggu atau waktu konfirmasi WIB di detail.
+- Penanda produk kritis berdasarkan tanggal ditunda atas arahan pengguna. Jika dibuka kembali, konfirmasi apakah acuannya tanggal kuota/pengiriman atau kedaluwarsa produk/batch. Belum ada perubahan kode, migrasi, atau pengujian aplikasi pada tugas ini.
+
 ## Resolusi Konflik PR ke dev (2 Desember 2026)
 
 - Menggabungkan origin/dev (e0b81b2) ke feature/perbaikan-ui-pelanggan. Peta kode mempertahankan referensi Owner. CSS mempertahankan panel Info pemesanan, ukuran tombol ikon Owner, animasi splash, dan kapitalisasi nama aset dari dev.

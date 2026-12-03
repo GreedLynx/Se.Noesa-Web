@@ -50,7 +50,7 @@ function daily_calendar_status(array $snapshot, int $availableItems): string
  */
 function daily_reserved_clause(string $alias = 'p'): string
 {
-    return "($alias.status IN ('menunggu_validasi', 'diproses', 'selesai') "
+    return "($alias.status IN ('menunggu_validasi', 'diproses', 'selesai', 'diterima') "
         . "OR ($alias.status = 'menunggu_pembayaran' "
         . "AND NULLIF(BTRIM($alias.bukti_bayar), '') IS NULL "
         . "AND $alias.created_at + interval '1 hour' > now()))";

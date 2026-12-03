@@ -156,7 +156,7 @@ if (!$useCustomRange) {
 $summarize = fn($fromDate, $toDate) => q(
     "SELECT COALESCE(SUM(total), 0) om, COUNT(*) n
      FROM pesanan
-     WHERE status = 'selesai' AND created_at::date BETWEEN ? AND ?",
+     WHERE status IN ('selesai', 'diterima') AND created_at::date BETWEEN ? AND ?",
     [$fromDate->format('Y-m-d'), $toDate->format('Y-m-d')]
 )->fetch();
 
@@ -174,7 +174,7 @@ $items = (int) q(
     "SELECT COALESCE(SUM(d.qty), 0)
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?",
+     WHERE s.status IN ('selesai', 'diterima') AND s.created_at::date BETWEEN ? AND ?",
     $summaryRange
 )->fetchColumn();
 
@@ -188,7 +188,7 @@ if ($period === 'custom') {
         "SELECT to_char(d, 'DD/MM') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
          FROM generate_series(?::date, ?::date, '1 day') d
          LEFT JOIN pesanan s
-           ON s.created_at::date = d AND s.status = 'selesai'
+           ON s.created_at::date = d AND s.status IN ('selesai', 'diterima')
          GROUP BY d
          ORDER BY d",
         $dateRange
@@ -202,7 +202,7 @@ if ($period === 'custom') {
                 date_trunc('year', CURRENT_DATE) + INTERVAL '11 month',
                 '1 month') m
          LEFT JOIN pesanan s
-           ON date_trunc('month', s.created_at) = m AND s.status = 'selesai'
+           ON date_trunc('month', s.created_at) = m AND s.status IN ('selesai', 'diterima')
          GROUP BY m
          ORDER BY m"
     )->fetchAll();
@@ -212,7 +212,7 @@ if ($period === 'custom') {
         "SELECT to_char(d, 'Dy') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
          FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, '1 day') d
          LEFT JOIN pesanan s
-           ON s.created_at::date = d AND s.status = 'selesai'
+           ON s.created_at::date = d AND s.status IN ('selesai', 'diterima')
          GROUP BY d
          ORDER BY d"
     )->fetchAll();
@@ -225,7 +225,7 @@ $categories = q(
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
      JOIN produk pr ON pr.id = d.produk_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?
+     WHERE s.status IN ('selesai', 'diterima') AND s.created_at::date BETWEEN ? AND ?
      GROUP BY pr.kategori",
     $summaryRange
 )->fetchAll();
@@ -237,7 +237,7 @@ $top = q(
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
      JOIN produk pr ON pr.id = d.produk_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?
+     WHERE s.status IN ('selesai', 'diterima') AND s.created_at::date BETWEEN ? AND ?
      GROUP BY pr.id
      ORDER BY n DESC
      LIMIT 5",
