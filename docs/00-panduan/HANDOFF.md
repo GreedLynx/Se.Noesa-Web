@@ -1,5 +1,18 @@
 # Handoff Se.Noesa-Web
 
+## Rencana empat perbaikan audit (4 Desember 2026)
+
+- Pengguna memilih pesanan offline, checkout alamat, QRIS pada detail Pelanggan, dan laporan Owner dalam WIB. Rencana implementasi, verifikasi, dan pemisahan commit ada di [rencana perbaikan audit lintas role](../02-revisi-tugas/rencana-perbaikan-audit-lintas-role.md). Pengguna meminta eksekusi dan pengujian setelah rencana dibuat.
+
+## Audit fitur lintas role (4 Desember 2026)
+
+- Audit baca-saja pada `dev` lokal (`d5aaec9`), dibandingkan dengan `origin/dev` (`811f431`). Selisih hanya `public/forgot-password.php`, sehingga file temuan sama. Checklist Notion Revisi Bu Dinny mencentang empat revisi wajib. Penanda produk kritis berdasarkan tanggal masih opsional dan ditunda.
+- Prioritas: API metode pembayaran menerima mutasi Owner yang seharusnya hanya baca (`public/owner/api/payments.php`). Fixture Owner sah mencapai query UPDATE tanpa database. Pesanan offline Admin memakai konstanta `SENOESA_MAX_ORDER_QTY` yang tidak didefinisikan dan memiliki ekspresi PHP yang salah untuk tanggal/alamat (`app/offline-orders.php`). Kedua blocker direproduksi dengan helper lokal.
+- Fixture JavaScript mereproduksi dua masalah checkout saat pemuatan alamat gagal atau pemesanan gagal setelah alamat disimpan (`public/pelanggan/assets/customer.js`). QRIS juga tetap tampil pada pesanan Dibatalkan, Ditolak, dan Diterima. Di Owner, query laporan memakai tanggal zona sesi PostgreSQL dan gambar lama seperti `NK-02.png` dirender dari path yang keliru.
+- Uji: 12 dari 17 suite Node lulus. Lima gagal pada daftar pembatalan Admin, keranjang, jadwal libur, ikon, dan petunjuk kuota. PostgreSQL uji lulus untuk CSRF/sesi dan API kuota. Suite pembatalan berhenti pada unggah usia 59:59 dan suite notifikasi konkuren pada assertion urutan lock. Penyebab runner belum dikonfirmasi untuk kedua kegagalan database tersebut.
+- Tanggapan pengguna: lingkungan deploy memakai PHP 8.5, sehingga reproduksi tanggal valid ditolak di PHP 8.1 tidak berlaku di sana. Konstanta offline yang hilang tetap relevan. Akses metode pembayaran Owner tidak diprioritaskan pada audit ini. Verifikasi kode menunjukkan unggahan produk baru wajib dan disimpan sebagai `uploads/products/...`, sehingga temuan foto terbatas pada format path lama. Untuk laporan, `Asia/Jakarta` dapat diterapkan langsung pada query tanpa mengubah data yang tersimpan.
+- Tidak ada perubahan kode aplikasi, migrasi, atau data produksi.
+
 ## Tahap pembayaran sebelum unggah bukti (3 Desember 2026)
 
 - Detail Riwayat Pelanggan kini menyorot hingga **Pembayaran** pada `menunggu_pembayaran`. `statusProgress()` tetap menyorot hingga **Verifikasi** pada `menunggu_validasi`. Penyesuaian di `public/pelanggan/assets/customer.js` memakai status API yang sudah ada.
