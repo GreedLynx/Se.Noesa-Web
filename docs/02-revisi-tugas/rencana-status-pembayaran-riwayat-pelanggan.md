@@ -1,5 +1,7 @@
 # Rencana revisi: tahap pembayaran pada detail riwayat pelanggan
 
+Pemetaan UI terverifikasi pada 3 Desember 2026 menyorot hingga **Pembayaran** saat `menunggu_pembayaran` dan hingga **Verifikasi** saat `menunggu_validasi`. Fase di bawah mencatat usulan awal.
+
 ## Primary goal
 
 Setelah pelanggan mengunggah bukti bayar, bar perkembangan di pop up detail riwayat tetap menunjukkan **Pembayaran** sebagai tahap terakhir yang aktif. **Verifikasi** baru ditandai selesai setelah Admin menyetujui pembayaran.

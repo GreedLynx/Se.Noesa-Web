@@ -348,7 +348,7 @@ for (const page of authOnly
                 Object.assign(fixtureDetail,{status:'menunggu_pembayaran',can_upload_proof:true,foto_kiriman_list:[]});
             }
             fixtureMode='normal';await openHistoryDetail(10);
-            check(doneSteps().join(',')==='Pesanan','Sebelum upload baru Pesanan ditandai');
+            check(doneSteps().join(',')==='Pesanan,Pembayaran','Sebelum unggah bukti proses berada pada tahap Pembayaran');
             check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
             fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
             check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Setelah upload Verifikasi ikut ditandai saat menunggu verifikasi');

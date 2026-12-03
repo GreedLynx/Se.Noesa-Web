@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Tahap pembayaran sebelum unggah bukti (3 Desember 2026)
+
+- Detail Riwayat Pelanggan kini menyorot hingga **Pembayaran** pada `menunggu_pembayaran`. `statusProgress()` tetap menyorot hingga **Verifikasi** pada `menunggu_validasi`. Penyesuaian di `public/pelanggan/assets/customer.js` memakai status API yang sudah ada.
+- Pemeriksaan sintaks, uji progres, pembatalan UI, dan error pembayaran Pelanggan lulus. Fixture Riwayat lulus di Edge pada 320, 390, dan 1280 piksel. Reviewer tidak menemukan regresi. Peta kode dan spesifikasi diselaraskan.
+
 ## Penyesuaian isi kartu pembatalan Pelanggan (3 Desember 2026)
 
 - Sesuai arahan pengguna, perubahan dikerjakan langsung di worktree `dev` yang aktif. Detail pembatalan dengan bukti tersimpan meminta pelanggan menghubungi Admin dengan kode pesanan. Untuk pelanggan tanpa bukti, petunjuk meminta bukti transfer jika sudah membayar. Penolakan tawaran jadwal memakai petunjuk yang sama sesuai kondisi bukti dan tetap menyebut penolakannya.

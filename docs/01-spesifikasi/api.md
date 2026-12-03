@@ -16,7 +16,7 @@ root dan `../assets/` untuk halaman Owner agar aset tetap termuat pada subdirekt
 
 ## Pemberitahuan pembayaran dan angka sisa Pelanggan
 
-Bar perkembangan pada detail riwayat menandai Pesanan, Pembayaran, dan Verifikasi (`complete = 3`) saat GET detail mengembalikan `menunggu_validasi` (menunggu verifikasi Admin), karena validasi Admin langsung mengubah status ke `diproses` (`complete = 4`). Ini hanya pemetaan UI, tanpa perubahan payload atau transisi API.
+Bar perkembangan pada detail riwayat menyorot sampai tahap **Pembayaran** saat GET detail mengembalikan `menunggu_pembayaran`. Saat bukti menunggu pemeriksaan Admin (`menunggu_validasi`), bar menyorot sampai **Verifikasi**. Validasi Admin memindahkan pesanan ke tahap **Diproses**. Pemetaan ini memakai status dari respons API yang sudah ada.
 
 Kontrak `pelanggan/api/orders.php` (GET detail dan POST `action=upload_proof`) serta
 `pelanggan/api/payment-methods.php` tetap. `customer.js` menampilkan kegagalan

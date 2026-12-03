@@ -9,7 +9,7 @@ assert(start >= 0 && end > start, 'Blok status riwayat tersedia');
 const render = vm.runInNewContext(source.slice(start, end) + '\nstatusProgress');
 const done = status => [...render(status).matchAll(/<span class="detail-step done">([^<]+)<\/span>/g)].map(match => match[1]);
 
-assert.deepEqual(done('menunggu_pembayaran'), ['Pesanan']);
+assert.deepEqual(done('menunggu_pembayaran'), ['Pesanan', 'Pembayaran']);
 assert.deepEqual(done('menunggu_validasi'), ['Pesanan', 'Pembayaran', 'Verifikasi']);
 assert.deepEqual(done('diproses'), ['Pesanan', 'Pembayaran', 'Verifikasi', 'Diproses']);
 assert.deepEqual(done('selesai'), ['Pesanan', 'Pembayaran', 'Verifikasi', 'Diproses', 'Selesai']);
