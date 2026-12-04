@@ -38,7 +38,7 @@ Header sticky Pelanggan, pintasan pencarian katalog, animasi sidebar mobile, dan
 
 Navigasi Pelanggan memakai sidebar dengan tombol Keluar yang memanggil alur logout bersama. Hamburger mobile hanya mengatur visibilitas sidebar dan fokus keyboard.
 
-Keranjang Pelanggan mengubah jumlah satu porsi per klik. Tambah dibatasi sisa kuota dan total 50 porsi per pesanan. Kurangi berhenti di minimum menu, sekurang-kurangnya 4 porsi atau nilai `min_pesan` produk yang lebih tinggi, dan Hapus mengeluarkan menu dari keranjang. Checkout mengirim `items: [{id, qty}]` dan server memeriksa ulang batas serta kuota.
+Keranjang Pelanggan mengubah jumlah satu porsi per klik. Tambah dibatasi sisa kuota tiap menu. Kurangi berhenti di minimum menu, sekurang-kurangnya 4 porsi atau nilai `min_pesan` produk yang lebih tinggi, dan Hapus mengeluarkan menu dari keranjang. Checkout mengirim `items: [{id, qty}]` dan server memeriksa ulang kuota produk serta sisa kapasitas dapur.
 
 Bootstrap menyembunyikan argumen fungsi dari stack trace PHP untuk melindungi kredensial. Format respons endpoint tetap sama.
 
@@ -81,12 +81,13 @@ Saat edit (`id > 0`), endpoint membungkus simpan dalam transaksi dengan `daily_q
 
 ### Pesanan offline Admin
 
-POST `admin/api/orders.php` menerima `action=create_offline`, identitas
+POST `admin/api/orders.php` menerima `action=create_offline`, `jenis_pesanan` (`dine_in` atau `delivery` sebagai nilai default), identitas
 pemesan/penerima, `telepon`, `alamat`, `tgl_kirim`, `waktu_kirim`, catatan
 opsional, dan `items:[{id,qty}]`. Pesanan dibuat dengan sumber `offline` dan
 status `diproses`; kuota produk serta kapasitas dapur pada tanggal kirim
 diperiksa dan dikunci secara atomik seperti checkout online. Respons sukses
 `{ok,id,kode,total,status}` HTTP 201; kuota tidak cukup HTTP 422. Hanya Admin.
+Delivery memerlukan alamat dan minimum produk. Form Dine-in memakai alamat internal dan menerima minimal satu porsi per menu.
 
 POST `admin/api/orders.php` dengan `action=reject` wajib menyertakan
 `alasan_penolakan` (1–500 karakter). Nilai disimpan bersama status ditolak dan
@@ -343,8 +344,8 @@ pesan libur, kuota penuh/hampir penuh, dan menu habis muncul sesuai respons
 katalog. Kontrak endpoint dan batas H+7 tidak berubah.
 
 POST `pelanggan/api/orders.php` mengambil identitas dari session pelanggan, tgl_kirim,
-dan `items:[{id,qty}]`. Produk berulang digabung. Total maksimal 50 porsi per pesanan
-dan minimum tiap menu mengikuti `max(4, min_pesan)`. Harga dari database disimpan sebagai snapshot; alamat
+dan `items:[{id,qty}]`. Produk berulang digabung dan minimum tiap menu mengikuti
+`max(4, min_pesan)`. Harga dari database disimpan sebagai snapshot; alamat
 harus milik pelanggan. Kuota dan batas dapur 80% diperiksa dalam transaksi terkunci.
 Form Data pemesanan mengirim `waktu_kirim` dalam format `HH:mm` dengan nilai awal `12:00` yang dapat diubah. API menggabungkannya dengan `tgl_kirim` dalam zona Asia/Jakarta; pemanggil lama tanpa jam tetap memakai `12:00`. Respons daftar dan detail mengembalikan `tgl_kirim` yang memuat jam agar riwayat Pelanggan menampilkannya dalam WIB.
 Sukses `{ok,id,kode,total}` HTTP 201, validasi `{error}` HTTP 422.
