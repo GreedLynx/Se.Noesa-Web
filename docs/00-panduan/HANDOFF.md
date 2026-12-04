@@ -3,6 +3,9 @@
 ## Rencana empat perbaikan audit (4 Desember 2026)
 
 - Pengguna memilih pesanan offline, checkout alamat, QRIS pada detail Pelanggan, dan laporan Owner dalam WIB. Rencana implementasi, verifikasi, dan pemisahan commit ada di [rencana perbaikan audit lintas role](../02-revisi-tugas/rencana-perbaikan-audit-lintas-role.md). Pengguna meminta eksekusi dan pengujian setelah rencana dibuat.
+- Implementasi dan review selesai di branch `fix/perbaikan-audit-lintas-role`. Checkout menyimpan draft setelah penolakan, memakai ulang alamat yang sudah tersimpan, dan memberi langkah pemeriksaan ketika hasil POST belum pasti. QRIS hanya tampil saat pembayaran terbuka, lalu ditutup sebelum refresh ketika waktu habis.
+- Uji PostgreSQL offline dan 16 pemeriksaan laporan WIB lulus pada PHP 8.1.10 dan 8.5.13. Uji Node, fixture checkout dan pembayaran di Edge pada 320/390/1280 piksel, dan konfirmasi penerimaan `--receipt-only` lulus. Suite Edge yang luas sempat mencapai batas waktu dan fixture jam checkout lama diselaraskan dengan pilihan jam formulir sebelum tes terarah diulang. PostgreSQL uji sudah dihentikan.
+- Pembaruan aplikasi memakai skema yang sudah tersedia. Commit disiapkan per bagian dan pengujian dilakukan dengan data uji. Deploy dan verifikasi produksi masih di luar sesi ini.
 
 ## Audit fitur lintas role (4 Desember 2026)
 

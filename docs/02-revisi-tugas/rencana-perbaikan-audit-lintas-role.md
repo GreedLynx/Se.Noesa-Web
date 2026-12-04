@@ -73,3 +73,14 @@ Admin bisa mencatat pesanan offline. Pelanggan bisa melanjutkan checkout saat te
 - Jalankan pemeriksaan sintaks PHP/JavaScript, uji per fase, browser dengan fixture Pelanggan, dan `git diff --check`. Cocokkan ulang seluruh keluaran terhadap kontrak pada Fase 0 dan catat perbedaan antara kegagalan dasar dengan regresi baru.
 - Lakukan review terarah pada transaksi offline, checkout, tampilan pembayaran, dan laporan. Catat hasil di handoff dan selaraskan dokumentasi yang terdampak. Semua pengujian transaksi menggunakan PostgreSQL terisolasi.
 - Buat empat Conventional Commits, masing-masing untuk offline Admin, checkout, QRIS, dan laporan WIB. Simpan rencana dalam commit dokumentasi terpisah agar empat diff implementasi mudah ditinjau. Catat hasil pengujian sebelum menandai bagian selesai.
+
+## Hasil eksekusi (4 Desember 2026)
+
+| Bagian | Hasil verifikasi |
+| --- | --- |
+| Offline Admin | `test-offline-order.php` lulus di PHP 8.1.10 dan 8.5.13 dengan PostgreSQL 15 terisolasi. Dine-in, delivery, batas stok dan kapasitas, akses Admin, serta rollback penyimpanan lulus. |
+| Checkout Pelanggan | `test-customer-checkout-recovery.cjs` lulus untuk kegagalan pemuatan, satu penyimpanan alamat untuk dua percobaan, hasil POST yang belum diketahui, serta buka kembali draft berisi alamat dan jam pilihan. Fixture Edge checkout pada 320, 390, dan 1280 piksel lulus setelah diselaraskan dengan pilihan jam yang dipakai formulir. |
+| QRIS di Riwayat | `test-customer-payment-errors.cjs`, `test-order-cancellation-ui.cjs`, dan fixture Edge `--payment` lulus. Metode ditutup saat tenggat, bukti yang tersimpan tetap tampil, dan penggantian bukti masih tersedia sesuai izin. |
+| Laporan WIB | `test-owner-dashboard-wib.php` lulus 16 pemeriksaan di PHP 8.1.10 dan 8.5.13. Agregat dan grafik konsisten pada sesi UTC, Asia/Jakarta, dan America/New_York. |
+
+Lint, review, `git diff --check`, dan regresi konfirmasi penerimaan PostgreSQL `--receipt-only` lulus. Percobaan suite browser Pelanggan yang luas sempat mencapai batas waktu Edge. Verifikasi fitur memakai fixture browser terarah. Pengujian memakai data uji dan skema aplikasi yang sudah ada.
