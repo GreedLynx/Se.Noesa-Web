@@ -707,22 +707,33 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         : '';
     const proof = d.bukti_bayar ? '<img class="uploaded-proof" src="api/proof.php?order=' + Number(d.id)
         + '" alt="Bukti pembayaran" onerror="this.onerror=null;this.alt=\'Bukti tidak dapat ditampilkan\';this.style.opacity=\'.4\'">' : '';
+    const isInitialPayment = d.status === 'menunggu_pembayaran';
+    const expiresAt = Date.parse(d.payment_expires_at);
+    const paymentAllowed = isInitialPayment && d.can_upload_proof === true && d.can_respond_reschedule !== true;
     let paymentError = false;
     let paymentItems = [];
-    try {
-        const paymentData = await api('api/payment-methods.php');
-        if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
-        paymentItems = paymentData.items;
-    } catch (_) {
-        paymentError = true;
+    if (paymentAllowed && expiresAt > Date.now()) {
+        try {
+            const paymentData = await api('api/payment-methods.php');
+            if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
+            paymentItems = paymentData.items;
+        } catch (_) {
+            paymentError = true;
+        }
     }
-    const qris = paymentError
-        ? '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div></section>'
-        : paymentItems.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentItems.map(method => {
-            return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
-                + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
-        }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
-    const canUploadProof = d.can_upload_proof === true, hasProof = !!d.bukti_bayar;
+    const hasPaymentWindow = paymentAllowed && expiresAt > Date.now();
+    let qris = '';
+    if (hasPaymentWindow) {
+        const methods = paymentError
+            ? '<div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div>'
+            : paymentItems.length ? paymentItems.map(method => {
+                return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
+                    + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>';
+            }).join('') : '<div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div>';
+        qris = '<section class="detail-section" id="payment-methods"><h3>Pembayaran</h3>' + methods + '</section>';
+    }
+    const canUploadProof = d.can_upload_proof === true && (!isInitialPayment || hasPaymentWindow);
+    const hasProof = !!d.bukti_bayar;
     const proofForm = canUploadProof ? '<form class="proof-upload" id="proof-form" ' + (hasProof ? 'hidden': '') + '><label for="payer-name">Atas nama</label><input id="payer-name" name="nama_pembayar" type="text" maxlength="100" value="'
         + esc(d.nama_pembayar || d.nama_pemesan || '') + '" placeholder="Nama yang membayar" required><label for="proof-file">'
         + (hasProof ? 'Pilih bukti pembayaran baru': 'Upload bukti transfer') + '</label><input id="proof-file" name="proof" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">Format JPG, PNG, WebP · Maksimal 2 MB</small><input type="hidden" name="id" value="'
@@ -759,7 +770,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
 
     const rejectedReschedule = d.status === 'dibatalkan' && d.reschedule_offer?.status_tawaran === 'ditolak';
     const isPaymentExpiredWithoutProof = !rejectedReschedule && !hasProof && (
-        (d.status === 'menunggu_pembayaran' && d.payment_expires_at && !canUploadProof && d.can_respond_reschedule !== true) ||
+        (isInitialPayment && Number.isFinite(expiresAt) && !canUploadProof && d.can_respond_reschedule !== true) ||
         (d.status === 'dibatalkan' && d.cancellation_source === 'otomatis' && d.status_before_cancel === 'menunggu_pembayaran')
     );
 
@@ -859,7 +870,6 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     const rejectionNotice = d.status === 'ditolak' && d.alasan_penolakan
         ? '<section class="rejection-notice" role="alert"><b>Pesanan ditolak</b><p>Alasan: ' + esc(d.alasan_penolakan) + '</p></section>'
         : '';
-    const hasPaymentWindow = d.status === 'menunggu_pembayaran' && canUploadProof && d.payment_expires_at;
     const paymentTimerBox = hasPaymentWindow
         ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Unggah bukti pembayaran sebelum waktu ini habis.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
         : '';
@@ -895,9 +905,14 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     };
     const retryPaymentButton = $('#retry-payment');
     if (retryPaymentButton) {
-        retryPaymentButton.hidden = !paymentError;
+        retryPaymentButton.hidden = !hasPaymentWindow || !paymentError;
         retryPaymentButton.onclick = () => openHistoryDetail(id);
     }
+    const paymentMethods = $('#payment-methods');
+    const hidePaymentMethods = () => {
+        paymentMethods?.remove();
+        if (paymentError && retryPaymentButton) retryPaymentButton.hidden = true;
+    };
 
     const receiptButton = $('#confirm-received');
     if (receiptButton) {
@@ -943,13 +958,19 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---
     clearTimeout(paymentExpiryTimer);
     if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
+    const form = $('#proof-form');
+    let uploadingProof = false;
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
-        const expiresAt = new Date(d.payment_expires_at).getTime();
+        const showExpired = () => {
+            countdown.textContent = 'Waktu pembayaran telah habis';
+            hidePaymentMethods();
+            if (form) form.hidden = true;
+        };
         const renderCountdown = () => {
             const remainingMs = expiresAt - Date.now();
             if (remainingMs <= 0) {
-                countdown.textContent = 'Waktu pembayaran telah habis';
+                showExpired();
                 return;
             }
             const totalSeconds = Math.ceil(remainingMs / 1000);
@@ -963,16 +984,15 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
             clearInterval(paymentCountdownInterval);
             paymentCountdownInterval = setInterval(renderCountdown, 1000);
         }
-        const remainingMs = expiresAt - Date.now();
-        if (remainingMs > 0) {
-            paymentExpiryTimer = setTimeout(() => {
-                if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
-                if ($('#history-dialog')?.open) {
-                    openHistoryDetail(id);
-                    loadHistory();
-                }
-            }, remainingMs + 500);
-        }
+        paymentExpiryTimer = setTimeout(() => {
+            if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
+            if (!$('#history-dialog')?.open || $('#payment-countdown') !== countdown) return;
+            showExpired();
+            if (!uploadingProof) {
+                openHistoryDetail(id);
+                loadHistory();
+            }
+        }, Math.max(0, expiresAt - Date.now()));
     }
     // -----------------------------------------------
     for (const decision of ['accept', 'reject']) {
@@ -1011,6 +1031,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
             try {
                 await api('api/orders.php', { method: 'POST', body: { action: 'cancel_order', id: d.id } });
                 toast('Pesanan berhasil dibatalkan');
+                hidePaymentMethods();
                 await openHistoryDetail(id); // Refresh detail
                 loadHistory(); // Refresh list
             } catch (err) {
@@ -1022,7 +1043,6 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     }
     // -----------------------------------------
 
-    const form = $('#proof-form');
     const replaceButton = $('#replace-proof');
     if (replaceButton) replaceButton.onclick = () => {
         replaceButton.hidden = true;
@@ -1031,8 +1051,9 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     if (form) form.onsubmit = async e => {
         e.preventDefault();
         const button = form.querySelector('button');
-        if (button.disabled) return;
+        if (button.disabled || (hasPaymentWindow && expiresAt <= Date.now())) return;
         button.disabled = true;
+        uploadingProof = true;
         $('#proof-error').textContent = '';
         try {
             const body = new FormData(form);
@@ -1041,23 +1062,30 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         } catch (err) {
             if (err.status === 401) return;
             const uncertain = !err.status || err.uncertain;
+            const expired = hasPaymentWindow && expiresAt <= Date.now();
+            const needsRefresh = expired || err.status === 409;
             const message = uncertain
                 ? 'Hasil pengiriman bukti belum dapat dipastikan. Muat ulang status sebelum mencoba mengirim lagi.'
-                : err.status === 409 ? 'Status pesanan atau tenggat pembayaran berubah. Muat ulang status untuk melanjutkan.'
+                : needsRefresh ? 'Status pesanan atau tenggat pembayaran berubah. Muat ulang status untuk melanjutkan.'
                 : err.status >= 500 ? 'Server belum dapat menyimpan bukti pembayaran. Silakan coba lagi.'
                 : err.message;
             $('#proof-error').textContent = message;
-            paymentNotice(message, uncertain || err.status === 409);
-            button.disabled = uncertain || err.status === 409;
-            if (err.status === 409) {
+            paymentNotice(message, uncertain || needsRefresh);
+            button.disabled = uncertain || needsRefresh;
+            if (needsRefresh) {
+                hidePaymentMethods();
                 if (await openHistoryDetail(id)) paymentNotice(message, true);
+                if (expired) loadHistory();
             }
             return;
+        } finally {
+            uploadingProof = false;
         }
         // Bukti sudah tersimpan; kegagalan refresh tidak boleh menawarkan upload ulang.
         clearTimeout(paymentExpiryTimer);
         if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
         $('#history-detail .payment-countdown')?.remove();
+        hidePaymentMethods();
         form.hidden = true;
         if ($('#replace-proof')) $('#replace-proof').hidden = true;
         toast('Bukti pembayaran berhasil dikirim');

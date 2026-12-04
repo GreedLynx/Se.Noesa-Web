@@ -28,6 +28,8 @@ atau respons tidak valid, pelanggan harus memuat ulang status sebelum mengirim
 lagi. Sesi berakhir tetap menuju login; konflik status/tenggat memuat ulang izin
 upload dari server.
 
+Detail Riwayat mengambil metode pembayaran dan menampilkan QRIS selama pesanan `menunggu_pembayaran`, izin unggah aktif, dan tenggat masih berlaku. Saat tenggat habis, detail menutup bagian QRIS sebelum memuat ulang status. Bukti tersimpan dan izin penggantian pada `menunggu_validasi` mengikuti respons server.
+
 Kartu katalog menampilkan angka sisa hanya saat `sisa < kuota * 0.5` dengan kuota
 efektif positif dan valid untuk tanggal pilihan. Tepat 50% tidak ditampilkan.
 Detail menerapkan ambang yang sama pada sisa setelah pilihan lokal/keranjang dan

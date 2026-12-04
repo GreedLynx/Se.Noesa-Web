@@ -365,9 +365,11 @@ for (const page of authOnly
             fixtureMode='normal';await openHistoryDetail(10);
             check(doneSteps().join(',')==='Pesanan,Pembayaran','Sebelum unggah bukti proses berada pada tahap Pembayaran');
             check(!!document.querySelector('#payment-countdown'),'Sebelum upload hitung mundur terlihat');
+            check(!!document.querySelector('#payment-methods'),'Metode tampil ketika pembayaran masih terbuka');
             fixtureMode='upload-success';await document.querySelector('#proof-form').onsubmit({preventDefault(){}});
             check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Setelah upload Verifikasi ikut ditandai saat menunggu verifikasi');
             check(!document.querySelector('#payment-countdown'),'Sesudah upload hitung mundur hilang');
+            check(!document.querySelector('#payment-methods')&&!!document.querySelector('#replace-proof'),'Sesudah upload QRIS hilang dan bukti tetap dapat diganti');
             check(document.querySelector('#history-detail .status-label').textContent==='Menunggu verifikasi','Badge tetap menunggu verifikasi');
             fixtureMode='normal';await openHistoryDetail(10);
             check(doneSteps().join(',')==='Pesanan,Pembayaran,Verifikasi','Muat ulang tetap menandai sampai Verifikasi');
