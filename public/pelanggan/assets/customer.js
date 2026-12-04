@@ -117,6 +117,7 @@ function imagePath(name) {
 let catalog = [], productCache = {
 }, category = '', schedule = null, catalogClosed = false, cart = {
 }, activeProduct = null, activeQty = 1, searchTimer, savedAddresses = [];
+let checkoutState = '';
 function catalogPage() {
     const shortcut = document.querySelector('.catalog-search-shortcut');
     const searchField = document.querySelector('.customer-search');
@@ -155,10 +156,7 @@ function catalogPage() {
         searchTimer = setTimeout(refreshCatalog, 200)
     };
     $('#checkout-button').onclick = openCart;
-    $('#continue-checkout').onclick = () => {
-        $('#cart-dialog').close();
-        openCheckout()
-    };
+    $('#continue-checkout').onclick = openCheckout;
     $$('[data-close-cart]').forEach(b => b.onclick = () => $('#cart-dialog').close());
     $$('[data-close-detail]').forEach(b => b.onclick = () => $('#detail-dialog').close());
 
@@ -192,9 +190,9 @@ function catalogPage() {
             $('#schedule-note').textContent = catalogClosed
                 ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
                 : 'Sisa kapasitas mengikuti tanggal ' + e.target.value + '. Kuota diperiksa kembali saat pesanan dikirim.';
-            $('#submit-order').disabled = catalogClosed;
+            $('#submit-order').disabled = catalogClosed || checkoutBlocked();
         } catch (err) {
-            $('#checkout-error').textContent = err.message
+            if (!checkoutBlocked()) $('#checkout-error').textContent = err.message;
         }
     };
 
@@ -376,6 +374,7 @@ function cartTotals() {
 function renderCart() {
     const {count, total} = cartTotals(),
         bar = $('#cart-bar');
+    if (!count && checkoutState === 'retry') checkoutState = '';
     bar.hidden = count === 0;
     document.body.classList.toggle('has-cart', count > 0);
     $('#cart-count').textContent = count;
@@ -432,46 +431,110 @@ function toggleAddressFields() {
     $('#address-fields').querySelectorAll('input:not([type=checkbox]),textarea')
         .forEach(x => x.required = !useSaved)
 }
-async function openCheckout() {
-    if (!Object.keys(cart).length) {
-        toast('Keranjang masih kosong');
-        return
-    }
-
-    const form = $('#checkout-form');
-    form.elements.nama_pemesan.value = window.customerInfo?.name || '';
+function checkoutBlocked() {
+    return checkoutState === 'sending' || checkoutState === 'review';
+}
+async function loadCheckoutAddresses() {
     const d = await api('api/orders.php?addresses=1');
+    if (!Array.isArray(d?.addresses)) throw Error('Daftar alamat belum dapat dimuat.');
     savedAddresses = d.addresses;
+}
+
+function renderCheckoutAddresses(addressId) {
     const select = $('#address-select');
     select.innerHTML = '<option value="">+ Tambah alamat baru</option>' + savedAddresses.map(a =>
-        '<option value="' + Number(a.id) + '" ' + (a.is_default ? 'selected' : '') + '>'
+        '<option value="' + Number(a.id) + '">'
             + esc(a.label) + ' — ' + esc(a.nama_penerima) + ' (' + esc(a.telepon) + ')'
             + (a.is_default ? ' · Default' : '') + '</option>'
     ).join('');
-    const defaultAddress = savedAddresses.find(a => a.is_default);
-    if (defaultAddress) {
-        form.elements.nama_penerima.value = defaultAddress.nama_penerima;
-        form.elements.telepon.value = defaultAddress.telepon;
-        form.elements.alamat.value = defaultAddress.alamat
-    } else select.value = '';
-
+    select.value = String(addressId ?? '');
     toggleAddressFields();
-    form.elements.tgl_kirim.min = $('#catalog-delivery-date').min;
-    form.elements.tgl_kirim.removeAttribute('max');
-    form.elements.tgl_kirim.value = $('#catalog-delivery-date').value;
-    form.elements.waktu_kirim.value = '12:00';
-    $('#schedule-note').textContent = catalogClosed
-        ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
-        : 'Kuota mengikuti tanggal pengiriman yang dipilih. Pemesanan minimal 7 hari sebelumnya.';
-    $('#checkout-error').textContent = '';
-    $('#submit-order').disabled = catalogClosed;
-    $('#checkout-dialog').showModal()
+}
+
+async function openCheckout() {
+    if (!Object.keys(cart).length) {
+        toast('Keranjang masih kosong');
+        return;
+    }
+
+    const proceed = $('#continue-checkout'), cartDialog = $('#cart-dialog');
+    if (proceed.disabled) return;
+    const fromCart = cartDialog.open;
+    const cartError = $('#cart-checkout-error');
+    proceed.disabled = true;
+    cartError.textContent = '';
+    try {
+        const form = $('#checkout-form');
+        if (!checkoutState) {
+            await loadCheckoutAddresses();
+            if (fromCart && !cartDialog.open) return;
+
+            const defaultAddress = savedAddresses.find(a => a.is_default);
+            form.elements.nama_pemesan.value = window.customerInfo?.name || '';
+            if (defaultAddress) {
+                form.elements.nama_penerima.value = defaultAddress.nama_penerima;
+                form.elements.telepon.value = defaultAddress.telepon;
+                form.elements.alamat.value = defaultAddress.alamat;
+            }
+            renderCheckoutAddresses(defaultAddress?.id);
+            form.elements.waktu_kirim.value = '12:00';
+            $('#checkout-error').textContent = '';
+        }
+        if (!checkoutBlocked()) {
+            form.elements.tgl_kirim.min = $('#catalog-delivery-date').min;
+            form.elements.tgl_kirim.removeAttribute('max');
+            form.elements.tgl_kirim.value = $('#catalog-delivery-date').value;
+            $('#schedule-note').textContent = catalogClosed
+                ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
+                : 'Kuota mengikuti tanggal pengiriman yang dipilih. Pemesanan minimal 7 hari sebelumnya.';
+            $('#submit-order').disabled = catalogClosed;
+        }
+        if (cartDialog.open) cartDialog.close();
+        $('#checkout-dialog').showModal();
+    } catch (err) {
+        if (err.status !== 401) cartError.textContent = 'Daftar alamat belum dapat dimuat. Tekan Lanjutkan untuk mencoba lagi.';
+    } finally {
+        proceed.disabled = false;
+    }
+}
+
+function showCheckoutRecovery(addressToCheck) {
+    checkoutState = 'review';
+    const error = $('#checkout-error');
+    error.innerHTML = addressToCheck
+        ? '<span>Alamat belum dapat dipastikan tersimpan. Muat ulang daftar alamat sebelum mengirim lagi.</span> '
+            + '<button type="button" id="checkout-retry">Muat ulang alamat</button>'
+        : '<span>Status pesanan belum dapat dipastikan. Periksa apakah pesanan sudah tercatat di </span>'
+            + '<a href="riwayat.php" target="_blank" rel="noopener">Riwayat</a>. '
+            + '<button type="button" id="checkout-retry">Lanjutkan setelah cek Riwayat</button>';
+    const retry = $('#checkout-retry');
+    retry.onclick = async () => {
+        if (retry.disabled) return;
+        retry.disabled = true;
+        if (addressToCheck) {
+            try {
+                await loadCheckoutAddresses();
+            } catch (err) {
+                if (err.status !== 401) error.querySelector('span').textContent = 'Daftar alamat belum dapat dimuat. Coba lagi.';
+                retry.disabled = false;
+                return;
+            }
+            const existing = savedAddresses.find(address =>
+                ['label', 'nama_penerima', 'telepon', 'alamat'].every(field => address[field] === addressToCheck[field]));
+            renderCheckoutAddresses(existing?.id);
+        }
+        checkoutState = 'retry';
+        $('#submit-order').disabled = catalogClosed;
+        error.textContent = '';
+        if (!catalogClosed) $('#submit-order').focus();
+    };
 }
 
 async function submitOrder(e) {
     e.preventDefault();
     const form = e.currentTarget,
         button = $('#submit-order');
+    if (checkoutBlocked()) return;
     const deliveryTime = form.elements.waktu_kirim.value;
     if (deliveryTime < '07:00' || deliveryTime > '17:00') {
         const contact = (window.snoesaContact?.adminWhatsapp || '').trim();
@@ -489,34 +552,43 @@ async function submitOrder(e) {
         $('#checkout-error').textContent = 'Jam pengiriman hanya tersedia pada pukul 07.00–17.00 WIB.';
         return;
     }
+    checkoutState = 'sending';
     button.disabled = true;
     $('#checkout-error').textContent = '';
+    let addressToCheck = null;
     try {
-        let addressId = form.elements.alamat_id.value;
-        if (!addressId && form.elements.simpan_alamat.checked) {
+        const values = Object.fromEntries(new FormData(form));
+        values.items = Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty: Number(qty)}));
+        if (!values.alamat_id && form.elements.simpan_alamat.checked) {
+            addressToCheck = {
+                label: (form.elements.label_alamat?.value || 'Rumah').trim(),
+                nama_penerima: form.elements.nama_penerima.value.trim(),
+                telepon: form.elements.telepon.value.trim(),
+                alamat: form.elements.alamat.value.trim(),
+            };
             const saved = await api('api/orders.php', {
                 method: 'POST',
-                body: {
-                    action: 'save_address',
-                    label: form.elements.label_alamat?.value || 'Rumah',
-                    nama_penerima: form.elements.nama_penerima.value,
-                    telepon: form.elements.telepon.value,
-                    alamat: form.elements.alamat.value,
-                    is_default: form.elements.jadikan_default.checked
-                }
+                body: {action: 'save_address', ...addressToCheck, is_default: form.elements.jadikan_default.checked}
             });
-            addressId = saved.id
+            if (!Number.isInteger(saved?.id) || saved.id < 1) throw Error('Respons simpan alamat tidak valid.');
+            if (saved.is_default) savedAddresses.forEach(address => address.is_default = false);
+            savedAddresses.push({...addressToCheck, id: saved.id, is_default: saved.is_default});
+            values.alamat_id = saved.id;
+            renderCheckoutAddresses(saved.id);
+            addressToCheck = null;
         }
-
-        const values = Object.fromEntries(new FormData(form));
-        values.alamat_id = addressId;
-        values.items = Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty: Number(qty)}));
         const d = await api('api/orders.php', {method: 'POST', body: values});
+        if (!Number.isInteger(d?.id) || d.id < 1) throw Error('Respons checkout tidak valid.');
         cart = {};
         location.href = 'riwayat.php?order=' + d.id
     } catch (err) {
+        if (err.uncertain || !err.status || err.status >= 500) {
+            showCheckoutRecovery(addressToCheck);
+            return;
+        }
+        checkoutState = 'retry';
         $('#checkout-error').textContent = err.message;
-        button.disabled = false
+        button.disabled = catalogClosed;
     }
 }
 const statusLabels = {

@@ -57,6 +57,7 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
     <h2 id="cart-title">Menu pilihan</h2>
     <div id="cart-lines"></div>
     <div class="cart-total-row"><span>Total sementara</span><b id="cart-dialog-total">Rp 0</b></div>
+    <p id="cart-checkout-error" class="form-error" role="alert"></p>
     <button id="continue-checkout" class="customer-button primary">Lanjutkan</button>
 </dialog>
 <script>

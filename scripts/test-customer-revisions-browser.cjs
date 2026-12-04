@@ -42,7 +42,14 @@ const authCss = css([
 ]);
 const assetBase = url("public/") + "/";
 const customerBase = url("public/pelanggan/") + "/";
-const layout = read("public/pelanggan/partials/layout.php");
+const layout = read("public/pelanggan/partials/layout.php").replace(
+  /<\?php for \(\$hour = (\d+); \$hour <= (\d+); \$hour\+\+\): \?>\s*<option[^\n]*\$hour === (\d+)[^\n]*<\/option>\s*<\?php endfor; \?>/,
+  (_, first, last, selected) => Array.from({length: Number(last) - Number(first) + 1}, (_, index) => {
+    const hour = Number(first) + index;
+    const label = String(hour).padStart(2, "0");
+    return `<option value="${label}:00"${hour === Number(selected) ? " selected" : ""}>${label}.00</option>`;
+  }).join(""),
+);
 const shellStart = layout.indexOf('<div class="customer-shell">');
 const start = layout.slice(
   shellStart,
@@ -210,6 +217,7 @@ const mock = `window.fixtureProducts=${JSON.stringify(fixtures)};window.fixtureM
 const fixtureDetail={id:10,kode:'UJI-10',items:[],status:'menunggu_pembayaran',can_cancel:false,can_upload_proof:true,total:40000,tgl_kirim:'2030-01-10T16:30:00+07:00',created_at:'2030-01-01',payment_expires_at:new Date(Date.now()+3600000).toISOString(),foto_kiriman_list:[]};
 window.fetch=async(input,options={})=>{const u=String(input);if(options.method==='POST'){fixturePosts++;if(fixtureMode==='capture-order'){window.fixtureOrderBody=JSON.parse(options.body);return {ok:false,status:422,json:async()=>({error:'Fixture berhenti sebelum menyimpan'})};}if(fixtureMode==='upload-network')throw Error('Offline');if(fixtureMode==='upload-json')return {ok:true,status:200,json:async()=>{throw SyntaxError('Invalid JSON')}};if(fixtureMode==='upload-422')return {ok:false,status:422,json:async()=>({error:'Gunakan gambar JPG, PNG, atau WebP'})};if(fixtureMode==='upload-500')return {ok:false,status:500,json:async()=>({error:'Gagal menyimpan bukti'})};if(fixtureMode==='upload-success'){fixtureDetail.status='menunggu_validasi';fixtureDetail.bukti_bayar='uploads/payments/fixture.png';return {ok:true,status:200,json:async()=>({ok:true})};}if(fixtureMode==='upload-success-refresh-error'){fixtureMode='detail-error';return {ok:true,status:200,json:async()=>({ok:true})};}}
 if(u.includes('orders.php?id=')){if(fixtureMode==='detail-error')throw Error('Offline');return {ok:true,status:200,json:async()=>fixtureDetail};}
+if(u.includes('addresses=')&&fixtureMode==='addresses-error')throw Error('Offline');
 if(u.includes('payment-methods')){if(fixtureMode==='method-error')throw Error('Offline');return {ok:true,status:200,json:async()=>({items:fixtureMode==='qris-error'?[{nama:'QRIS',gambar:'uploads/payment-methods/fixture-missing.png'}]:[]})};}
 let d=u.includes('catalog.php')?{items:fixtureProducts,habis:[],schedule:null,tanggal:'2030-01-10',dailyStatus:'available',dailyCapacity:150,dailyRemaining:150}:u.includes('addresses=')?{addresses:[]}:u.includes('orders.php')?{orders:fixtureOrders}:{};
 return {ok:true,status:200,json:async()=>d};};
@@ -271,15 +279,22 @@ for (const page of authOnly
         check(document.documentElement.scrollWidth<=innerWidth,'Tidak ada overflow horizontal');
         if(${deliveryTimeOnly}){
             if(document.body.dataset.page==='catalog'){
-                cart[1]=4;await openCheckout();
+                cart[1]=4;openCart();
+                const cartDialog=document.querySelector('#cart-dialog'),checkoutDialog=document.querySelector('#checkout-dialog');
+                const continueCheckout=document.querySelector('#continue-checkout');
+                fixtureMode='addresses-error';await continueCheckout.onclick();
+                check(cartDialog.open&&!checkoutDialog.open&&document.querySelector('#cart-checkout-error').innerText.includes('Daftar alamat belum dapat dimuat'),'Keranjang tetap terbuka saat alamat gagal dimuat');
+                fixtureMode='normal';await continueCheckout.onclick();
+                check(!cartDialog.open&&checkoutDialog.open,'Checkout terbuka setelah alamat berhasil dimuat ulang');
                 const form=document.querySelector('#checkout-form'),time=form.elements.waktu_kirim;
-                check(time?.type==='time'&&time.value==='12:00','Jam awal 12:00 tersedia');
-                time.value='16:30';document.querySelector('#checkout-dialog').close();await openCheckout();
-                check(time.value==='16:30','Jam pilihan bertahan saat dialog dibuka ulang');
-                check(new FormData(form).get('waktu_kirim')==='16:30','FormData memuat jam pilihan');
+                check(time?.type==='select-one'&&time.value==='12:00','Jam awal 12:00 tersedia');
+                time.value='16:00';
+                check(new FormData(form).get('waktu_kirim')==='16:00','FormData memuat jam pilihan');
                 form.elements.simpan_alamat.checked=false;fixtureMode='capture-order';
                 await submitOrder({preventDefault(){},currentTarget:form});
-                check(fixtureOrderBody.waktu_kirim==='16:30','Payload checkout mengirim jam pilihan');
+                check(fixtureOrderBody.waktu_kirim==='16:00','Payload checkout mengirim jam pilihan');
+                checkoutDialog.close();await openCheckout();
+                check(time.value==='16:00','Jam pilihan bertahan saat draft gagal dibuka ulang');
             }else{
                 fixtureOrders=[{...fixtureDetail,items:[{nama:'Menu uji',qty:4}]}];
                 await loadHistory();await openHistoryDetail(10);
