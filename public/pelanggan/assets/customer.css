@@ -383,12 +383,11 @@ body[data-page="history"] .customer-content {
   height: 48px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: #25d366;
+  background: var(--green);
   color: #fff;
   box-shadow: var(--shadow);
   z-index: 7;
-  font-size: 26px;
-  line-height: 1;
+  font-size: 24px;
 }
 .catalog-contact-shortcut:focus-visible {
   outline: 3px solid var(--brown);
