@@ -373,6 +373,27 @@ body[data-page="history"] .customer-content {
   box-shadow: var(--shadow);
   z-index: 7;
 }
+.catalog-contact-shortcut:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: var(--shadow);
+  z-index: 7;
+  font-size: 26px;
+  line-height: 1;
+}
+.catalog-contact-shortcut:focus-visible {
+  outline: 3px solid var(--brown);
+  outline-offset: 3px;
+}
 .catalog-search-shortcut svg {
   width: 24px;
   height: 24px;
@@ -386,6 +407,9 @@ body[data-page="history"] .customer-content {
 }
 body.has-cart .catalog-search-shortcut {
   bottom: calc(116px + env(safe-area-inset-bottom));
+}
+body.has-cart .catalog-contact-shortcut {
+  bottom: calc(174px + env(safe-area-inset-bottom));
 }
 
 .catalog-toolbar .category-tabs {

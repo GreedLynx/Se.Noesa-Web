@@ -120,6 +120,7 @@ let catalog = [], productCache = {
 let checkoutState = '';
 function catalogPage() {
     const shortcut = document.querySelector('.catalog-search-shortcut');
+    const contactShortcut = document.querySelector('.catalog-contact-shortcut');
     const searchField = document.querySelector('.customer-search');
     if (shortcut && searchField && 'IntersectionObserver' in window) {
         const header = document.querySelector('.customer-top');
@@ -132,6 +133,16 @@ function catalogPage() {
             input.focus({ preventScroll: true });
             input.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
         };
+    }
+    if (contactShortcut) {
+        const digits = String(window.snoesaContact?.adminWhatsapp || '').replace(/\D/g, '');
+        if (digits) {
+            contactShortcut.href = `https://wa.me/${encodeURIComponent(digits)}`;
+            contactShortcut.target = '_blank';
+            contactShortcut.rel = 'noopener';
+        } else {
+            contactShortcut.remove();
+        }
     }
     const search = $('#catalog-search'),
         filters = $$('#catalog-category-tabs [data-category]');
