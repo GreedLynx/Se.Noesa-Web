@@ -742,29 +742,15 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
 
     const snoesaContact = typeof window !== 'undefined' ? window.snoesaContact : null;
     const adminWhatsapp = (snoesaContact && snoesaContact.adminWhatsapp || '').trim();
-    const socialUrl = value => {
-        try {
-            const url = new URL(String(value || ''));
-            return url.protocol === 'https:' ? url.href : '';
-        } catch (_) { return ''; }
-    };
     const whatsappDigits = adminWhatsapp.replace(/\D/g, '');
     const contactLine = adminWhatsapp && whatsappDigits
         ? `<a class="admin-wa-text" href="https://wa.me/${esc(whatsappDigits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp <span>${esc(adminWhatsapp)}</span></a>`
-        : '<p class="admin-wa-text">Nomor kontak Admin belum tersedia. Silakan hubungi Admin melalui kanal resmi se.noesa.</p>';
-    const socialChannels = [
-        ['Instagram', socialUrl(snoesaContact && snoesaContact.instagram), '◎'],
-        ['TikTok', socialUrl(snoesaContact && snoesaContact.tiktok), '<span class="ui-icon icon-musik-sosial" aria-hidden="true"></span>'],
-    ].filter(([, url]) => url);
-    const socialLine = socialChannels.length
-        ? `<div class="admin-socials"><small>Ikuti info se.noesa</small><div>${socialChannels.map(([name, url, icon]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${name} se.noesa"><i aria-hidden="true">${icon}</i>${name}</a>`).join('')}</div></div>`
-        : '';
+        : '<p class="admin-wa-text">Nomor HP/WhatsApp Admin belum tersedia. Silakan isi ADMIN_WHATSAPP pada file .env agar nomor tampil di website.</p>';
     const expiredAdminContact = `
         <div class="payment-expired-notice">
             <b>Tenggat waktu upload bukti pembayaran telah berakhir.</b>
             <p>Jika Anda sudah melakukan pembayaran namun belum sempat mengunggah bukti transfer, silakan hubungi Admin dengan menyertakan kode pesanan <b>${esc(d.kode)}</b> dan bukti transfer Anda.</p>
             ${contactLine}
-            ${socialLine}
         </div>
     `;
 
@@ -837,7 +823,6 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
                         Sisa waktu Anda untuk membatalkan: <b>${daysLeftToCancel} hari lagi</b>.<br>
                         ${refundNotice}
                         ${contactLine}
-                        ${socialLine}
                         </div>
                     </details>
                 </div>
@@ -863,7 +848,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
             ? `Bukti pembayaran Anda sudah tersimpan. Hubungi Admin dengan kode pesanan ${orderCode} untuk pemeriksaan pembayaran dan pengembalian dana penuh di luar aplikasi.`
             : `Bukti pembayaran belum diunggah. Jika Anda sudah transfer, kirim bukti transfer dan kode pesanan ${orderCode} ke Admin untuk pemeriksaan dan pengembalian dana penuh di luar aplikasi.`;
         cancelSection = `<section class="detail-section"><h3>${title}</h3><div class="payment-expired-notice">
-            <b>${message}</b><p>${refundHelp}</p>${contactLine}${socialLine}
+            <b>${message}</b><p>${refundHelp}</p>${contactLine}
         </div></section>`;
     }
 
