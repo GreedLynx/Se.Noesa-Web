@@ -46,6 +46,9 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
 <button type="button" class="catalog-search-shortcut" aria-label="Kembali ke pencarian menu" hidden>
     <span class="ui-icon icon-cari" aria-hidden="true"></span>
 </button>
+<a class="catalog-contact-shortcut" href="#" aria-label="Hubungi Admin via WhatsApp">
+    <span aria-hidden="true">☏</span>
+</a>
 <div class="cart-bar" id="cart-bar" hidden>
     <div class="cart-icon"><span class="ui-icon icon-keranjang" aria-hidden="true"></span><b id="cart-count">0</b></div>
     <span><strong id="cart-total">Rp 0</strong><small id="cart-summary">0 menu dipilih</small></span>
