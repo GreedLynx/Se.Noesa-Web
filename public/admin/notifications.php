@@ -6,7 +6,7 @@ admin_head('Notifikasi', 'notifications');
     <div>
         <p class="eyebrow">PEMBERITAHUAN OPERASIONAL</p>
         <h2>Notifikasi pelanggan</h2>
-        <p class="muted">Riwayat pemberitahuan otomatis untuk pesanan yang terdampak tanggal libur.</p>
+        <p class="muted">Pantau pesanan pelanggan yang terdampak jadwal libur atau stok menu habis.</p>
     </div>
     <a class="button secondary" href="schedules.php">Kelola jadwal libur</a>
 </section>
@@ -30,11 +30,14 @@ admin_head('Notifikasi', 'notifications');
     <form class="notification-filters" id="notification-filters">
         <label for="notification-search">Cari kode pesanan atau pelanggan</label>
         <input id="notification-search" type="search" maxlength="100" placeholder="Contoh: SN-261210 atau nama pelanggan">
+        <label for="notification-type">Jenis</label>
+        <select id="notification-type"><option value="semua">Semua jenis</option><option value="libur">Libur</option><option value="stok_habis">Stok habis</option></select>
         <label for="notification-status">Status</label>
         <select id="notification-status">
             <option value="semua">Semua status</option>
             <option value="menunggu_respons">Perlu respons</option>
             <option value="dijadwalkan_ulang">Jadwal dipindahkan</option>
+            <option value="diganti">Menu diganti</option>
             <option value="refund_via_whatsapp">Refund via WhatsApp</option>
             <option value="dibatalkan_timeout">Dibatalkan otomatis</option>
             <option value="pesanan_dibatalkan">Pesanan dibatalkan</option>

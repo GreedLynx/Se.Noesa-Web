@@ -6,7 +6,8 @@ function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
     $GLOBALS['customer_page'] =$page;
-    $unreadNotifications = holiday_notice_customer_unread_count((int)$customer['id']);
+      require_once __DIR__ . '/../../../app/stock-notifications.php';
+      $unreadNotifications = holiday_notice_customer_unread_count((int)$customer['id']) + stock_notice_customer_unread_count((int)$customer['id']);
     $GLOBALS['customer_unread'] =$unreadNotifications;
     $css = fn($file) => filemtime(__DIR__ . '/../assets/' .$file);
 ?>

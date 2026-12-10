@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/holiday-notifications.php';
+require_once __DIR__ . '/stock-notifications.php';
 
 function expire_unpaid_orders(): int
 {
@@ -42,6 +43,7 @@ function expire_unpaid_orders(): int
             }
 
             holiday_notice_close_for_order((int) $candidateId);
+            stock_notice_close_for_order((int) $candidateId);
             $cancelled++;
         }
 
@@ -114,6 +116,7 @@ function expire_unpaid_orders_for_user(int $userId): int
             )->rowCount();
             if ($updated === 1) {
                 holiday_notice_close_for_order((int) $id);
+                stock_notice_close_for_order((int) $id);
                 $cancelled++;
             }
             if ($ownsTransaction) $db->commit();
@@ -122,5 +125,6 @@ function expire_unpaid_orders_for_user(int $userId): int
             throw $error;
         }
     }
+    expire_stock_order_notifications($userId);
     return $cancelled;
 }

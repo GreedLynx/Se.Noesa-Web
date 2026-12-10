@@ -37,7 +37,7 @@
 .notification-kicker { margin: 0 0 6px; color: var(--green-dark); font-size: 10px; font-weight: 700; letter-spacing: 1px; }
 .notification-filters {
     display: grid;
-    grid-template-columns: auto minmax(200px, 1fr) auto minmax(160px, 230px);
+    grid-template-columns: auto minmax(200px, 1fr) auto minmax(130px, 180px) auto minmax(150px, 190px);
     gap: 7px 12px;
     align-items: center;
     margin-bottom: 15px;
@@ -86,6 +86,7 @@
 @media (max-width: 1000px) {
     .notification-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .notification-entry-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notification-filters { grid-template-columns: auto minmax(160px, 1fr) auto minmax(130px, 180px); }
 }
 @media (max-width: 650px) {
     .notifications-intro { align-items: flex-start; flex-direction: column; }

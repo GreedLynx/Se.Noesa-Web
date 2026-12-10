@@ -6,6 +6,7 @@
     const limit = 20;
     const search = document.getElementById("notification-search");
     const statusFilter = document.getElementById("notification-status");
+    const typeFilter = document.getElementById("notification-type");
     const range = document.getElementById("notification-range");
     const previous = document.getElementById("notification-prev");
     const next = document.getElementById("notification-next");
@@ -28,6 +29,7 @@
     const statusInfo = (status) => ({
         menunggu_respons: ["pending", "Perlu respons"],
         dijadwalkan_ulang: ["success", "Jadwal dipindahkan"],
+        diganti: ["success", "Menu diganti"],
         refund_via_whatsapp: ["info", "Refund via WhatsApp"],
         dibatalkan_timeout: ["muted", "Dibatalkan otomatis"],
         pesanan_dibatalkan: ["muted", "Pesanan dibatalkan"],
@@ -53,6 +55,7 @@
     function renderItem(item) {
         const [statusClass, statusLabel] = statusInfo(item.status);
         const pending = item.status === "menunggu_respons";
+        const kind = item.jenis === "stok_habis" ? "Stok habis" : "Libur";
         const detail = pending
             ? `Respons ditunggu sampai ${formatDate(item.berlaku_sampai, true)} WIB`
             : item.direspons_at ? `Ditindaklanjuti ${formatDate(item.direspons_at, true)} WIB` : "Tidak perlu tindak lanjut";
@@ -65,9 +68,9 @@
             </div>
             <div class="notification-entry-details">
                 <div><small>Pelanggan</small><b>${escapeHtml(item.nama_pemesan || "Pelanggan")}</b><span>${escapeHtml(item.telepon_penerima || "Kontak tidak tersedia")}</span></div>
-                <div><small>Tanggal terdampak</small><b>${formatDate(item.tanggal_asal)}</b><span>${orderStatus(item.status_pesanan)} · ${item.sumber === "offline" ? "Pesanan offline" : "Pesanan online"}</span></div>
+                <div><small>${kind}${item.nama_produk ? " · " + escapeHtml(item.nama_produk) + " (" + Number(item.qty || 0) + " porsi)" : ""}</small><b>${formatDate(item.tanggal_asal)}</b><span>${orderStatus(item.status_pesanan)} · ${item.sumber === "offline" ? "Pesanan offline" : "Pesanan online"}</span></div>
                 <div><small>Waktu pemberitahuan</small><b>${formatDate(item.dibuat_at, true)} WIB</b><span>${escapeHtml(detail)}</span></div>
-                <div><small>Total pesanan</small><b>${money(item.total)}</b><span>${escapeHtml(item.tanggal_baru ? `Tanggal baru ${formatDate(item.tanggal_baru)}` : "")}</span></div>
+                <div><small>Total pesanan</small><b>${money(item.total)}</b><span>${escapeHtml(item.tanggal_baru ? `Tanggal baru ${formatDate(item.tanggal_baru)}` : item.nama_pengganti ? `Pengganti: ${item.nama_pengganti}` : "")}</span></div>
             </div>
         </article>`;
     }
@@ -79,6 +82,7 @@
             offset: String(offset),
             q: search.value.trim(),
             status: statusFilter.value,
+            jenis: typeFilter.value,
         });
         try {
             const data = await api(`api/holiday-notifications.php?${params}`);
@@ -86,7 +90,7 @@
             renderStats(data.summary);
             list.innerHTML = data.items.length
                 ? data.items.map(renderItem).join("")
-                : '<div class="notification-empty"><b>Belum ada notifikasi</b><span>Notifikasi akan tercatat otomatis setelah Admin menyimpan tanggal libur yang berdampak pada pesanan.</span></div>';
+                : '<div class="notification-empty"><b>Belum ada notifikasi</b><span>Pemberitahuan libur dan stok habis yang berdampak pada pesanan akan tercatat di sini.</span></div>';
             const start = total ? offset + 1 : 0;
             const end = Math.min(offset + data.items.length, total);
             range.textContent = `Menampilkan ${start}–${end} dari ${total} notifikasi`;
@@ -111,6 +115,7 @@
         load();
     });
     statusFilter.addEventListener("change", () => { offset = 0; load(); });
+    typeFilter.addEventListener("change", () => { offset = 0; load(); });
     document.getElementById("notification-refresh")?.addEventListener("click", load);
     previous.addEventListener("click", () => { offset = Math.max(0, offset - limit); load(); });
     next.addEventListener("click", () => { if (offset + limit < total) { offset += limit; load(); } });

@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/order-cancellation.php';
 require_once __DIR__ . '/../../../app/offline-orders.php';
 require_once __DIR__ . '/../../../app/holiday-notifications.php';
+require_once __DIR__ . '/../../../app/stock-notifications.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_require();
@@ -317,6 +318,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q("UPDATE pesanan
                 SET status = 'ditolak', status_updated_at = now(), alasan_penolakan = ?
                 WHERE id = ?", [$rejectionReason, $current['id']]);
+            holiday_notice_close_for_order((int)$current['id']);
+            stock_notice_close_for_order((int)$current['id']);
             $db->commit();
             json(['ok' => true, 'status' => 'ditolak', 'alasan_penolakan' => $rejectionReason]);
         } catch (Throwable $e) {
