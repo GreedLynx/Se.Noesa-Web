@@ -122,7 +122,9 @@ public/
 5. Buka `http://localhost:8000/`. Registrasi publik selalu membuat akun dengan peran `pelanggan`.
 6. Untuk membatalkan pesanan yang belum dibayar tepat waktu, jadwalkan
    `php scripts/expire-unpaid-orders.php --apply` setiap menit setelah inventaris
-   dan dry-run. Rincian aktivasi, argumen Task Scheduler, dan cron ada di bawah.
+   dan dry-run. Job yang sama membatalkan pesanan terdampak hari libur setelah
+   pelanggan tidak merespons selama 24 jam. Rincian aktivasi, argumen Task
+   Scheduler, dan cron ada di bawah.
 7. cara migrasi ke supabase dengan ketik di terminal: `php scripts/migrate.php`.
 8. untuk menjalankan di localhost dan akses database nya ganti bagian file: 'config/config.php' pada bagian lokasi envnya yang sebelumnya $envPath = dirname(dirname(__DIR__)) . '/.env'; menjadi $envPath = dirname(__DIR__) . '/.env';
 

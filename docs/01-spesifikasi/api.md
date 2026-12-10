@@ -307,6 +307,25 @@ ada; tanpa `id` menambahkan rentang baru. ID invalid menghasilkan 422 dan ID
 yang sudah tidak ditemukan menghasilkan 404. Rentang tidak mengubah pesanan
 lama atau kuota produk/override tersimpan.
 
+Saat `action=save` berhasil, pesanan online aktif dalam rentang libur menerima
+notifikasi in-app otomatis. Respons POST menyertakan jumlah pelanggan yang
+diberi tahu dan jumlah pesanan yang perlu dihubungi manual. Pesanan offline
+tidak menerima in-app. Pelanggan dapat memilih tanggal pengganti yang tersedia;
+server mengunci dan memvalidasi ulang libur, kuota dapur, dan kuota setiap menu,
+lalu memindahkan tanggal kirim sambil mempertahankan jam. Aksi refund mencatat
+pembatalan pesanan lalu membuka WhatsApp Admin dengan kode pesanan dan ringkasan
+pembayaran pada pesan awal. Dana tidak dipindahkan oleh aplikasi.
+
+API pelanggan `pelanggan/api/holiday-notifications.php` menampilkan riwayat
+notifikasi libur. POST `{action:"reschedule",id,tanggal_baru}` langsung
+memindahkan pesanan setelah validasi; POST `{action:"refund_whatsapp",id}`
+membatalkan pesanan dan mengembalikan tautan WhatsApp Admin. Notifikasi yang
+belum dijawab berakhir 24 jam sejak dikirim dan job membatalkan pesanan bila
+tanggal tersebut masih libur. Tenggat pembayaran satu jam yang sudah berlaku
+tetap berjalan lebih dulu untuk pesanan tanpa bukti bayar. Perubahan atau
+penghapusan tanggal libur menarik notifikasi terbuka bila tanggal pesanan tidak
+lagi termasuk hari libur.
+
 ### Pembayaran terlambat Admin
 
 GET `admin/api/late-payments.php?eligible=1&q=...` mencari pesanan

@@ -63,7 +63,7 @@ admin_head('Tanggal Libur', 'schedules');
                 <input name="tanggal_selesai" type="date" min="<?= (new DateTimeImmutable('tomorrow', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d') ?>" required>
             </label>
         </div>
-        <p class="muted">Tanggal mulai dan akhir harus setelah hari ini, dan keduanya termasuk dalam rentang libur. Pesanan yang sudah ada tidak berubah otomatis.</p>
+        <p class="muted">Tanggal mulai dan akhir harus setelah hari ini. Pelanggan online dengan pesanan terdampak akan diberi tahu dan dapat mengganti tanggal atau menghubungi Admin soal refund dalam 24 jam. Pesanan tanpa respons dibatalkan otomatis; pesanan offline perlu dihubungi manual.</p>
         <p class="form-error" id="holiday-error" role="alert">
         </p>
         <div class="dialog-actions">

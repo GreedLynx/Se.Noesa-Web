@@ -46,6 +46,7 @@ function expire_unpaid_orders(): int
                 'kedaluwarsa_pesanan',
                 'Pesanan dibatalkan otomatis karena kedaluwarsa pembayaran.'
             );
+            holiday_notice_close_for_order((int) $candidateId);
             $cancelled++;
         }
 
@@ -122,6 +123,7 @@ function expire_unpaid_orders_for_user(int $userId): int
                     'kedaluwarsa_pesanan',
                     'Pesanan dibatalkan otomatis karena kedaluwarsa pembayaran.'
                 );
+                holiday_notice_close_for_order((int) $id);
                 $cancelled++;
             }
             if ($ownsTransaction) $db->commit();

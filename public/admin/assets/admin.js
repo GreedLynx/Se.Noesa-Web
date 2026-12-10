@@ -304,12 +304,13 @@ async function schedulesPage() {
             $("#holiday-error").textContent = err.message;
             return;
         }
+        const onlineCount = affected.filter(order => order.sumber === "online" && order.user_id).length;
         const orderWarning = affected.length
             ? `<section class="holiday-impact" aria-label="${affected.length} pesanan terdampak"><b>${affected.length} pesanan terdampak</b><div class="holiday-impact-pills">${affected.map(order =>
                 `<span class="holiday-impact-pill"><strong>${esc(order.kode)}</strong><span>${esc(order.nama_pemesan)}</span></span>`
-            ).join("")}</div><p>Pesanan tidak berubah otomatis. Tindak lanjuti melalui detail pesanan.</p></section>`
+            ).join("")}</div><p>${onlineCount} pesanan online terdampak. Sistem mengirim notifikasi baru untuk pesanan yang belum memiliki pemberitahuan aktif. Pelanggan punya waktu 24 jam untuk mengganti tanggal atau menghubungi Admin soal refund. Pesanan tanpa respons dibatalkan otomatis. Pesanan offline tetap perlu dihubungi manual.</p></section>`
             : '<p class="holiday-impact-empty">Tidak ada pesanan aktif pada rentang ini.</p>';
-        const message = `Terapkan tanggal libur ${start} s/d ${end}? Pelanggan tidak dapat memesan pada rentang ini.`;
+        const message = `Terapkan tanggal libur ${start} s/d ${end} dan beri tahu pelanggan terdampak?`;
         const messageHtml = `<span>${esc(message)}</span>${orderWarning}`;
         const confirmed = await confirmDialog(
             isEdit ? "Simpan Perubahan Libur" : "Simpan Tanggal Libur",
@@ -329,9 +330,13 @@ async function schedulesPage() {
             tanggal_selesai: end,
         };
         try {
-            await api("api/holidays.php", { method: "POST", body });
+            const result = await api("api/holidays.php", { method: "POST", body });
             $("#holiday-dialog").close();
-            toast("Tanggal libur tersimpan");
+            const noticeCount = Number(result.notified) || 0;
+            const manualCount = Number(result.manual) || 0;
+            toast(noticeCount
+                ? `Tanggal libur tersimpan · ${noticeCount} notifikasi baru${manualCount ? ` · ${manualCount} pesanan offline perlu dihubungi` : ""}`
+                : `Tanggal libur tersimpan · Tidak ada notifikasi baru${manualCount ? ` · ${manualCount} pesanan offline perlu dihubungi` : ""}`);
             loadHolidays();
         } catch (err) {
             $("#holiday-error").textContent = err.message;
@@ -1308,9 +1313,25 @@ async function orderDetail() {
             '</b></div>' + (pendingOffer ? '<p class="muted">Menunggu jawaban pelanggan. Jeda produksi sampai pelanggan menjawab.</p>' : '') + '</article>'
         : '';
 
+    const holidayNotice = o.holiday_notification;
+    const holidayNoticeInfo = holidayNotice
+        ? '<article class="panel"><div class="panel-heading"><h2>Pemberitahuan tanggal libur</h2><span class="tag soft">' +
+            esc(holidayNotice.status === 'dijadwalkan_ulang' ? 'Jadwal dipindahkan'
+                : holidayNotice.status === 'refund_via_whatsapp' ? 'Minta refund via WhatsApp'
+                : holidayNotice.status === 'dibatalkan_timeout' ? 'Dibatalkan otomatis'
+                : holidayNotice.status === 'pesanan_dibatalkan' ? 'Pesanan dibatalkan'
+                : holidayNotice.status === 'ditarik' ? 'Pemberitahuan ditarik' : 'Menunggu respons') +
+            '</span></div><div class="detail-pair"><span>Tanggal libur asal</span><b>' + esc(holidayNotice.tanggal_asal || '-') +
+            '</b></div>' + (holidayNotice.tanggal_baru
+                ? '<div class="detail-pair"><span>Tanggal baru pilihan pelanggan</span><b>' + esc(holidayNotice.tanggal_baru) + '</b></div>'
+                : '') + (holidayNotice.direspons_at
+                ? '<div class="detail-pair"><span>Waktu tindak lanjut</span><b>' + dateLabel(holidayNotice.direspons_at, true) + '</b></div>'
+                : '') + '</article>'
+        : '';
+
     $("#order-detail").innerHTML = isValidation
-        ? validationView + rescheduleInfo
-        : cancellationInfo + dispatchView + proofSection + rescheduleInfo;
+        ? validationView + holidayNoticeInfo + rescheduleInfo
+        : cancellationInfo + dispatchView + proofSection + holidayNoticeInfo + rescheduleInfo;
 
     const actions = $("#detail-actions");
     const rejectionDialog = $("#reject-order-dialog");

@@ -6,7 +6,9 @@
     if (!root) return;
 
     const apiUrl = root.dataset.api || "api/menu-notifications.php";
+    const holidayApiUrl = root.dataset.holidayApi || "api/holiday-notifications.php";
     const listEl = document.getElementById("mnc-list");
+    const holidayListEl = document.getElementById("holiday-notice-list");
     const summaryEl = document.getElementById("mnc-summary");
     const moreBtn = document.getElementById("mnc-more");
     const refreshBtn = document.getElementById("mnc-refresh");
@@ -107,6 +109,147 @@
         summaryEl.textContent =
             total + " notifikasi · " + unread + " belum dibaca";
     }
+
+    function tomorrowValue() {
+        const today = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Jakarta",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(new Date());
+        const date = new Date(`${today}T12:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + 1);
+        return date.toISOString().slice(0, 10);
+    }
+
+    function holidayStatusText(item) {
+        if (item.status === "dijadwalkan_ulang") {
+            return `Jadwal berhasil dipindahkan ke ${dateText(item.tanggal_baru)}.`;
+        }
+        if (item.status === "refund_via_whatsapp") {
+            return "Pesanan dibatalkan. WhatsApp Admin telah dibuka untuk tindak lanjut refund.";
+        }
+        if (item.status === "dibatalkan_timeout") {
+            return "Pesanan dibatalkan otomatis karena belum ada respons dalam 24 jam.";
+        }
+        if (item.status === "pesanan_dibatalkan") {
+            return "Pesanan sudah dibatalkan; pemberitahuan ini tidak perlu ditindaklanjuti.";
+        }
+        if (item.status === "ditarik") {
+            return "Tanggal libur telah diperbarui Admin. Pemberitahuan ini tidak lagi berlaku.";
+        }
+        return "Pilih tanggal baru atau hubungi Admin soal refund sebelum batas respons.";
+    }
+
+    function holidayCardHtml(item, index) {
+        const pending = item.status === "menunggu_respons";
+        const unreadNotice = pending && !item.dibaca_at;
+        const paymentHint = item.status_pesanan === "diproses"
+            ? "Pembayaran sudah diproses; Admin akan menindaklanjuti refund melalui WhatsApp."
+            : item.ada_bukti_bayar
+                ? "Bukti pembayaran menunggu verifikasi. Admin akan mengecek pembayaran saat kamu menghubungi."
+                : "Jika belum membayar, pesanan cukup dibatalkan dan tidak ada refund yang perlu diproses.";
+        return `<article class="holiday-notice-card${unreadNotice ? " unread" : ""}" style="--i:${index}">
+            <div class="holiday-notice-card-head">
+                <div>
+                    <span class="eyebrow">PESANAN TERDAMPAK</span>
+                    <b>${html(item.kode || "-")}</b>
+                    <small>Tanggal kirim: ${html(dateText(item.tanggal_asal))}</small>
+                </div>
+                ${unreadNotice ? '<span class="mnc-unread-chip">Belum dibaca</span>' : `<span class="mnc-status ${pending ? "wait" : "done"}">${pending ? "Perlu respons" : "Sudah diproses"}</span>`}
+            </div>
+            <p class="holiday-notice-message">${html(holidayStatusText(item))}</p>
+            ${pending ? `<p class="holiday-notice-deadline">Batas respons: <b>${html(dateText(item.berlaku_sampai, true))} WIB</b></p>
+                <form class="holiday-reschedule-form" data-holiday-reschedule="${num(item.id)}">
+                    <label for="holiday-date-${num(item.id)}">Pindahkan pesanan ke tanggal</label>
+                    <div class="holiday-reschedule-controls">
+                        <input id="holiday-date-${num(item.id)}" name="tanggal_baru" type="date" min="${tomorrowValue()}" required>
+                        <button type="submit" class="customer-button primary">Ganti tanggal</button>
+                    </div>
+                    <small class="field-hint">Tanggal dan kuota menu akan diperiksa sebelum jadwal berubah.</small>
+                    <p class="form-error" data-holiday-error role="alert"></p>
+                </form>
+                <div class="holiday-refund-action">
+                    <p>Memilih ini langsung membatalkan pesanan lalu membuka chat WhatsApp Admin. ${html(paymentHint)}</p>
+                    <button type="button" class="customer-button secondary" data-holiday-refund="${num(item.id)}">Hubungi Admin soal refund via WhatsApp</button>
+                </div>` : `<p class="holiday-notice-result">${html(holidayStatusText(item))}</p>`}
+        </article>`;
+    }
+
+    async function loadHolidayNotices() {
+        if (!holidayListEl) return;
+        holidayListEl.innerHTML = '<p class="mnc-empty">Memuat pemberitahuan jadwal libur…</p>';
+        try {
+            const data = await api(`${holidayApiUrl}?action=list`);
+            const items = Array.isArray(data.items) ? data.items : [];
+            holidayListEl.innerHTML = items.length
+                ? items.map(holidayCardHtml).join("")
+                : '<p class="mnc-empty">Belum ada pesanan yang terdampak tanggal libur.</p>';
+            syncBadge(data.belum_dibaca);
+            if (items.some((item) => item.status === "menunggu_respons" && !item.dibaca_at)) {
+                try {
+                    const readResult = await api(holidayApiUrl, { method: "POST", body: { action: "read_all" } });
+                    syncBadge(readResult.belum_dibaca);
+                    holidayListEl.querySelectorAll(".holiday-notice-card.unread").forEach((card) => card.classList.remove("unread"));
+                    holidayListEl.querySelectorAll(".holiday-notice-card .mnc-unread-chip").forEach((chip) => {
+                        chip.className = "mnc-status wait";
+                        chip.textContent = "Perlu respons";
+                    });
+                } catch (_) {
+                    /* Daftar tetap bisa dibaca saat pencatatan baca gagal. */
+                }
+            }
+        } catch (error) {
+            holidayListEl.innerHTML = `<p class="mnc-empty" role="alert">${html(error.message)}</p>`;
+        }
+    }
+
+    holidayListEl?.addEventListener("submit", async (event) => {
+        const form = event.target.closest("[data-holiday-reschedule]");
+        if (!form) return;
+        event.preventDefault();
+        const errorEl = form.querySelector("[data-holiday-error]");
+        const button = form.querySelector('button[type="submit"]');
+        if (errorEl) errorEl.textContent = "";
+        if (!form.elements.tanggal_baru.value) {
+            if (errorEl) errorEl.textContent = "Pilih tanggal baru terlebih dahulu.";
+            return;
+        }
+        button.disabled = true;
+        button.textContent = "Menyimpan…";
+        try {
+            await api(holidayApiUrl, { method: "POST", body: {
+                action: "reschedule",
+                id: num(form.dataset.holidayReschedule),
+                tanggal_baru: form.elements.tanggal_baru.value,
+            }});
+            toast("Tanggal pesanan berhasil diganti");
+            await Promise.all([loadHolidayNotices(), loadList(true)]);
+        } catch (error) {
+            if (errorEl) errorEl.textContent = error.message;
+            button.disabled = false;
+            button.textContent = "Ganti tanggal";
+        }
+    });
+
+    holidayListEl?.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-holiday-refund]");
+        if (!button) return;
+        const id = num(button.dataset.holidayRefund);
+        button.disabled = true;
+        button.textContent = "Membuka WhatsApp…";
+        try {
+            const result = await api(holidayApiUrl, { method: "POST", body: { action: "refund_whatsapp", id } });
+            syncBadge(result.belum_dibaca);
+            location.assign(result.whatsapp_url);
+        } catch (error) {
+            const card = button.closest(".holiday-notice-card");
+            const errorEl = card?.querySelector("[data-holiday-error]");
+            if (errorEl) errorEl.textContent = error.message;
+            button.disabled = false;
+            button.textContent = "Hubungi Admin soal refund via WhatsApp";
+        }
+    });
 
     function statusClass(status) {
         if (status === "menunggu_respons") return "wait";
@@ -534,4 +677,5 @@
             openDetail(requestedNoticeId);
         }
     });
+    loadHolidayNotices();
 })();

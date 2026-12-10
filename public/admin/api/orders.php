@@ -181,6 +181,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($order['user_id'])) {
                 throw new LogicException('Pesanan offline tidak memiliki pelanggan untuk menanggapi tawaran');
             }
+            if (holiday_notice_table_available() && (bool) q("SELECT EXISTS(
+                SELECT 1 FROM pemberitahuan_libur_pesanan
+                WHERE pesanan_id = ? AND status = 'menunggu_respons'
+            )", [$id])->fetchColumn()) {
+                throw new LogicException('Pelanggan sedang menanggapi notifikasi libur.');
+            }
             if ($order['status'] === 'menunggu_validasi' && empty($order['bukti_bayar'])) {
                 throw new LogicException('Bukti pembayaran belum tersedia untuk diverifikasi');
             }
@@ -414,6 +420,15 @@ if (isset($_GET['id'])) {
             dibuat_oleh, dibuat_at, berlaku_sampai, ditanggapi_at
         FROM penawaran_jadwal_ulang WHERE pesanan_id = ?", [$order['id']])->fetch();
     $order['reschedule_offer'] = $offer ?: null;
+    $order['holiday_notification'] = holiday_notice_table_available()
+        ? q("SELECT tanggal_asal, tanggal_baru, status, dibuat_at, direspons_at
+            FROM pemberitahuan_libur_pesanan WHERE pesanan_id = ?
+            ORDER BY id DESC LIMIT 1", [$order['id']])->fetch() ?: null
+        : null;
+    $holidayNoticePending = holiday_notice_table_available() && (bool) q("SELECT EXISTS(
+        SELECT 1 FROM pemberitahuan_libur_pesanan
+        WHERE pesanan_id = ? AND status = 'menunggu_respons'
+    )", [$order['id']])->fetchColumn();
     // QUERY: Membaca/memeriksa data tanggal_libur_operasional (SELECT).
     $oldClosed = $order['tgl_kirim'] && (bool) q("SELECT CASE WHEN EXISTS(
         SELECT 1 FROM tanggal_libur_operasional
@@ -428,7 +443,7 @@ if (isset($_GET['id'])) {
         && !empty($order['user_id'])
         && in_array($order['status'], ['menunggu_pembayaran', 'menunggu_validasi', 'diproses'], true)
         && ($order['status'] !== 'menunggu_validasi' || !empty($order['bukti_bayar']))
-        && $oldClosed && $offerOpen && $paymentOpen;
+        && $oldClosed && $offerOpen && $paymentOpen && !$holidayNoticePending;
     $order['can_confirm_received'] = $order['status'] === 'selesai' && $order['sumber'] === 'online'
         && !empty($order['user_id']);
     $order['menu_notifications'] = menu_notice_order_notifications(

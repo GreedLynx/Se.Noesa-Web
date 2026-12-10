@@ -7,6 +7,8 @@ DROP TABLE IF EXISTS
   pemberitahuan_perubahan_menu_pesanan,
   pemberitahuan_perubahan_menu_opsi,
   pemberitahuan_perubahan_menu,
+  pemberitahuan_libur_pesanan,
+  tanggal_libur_operasional,
   pesanan_foto_kiriman,
   detail_pesanan,
   penawaran_jadwal_ulang,
@@ -116,6 +118,49 @@ CREATE TABLE pesanan (
   status_updated_at TIMESTAMPTZ DEFAULT now(),
   created_at TIMESTAMPTZ DEFAULT now()
 );
+
+-- DDL: rentang tanggal libur operasional yang menutup layanan.
+CREATE TABLE tanggal_libur_operasional (
+  id SERIAL PRIMARY KEY,
+  tanggal_mulai DATE NOT NULL,
+  tanggal_selesai DATE NOT NULL,
+  CHECK (tanggal_selesai >= tanggal_mulai)
+);
+
+-- DDL: notifikasi libur per pesanan, respons pelanggan, dan tenggat otomatis.
+CREATE TABLE pemberitahuan_libur_pesanan (
+  id BIGSERIAL PRIMARY KEY,
+  tanggal_libur_id INT REFERENCES tanggal_libur_operasional(id) ON DELETE SET NULL,
+  pesanan_id INT NOT NULL REFERENCES pesanan(id) ON DELETE CASCADE,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tanggal_asal DATE NOT NULL,
+  tanggal_baru DATE,
+  status VARCHAR(32) NOT NULL DEFAULT 'menunggu_respons'
+    CHECK (status IN (
+      'menunggu_respons',
+      'dijadwalkan_ulang',
+      'refund_via_whatsapp',
+      'dibatalkan_timeout',
+      'pesanan_dibatalkan',
+      'ditarik'
+    )),
+  dibuat_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  berlaku_sampai TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),
+  dibaca_at TIMESTAMPTZ,
+  direspons_at TIMESTAMPTZ,
+  CHECK (status <> 'dijadwalkan_ulang' OR tanggal_baru IS NOT NULL),
+  UNIQUE (tanggal_libur_id, pesanan_id, tanggal_asal)
+);
+
+CREATE UNIQUE INDEX pemberitahuan_libur_satu_aktif_per_pesanan
+  ON pemberitahuan_libur_pesanan (pesanan_id)
+  WHERE status = 'menunggu_respons';
+CREATE INDEX pemberitahuan_libur_user_unread
+  ON pemberitahuan_libur_pesanan (user_id, dibuat_at DESC)
+  WHERE status = 'menunggu_respons' AND dibaca_at IS NULL;
+CREATE INDEX pemberitahuan_libur_expiration
+  ON pemberitahuan_libur_pesanan (berlaku_sampai, id)
+  WHERE status = 'menunggu_respons';
 
 -- DDL: satu tawaran jadwal pengganti per pesanan; status pesanan tetap sampai pelanggan menjawab.
 -- QUERY: Membuat tabel penawaran_jadwal_ulang beserta kolom dan constraint.

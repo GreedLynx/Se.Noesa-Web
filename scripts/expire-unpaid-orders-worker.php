@@ -15,10 +15,12 @@ while (true) {
 
     try {
         $cancelled = expire_unpaid_orders();
+        $holidayCancelled = expire_holiday_order_notifications();
         fwrite(STDOUT, sprintf(
-            "[%s] Payment expiration completed; cancelled=%d\n",
+            "[%s] Order expiration completed; payment_cancelled=%d holiday_cancelled=%d\n",
             (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format(DATE_ATOM),
-            $cancelled
+            $cancelled,
+            $holidayCancelled
         ));
     } catch (Throwable $error) {
         fwrite(STDERR, sprintf(

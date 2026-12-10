@@ -1,6 +1,7 @@
 <?php
 // Helper bersama notifikasi perubahan menu.
 // Target selalu dihitung dari detail_pesanan, bukan dari ID yang dikirim browser.
+require_once __DIR__ . '/holiday-notifications.php';
 
 const MENU_NOTICE_ACTIVE_STATUSES = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses'];
 const MENU_NOTICE_OPEN_STATUSES = ['menunggu_respons', 'menunggu_konfirmasi', 'menunggu_tindak_lanjut'];
@@ -204,7 +205,7 @@ function menu_notice_targets(int $productId, bool $lockOrders = false): array
 function menu_notice_customer_unread_count(int $userId): int
 {
     // QUERY: Membaca/memeriksa data pemberitahuan_perubahan_menu_pesanan, detail_pesanan, pesanan (SELECT).
-    return (int) q(
+    $menuUnread = (int) q(
         "SELECT COUNT(DISTINCT r.pemberitahuan_id)
          FROM pemberitahuan_perubahan_menu_pesanan r
          JOIN detail_pesanan d ON d.id = r.detail_pesanan_id
@@ -214,6 +215,8 @@ function menu_notice_customer_unread_count(int $userId): int
            AND r.dibaca_at IS NULL",
         [$userId]
     )->fetchColumn();
+
+    return $menuUnread + holiday_notice_customer_unread_count($userId);
 }
 
 function menu_notice_order_notifications(int $orderId, int $userId): array

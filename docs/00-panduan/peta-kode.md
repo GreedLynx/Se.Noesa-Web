@@ -115,6 +115,22 @@ mengelola periode PO.
 | Validasi kuota tujuan saat tawaran diterima | `app/daily-quota.php`, `public/pelanggan/api/orders.php` |
 | Tutup tawaran unpaid saat tenggat pembayaran | `app/order-expiration.php`, `scripts/expire-unpaid-orders.php` |
 
+## Notifikasi otomatis tanggal libur
+
+| Kebutuhan | File |
+|---|---|
+| Tabel status/respons notifikasi libur | `database/migrations/030_operational_holiday_order_notifications.sql`, `database/schema.sql` |
+| Buat notifikasi saat rentang libur disimpan dan tarik notifikasi yang tak lagi berlaku | `public/admin/api/holidays.php`, `app/holiday-notifications.php` |
+| Respons pelanggan: pindah tanggal langsung atau buka WhatsApp untuk refund | `public/pelanggan/api/holiday-notifications.php`, `public/pelanggan/menu-notifications.php`, `public/pelanggan/assets/menu-notifications.js` |
+| Badge unread bersama notifikasi perubahan menu | `app/menu-notifications.php`, `public/pelanggan/partials/layout.php` |
+| Tutup otomatis setelah 24 jam, job scheduler | `app/holiday-notifications.php`, `scripts/expire-unpaid-orders.php`, `scripts/expire-unpaid-orders-worker.php` |
+| Riwayat pindah tanggal terlihat Admin | `public/admin/api/orders.php`, `public/admin/assets/admin.js` |
+
+Notifikasi libur hanya dikirim in-app ke pesanan online. Pesanan offline perlu
+kontak manual. Pindah tanggal memvalidasi ulang kuota dalam transaksi; permintaan
+refund membatalkan pesanan dan meneruskan pelanggan ke WhatsApp Admin. Tenggat
+pembayaran satu jam tetap berlaku lebih dulu untuk pesanan unpaid tanpa bukti.
+
 ## Pencarian pembayaran terlambat
 
 | Kebutuhan                                                                 | File                                                                                                                    |
