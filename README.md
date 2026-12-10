@@ -44,7 +44,6 @@ pendukung berikut:
 | `detail_pesanan` | Item produk, jumlah porsi, snapshot harga, dan checklist dispatch. |
 | `pesanan_foto_kiriman` | Galeri foto pengiriman; kolom foto lama dipertahankan untuk kompatibilitas. |
 | `penawaran_jadwal_ulang` | Satu tawaran tanggal pengganti per pesanan beserta alasan, status, dan tenggat jawaban. |
-| `pemberitahuan_perubahan_menu*` | Pemberitahuan perubahan menu, pilihan respons, snapshot item/harga, audit konfirmasi, dan tindak lanjut. |
 | `password_resets`, `password_reset_otps` | Token dan OTP pemulihan akun. Pengaktifan email tetap mengikuti keputusan tim tentang PIC dan metode. |
 
 VIEW PostgreSQL menyediakan agregat kuota dan laporan, termasuk

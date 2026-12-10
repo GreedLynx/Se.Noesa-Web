@@ -617,20 +617,6 @@ const PAGES = {
                 <span><b>${esc(item.nama)}</b><small>${Number(item.qty).toLocaleString("id-ID")} porsi · ${money(item.harga)} / porsi</small></span><strong>${money(item.subtotal)}</strong></div>`).join("") || '<p class="owner-muted">Daftar menu tidak tersedia.</p>'}
         </div>`;
 
-        const menuNotices = Array.isArray(order.menu_notifications) ? order.menu_notifications : [];
-        const noticeLabels = {
-            menunggu_respons: 'Menunggu respons pelanggan',
-            menunggu_konfirmasi: 'Menunggu konfirmasi Admin',
-            menunggu_tindak_lanjut: 'Menunggu tindak lanjut Admin',
-            dikonfirmasi: 'Perubahan dikonfirmasi Admin',
-            selesai: 'Tindak lanjut selesai',
-        };
-        const menuNoticeSection = menuNotices.length
-            ? `<div class="dbox"><div class="row between"><b>Notifikasi perubahan menu</b><span class="tag">${menuNotices.length}</span></div>
-                ${menuNotices.map(notice => `<div class="jd"><span><b>${esc(notice.nama_produk_snapshot || notice.nama_produk_lama_snapshot || 'Menu')}</b></span><span>${esc(noticeLabels[notice.status_respons] || notice.status_respons || '')}</span></div>
-                ${notice.catatan_admin ? `<div class="jd"><span>Catatan</span><b>${esc(notice.catatan_admin)}</b></div>` : ''}`).join('')}
-            </div>`
-            : '';
         const photos = Array.isArray(order.foto_kiriman_list) ? order.foto_kiriman_list : (order.foto_kiriman ? [order.foto_kiriman] : []);
         const dispatchPhotos = photos.length
             ? `<div class="owner-dispatch-photos">${photos.map((photo) => `<a href="${esc(imageUrl(photo))}" target="_blank" rel="noopener"><img src="${esc(imageUrl(photo))}" alt="Foto makanan yang akan dikirim" onerror="this.src='../assets/img/produk/NK-01.png'"></a>`).join("")}</div>`
@@ -639,7 +625,7 @@ const PAGES = {
             ? `<div class="dbox"><b>Foto makanan siap kirim</b>${dispatchPhotos}
                 ${order.status === "diproses" && !readOnly ? '<form id="dispatch-photo-form" class="owner-upload"><label for="dispatch-photo">Tambah foto makanan yang akan dikirim</label><input id="dispatch-photo" name="foto_kiriman[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small>Pilih satu atau beberapa foto JPG, PNG, atau WebP. Maksimal 2 MB per foto.</small><button class="owner-secondary">Simpan foto</button><span id="dispatch-photo-error" class="owner-error"></span></form>' : ""}
             </div>` : "";
-        const leftCards = [summary, cancellationCard, validation ? "" : rejection, rescheduleCard, menu, menuNoticeSection].filter(Boolean).join("");
+        const leftCards = [summary, cancellationCard, validation ? "" : rejection, rescheduleCard, menu].filter(Boolean).join("");
         const rightCards = [paymentProof, dispatch].filter(Boolean).join("");
         container.innerHTML = [leftCards, rightCards]
             .filter(Boolean)

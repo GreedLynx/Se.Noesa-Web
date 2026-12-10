@@ -2,7 +2,6 @@
 require __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/holiday-notifications.php';
-require_once __DIR__ . '/../../../app/menu-notifications.php';
 
 if (me() && me()['role'] !== 'pelanggan') json(['error' => 'Akses ditolak'], 403);
 $customer = require_role('pelanggan');
@@ -38,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         q("UPDATE pemberitahuan_libur_pesanan
             SET dibaca_at = clock_timestamp()
             WHERE user_id = ? AND status = 'menunggu_respons' AND dibaca_at IS NULL", [(int) $customer['id']]);
-        json(['ok' => true, 'belum_dibaca' => menu_notice_customer_unread_count((int) $customer['id'])]);
+        json(['ok' => true, 'belum_dibaca' => holiday_notice_customer_unread_count((int) $customer['id'])]);
     }
 
     if (!in_array($action, ['reschedule', 'refund_whatsapp'], true)) {
@@ -119,7 +118,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'kedaluwarsa', ditanggapi_at = clock_timestamp()
                     WHERE pesanan_id = ? AND status_tawaran = 'menunggu'", [$orderId]);
             }
-            $unreadCount = menu_notice_customer_unread_count((int) $customer['id']);
+            $unreadCount = holiday_notice_customer_unread_count((int) $customer['id']);
             $db->commit();
             json(['ok' => true, 'status' => 'dijadwalkan_ulang', 'tanggal_baru' => $newDate,
                 'belum_dibaca' => $unreadCount]);
@@ -134,13 +133,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         q("UPDATE pemberitahuan_libur_pesanan
             SET status = 'refund_via_whatsapp', direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp())
             WHERE id = ?", [$noticeId]);
-        menu_notice_close_for_order(
-            $orderId,
-            'pembatalan_pesanan',
-            'Pelanggan membatalkan pesanan karena tanggal libur dan menghubungi Admin melalui WhatsApp.',
-            (int) $customer['id']
-        );
-        $unreadCount = menu_notice_customer_unread_count((int) $customer['id']);
+        $unreadCount = holiday_notice_customer_unread_count((int) $customer['id']);
         $db->commit();
 
         $paidState = $notice['status_pesanan'] === 'diproses'
@@ -182,7 +175,7 @@ try {
         unset($item['bukti_bayar']);
     }
     unset($item);
-    json(['items' => $items, 'belum_dibaca' => menu_notice_customer_unread_count((int) $customer['id'])]);
+    json(['items' => $items, 'belum_dibaca' => holiday_notice_customer_unread_count((int) $customer['id'])]);
 } catch (Throwable $error) {
     error_log('[se.noesa holiday notification list] ' . $error->getMessage());
     json(['error' => 'Pemberitahuan libur belum dapat dimuat.'], 500);

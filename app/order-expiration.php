@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/menu-notifications.php';
+require_once __DIR__ . '/holiday-notifications.php';
 
 function expire_unpaid_orders(): int
 {
@@ -41,11 +41,6 @@ function expire_unpaid_orders(): int
                 continue;
             }
 
-            menu_notice_close_for_order(
-                (int) $candidateId,
-                'kedaluwarsa_pesanan',
-                'Pesanan dibatalkan otomatis karena kedaluwarsa pembayaran.'
-            );
             holiday_notice_close_for_order((int) $candidateId);
             $cancelled++;
         }
@@ -118,11 +113,6 @@ function expire_unpaid_orders_for_user(int $userId): int
                 [(int) $id, $userId]
             )->rowCount();
             if ($updated === 1) {
-                menu_notice_close_for_order(
-                    (int) $id,
-                    'kedaluwarsa_pesanan',
-                    'Pesanan dibatalkan otomatis karena kedaluwarsa pembayaran.'
-                );
                 holiday_notice_close_for_order((int) $id);
                 $cancelled++;
             }

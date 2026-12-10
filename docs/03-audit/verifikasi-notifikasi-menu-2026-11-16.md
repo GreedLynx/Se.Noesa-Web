@@ -1,3 +1,5 @@
+> Dokumen historis: alur notifikasi perubahan menu kemudian dihapus melalui migrasi 031.
+
 # Verifikasi Fitur Notifikasi Perubahan Menu
 
 Tanggal: 16 November 2026

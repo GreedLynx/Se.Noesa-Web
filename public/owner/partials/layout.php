@@ -25,7 +25,6 @@ function head(string $title, string $page, bool $auth = false)
     <link rel="stylesheet" href="<?= $assetPrefix ?>css/app.css?v=<?= filemtime(__DIR__ . '/../../assets/css/app.css') ?>">
     <link rel="stylesheet" href="<?= $assetPrefix ?>component/icons.css?v=<?= filemtime(__DIR__ . '/../../assets/component/icons.css') ?>">
     <link rel="stylesheet" href="<?= $assetPrefix ?>css/date-picker.css?v=<?= filemtime(__DIR__ . '/../../assets/css/date-picker.css') ?>">
-    <link rel="stylesheet" href="<?= $assetPrefix ?>css/menu-notifications.css?v=<?= filemtime(__DIR__ . '/../../assets/css/menu-notifications.css') ?>">
 </head>
 
 <body data-page="<?= htmlspecialchars($page, ENT_QUOTES, 'UTF-8') ?>" data-role="owner">
@@ -56,10 +55,6 @@ function topbar(string $title, bool $back = false)
                 </div>
             </div>
             <div class="row">
-                <a class="owner-header-notifications" href="menu-notifications.php" aria-label="Buka notifikasi">
-                    <span class="ui-icon icon-notifikasi" aria-hidden="true"></span>
-                    <span>Notifikasi</span>
-                </a>
                 <span class="today-label" id="today-label"><?= htmlspecialchars($todayText, ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </header>
@@ -94,7 +89,6 @@ function nav(string $on)
         'dashboard' => ['Dashboard', 'dashboard', 'dashboard.php'],
         'orders' => ['Pesanan', 'pesanan', 'orders.php'],
         'products' => ['Produk', 'produk', 'products.php'],
-        'notifications' => ['Notifikasi', 'notifikasi', 'menu-notifications.php'],
         'payments' => ['Metode Pembayaran', 'pembayaran', 'payments.php']
     ];
     ?>
@@ -147,7 +141,6 @@ function foot()
     <div class="toast" id="toast"></div>
     <script src="<?= $assetPrefix ?>js/app.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app.js') ?>"></script>
     <script src="<?= $assetPrefix ?>js/date-picker.js?v=<?= filemtime(__DIR__ . '/../../assets/js/date-picker.js') ?>"></script>
-    <script src="<?= $assetPrefix ?>js/menu-notifications.js?v=<?= filemtime(__DIR__ . '/../../assets/js/menu-notifications.js') ?>"></script>
 </body>
 
 </html>

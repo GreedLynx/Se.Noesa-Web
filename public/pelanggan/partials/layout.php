@@ -1,12 +1,12 @@
 <?php
 require_once __DIR__ . '/../../../app/bootstrap.php';
-require_once __DIR__ . '/../../../app/menu-notifications.php';
+require_once __DIR__ . '/../../../app/holiday-notifications.php';
 
 function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
     $GLOBALS['customer_page'] =$page;
-    $unreadNotifications = menu_notice_customer_unread_count((int)$customer['id']);
+    $unreadNotifications = holiday_notice_customer_unread_count((int)$customer['id']);
     $GLOBALS['customer_unread'] =$unreadNotifications;
     $css = fn($file) => filemtime(__DIR__ . '/../assets/' .$file);
 ?>
@@ -27,7 +27,7 @@ function customer_head(string $title, string$page): array
     <link rel="stylesheet" href="assets/quantity-input.css?v=<?= $css('quantity-input.css') ?>">
     <link rel="stylesheet" href="assets/catalog-mobile.css?v=<?= $css('catalog-mobile.css') ?>">
     <link rel="stylesheet" href="../assets/css/date-picker.css?v=<?= filemtime(__DIR__ . '/../../assets/css/date-picker.css') ?>">
-    <link rel="stylesheet" href="assets/menu-notifications.css?v=<?= $css('menu-notifications.css') ?>">
+    <link rel="stylesheet" href="assets/holiday-notifications.css?v=<?= $css('holiday-notifications.css') ?>">
 </head>
 
 <body data-page="<?= htmlspecialchars($page) ?>">
@@ -46,7 +46,7 @@ function customer_head(string $title, string$page): array
                     <span class="ui-icon icon-riwayat" aria-hidden="true"></span>
                     <small>Riwayat</small>
                 </a>
-                <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="menu-notifications.php">
+                <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="notifikasi.php">
                     <span class="ui-icon icon-notifikasi" aria-hidden="true"></span>
                     <small>Notifikasi</small>
                     <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?=$unreadNotifications ?></b>
@@ -163,7 +163,7 @@ function customer_foot(): void
         'adminWhatsapp' => cfg()['contact']['admin_whatsapp'] ?? '',
     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
     <script src="assets/customer.js?v=<?= filemtime(__DIR__ . '/../assets/customer.js') ?>"></script>
-    <script src="assets/menu-notifications.js?v=<?= filemtime(__DIR__ . '/../assets/menu-notifications.js') ?>"></script>
+    <script src="assets/holiday-notifications.js?v=<?= filemtime(__DIR__ . '/../assets/holiday-notifications.js') ?>"></script>
     <script src="../assets/js/date-picker.js?v=<?= filemtime(__DIR__ . '/../../assets/js/date-picker.js') ?>"></script>
 </body>
 
