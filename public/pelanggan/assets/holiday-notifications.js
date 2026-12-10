@@ -45,7 +45,12 @@
         switch (item.status) {
             case "dijadwalkan_ulang": return `Jadwal pesanan dipindahkan ke ${dateText(item.tanggal_baru)}.`;
             case "refund_via_whatsapp": return "Pesanan dibatalkan. Permintaan refund diteruskan ke Admin melalui WhatsApp.";
-            case "diganti": return `Menu diganti menjadi ${item.nama_pengganti || "menu pilihan"}. Total pesanan diperbarui.`;
+            case "diganti": {
+                const difference = Number(item.selisih_total || 0);
+                if (item.perlu_penyesuaian_pembayaran && difference > 0) return `Menu diganti menjadi ${item.nama_pengganti || "menu pilihan"}. Kekurangan ${money(difference)} akan ditindaklanjuti Admin melalui WhatsApp.`;
+                if (item.perlu_penyesuaian_pembayaran && difference < 0) return `Menu diganti menjadi ${item.nama_pengganti || "menu pilihan"}. Kelebihan ${money(Math.abs(difference))} akan ditindaklanjuti Admin sebagai refund melalui WhatsApp.`;
+                return `Menu diganti menjadi ${item.nama_pengganti || "menu pilihan"}. Total pesanan diperbarui.`;
+            }
             case "dibatalkan_timeout": return "Pesanan dibatalkan otomatis karena tidak ada respons dalam 24 jam.";
             case "pesanan_dibatalkan": return "Pesanan sudah dibatalkan; pemberitahuan ini tidak perlu ditindaklanjuti.";
             case "ditarik": return "Admin memperbarui jadwal libur. Pemberitahuan ini tidak lagi berlaku.";
@@ -94,9 +99,9 @@
     const money = value => `Rp ${number(value).toLocaleString("id-ID")}`;
     function stockCard(item, index) {
         const pending = item.status === "menunggu_respons";
-        const choices = (item.pilihan_menu || []).map(choice => `<option value="${number(choice.id)}" data-total="${number(choice.total_baru)}">${escapeHtml(choice.nama)} · ${money(choice.total_baru)}</option>`).join("");
+        const choices = (item.pilihan_menu || []).map(choice => `<option value="${number(choice.id)}" data-total="${number(choice.total_baru)}" data-difference="${number(choice.selisih_total)}">${escapeHtml(choice.nama)} · ${money(choice.total_baru)}</option>`).join("");
         const state = pending ? `<div class="holiday-notice-deadline">Batas respons <b>${escapeHtml(dateText(item.berlaku_sampai, true))} WIB</b></div>
-            <form class="stock-replace-form" data-stock-replace="${number(item.id)}">
+            <form class="stock-replace-form" data-stock-replace="${number(item.id)}" data-payment-submitted="${item.status_pesanan !== "menunggu_pembayaran" || item.ada_bukti_bayar ? "1" : "0"}">
                 <label for="stock-menu-${number(item.id)}">Ganti menu (${number(item.qty)} porsi)</label>
                 ${choices ? `<select id="stock-menu-${number(item.id)}" name="produk_pengganti_id" required><option value="">Pilih menu pengganti</option>${choices}</select>
                     <p class="stock-total-preview" data-total-preview>Pilih menu untuk melihat total baru.</p>
@@ -149,12 +154,23 @@
             event.preventDefault();
             const select = stockForm.elements.produk_pengganti_id;
             if (!select || !select.value) return;
-            const total = number(select.selectedOptions[0].dataset.total);
-            if (!window.confirm(`Setujui menu pengganti ini? Total pesanan menjadi ${money(total)}.`)) return;
+            const option = select.selectedOptions[0];
+            const total = number(option.dataset.total);
+            const difference = number(option.dataset.difference);
+            const paymentSubmitted = stockForm.dataset.paymentSubmitted === "1";
+            const differenceNote = difference === 0 ? "Tidak ada selisih pembayaran."
+                : difference > 0 ? `Total bertambah ${money(difference)}${paymentSubmitted ? "; Admin akan menghubungi soal kekurangan pembayaran." : "; bayar sesuai total baru."}`
+                    : `Total berkurang ${money(Math.abs(difference))}${paymentSubmitted ? "; Admin akan menindaklanjuti kelebihan pembayaran/refund." : "; bayar sesuai total baru."}`;
+            const confirmed = await confirmDialog("Konfirmasi Ganti Menu", `Setujui ${option.textContent.split(" · ")[0]} untuk pesanan ini? Total baru ${money(total)}. ${differenceNote}`, "Ya, Ganti Menu");
+            if (!confirmed) return;
             const button = stockForm.querySelector('button[type="submit"]');
             const error = stockForm.querySelector("[data-error]");
             button.disabled = true; error.textContent = "";
-            try { await api("api/stock-notifications.php", { method: "POST", body: { action: "replace", id: number(stockForm.dataset.stockReplace), produk_pengganti_id: number(select.value) } }); toast("Menu pesanan berhasil diganti"); await load(); }
+            try {
+                const result = await api("api/stock-notifications.php", { method: "POST", body: { action: "replace", id: number(stockForm.dataset.stockReplace), produk_pengganti_id: number(select.value) } });
+                if (result.whatsapp_url) { location.assign(result.whatsapp_url); return; }
+                toast("Menu pesanan berhasil diganti"); await load();
+            }
             catch (failure) { error.textContent = failure.message; button.disabled = false; }
             return;
         }
@@ -188,7 +204,15 @@
         if (!select) return;
         const option = select.selectedOptions[0];
         const preview = select.closest("form").querySelector("[data-total-preview]");
-        if (preview) preview.innerHTML = option?.value ? `Total baru: <b>${money(option.dataset.total)}</b>` : "Pilih menu untuk melihat total baru.";
+        if (preview) {
+            if (!option?.value) { preview.textContent = "Pilih menu untuk melihat total baru."; return; }
+            const difference = number(option.dataset.difference);
+            const paymentSubmitted = select.closest("form").dataset.paymentSubmitted === "1";
+            const note = difference === 0 ? "Tidak ada selisih pembayaran."
+                : difference > 0 ? `Tambahan ${money(difference)}${paymentSubmitted ? " akan ditindaklanjuti Admin melalui WhatsApp." : " masuk ke total yang perlu dibayar."}`
+                    : `Kelebihan ${money(Math.abs(difference))}${paymentSubmitted ? " akan ditindaklanjuti Admin sebagai refund melalui WhatsApp." : " mengurangi total yang perlu dibayar."}`;
+            preview.innerHTML = `Total baru: <b>${money(option.dataset.total)}</b><br><small>${note}</small>`;
+        }
     });
 
     list.addEventListener("click", async (event) => {

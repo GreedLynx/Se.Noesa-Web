@@ -70,7 +70,7 @@
                 <div><small>Pelanggan</small><b>${escapeHtml(item.nama_pemesan || "Pelanggan")}</b><span>${escapeHtml(item.telepon_penerima || "Kontak tidak tersedia")}</span></div>
                 <div><small>${kind}${item.nama_produk ? " · " + escapeHtml(item.nama_produk) + " (" + Number(item.qty || 0) + " porsi)" : ""}</small><b>${formatDate(item.tanggal_asal)}</b><span>${orderStatus(item.status_pesanan)} · ${item.sumber === "offline" ? "Pesanan offline" : "Pesanan online"}</span></div>
                 <div><small>Waktu pemberitahuan</small><b>${formatDate(item.dibuat_at, true)} WIB</b><span>${escapeHtml(detail)}</span></div>
-                <div><small>Total pesanan</small><b>${money(item.total)}</b><span>${escapeHtml(item.tanggal_baru ? `Tanggal baru ${formatDate(item.tanggal_baru)}` : item.nama_pengganti ? `Pengganti: ${item.nama_pengganti}` : "")}</span></div>
+                <div><small>Total pesanan</small><b>${money(item.total)}</b><span>${escapeHtml(item.tanggal_baru ? `Tanggal baru ${formatDate(item.tanggal_baru)}` : item.nama_pengganti ? `Pengganti: ${item.nama_pengganti}` : "")}${item.perlu_penyesuaian_pembayaran && item.selisih_total ? `<br>${Number(item.selisih_total) > 0 ? "Kurang bayar" : "Kelebihan bayar"}: ${money(Math.abs(Number(item.selisih_total)))} · tindak lanjut WhatsApp` : ""}</span></div>
             </div>
         </article>`;
     }
