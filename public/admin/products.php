@@ -153,6 +153,10 @@ admin_head('Produk & Kuota', 'products');
                 </button>
                 <button type="button" id="kuota-reset" class="button small secondary">Kembali ke default</button>
             </div>
+            <div class="stock-incident-action">
+                <div><b>Stok habis untuk satu tanggal?</b><small>Pratinjau pesanan terdampak, lalu beri tahu pelanggan secara otomatis.</small></div>
+                <button type="button" id="stock-shortage-report" class="button small danger-outline">Tandai stok habis</button>
+            </div>
             <p class="muted">Tanggal awal dan akhir termasuk. Maksimal 366 hari; nilai baru menimpa tanggal yang bertumpuk. Kuota 0 menutup produk pada rentang ini. Kembali ke default menghapus kuota khusus rentang pilihan.</p>
             <table class="kuota-table">
                 <thead>

@@ -1766,6 +1766,20 @@ td small {
   padding: 0.2rem 0.5rem;
   font-size: 0.8rem;
 }
+.stock-incident-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: .85rem 0;
+  padding: .85rem 1rem;
+  border: 1px solid #ead8c8;
+  border-radius: 14px;
+  background: #fffaf5;
+}
+.stock-incident-action div { display: grid; gap: .2rem; }
+.stock-incident-action small { color: var(--muted); }
+@media (max-width: 600px) { .stock-incident-action { align-items: flex-start; flex-direction: column; } }
 
 /* =========================================
    CUSTOM CONFIRMATION DIALOG (MODERN)

@@ -86,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         sumber_pembatalan = 'pelanggan', status_sebelum_batal = status
                     WHERE id = ?", [$id]);
                 holiday_notice_close_for_order((int) $id);
+                stock_notice_close_for_order((int) $id);
                 // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'ditolak', ditanggapi_at = clock_timestamp() WHERE id = ?", [$offer['id']]);
             } else {
@@ -146,6 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 2", [$id, $customer['id']])->rowCount();
             if ($affected) {
                 holiday_notice_close_for_order((int) $id);
+                stock_notice_close_for_order((int) $id);
             }
             $db->commit();
         } catch (OutOfBoundsException $e) {

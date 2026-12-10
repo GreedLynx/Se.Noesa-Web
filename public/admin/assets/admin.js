@@ -1073,6 +1073,36 @@ function productsPage() {
         };
         kuotaAddBtn.onclick = () => saveRange('save');
         $('#kuota-reset').onclick = () => saveRange('reset');
+        const stockReport = $('#stock-shortage-report');
+        stockReport.onclick = async () => {
+            const date = $('#kuota-tanggal').value;
+            const productId = Number($('#product-form').elements.id.value);
+            if (!date || !productId || date !== $('#kuota-tanggal-selesai').value) {
+                $('#product-error').textContent = 'Pilih satu tanggal yang sama pada tanggal mulai dan selesai.';
+                return;
+            }
+            stockReport.disabled = true;
+            $('#product-error').textContent = '';
+            try {
+                const preview = await api(`api/stock-notifications.php?action=preview&produk_id=${productId}&tanggal=${encodeURIComponent(date)}`);
+                const orderLines = preview.orders.length
+                    ? preview.orders.map(order => `• ${order.kode} — ${order.nama_pemesan || 'Pelanggan'} (${order.qty} porsi)`).join('\n')
+                    : 'Tidak ada pesanan aktif.';
+                const confirmed = await confirmDialog(
+                    'Tandai stok habis',
+                    `${preview.product.nama} pada ${date}.\n\nPesanan terdampak (${preview.orders.length}):\n${orderLines}\n\nPelanggan online menerima pilihan ganti menu atau hubungi Admin soal refund. Pesanan tanpa respons dibatalkan setelah 24 jam. Kuota tanggal ini akan menjadi 0.`,
+                    'Tandai dan beri tahu',
+                    'danger'
+                );
+                if (!confirmed) return;
+                const result = await api('api/stock-notifications.php', { method: 'POST', body: { action: 'report', produk_id: productId, tanggal: date } });
+                await loadKuotaHarian(productId);
+                refreshProducts();
+                toast(`${result.notifikasi} pelanggan diberi tahu; ${result.terdampak} pesanan terdampak.`);
+            } catch (error) {
+                $('#product-error').textContent = error.message;
+            } finally { stockReport.disabled = false; }
+        };
     }
     $("#product-form").elements.gambar_file.onchange = (e) => {
         const file = e.target.files[0],
