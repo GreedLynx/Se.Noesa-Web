@@ -84,9 +84,9 @@ tanpa library baru. Kalender mendukung keyboard, tanggal berbahasa Indonesia,
 dan batas input yang sudah ada. Bootstrap belum dimuat pada branch ini; pemuatan
 Bootstrap tetap menunggu keputusan tim.
 
-Uji kalender: `node scripts/test-date-picker.cjs`. Untuk uji DOM dengan CSS ketiga
+Uji kalender: `node scripts/shared/test-date-picker.cjs`. Untuk uji DOM dengan CSS ketiga
 role, tambahkan path executable Chrome/Edge sebagai argumen, misalnya
-`node scripts/test-date-picker.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`.
+`node scripts/shared/test-date-picker.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`.
 
 Aplikasi menggunakan PHP native dan PostgreSQL, dengan area terpisah untuk owner, admin, dan pelanggan. Antarmuka menggunakan HTML, CSS, dan JavaScript.
 
@@ -95,7 +95,12 @@ app/                         Helper database, session, dan hak akses bersama
 config/config.php            Konfigurasi koneksi PostgreSQL
 database/schema.sql          Skema awal dan data contoh
 database/migrations/         Perubahan aman untuk database yang sudah berisi data
-scripts/create-admin.php     Membuat akun admin melalui CLI
+scripts/README.md             Panduan isi dan pengelompokan skrip
+scripts/admin/                Skrip akun dan pengujian area Admin
+scripts/owner/                Pengujian area Owner
+scripts/pelanggan/            Skrip demo dan pengujian area Pelanggan
+scripts/shared/               Pengujian lintas role dan aturan inti
+scripts/migrate.php            Entry point migrasi database
 public/
   api/auth.php               API login, registrasi, dan logout bersama
   assets/                    Aset bersama owner dan pelanggan
@@ -113,7 +118,7 @@ public/
 
    ```powershell
    $env:SENOESA_ADMIN_PASSWORD = 'gunakan-password-pribadi'
-   php scripts/create-admin.php admin admin@senoesa.id
+   php scripts/admin/create-admin.php admin admin@senoesa.id
    Remove-Item Env:SENOESA_ADMIN_PASSWORD
    ```
 
@@ -209,8 +214,8 @@ database kosong bernama `senoesa_cancellation_test`, lalu PowerShell:
 
 ```powershell
 $env:SENOESA_TEST_PGPORT = '55432' # port PostgreSQL uji
-php scripts/test-order-cancellation.php
-node scripts/test-order-cancellation-ui.cjs
+php scripts/shared/test-order-cancellation.php
+node scripts/pelanggan/test-order-cancellation-ui.cjs
 ```
 
 User uji default `postgres`; bila perlu isi `SENOESA_TEST_PGUSER` dan

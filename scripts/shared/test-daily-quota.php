@@ -5,8 +5,8 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 ini_set('zend.exception_ignore_args', '1');
-require __DIR__ . '/../app/bootstrap.php';
-require __DIR__ . '/../app/daily-quota.php';
+require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../../app/daily-quota.php';
 
 function check_quota(bool $ok, string $message): void
 {
@@ -44,7 +44,7 @@ try {
     q('INSERT INTO detail_pesanan VALUES (1,1,8),(2,2,72),(3,1,10)');
     q("INSERT INTO kuota_harian VALUES (1,1,'2030-01-10',10),(2,2,'2030-01-10',90),(3,1,'2030-01-11',10),(4,2,'2030-01-11',50)");
     // Buat temporary VIEW dari definisi laporan untuk membandingkan hasil query kuota.
-    $migrationSql = file_get_contents(__DIR__ . '/../database/migrations/015_default_product_quota.sql');
+    $migrationSql = file_get_contents(__DIR__ . '/../../database/migrations/015_default_product_quota.sql');
     q('SAVEPOINT migration_fixture');
     $db->exec(str_replace('CREATE OR REPLACE VIEW v_kuota_harian', 'CREATE TEMP VIEW v_kuota_harian', $migrationSql));
     check_quota((int) q('SELECT kuota_harian FROM produk WHERE id=2')->fetchColumn() === 50, 'Migrasi penuh mengisi default dari tanggal paling akhir, bukan nilai terbesar');
@@ -52,7 +52,7 @@ try {
     check_quota((int) q('SELECT COUNT(*) FROM kuota_harian')->fetchColumn() === 4, 'Migrasi tidak menghapus override lama');
     check_quota((bool) q('SELECT convalidated FROM pg_constraint WHERE conrelid = ?::regclass AND conname = ?', ['pg_temp.produk', 'produk_kuota_harian_nonnegative_check'])->fetchColumn(), 'CHECK default pada migrasi penuh tervalidasi');
     q('ROLLBACK TO SAVEPOINT migration_fixture');
-    $availabilitySql = file_get_contents(__DIR__ . '/../database/migrations/025_daily_package_availability.sql');
+    $availabilitySql = file_get_contents(__DIR__ . '/../../database/migrations/025_daily_package_availability.sql');
     $viewSql = substr($availabilitySql, strpos($availabilitySql, 'CREATE OR REPLACE VIEW'));
     q(str_replace('CREATE OR REPLACE VIEW v_kuota_harian', 'CREATE TEMP VIEW v_kuota_harian', $viewSql));
     $snapshot = daily_quota_snapshot('2030-01-10');

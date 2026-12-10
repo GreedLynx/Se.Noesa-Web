@@ -22,7 +22,7 @@ function owner_wib_test_config(): array
 $bootstrap = str_replace(
     "require __DIR__ . '/../config/config.php'",
     'owner_wib_test_config()',
-    file_get_contents(__DIR__ . '/../app/bootstrap.php'),
+    file_get_contents(__DIR__ . '/../../app/bootstrap.php'),
     $replacements
 );
 if ($replacements !== 1) {
@@ -38,7 +38,7 @@ if (($argv[1] ?? '') === '--request') {
     q("SELECT set_config('search_path', ?, false), set_config('TimeZone', ?, false)", [$schema, $timezone]);
     $_SESSION['user'] = ['id' => 1, 'username' => 'penguji', 'role' => $role];
     $_SERVER['REQUEST_METHOD'] = 'GET';
-    $source = preg_replace('/^require __DIR__ .*;\R/m', '', file_get_contents(__DIR__ . '/../public/owner/api/dashboard.php'), 1, $removed);
+    $source = preg_replace('/^require __DIR__ .*;\R/m', '', file_get_contents(__DIR__ . '/../../public/owner/api/dashboard.php'), 1, $removed);
     if ($removed !== 1) {
         throw new RuntimeException('Endpoint uji perlu memakai bootstrap yang sudah disiapkan.');
     }

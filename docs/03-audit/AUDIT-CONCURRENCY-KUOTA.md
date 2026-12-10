@@ -35,7 +35,7 @@
 
 ## 4. Hasil test
 
-- `scripts/test-daily-quota.php` **tidak dijalankan apa adanya** karena bagian akhir mengunci `kuota_harian` di database produksi (`LOCK TABLE ... SHARE ROW EXCLUSIVE` + koneksi kedua dengan `lock_timeout`). Menjalankannya berisiko memblokir checkout nyata.
+- `scripts/shared/test-daily-quota.php` **tidak dijalankan apa adanya** karena bagian akhir mengunci `kuota_harian` di database produksi (`LOCK TABLE ... SHARE ROW EXCLUSIVE` + koneksi kedua dengan `lock_timeout`). Menjalankannya berisiko memblokir checkout nyata.
 - Salinan sementara tanpa bagian lock produksi dijalankan: **44 PASS**, 0 FAIL. Cakupan: indeks, default/override kuota, batas dapur 80%, sisa kuota, penolakan/pembatalan memulihkan kuota, tepat pada batas dapur diterima, minimum 4 porsi, zona waktu Asia/Jakarta, rentang UPSERT, validasi tanggal, dan konsistensi view laporan vs query checkout. Seluruh data uji berada di TEMP table dan dibatalkan (`rollback`).
 - Simulasi dua checkout konkuren dengan data nyata **tidak dijalankan** (memerlukan INSERT/UPDATE pada DB remote).
 

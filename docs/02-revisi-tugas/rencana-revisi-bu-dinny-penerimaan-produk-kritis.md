@@ -33,7 +33,7 @@ Keputusan pengguna: **poin 3 ditunda** sampai ada arahan baru. Fase 3 disimpan s
 
 1. Ikuti pola aksi di `openHistoryDetail()` pada `public/pelanggan/assets/customer.js`. Tampilkan tombol **Konfirmasi Pesanan Diterima** ketika respons detail mengizinkan, gunakan dialog konfirmasi yang sudah ada bila dapat dipakai, dan kirim tindakan melalui `api()` dengan CSRF. Nonaktifkan tombol selama permintaan berjalan.
 2. Segarkan daftar dan detail setelah berhasil. Tambahkan label **Diterima** dan tampilkan alur progres yang sudah selesai. Selaraskan filter riwayat agar pesanan tetap mudah ditemukan setelah perpindahan status. Jika gagal, tampilkan pesan dan izinkan coba lagi. Ikuti pola aktor dan tampilan yang ada agar Owner tetap hanya baca.
-3. Tambahkan cakupan pada `scripts/test-customer-status-progress.cjs` dan fixture browser riwayat. Uji tombol pada `selesai`, pembatalan dialog, satu POST per klik ganda, kegagalan API, refresh setelah sukses, foto yang tetap tampil, dan tombol yang hilang pada `diterima`. Server tetap menentukan izin.
+3. Tambahkan cakupan pada `scripts/pelanggan/test-customer-status-progress.cjs` dan fixture browser riwayat. Uji tombol pada `selesai`, pembatalan dialog, satu POST per klik ganda, kegagalan API, refresh setelah sukses, foto yang tetap tampil, dan tombol yang hilang pada `diterima`. Server tetap menentukan izin.
 
 ## Fase 3 — Penanda produk kritis (ditunda)
 

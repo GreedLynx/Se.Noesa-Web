@@ -20,7 +20,7 @@ function csrf_test_config(): array
 }
 
 // Bootstrap asli dengan satu penggantian sumber konfigurasi khusus pengujian.
-$bootstrap = file_get_contents(__DIR__ . '/../app/bootstrap.php');
+$bootstrap = file_get_contents(__DIR__ . '/../../app/bootstrap.php');
 $bootstrap = str_replace("require __DIR__ . '/../config/config.php'", 'csrf_test_config()', $bootstrap);
 $bootstrap = preg_replace('/function json\(\$data, int \$code = 200\): void\s*\{.*?\n\}/s',
     'function json($data, int $code = 200): void { csrf_json($data, $code); }', $bootstrap);
@@ -68,7 +68,7 @@ if (($argv[1] ?? '') === '--cookie-params') {
     if (($argv[2] ?? '') === 'https') {
         $_SERVER['HTTPS'] = 'on';
     }
-    $childBootstrap = file_get_contents(__DIR__ . '/../app/bootstrap.php');
+    $childBootstrap = file_get_contents(__DIR__ . '/../../app/bootstrap.php');
     $childBootstrap = str_replace("require __DIR__ . '/../config/config.php'", 'csrf_test_config()', $childBootstrap);
     eval('?>' . $childBootstrap);
     echo json_encode(session_get_cookie_params());
@@ -80,11 +80,11 @@ try {
     $schema = 'csrf_test_' . bin2hex(random_bytes(6));
     q('CREATE SCHEMA ' . $schema);
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
-    $schemaSql = file_get_contents(__DIR__ . '/../database/schema.sql');
+    $schemaSql = file_get_contents(__DIR__ . '/../../database/schema.sql');
     $schemaSql = substr($schemaSql, 0, strpos($schemaSql, '-- SEED'));
     db()->exec($schemaSql);
     // database/schema.sql hanya baseline parsial; tabel lengkap hadir dari migrasi.
-    foreach (glob(__DIR__ . '/../database/migrations/*.sql') as $file) {
+    foreach (glob(__DIR__ . '/../../database/migrations/*.sql') as $file) {
         db()->exec(file_get_contents($file));
     }
     q(
@@ -93,7 +93,7 @@ try {
         [password_hash('rahasia123', PASSWORD_DEFAULT)]
     );
 
-    $authPath = __DIR__ . '/../public/api/auth.php';
+    $authPath = __DIR__ . '/../../public/api/auth.php';
 
     // 1. POST login tanpa CSRF ditolak 419.
     $response = csrf_api($authPath, 'POST', ['identity' => 'admin@uji.test', 'password' => 'rahasia123'], [], ['a' => 'login']);
@@ -126,7 +126,7 @@ try {
 
     // 6a. GET read-only tetap berfungsi tanpa token CSRF.
     $_SESSION['user'] = ['id' => 1, 'role' => 'owner'];
-    $response = csrf_api(__DIR__ . '/../public/owner/api/payments.php', 'GET');
+    $response = csrf_api(__DIR__ . '/../../public/owner/api/payments.php', 'GET');
     csrf_check($response->status === 200 && isset($response->data['items']),
         'GET read-only (owner payments) tetap berfungsi tanpa token CSRF');
 
@@ -137,7 +137,7 @@ try {
 
     // 8. Role tetap dijaga: token valid tetap ditolak bila role tidak sesuai.
     $_SESSION['user'] = ['id' => 2, 'role' => 'pelanggan'];
-    $response = csrf_api(__DIR__ . '/../public/admin/api/products.php', 'POST', ['action' => 'save'],
+    $response = csrf_api(__DIR__ . '/../../public/admin/api/products.php', 'POST', ['action' => 'save'],
         ['HTTP_X_CSRF_TOKEN' => 'csrf-test-session-token']);
     csrf_check($response->status === 401, 'Role pelanggan tetap ditolak pada endpoint Admin meski token valid');
 

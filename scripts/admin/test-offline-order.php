@@ -24,7 +24,7 @@ class OfflineTestResponse extends RuntimeException
     public function __construct(public array $data, public int $status) {}
 }
 
-$bootstrap = file_get_contents(__DIR__ . '/../app/bootstrap.php');
+$bootstrap = file_get_contents(__DIR__ . '/../../app/bootstrap.php');
 $bootstrap = str_replace("require __DIR__ . '/../config/config.php'", 'offline_test_config()', $bootstrap, $configReplaced);
 if ($configReplaced !== 1) throw new RuntimeException('Konfigurasi bootstrap uji tidak dapat disiapkan.');
 $bootstrap = preg_replace('/function json\(\$data, int \$code = 200\): void\s*\{.*?\n\}/s',
@@ -38,7 +38,7 @@ function offline_request(array $payload, int $status, string $role = 'admin'): a
     $_SERVER['HTTP_X_CSRF_TOKEN'] = 'offline-test';
     $_POST = ['action' => 'create_offline'] + $payload;
 
-    $path = __DIR__ . '/../public/admin/api/orders.php';
+    $path = __DIR__ . '/../../public/admin/api/orders.php';
     $source = file_get_contents($path);
     $source = str_replace("require __DIR__ . '/../../../app/bootstrap.php';", '', $source, $bootstrapRemoved);
     if ($bootstrapRemoved !== 1) throw new RuntimeException('Bootstrap endpoint uji tidak dapat dipisahkan.');
@@ -64,10 +64,10 @@ $db->exec('CREATE SCHEMA ' . $schema);
 
 try {
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
-    $ddl = strstr(file_get_contents(__DIR__ . '/../database/schema.sql'), 'CREATE TABLE users (');
+    $ddl = strstr(file_get_contents(__DIR__ . '/../../database/schema.sql'), 'CREATE TABLE users (');
     $db->exec(strstr($ddl, '-- SEED', true));
     foreach (['005_customer_addresses.sql', '008_kuota_harian.sql', '019_operational_holidays.sql'] as $migration) {
-        $db->exec(file_get_contents(__DIR__ . '/../database/migrations/' . $migration));
+        $db->exec(file_get_contents(__DIR__ . '/../../database/migrations/' . $migration));
     }
     q("INSERT INTO produk (id,kode,nama,kategori,harga,min_pesan,kuota_harian) VALUES
         (101,'UJI-A','Menu A','makanan',10000,12,45), (102,'UJI-B','Menu B','makanan',20000,4,40)");

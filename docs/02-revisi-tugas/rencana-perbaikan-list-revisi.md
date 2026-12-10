@@ -41,20 +41,20 @@ Item atau bagian item berikut sudah terverifikasi ada/lulus pada kode branch saa
 
 ### 1.1 Admin — Bukti Pembayaran 404 via Proxy Terautentikasi
 - **Target:** `public/admin/assets/admin.js:1115-1120, 1125`
-- **Masalah aktual:** `proofUrl` masih membentuk path langsung `"../" + raw.replace(/^\.\//, "")` sehingga bukti di `storage/payments/` gagal dimuat (`404`) dan `node scripts/test-admin-order-detail.cjs` gagal di baris `142`.
+- **Masalah aktual:** `proofUrl` masih membentuk path langsung `"../" + raw.replace(/^\.\//, "")` sehingga bukti di `storage/payments/` gagal dimuat (`404`) dan `node scripts/admin/test-admin-order-detail.cjs` gagal di baris `142`.
 - **Perubahan:**
   - Ubah pembentukan `proofUrl` ketika `raw` tidak kosong menjadi `api/proof.php?order=${Number(o.id)}` (selaras dengan `public/assets/js/app.js:630` dan `public/pelanggan/assets/customer.js:640`).
   - Pertahankan fallback `<div class="proof-empty">` ketika `raw` kosong (`admin.js:1126-1131`).
-- **Verifikasi:** `node scripts/test-admin-order-detail.cjs` lulus penuh (assertions `api/proof.php?order=42` pada L142 terpenuhi).
+- **Verifikasi:** `node scripts/admin/test-admin-order-detail.cjs` lulus penuh (assertions `api/proof.php?order=42` pada L142 terpenuhi).
 
 ### 1.2 Pelanggan — Error Handling `api/payment-methods.php` (`F7`)
 - **Target:** `public/pelanggan/assets/customer.js:642-646, 790, 804`
-- **Masalah aktual:** `const paymentData = await api('api/payment-methods.php');` (`customer.js:642`) tidak dibungkus `try/catch` lokal dan tidak memeriksa `Array.isArray(paymentData.items)`. Saat endpoint gagal, seluruh `openHistoryDetail(id)` melempar error sehingga detail pesanan dan `#proof-form` gagal tampil (`node scripts/test-customer-payment-errors.cjs` gagal di baris `53` dengan `Error: gagal`). Selain itu `#retry-payment` dibuat dengan atribut `hidden` (`L790`) dan hanya ditampilkan oleh `paymentNotice()` (`L797-803`), belum diaktifkan saat pemuatan metode gagal.
+- **Masalah aktual:** `const paymentData = await api('api/payment-methods.php');` (`customer.js:642`) tidak dibungkus `try/catch` lokal dan tidak memeriksa `Array.isArray(paymentData.items)`. Saat endpoint gagal, seluruh `openHistoryDetail(id)` melempar error sehingga detail pesanan dan `#proof-form` gagal tampil (`node scripts/pelanggan/test-customer-payment-errors.cjs` gagal di baris `53` dengan `Error: gagal`). Selain itu `#retry-payment` dibuat dengan atribut `hidden` (`L790`) dan hanya ditampilkan oleh `paymentNotice()` (`L797-803`), belum diaktifkan saat pemuatan metode gagal.
 - **Perubahan:**
   - Bungkus pemanggilan `api('api/payment-methods.php')` di `openHistoryDetail(id)` dengan `try/catch` lokal yang mencatat `paymentError = true` (tanpa me-throw keluar) serta memvalidasi `Array.isArray(paymentData?.items)`.
-  - Tambahkan cabang fallback pada bagian `qris` (`L643-646`) ketika `paymentError` bernilai `true`: tampilkan pesan error lokal di bagian pembayaran yang memuat kalimat `"Metode pembayaran belum dapat dimuat"` (sesuai kontrak `scripts/test-customer-payment-errors.cjs:54`), tanpa memblokir rendering ringkasan pesanan dan `#proof-form`.
+  - Tambahkan cabang fallback pada bagian `qris` (`L643-646`) ketika `paymentError` bernilai `true`: tampilkan pesan error lokal di bagian pembayaran yang memuat kalimat `"Metode pembayaran belum dapat dimuat"` (sesuai kontrak `scripts/pelanggan/test-customer-payment-errors.cjs:54`), tanpa memblokir rendering ringkasan pesanan dan `#proof-form`.
   - Setelah markup `#history-detail` dirender (`L796-805`), set `$('#retry-payment').hidden = !paymentError;` agar tombol muat ulang langsung terlihat saat metode pembayaran gagal dimuat, dengan `onclick` tetap memanggil `openHistoryDetail(id)` (`L804`).
-- **Verifikasi:** `node scripts/test-customer-payment-errors.cjs` lulus seluruh 9 skenario (`detail`, `methods`, `qr`, `422`, `500`, `network`, `invalid`, `409`, `401`, `pending` + failed refresh, serta unit test `api()`).
+- **Verifikasi:** `node scripts/pelanggan/test-customer-payment-errors.cjs` lulus seluruh 9 skenario (`detail`, `methods`, `qr`, `422`, `500`, `network`, `invalid`, `409`, `401`, `pending` + failed refresh, serta unit test `api()`).
 
 ### 1.3 Owner — Hapus Race Condition `PAGES.dashboard()` & Teks `"Botol minuman"` (`F48`)
 - **Target:** `public/assets/js/app.js:376-476, 855-857` (dan tinjau `public/owner/dashboard.php:24-25`)
@@ -74,7 +74,7 @@ Item atau bagian item berikut sudah terverifikasi ada/lulus pada kode branch saa
 - **Perubahan:**
   - Tambahkan helper pemformat tanggal singkat (mis. `shortDate(ymd)`) untuk mengonversi `YYYY-MM-DD` menjadi `DD/MM/YY` dengan aman (fallback ke nilai asli bila format tidak valid).
   - Terapkan pada `holiday.tanggal_mulai` dan `holiday.tanggal_selesai` di `loadHolidays()` (`admin.js:229`).
-- **Catatan Test Drift (`scripts/test-holidays.cjs`):** `node scripts/test-holidays.cjs` saat ini gagal di `L132` bukan karena `D26`, melainkan karena `admin.js:283-291` sudah memindahkan rincian pesanan terdampak ke argumen ke-5 (`messageHtml`), sedangkan `test-holidays.cjs:105,132` hanya membaca argumen ke-2 (`message`) dan mengharapkan format lama `/ORD-42.*Siti.*2030-11-21.*diproses/`. Tangani sinkronisasi *test harness* tersebut di Fase 4.1.
+- **Catatan Test Drift (`scripts/admin/test-holidays.cjs`):** `node scripts/admin/test-holidays.cjs` saat ini gagal di `L132` bukan karena `D26`, melainkan karena `admin.js:283-291` sudah memindahkan rincian pesanan terdampak ke argumen ke-5 (`messageHtml`), sedangkan `test-holidays.cjs:105,132` hanya membaca argumen ke-2 (`message`) dan mengharapkan format lama `/ORD-42.*Siti.*2030-11-21.*diproses/`. Tangani sinkronisasi *test harness* tersebut di Fase 4.1.
 
 ### 2.2 Popup Backdrop Close pada 3 Dialog Admin Tersisa (`B7`)
 - **Target:** `public/admin/assets/admin.js` pada `schedulesPage()` (`L260-310`) dan `orderDetail()` (`L1275-1303`), terkait markup:
@@ -125,16 +125,16 @@ Item atau bagian item berikut sudah terverifikasi ada/lulus pada kode branch saa
 
 ### 4.1 Uji Otomatis & Penanganan Test Drift
 - **Uji target perbaikan (wajib lulus setelah Fase 1–2):**
-  - `node scripts/test-admin-order-detail.cjs`
-  - `node scripts/test-customer-payment-errors.cjs`
+  - `node scripts/admin/test-admin-order-detail.cjs`
+  - `node scripts/pelanggan/test-customer-payment-errors.cjs`
 - **Uji regresi yang sudah lulus (pastikan tetap lulus):**
-  - `node scripts/test-admin-completed-order-sort.cjs`
-  - `node scripts/test-customer-status-progress.cjs`
-  - `node scripts/test-customer-cart-quantity.cjs`
-  - `node scripts/test-order-cancellation-ui.cjs`
+  - `node scripts/admin/test-admin-completed-order-sort.cjs`
+  - `node scripts/pelanggan/test-customer-status-progress.cjs`
+  - `node scripts/pelanggan/test-customer-cart-quantity.cjs`
+  - `node scripts/pelanggan/test-order-cancellation-ui.cjs`
 - **Penanganan *pre-existing test-harness drift* (laporkan terpisah bila disesuaikan):**
-  - `scripts/test-quota-ui.cjs:11` (dan `scripts/test-admin-dashboard.cjs:100`) gagal `context.api is not a function` karena mencari komentar `"// Token CSRF dari meta tag layout"` yang sudah tidak ada di `public/admin/assets/admin.js:40-65`.
-  - `scripts/test-holidays.cjs:105, 132` gagal karena tidak membaca argumen ke-5 `messageHtml` pada `confirmDialog` di `admin.js:285-291`.
+  - `scripts/admin/test-quota-ui.cjs:11` (dan `scripts/admin/test-admin-dashboard.cjs:100`) gagal `context.api is not a function` karena mencari komentar `"// Token CSRF dari meta tag layout"` yang sudah tidak ada di `public/admin/assets/admin.js:40-65`.
+  - `scripts/admin/test-holidays.cjs:105, 132` gagal karena tidak membaca argumen ke-5 `messageHtml` pada `confirmDialog` di `admin.js:285-291`.
   - *(Catatan `HANDOFF.md:24`: `test-customer-revisions-browser.cjs` tanpa flag `--auth` juga memiliki kegagalan pra-ada pada kasus `catalog 320px` di luar cakupan revisi ini.)*
 - **Lint & kebersihan diff:**
   - `php -l` pada file PHP yang disentuh (`public/owner/dashboard.php`, `public/owner/api/dashboard.php`).

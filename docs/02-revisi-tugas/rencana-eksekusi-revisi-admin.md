@@ -87,7 +87,7 @@
 
 - Backend/API (`public/admin/api/*.php`, `app/*.php`), skema database, dan `.env` **tidak diubah** dan `.env` tidak boleh dibaca/disentuh.
 - Istilah satuan tetap **porsi** (bukan `pax`/`box`/`paket`).
-- Perubahan pada `confirmDialog()` dan `orderDetail()` wajib menjaga kompatibilitas test VM yang sudah ada (`scripts/test-admin-order-detail.cjs`, `scripts/test-holidays.cjs`, `scripts/test-quota-ui.cjs`) — gunakan optional chaining (`dialog.addEventListener?.(...)` / `dialog.removeEventListener?.(...)`) agar stub minimal di VM tetap berjalan.
+- Perubahan pada `confirmDialog()` dan `orderDetail()` wajib menjaga kompatibilitas test VM yang sudah ada (`scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-holidays.cjs`, `scripts/admin/test-quota-ui.cjs`) — gunakan optional chaining (`dialog.addEventListener?.(...)` / `dialog.removeEventListener?.(...)`) agar stub minimal di VM tetap berjalan.
 - Hindari menumpuk dua modal bertingkat yang membingungkan: saat `reject` atau `offer_reschedule` membuka `confirmDialog()` setelah form disubmit, tutup atau biarkan form dialog rapi agar tombol kembali/Escape tetap konsisten dan bila admin memilih `Batal` di `confirmDialog`, form tetap aman untuk diedit ulang atau ditutup bersih.
 
 ---
@@ -122,10 +122,10 @@
   - Submit `#late-record-form` dan `#late-follow-form` meminta konfirmasi dan tidak mengirim `POST` jika dibatalkan.
 
 ### Task 3 — Pembaruan & Penambahan Uji Regresi (`.cjs` & Edge Headless)
-- **Pemilik file:** `scripts/test-admin-order-detail.cjs`, `scripts/test-admin-revisions.cjs` *(skrip baru)*
+- **Pemilik file:** `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-revisions.cjs` *(skrip baru)*
 - **Lingkup perubahan:**
-  1. **`scripts/test-admin-order-detail.cjs`:** Tambah asersi bahwa `offer_reschedule` memanggil `confirmDialog` (menguji kasus `confirmed = false` tidak mengirim `POST` serta `confirmed = true` mengirim `POST`).
-  2. **`scripts/test-admin-revisions.cjs` (baru):**
+  1. **`scripts/admin/test-admin-order-detail.cjs`:** Tambah asersi bahwa `offer_reschedule` memanggil `confirmDialog` (menguji kasus `confirmed = false` tidak mengirim `POST` serta `confirmed = true` mengirim `POST`).
+  2. **`scripts/admin/test-admin-revisions.cjs` (baru):**
      - Uji VM `confirmDialog()`: tutup dengan `Escape` (`cancel` event), klik backdrop, dan klik tombol batal/ya semuanya me-resolve `Promise` dengan nilai boolean yang tepat dan membersihkan listener.
      - Uji VM `ordersPage()` -> `loadOfflineProducts()`: verifikasi `#offline-menu-capacity` merender redaksi baru yang disepakati dengan perhitungan `Math.max(0, Math.floor(sum(kuota) * 0.8) - sum(terpakai))`.
      - Uji VM `late-payments.js`: verifikasi `[data-late-verify="tidak_valid"]` memakai pesan penolakan + `type: "danger"`, serta `#late-record-form` dan `#late-follow-form` meminta `confirmDialog()` sebelum `POST`.
@@ -137,7 +137,7 @@
 ### Task 4 — Sinkronisasi Dokumentasi & Handoff (`AGENTS.md` §4)
 - **Pemilik file:** `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md`, `docs/00-panduan/HANDOFF.md` *(dijalankan setelah Task 1–3 terverifikasi)*
 - **Lingkup perubahan:**
-  1. Perbarui `docs/00-panduan/peta-kode.md` bila ada penyesuaian perilaku dialog konfirmasi Admin atau penambahan skrip uji `scripts/test-admin-revisions.cjs`.
+  1. Perbarui `docs/00-panduan/peta-kode.md` bila ada penyesuaian perilaku dialog konfirmasi Admin atau penambahan skrip uji `scripts/admin/test-admin-revisions.cjs`.
   2. Catat hasil implementasi, file/baris berubah, dan output verifikasi aktual pada bagian hasil di `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md` dan entri teratas `docs/00-panduan/HANDOFF.md`.
 
 ---
@@ -155,25 +155,25 @@
    php -l public/admin/partials/layout.php
    node --check public/admin/assets/admin.js
    node --check public/admin/assets/late-payments.js
-   node --check scripts/test-admin-order-detail.cjs
-   node --check scripts/test-admin-revisions.cjs
+   node --check scripts/admin/test-admin-order-detail.cjs
+   node --check scripts/admin/test-admin-revisions.cjs
    git diff --check
    ```
 2. **Suite Uji Regresi Admin (Node `.cjs`):**
    ```powershell
-   node scripts/test-admin-order-detail.cjs
-   node scripts/test-admin-dashboard.cjs
-   node scripts/test-admin-back-navigation.cjs
-   node scripts/test-admin-late-payment-search.cjs
-   node scripts/test-admin-completed-order-sort.cjs
-   node scripts/test-holidays.cjs
-   node scripts/test-quota-ui.cjs
-   node scripts/test-admin-revisions.cjs
+   node scripts/admin/test-admin-order-detail.cjs
+   node scripts/admin/test-admin-dashboard.cjs
+   node scripts/admin/test-admin-back-navigation.cjs
+   node scripts/admin/test-admin-late-payment-search.cjs
+   node scripts/admin/test-admin-completed-order-sort.cjs
+   node scripts/admin/test-holidays.cjs
+   node scripts/admin/test-quota-ui.cjs
+   node scripts/admin/test-admin-revisions.cjs
    ```
 3. **Verifikasi Browser Edge Headless (`msedge.exe`):**
    ```powershell
-   node scripts/test-admin-revisions.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-   node scripts/test-date-picker.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+   node scripts/admin/test-admin-revisions.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+   node scripts/shared/test-date-picker.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
    ```
    *(Catatan: pada Windows sandbox, `spawnSync msedge.exe` dapat mengalami `ETIMEDOUT` sehingga verifikasi Edge headless perlu dijalankan dengan `BypassSandbox: true` atau di host.)*
 
@@ -185,7 +185,7 @@
 | --- | --- | --- | --- |
 | **`admin-js-fixer`** | Task 1 (`admin.js`: kapasitas offline, `confirmDialog` Escape fix, konfirmasi `reject`/`offer_reschedule`, anti double-submit) | `public/admin/assets/admin.js` | Menunggu konfirmasi user pada Bagian 2 |
 | **`late-payment-fixer`** | Task 2 (`late-payments.js`: fix `tidak_valid` danger/pesan + konfirmasi `#late-record-form` & `#late-follow-form`) | `public/admin/assets/late-payments.js` | Menunggu konfirmasi user pada Bagian 2 (paralel dengan `admin-js-fixer`) |
-| **`admin-verifier`** | Task 3 (`test-admin-order-detail.cjs`, `test-admin-revisions.cjs`, seluruh `php -l`, `node --check`, `.cjs` suite, Edge headless) | `scripts/test-admin-order-detail.cjs`, `scripts/test-admin-revisions.cjs` | Mulai setelah `admin-js-fixer` & `late-payment-fixer` selesai |
+| **`admin-verifier`** | Task 3 (`test-admin-order-detail.cjs`, `test-admin-revisions.cjs`, seluruh `php -l`, `node --check`, `.cjs` suite, Edge headless) | `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-revisions.cjs` | Mulai setelah `admin-js-fixer` & `late-payment-fixer` selesai |
 | **`docs-updater`** | Task 4 (update `peta-kode.md`, hasil di `rencana-eksekusi-revisi-admin.md`, dan `HANDOFF.md`) | `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md`, `docs/00-panduan/HANDOFF.md` | Mulai setelah `admin-verifier` melapor PASS |
 
 ---
@@ -203,21 +203,21 @@
   - `public/admin/assets/late-payments.js:188-218` (`#late-follow-form`): menjalankan `reportValidity()`, memanggil `confirmDialog('Simpan Tindak Lanjut', ...)` dengan pesan khusus untuk `lanjutkan_pesanan` (`'Lanjutkan pesanan ini? Status pesanan akan diubah menjadi diproses.'`), `pesanan_baru`, dan `refund`, serta men-disable `button[type="submit"]` pada `try/finally`.
   - `public/admin/assets/late-payments.js:238-291` (`#late-record-form`): memvalidasi `#late-order`, `nominal_dilaporkan`, `waktu_transaksi`, dan `proof` sebelum `confirmDialog('Catat Pembayaran Terlambat', 'Simpan catatan bukti pembayaran terlambat untuk diverifikasi?', 'Ya, Simpan', 'primary')`, lalu men-disable `button[type="submit"]` pada `try/finally`.
 - **Task 3 (`@admin-verifier`, #39 — seluruh verifikasi lulus setelah edit kode terakhir):**
-  - `scripts/test-admin-order-detail.cjs:210-225`: menambahkan asersi `offer_reschedule` memanggil `confirmDialog` (`confirmed = false` membatalkan `POST` dan menjaga `#reschedule-order-dialog` tetap terbuka; `confirmed = true` mengirim `POST`).
-  - `scripts/test-admin-revisions.cjs`: menambahkan suite VM (`confirmDialog` `Escape`/`cancel`/guard `close`/backdrop/confirm cleanup, `ordersPage` `#offline-menu-capacity` `"Sisa kuota dapur: ... porsi"` & clamp `0`, `orderDetail` `reject` danger `confirmDialog`, serta `late-payments.js` `tidak_valid` danger dialog + `#late-follow-form` & `#late-record-form`) dan uji DOM Edge headless.
+  - `scripts/admin/test-admin-order-detail.cjs:210-225`: menambahkan asersi `offer_reschedule` memanggil `confirmDialog` (`confirmed = false` membatalkan `POST` dan menjaga `#reschedule-order-dialog` tetap terbuka; `confirmed = true` mengirim `POST`).
+  - `scripts/admin/test-admin-revisions.cjs`: menambahkan suite VM (`confirmDialog` `Escape`/`cancel`/guard `close`/backdrop/confirm cleanup, `ordersPage` `#offline-menu-capacity` `"Sisa kuota dapur: ... porsi"` & clamp `0`, `orderDetail` `reject` danger `confirmDialog`, serta `late-payments.js` `tidak_valid` danger dialog + `#late-follow-form` & `#late-record-form`) dan uji DOM Edge headless.
   - **`php -l` (7/7 exit 0):** `public/admin/orders.php`, `order-detail.php`, `late-payments.php`, `products.php`, `schedules.php`, `dashboard.php`, `partials/layout.php` (`No syntax errors detected`).
-  - **`node --check` & `git diff --check` (exit 0):** `public/admin/assets/admin.js`, `public/admin/assets/late-payments.js`, `scripts/test-admin-order-detail.cjs`, `scripts/test-admin-revisions.cjs`.
+  - **`node --check` & `git diff --check` (exit 0):** `public/admin/assets/admin.js`, `public/admin/assets/late-payments.js`, `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-revisions.cjs`.
   - **8/8 suite Node `.cjs` Admin PASS (exit 0):**
-    - `node scripts/test-admin-order-detail.cjs` -> `PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.`
-    - `node scripts/test-admin-dashboard.cjs` -> `PASS: dashboard survives missing/malformed production and cancellation data; valid pending cancellations expose priority and detail links`
-    - `node scripts/test-admin-back-navigation.cjs` -> `PASS: origin/filter round-trip, debounce, six entry links/offline, click modifiers, and PHP fallback/URL validation without DB`
-    - `node scripts/test-admin-late-payment-search.cjs` -> `PASS: pencarian tab dan calon pesanan; bukti multipart dan POST JSON memakai transport yang tepat`
-    - `node scripts/test-admin-completed-order-sort.cjs` -> `PASS: Admin completed orders sort by latest status date.`
-    - `node scripts/test-holidays.cjs` -> `PASS: holiday edit/add API validation and transactions (query double), form prefill/reset/error flow`
-    - `node scripts/test-quota-ui.cjs` -> 4 baris `PASS:`
-    - `node scripts/test-admin-revisions.cjs` -> 4 baris `PASS:` VM
+    - `node scripts/admin/test-admin-order-detail.cjs` -> `PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.`
+    - `node scripts/admin/test-admin-dashboard.cjs` -> `PASS: dashboard survives missing/malformed production and cancellation data; valid pending cancellations expose priority and detail links`
+    - `node scripts/admin/test-admin-back-navigation.cjs` -> `PASS: origin/filter round-trip, debounce, six entry links/offline, click modifiers, and PHP fallback/URL validation without DB`
+    - `node scripts/admin/test-admin-late-payment-search.cjs` -> `PASS: pencarian tab dan calon pesanan; bukti multipart dan POST JSON memakai transport yang tepat`
+    - `node scripts/admin/test-admin-completed-order-sort.cjs` -> `PASS: Admin completed orders sort by latest status date.`
+    - `node scripts/admin/test-holidays.cjs` -> `PASS: holiday edit/add API validation and transactions (query double), form prefill/reset/error flow`
+    - `node scripts/admin/test-quota-ui.cjs` -> 4 baris `PASS:`
+    - `node scripts/admin/test-admin-revisions.cjs` -> 4 baris `PASS:` VM
   - **Browser Edge headless (`msedge.exe`, `BypassSandbox: true` setelah sandbox `ETIMEDOUT`):**
-    - `node scripts/test-admin-revisions.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ...`: 4 `PASS:` VM + 6 `PASS:` Edge (`orders`, `order-detail`, `late-payments` pada `1280x900` & `390x900`, termasuk tangkapan layar Pesanan Offline `Sisa kuota dapur: 60 porsi`).
-    - `node scripts/test-date-picker.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"`: 1 `PASS:` VM + 8 `PASS:` DOM.
+    - `node scripts/admin/test-admin-revisions.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" ...`: 4 `PASS:` VM + 6 `PASS:` Edge (`orders`, `order-detail`, `late-payments` pada `1280x900` & `390x900`, termasuk tangkapan layar Pesanan Offline `Sisa kuota dapur: 60 porsi`).
+    - `node scripts/shared/test-date-picker.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"`: 1 `PASS:` VM + 8 `PASS:` DOM.
 - **Task 4 (`@admin-planner`, selesai):**
   - `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md`, dan `docs/00-panduan/HANDOFF.md` diperbarui sesuai hasil implementasi dan verifikasi aktual.

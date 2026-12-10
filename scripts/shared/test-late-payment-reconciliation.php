@@ -2,10 +2,10 @@
 // Regression tests untuk Admin Late Payment Reconciliation.
 // Semua tabel uji adalah TEMP dan dibatalkan; tidak menyentuh data produksi.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require __DIR__ . '/../app/bootstrap.php';
-require_once __DIR__ . '/../app/daily-quota.php';
-require_once __DIR__ . '/../app/proof-storage.php';
-require_once __DIR__ . '/../app/late-payment.php';
+require __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/../../app/daily-quota.php';
+require_once __DIR__ . '/../../app/proof-storage.php';
+require_once __DIR__ . '/../../app/late-payment.php';
 
 function check(bool $ok, string $message): void
 {
@@ -155,9 +155,9 @@ try {
     check(proof_resolve($refPath) === null, 'file yang tidak direferensikan dihapus');
 
     // 2. Role check pada endpoint (verifikasi statis kontrak akses).
-    $adminApi = file_get_contents(__DIR__ . '/../public/admin/api/late-payments.php');
+    $adminApi = file_get_contents(__DIR__ . '/../../public/admin/api/late-payments.php');
     check(str_contains($adminApi, "require_role('admin')"), 'endpoint rekonsiliasi hanya untuk Admin');
-    $customerProof = file_get_contents(__DIR__ . '/../public/pelanggan/api/proof.php');
+    $customerProof = file_get_contents(__DIR__ . '/../../public/pelanggan/api/proof.php');
     check(str_contains($customerProof, "require_role('pelanggan')"), 'endpoint bukti Pelanggan hanya untuk Pelanggan');
 
     echo 'Seluruh pengujian rekonsiliasi pembayaran terlambat lulus.' . PHP_EOL;

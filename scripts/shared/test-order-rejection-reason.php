@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') {
     exit("Not found\n");
 }
 
-require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../../app/bootstrap.php';
 
 $db = db();
 $db->beginTransaction();
@@ -44,9 +44,9 @@ try {
         throw new RuntimeException('Rejection reason was not saved with the rejected order.');
     }
 
-    $customerApi = file_get_contents(__DIR__ . '/../public/pelanggan/api/orders.php');
-    $customerUi = file_get_contents(__DIR__ . '/../public/pelanggan/assets/customer.js');
-    $adminUi = file_get_contents(__DIR__ . '/../public/admin/assets/admin.js');
+    $customerApi = file_get_contents(__DIR__ . '/../../public/pelanggan/api/orders.php');
+    $customerUi = file_get_contents(__DIR__ . '/../../public/pelanggan/assets/customer.js');
+    $adminUi = file_get_contents(__DIR__ . '/../../public/admin/assets/admin.js');
     if (!str_contains($customerApi, 'alasan_penolakan')
         || !str_contains($customerUi, 'esc(d.alasan_penolakan)')
         || !str_contains($adminUi, 'esc(o.alasan_penolakan)')) {

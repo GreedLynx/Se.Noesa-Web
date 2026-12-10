@@ -4,9 +4,9 @@ if (PHP_SAPI !== 'cli') {
     exit("Not found\n");
 }
 
-require __DIR__ . '/../app/bootstrap.php';
-require __DIR__ . '/../app/daily-quota.php';
-require __DIR__ . '/../app/order-expiration.php';
+require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../../app/daily-quota.php';
+require __DIR__ . '/../../app/order-expiration.php';
 
 $db = db();
 $db->beginTransaction();
@@ -49,10 +49,10 @@ try {
         throw new RuntimeException('Automatic expiration did not cancel only overdue unpaid orders.');
     }
 
-    $quotaSource = file_get_contents(__DIR__ . '/../app/daily-quota.php');
-    $migration = file_get_contents(__DIR__ . '/../database/migrations/018_payment_deadline.sql');
-    $customerJs = file_get_contents(__DIR__ . '/../public/pelanggan/assets/customer.js');
-    $checkoutLayout = file_get_contents(__DIR__ . '/../public/pelanggan/partials/layout.php');
+    $quotaSource = file_get_contents(__DIR__ . '/../../app/daily-quota.php');
+    $migration = file_get_contents(__DIR__ . '/../../database/migrations/018_payment_deadline.sql');
+    $customerJs = file_get_contents(__DIR__ . '/../../public/pelanggan/assets/customer.js');
+    $checkoutLayout = file_get_contents(__DIR__ . '/../../public/pelanggan/partials/layout.php');
     if (!str_contains($quotaSource, "p.status NOT IN ('ditolak', 'dibatalkan')")
         || !str_contains($migration, "p.status NOT IN ('ditolak', 'dibatalkan')")
         || !str_contains($customerJs, 'd.payment_expires_at')
