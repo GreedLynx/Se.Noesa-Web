@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/order-cancellation.php';
 require_once __DIR__ . '/../../../app/offline-orders.php';
-require_once __DIR__ . '/../../../app/menu-notifications.php';
+require_once __DIR__ . '/../../../app/holiday-notifications.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_require();
@@ -446,10 +446,6 @@ if (isset($_GET['id'])) {
         && $oldClosed && $offerOpen && $paymentOpen && !$holidayNoticePending;
     $order['can_confirm_received'] = $order['status'] === 'selesai' && $order['sumber'] === 'online'
         && !empty($order['user_id']);
-    $order['menu_notifications'] = menu_notice_order_notifications(
-        (int) $order['id'],
-        (int) ($order['user_id'] ?? 0)
-    );
     json(cancellation_metadata($order));
 }
 $tab = $_GET['tab'] ?? 'validasi';

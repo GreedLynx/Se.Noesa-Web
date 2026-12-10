@@ -20,7 +20,9 @@ function admin_head(string $title, string $page): void
     <link rel="stylesheet" href="assets/admin.css?v=<?= filemtime(__DIR__ . '/../assets/admin.css') ?>">
     <link rel="stylesheet" href="../assets/component/icons.css?v=<?= filemtime(__DIR__ . '/../../assets/component/icons.css') ?>">
     <link rel="stylesheet" href="../assets/css/date-picker.css?v=<?= filemtime(__DIR__ . '/../../assets/css/date-picker.css') ?>">
-    <link rel="stylesheet" href="../assets/css/menu-notifications.css?v=<?= filemtime(__DIR__ . '/../../assets/css/menu-notifications.css') ?>">
+    <?php if ($page === 'notifications'): ?>
+    <link rel="stylesheet" href="assets/notifications.css?v=<?= filemtime(__DIR__ . '/../assets/notifications.css') ?>">
+    <?php endif; ?>
 </head>
 
 <body data-page="<?= htmlspecialchars($page, ENT_QUOTES, 'UTF-8') ?>">
@@ -46,7 +48,7 @@ function admin_head(string $title, string $page): void
                 </a>
                 <a href="schedules.php" class="<?= $page === 'schedules' ? 'active' : '' ?>"><span class="nav-icon"><span class="ui-icon icon-kalender" aria-hidden="true"></span></span>Jadwal
                 </a>
-                <a href="menu-notifications.php" class="<?= $page === 'menu-notifications' ? 'active' : '' ?>">
+                <a href="notifications.php" class="<?= $page === 'notifications' ? 'active' : '' ?>">
                     <span class="nav-icon"><span class="ui-icon icon-notifikasi" aria-hidden="true"></span></span>Notifikasi
                 </a>
             </nav>
@@ -114,8 +116,10 @@ function admin_foot(?string $page = null): void
     <?php if (($GLOBALS['__admin_current_page'] ?? '') === 'late-payments'): ?>
     <script src="assets/late-payments.js?v=<?= filemtime(__DIR__ . '/../assets/late-payments.js') ?>"></script>
     <?php endif; ?>
+    <?php if (($GLOBALS['__admin_current_page'] ?? '') === 'notifications'): ?>
+    <script src="assets/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/notifications.js') ?>"></script>
+    <?php endif; ?>
     <script src="../assets/js/date-picker.js?v=<?= filemtime(__DIR__ . '/../../assets/js/date-picker.js') ?>"></script>
-    <script src="../assets/js/menu-notifications.js?v=<?= filemtime(__DIR__ . '/../../assets/js/menu-notifications.js') ?>"></script>
 </body>
 
 </html>

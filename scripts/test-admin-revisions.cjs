@@ -501,7 +501,6 @@ function runEdgeBrowserChecks(edgePath, screenshotDir) {
         'public/admin/assets/admin.css',
         'public/assets/component/icons.css',
         'public/assets/css/date-picker.css',
-        'public/assets/css/menu-notifications.css',
     ]);
 
     const layout = read('public/admin/partials/layout.php');

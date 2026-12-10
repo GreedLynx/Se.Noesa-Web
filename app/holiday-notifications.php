@@ -150,9 +150,6 @@ function expire_holiday_order_notifications(?int $userId = null): int
             q("UPDATE pemberitahuan_libur_pesanan
                 SET status = 'dibatalkan_timeout', direspons_at = clock_timestamp()
                 WHERE id = ?", [$notice['id']]);
-            if (function_exists('menu_notice_close_for_order')) {
-                menu_notice_close_for_order((int) $id, 'pembatalan_pesanan', 'Pesanan dibatalkan otomatis karena pelanggan tidak merespons pemberitahuan hari libur dalam 24 jam.');
-            }
             $changed++;
         }
 

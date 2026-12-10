@@ -325,7 +325,6 @@ async function runVmTests() {
         menu: [
             { item_id: 1, nama: 'Nasi Kuning', qty: 6, harga: 30000, subtotal: 180000, sudah_dicek: true },
         ],
-        menu_notifications: [],
         foto_kiriman_list: [],
     };
     await context.__PAGES.detail();
@@ -522,7 +521,6 @@ function runBrowserTests() {
             'public/assets/css/app.css',
             'public/assets/component/icons.css',
             'public/assets/css/date-picker.css',
-            'public/assets/css/menu-notifications.css',
         ]);
         const authCss = inlineCssUrls([
             'public/assets/css/app.css',
@@ -633,8 +631,7 @@ function runBrowserTests() {
                         { item_id: 1, nama: 'Nasi Kuning Komplit', qty: 8, harga: 25000, subtotal: 200000, sudah_dicek: true },
                         { item_id: 2, nama: 'Ayam Bakar Madu', qty: 4, harga: 30000, subtotal: 120000, sudah_dicek: false },
                     ],
-                    menu_notifications: [],
-                    foto_kiriman_list: [],
+                                foto_kiriman_list: [],
                 }),
             });
         `;

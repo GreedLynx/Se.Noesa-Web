@@ -1,0 +1,141 @@
+/* Tampilan notifikasi operasional tanggal libur untuk pelanggan. */
+.customer-notif-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--red);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.customer-notif-count.desktop {
+    top: -4px;
+    right: -6px;
+    min-width: 17px;
+    height: 17px;
+    line-height: 17px;
+    box-shadow: 0 0 0 2px var(--green);
+}
+
+.customer-notif-count[hidden] { display: none; }
+.customer-mobile-nav a[href="notifikasi.php"] { position: relative; }
+.customer-notif-count.mobile { top: -3px; right: 10px; left: auto; }
+
+.customer-notification-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 12px auto 20px;
+    max-width: 880px;
+}
+.customer-notification-intro h2 { margin: 0 0 5px; color: var(--brown); font-size: clamp(24px, 4vw, 34px); }
+.customer-notification-intro p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.holiday-notification-panel {
+    max-width: 880px;
+    margin: 0 auto 28px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .94);
+    padding: clamp(15px, 3vw, 24px);
+    box-shadow: var(--shadow);
+}
+.holiday-notification-heading,
+.holiday-notification-tools { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.holiday-notification-heading { align-items: flex-start; margin-bottom: 16px; }
+.holiday-notification-heading h2 { margin: 0 0 4px; color: var(--brown); font-size: 20px; }
+.holiday-notification-heading p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.holiday-notice-total { color: var(--muted); white-space: nowrap; font-size: 11px; }
+.holiday-notice-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+.holiday-notice-card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    padding: 17px;
+    box-shadow: var(--shadow);
+}
+
+.holiday-notice-card.unread {
+    border-color: #b9cfbb;
+    box-shadow: 0 0 0 2px #e7f0e7;
+}
+
+.holiday-notice-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.holiday-notice-card-head > div { display: grid; gap: 4px; }
+.holiday-notice-card-head > div > b { color: var(--brown); font-size: 15px; }
+.holiday-notice-card-head small,
+.holiday-refund-action p,
+.holiday-notice-result { color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.holiday-notice-state {
+    flex: none;
+    border-radius: 99px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.holiday-notice-state.pending { background: #f7edda; color: #85692f; }
+.holiday-notice-state.complete { background: #e3efe3; color: #3f5f43; }
+.holiday-notice-message { margin: 12px 0; color: var(--ink); font-size: 12px; line-height: 1.55; }
+
+.holiday-notice-deadline {
+    margin: 0 0 12px;
+    border-radius: 10px;
+    background: #fff7e9;
+    padding: 9px 10px;
+    color: #735a28;
+    font-size: 11px;
+}
+
+.holiday-reschedule-form { display: grid; gap: 7px; border-top: 1px solid var(--line); padding-top: 12px; }
+.holiday-reschedule-form > label { color: var(--brown); font-size: 12px; font-weight: 700; }
+.holiday-reschedule-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.holiday-reschedule-controls input {
+    min-width: 0;
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    padding: 0 10px;
+    color: var(--ink);
+    font: inherit;
+}
+.holiday-reschedule-form .field-hint { font-size: 10px; }
+.holiday-reschedule-form .form-error { margin: 0; font-size: 11px; }
+.holiday-refund-action { margin-top: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+.holiday-refund-action p { margin: 0 0 8px; }
+.holiday-notice-result { margin: 0; border-radius: 10px; background: var(--soft); padding: 10px; }
+.holiday-notice-empty {
+    margin: 0;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    background: #fbfcfa;
+    padding: 34px 18px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .customer-notification-intro { align-items: flex-start; margin-top: 4px; }
+    .holiday-notification-heading { flex-direction: column; }
+    .holiday-notification-tools { width: 100%; }
+    .holiday-reschedule-controls { grid-template-columns: 1fr; }
+}

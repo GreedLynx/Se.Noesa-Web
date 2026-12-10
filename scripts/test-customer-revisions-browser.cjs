@@ -33,7 +33,7 @@ const customerCss = css([
   "public/pelanggan/assets/customer.css",
   "public/pelanggan/assets/catalog-mobile.css",
   "public/pelanggan/assets/quantity-input.css",
-  "public/pelanggan/assets/menu-notifications.css",
+  "public/pelanggan/assets/holiday-notifications.css",
   "public/assets/component/icons.css",
 ]);
 const authCss = css([
@@ -253,7 +253,7 @@ for (const page of authOnly
       ? "public/pelanggan/index.php"
       : page === "history"
         ? "public/pelanggan/riwayat.php"
-        : "public/pelanggan/menu-notifications.php";
+        : "public/pelanggan/notifikasi.php";
   const markup = stripPhp(start) + content(file) + stripPhp(end);
   const checks = `${fail}
     window.addEventListener('load',()=>setTimeout(async()=>{try{

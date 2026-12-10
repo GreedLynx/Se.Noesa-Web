@@ -700,22 +700,6 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     const itemsArray = Array.isArray(d.items) ? d.items : [];
     const items = itemsArray.map(i => '<div class="detail-menu-line"><span><b>' + esc(i.nama !== undefined && i.nama !== null ? i.nama : 'Menu') + '</b><small>' + Number(i.qty)
         + ' porsi × ' + money(i.harga !== undefined && i.harga !== null ? Number(i.harga) : 0) + '</small></span><strong>' + money(i.subtotal !== undefined && i.subtotal !== null ? Number(i.subtotal) : 0) + '</strong></div>').join('');
-    const menuNoticeLabels = {
-        menunggu_respons: 'Menunggu responsmu',
-        menunggu_konfirmasi: 'Menunggu konfirmasi Admin',
-        menunggu_tindak_lanjut: 'Menunggu tindak lanjut Admin',
-        dikonfirmasi: 'Perubahan dikonfirmasi Admin',
-        selesai: 'Tindak lanjut selesai',
-    };
-    const menuNotices = Array.isArray(d.menu_notifications) ? d.menu_notifications : [];
-    const menuNoticeSection = menuNotices.length
-        ? '<section class="detail-section"><h3>Notifikasi perubahan menu</h3>' + menuNotices.map(notice =>
-            '<div class="detail-menu-line"><span><b>' + esc(notice.nama_produk_snapshot || notice.nama_produk_lama_snapshot)
-            + '</b><small>' + esc(menuNoticeLabels[notice.status_respons] || notice.status_respons || '')
-            + ' · ' + esc(notice.catatan_admin || '') + '</small></span><a class="customer-button secondary" href="menu-notifications.php?notice_id='
-            + Number(notice.id) + '">Lihat dan tindak lanjuti</a></div>'
-        ).join('') + '</section>'
-        : '';
     const proof = d.bukti_bayar ? '<img class="uploaded-proof" src="api/proof.php?order=' + Number(d.id)
         + '" alt="Bukti pembayaran" onerror="this.onerror=null;this.alt=\'Bukti tidak dapat ditampilkan\';this.style.opacity=\'.4\'">' : '';
     const isInitialPayment = d.status === 'menunggu_pembayaran';
@@ -883,7 +867,6 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         + esc(d.nama_pemesan) + ' · ' + esc(d.telepon_penerima || '') + '<b>' + esc(d.alamat_pengiriman || 'Alamat belum tercatat')
         + '</b></span><span>Tanggal kirim<b>' + (d.tgl_kirim ? dateLabel(d.tgl_kirim, true) + ' WIB' : '-') + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
         + (d.total !== undefined && d.total !== null ? money(d.total) : 'Rp 0') + '</b></div>' 
-        + menuNoticeSection
         + '<p id="payment-status" class="form-error" role="alert" tabindex="-1"></p><button type="button" id="retry-payment" class="customer-button secondary" hidden>Muat ulang status pembayaran</button>'
         + proofSection 
         + deliveryPhotoSection 
