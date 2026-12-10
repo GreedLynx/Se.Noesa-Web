@@ -68,16 +68,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ((int)$notice['qty'] < max(4, (int)$replacement['min_pesan'])) throw new DomainException('Jumlah pesanan belum memenuhi minimal menu pengganti.');
             $newSubtotal = (int)$notice['qty'] * (int)$replacement['harga'];
             $delta = $newSubtotal - (int)$notice['subtotal_asal'];
+            $totalBefore = (int)$notice['total'];
+            $totalAfter = max(0, $totalBefore + $delta);
+            $paymentSubmitted = $notice['status_pesanan'] !== 'menunggu_pembayaran' || trim((string)$notice['bukti_bayar']) !== '';
+            $needsSettlement = $paymentSubmitted && $delta !== 0;
+            $adjustmentPhone = '';
+            if ($needsSettlement) {
+                $adjustmentPhone = preg_replace('/\\D+/', '', (string)(cfg()['contact']['admin_whatsapp'] ?? '')) ?? '';
+                if (str_starts_with($adjustmentPhone, '0')) $adjustmentPhone = '62' . substr($adjustmentPhone, 1);
+                if ($adjustmentPhone === '') throw new DomainException('Nomor WhatsApp Admin belum tersedia. Hubungi Admin sebelum menyetujui penggantian dengan selisih harga.');
+            }
             $updatedLines = q('UPDATE detail_pesanan SET produk_id = ?, harga = ? WHERE pesanan_id = ? AND produk_id = ?',
                 [(int)$replacementId, (int)$replacement['harga'], $orderId, (int)$notice['produk_id']])->rowCount();
             if ($updatedLines < 1) throw new DomainException('Rincian menu pesanan berubah. Hubungi Admin untuk bantuan.');
             q('UPDATE pesanan SET total = GREATEST(0, total + ?) WHERE id = ?', [$delta, $orderId]);
             q("UPDATE pemberitahuan_stok_pesanan SET status = 'diganti', produk_pengganti_id = ?, nama_pengganti = ?,
-                    harga_pengganti = ?, direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp()) WHERE id = ?",
-                [(int)$replacementId, (string)$replacement['nama'], (int)$replacement['harga'], (int)$noticeId]);
+                    harga_pengganti = ?, selisih_total = ?, perlu_penyesuaian_pembayaran = ?,
+                    direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp()) WHERE id = ?",
+                [(int)$replacementId, (string)$replacement['nama'], (int)$replacement['harga'], $delta, $needsSettlement, (int)$noticeId]);
             $unread = stock_notice_customer_unread_count((int)$customer['id']);
             $db->commit();
-            json(['ok' => true, 'status' => 'diganti', 'menu' => (string)$replacement['nama'], 'total_baru' => (int)$notice['total'] + $delta, 'selisih' => $delta, 'belum_dibaca' => $unread]);
+            $response = ['ok' => true, 'status' => 'diganti', 'menu' => (string)$replacement['nama'], 'total_baru' => $totalAfter,
+                'selisih' => $delta, 'perlu_penyesuaian_pembayaran' => $needsSettlement, 'belum_dibaca' => $unread];
+            if ($needsSettlement) {
+                $direction = $delta > 0 ? 'Kekurangan pembayaran yang perlu saya bayar' : 'Kelebihan pembayaran yang perlu ditindaklanjuti refund';
+                $response['whatsapp_url'] = 'https://wa.me/' . $adjustmentPhone . '?' . http_build_query(['text' => 'Halo Admin Se.Noesa, saya menyetujui penggantian menu pesanan ' . $notice['kode'] . ' menjadi ' . $replacement['nama'] . '. Total baru Rp ' . number_format($totalAfter, 0, ',', '.') . '. ' . $direction . ' Rp ' . number_format(abs($delta), 0, ',', '.') . '. Mohon bantu tindak lanjut.']);
+            }
+            json($response);
         }
 
         q("UPDATE pesanan SET status = 'dibatalkan', status_updated_at = clock_timestamp(),
@@ -98,6 +115,7 @@ try {
     expire_stock_order_notifications((int)$customer['id']);
     $items = q("SELECT n.id, n.produk_id, n.nama_produk, n.tanggal_kirim AS tanggal_asal, n.qty, n.status,
             n.produk_pengganti_id, n.nama_pengganti, n.harga_asal, n.subtotal_asal, n.harga_pengganti,
+            n.selisih_total, n.perlu_penyesuaian_pembayaran,
             n.dibuat_at, n.berlaku_sampai, n.dibaca_at, n.direspons_at,
             p.id AS pesanan_id, p.kode, p.status AS status_pesanan, p.total, p.bukti_bayar
         FROM pemberitahuan_stok_pesanan n JOIN pesanan p ON p.id = n.pesanan_id
@@ -112,7 +130,8 @@ try {
             if ((int)$product['sisa'] + (int)($ordered[$product['id']] ?? 0) < (int)$item['qty']) continue;
             if ((int)$item['qty'] < (int)$product['min_pesan']) continue;
             $choices[] = ['id' => (int)$product['id'], 'nama' => (string)$product['nama'], 'harga' => (int)$product['harga'],
-                'total_baru' => (int)$item['total'] - (int)$item['subtotal_asal'] + (int)$item['qty'] * (int)$product['harga']];
+                'total_baru' => (int)$item['total'] - (int)$item['subtotal_asal'] + (int)$item['qty'] * (int)$product['harga'],
+                'selisih_total' => (int)$item['qty'] * (int)$product['harga'] - (int)$item['subtotal_asal']];
         }
         $item['pilihan_menu'] = $choices;
         foreach (['dibuat_at','berlaku_sampai','dibaca_at','direspons_at'] as $field) if ($item[$field] !== null) $item[$field] = (new DateTimeImmutable($item[$field]))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format(DateTimeInterface::ATOM);

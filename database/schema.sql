@@ -175,6 +175,8 @@ CREATE INDEX pemberitahuan_libur_expiration
     harga_asal INT NOT NULL DEFAULT 0 CHECK (harga_asal >= 0),
     subtotal_asal INT NOT NULL DEFAULT 0 CHECK (subtotal_asal >= 0),
     harga_pengganti INT CHECK (harga_pengganti >= 0),
+    selisih_total INT NOT NULL DEFAULT 0,
+    perlu_penyesuaian_pembayaran BOOLEAN NOT NULL DEFAULT FALSE,
     dibuat_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     berlaku_sampai TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),
     dibaca_at TIMESTAMPTZ,

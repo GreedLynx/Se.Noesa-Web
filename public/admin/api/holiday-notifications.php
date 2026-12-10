@@ -32,11 +32,13 @@ $stockUnion = stock_notice_table_available() ? "UNION ALL
     SELECT n.id, 'stok_habis'::text AS jenis, n.status, n.tanggal_kirim AS tanggal_asal, NULL::date AS tanggal_baru,
         n.dibuat_at, n.berlaku_sampai, n.dibaca_at, n.direspons_at, p.id AS pesanan_id, p.kode, p.nama_pemesan,
         p.telepon_penerima, p.status AS status_pesanan, p.sumber, p.total, n.nama_produk, n.nama_pengganti, n.qty
+        , n.selisih_total, n.perlu_penyesuaian_pembayaran
     FROM pemberitahuan_stok_pesanan n JOIN pesanan p ON p.id = n.pesanan_id" : '';
 $cte = "WITH notices AS (
     SELECT n.id, 'libur'::text AS jenis, n.status, n.tanggal_asal, n.tanggal_baru,
         n.dibuat_at, n.berlaku_sampai, n.dibaca_at, n.direspons_at, p.id AS pesanan_id, p.kode, p.nama_pemesan,
-        p.telepon_penerima, p.status AS status_pesanan, p.sumber, p.total, NULL::text AS nama_produk, NULL::text AS nama_pengganti, NULL::int AS qty
+        p.telepon_penerima, p.status AS status_pesanan, p.sumber, p.total, NULL::text AS nama_produk, NULL::text AS nama_pengganti, NULL::int AS qty,
+        NULL::int AS selisih_total, FALSE AS perlu_penyesuaian_pembayaran
     FROM pemberitahuan_libur_pesanan n JOIN pesanan p ON p.id = n.pesanan_id
     $stockUnion
 )";
@@ -55,7 +57,7 @@ $summary = q("$cte SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status='menu
 $total = (int)q("$cte SELECT COUNT(*) FROM notices $where", $params)->fetchColumn();
 $items = q("$cte SELECT * FROM notices $where ORDER BY dibuat_at DESC, id DESC LIMIT CAST(? AS INTEGER) OFFSET CAST(? AS INTEGER)", [...$params,$limit,$offset])->fetchAll();
 foreach ($items as &$item) {
-    foreach (['id','pesanan_id','total','qty'] as $field) $item[$field] = $item[$field] !== null ? (int)$item[$field] : null;
+    foreach (['id','pesanan_id','total','qty','selisih_total'] as $field) $item[$field] = $item[$field] !== null ? (int)$item[$field] : null;
     foreach (['dibuat_at','berlaku_sampai','dibaca_at','direspons_at'] as $field) $item[$field] = admin_notice_iso($item[$field]);
 }
 unset($item);
