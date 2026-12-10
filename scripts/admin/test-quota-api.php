@@ -23,15 +23,15 @@ if (getenv('SENOESA_TEST_PGPORT') && !function_exists('db')) {
             'sslmode' => 'disable',
         ]];
     }
-    $bootstrap = file_get_contents(__DIR__ . '/../app/bootstrap.php');
+    $bootstrap = file_get_contents(__DIR__ . '/../../app/bootstrap.php');
     $bootstrap = str_replace("require __DIR__ . '/../config/config.php'", 'quota_test_config()', $bootstrap);
     eval('?>' . $bootstrap);
     unset($bootstrap);
 }
 if (!function_exists('db')) {
-    require __DIR__ . '/../app/bootstrap.php';
+    require __DIR__ . '/../../app/bootstrap.php';
 }
-require __DIR__ . '/../app/daily-quota.php';
+require __DIR__ . '/../../app/daily-quota.php';
 
 if (($argv[1] ?? '') === '--role-check') {
     $_SESSION['user'] = ['id'=>1,'role'=>$argv[2]];
@@ -39,7 +39,7 @@ if (($argv[1] ?? '') === '--role-check') {
     $_SESSION['csrf_token'] = 'quota-test-token';
     $_SERVER['HTTP_X_CSRF_TOKEN'] = 'quota-test-token';
     $_SERVER['REQUEST_METHOD'] = 'POST';
-    $source = file_get_contents(__DIR__ . '/../public/admin/api/' . $argv[3] . '.php');
+    $source = file_get_contents(__DIR__ . '/../../public/admin/api/' . $argv[3] . '.php');
     $source = preg_replace('/^require(?:_once)? __DIR__ .*;\R/m', '', $source);
     eval('?>' . $source);
     exit(2);
@@ -65,7 +65,7 @@ function quota_api(string $endpoint, array $payload, array $files = [], ?string 
     $_FILES = $files;
     $_SERVER['REQUEST_METHOD'] = 'POST';
     $_SERVER['CONTENT_TYPE'] = 'multipart/form-data';
-    $source = file_get_contents(__DIR__ . '/../public/admin/api/' . $endpoint . '.php');
+    $source = file_get_contents(__DIR__ . '/../../public/admin/api/' . $endpoint . '.php');
     $source = preg_replace('/^require(?:_once)? __DIR__ .*;\R/m', '', $source);
     // Hanya respons ditangkap; validasi, query, transaksi, dan role endpoint tetap asli.
     $source = str_replace('json(', 'quota_test_json(', $source);

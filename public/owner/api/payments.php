@@ -31,10 +31,16 @@ function payment_delete_image(string $relative): void
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $items = q('SELECT id, nama, gambar, aktif FROM metode_pembayaran ORDER BY id DESC')->fetchAll();
+    foreach ($items as &$item) {
+        $item['id'] = (int) $item['id'];
+        $item['aktif'] = filter_var($item['aktif'], FILTER_VALIDATE_BOOLEAN);
+    }
+    unset($item);
     json([
         // SELECT mengambil semua metode pembayaran untuk dikelola owner.
         // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
-        'items' => q('SELECT id, nama, gambar, aktif FROM metode_pembayaran ORDER BY id DESC')->fetchAll(),
+        'items' => $items,
     ]);
 }
 
@@ -78,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($existing) {
                 $gambar = $newPath ?? $existing['gambar'];
                 // QUERY: Memperbarui data metode_pembayaran (UPDATE).
-                q('UPDATE metode_pembayaran SET nama = ?, gambar = ?, aktif = ?, updated_at = now() WHERE id = ?', [$nama, $gambar, $aktif, $id]);
+                $updated = q('UPDATE metode_pembayaran SET nama = ?, gambar = ?, aktif = ?, updated_at = now() WHERE id = ?', [$nama, $gambar, $aktif, $id])->rowCount();
+                if ($updated !== 1) throw new RuntimeException('Metode pembayaran tidak berhasil diperbarui.');
                 if ($newPath !== null && $existing['gambar'] !== $newPath) payment_delete_image($existing['gambar']);
             } else {
                 // QUERY: Menambahkan data metode_pembayaran (INSERT INTO).
@@ -107,11 +114,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         json(['error' => 'Aksi metode pembayaran tidak dikenal.'], 422);
     } catch (DomainException $error) {
+        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
         json(['error' => $error->getMessage()], 422);
     } catch (PDOException $error) {
+        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
         error_log('Owner payment method database error: ' . $error->getMessage());
         json(['error' => 'Gagal menyimpan ke database. Pastikan migrasi database/004_payment_methods.sql sudah diterapkan.'], 500);
     } catch (Throwable $error) {
+        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
         error_log('Owner payment method error: ' . $error->getMessage());
         json(['error' => $error->getMessage() !== '' ? $error->getMessage() : 'Metode pembayaran gagal disimpan.'], 500);
     }

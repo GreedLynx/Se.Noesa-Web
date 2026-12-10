@@ -4,20 +4,20 @@
 
 - Alur Pelanggan: `public/pelanggan/riwayat.php`, `public/pelanggan/assets/customer.js` (`openHistoryDetail()`), dan `public/pelanggan/api/orders.php` (`confirm_received`, `can_confirm_received`).
 - Daftar dan detail Admin/Owner: `public/admin/api/orders.php` (dipakai pula oleh `public/owner/api/orders.php`), `public/admin/assets/admin.js`, `public/assets/js/app.js`. Agregat selesai ada di API `dashboard.php` masing-masing role.
-- Kuota dan VIEW: `app/daily-quota.php`, `database/migrations/029_order_receipt_confirmation.sql`. Uji PostgreSQL terisolasi: `scripts/test-order-cancellation.php --receipt-only`. Uji browser dengan API tiruan: `scripts/test-customer-revisions-browser.cjs <edge> --receipt` dan `scripts/test-owner-revisions.cjs <edge>`.
+- Kuota dan VIEW: `app/daily-quota.php`, `database/migrations/029_order_receipt_confirmation.sql`. Uji PostgreSQL terisolasi: `scripts/shared/test-order-cancellation.php --receipt-only`. Uji browser dengan API tiruan: `scripts/pelanggan/test-customer-revisions-browser.cjs <edge> --receipt` dan `scripts/owner/test-owner-revisions.cjs <edge>`.
 
 ## Ikon komponen dan website uji
 
 - Sumber 46 SVG transparan dan stylesheet CSS mask: `public/assets/component/*.svg`, `public/assets/component/icons.css`. Kelas `ui-icon icon-<nama>` memakai warna `currentColor`.
 - Layout Pelanggan, Admin, dan Owner memuat stylesheet tersebut. Navigasi dan dialog ada di masing-masing `partials/layout.php`; pemilih tanggal bersama ada di `public/assets/js/date-picker.js`.
 - Dialog produk dan pesanan offline Admin pada `public/admin/assets/admin.js` menutup saat backdrop ditekan; klik di isi dialog tidak menutupnya.
-- `confirmDialog()` (`#app-confirm-dialog`) pada `public/admin/assets/admin.js` menangani penutupan via `Escape`/`cancel` (dengan guard `close` agar event tertunda tidak membatalkan dialog baru) serta dipakai oleh konfirmasi mutasi Admin termasuk `reject`, `offer_reschedule`, `#holiday-form`, `#product-form`, dan seluruh aksi di `public/admin/assets/late-payments.js` (`verify` `terverifikasi`/`tidak_valid`, `#late-record-form`, `#late-follow-form`); label kapasitas form Pesanan Offline (`#offline-menu-capacity` di `public/admin/orders.php`) menampilkan `Sisa kuota dapur: <N> porsi`. Regresi UI & Edge headless Admin berada di `scripts/test-admin-revisions.cjs`.
-- Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner (*read-only*, termasuk tab `Dibatalkan`, penanganan `[Dine-in]`, tawaran jadwal, pembatalan, dan penghapusan checklist mati) ada di `public/owner/dashboard.php`, `orders.php`, `order-detail.php`, `products.php`, `public/assets/js/app.js`, dan `public/assets/css/app.css`, dengan regresi VM & Edge headless di `scripts/test-owner-revisions.cjs`.
+- `confirmDialog()` (`#app-confirm-dialog`) pada `public/admin/assets/admin.js` menangani penutupan via `Escape`/`cancel` (dengan guard `close` agar event tertunda tidak membatalkan dialog baru) serta dipakai oleh konfirmasi mutasi Admin termasuk `reject`, `offer_reschedule`, `#holiday-form`, `#product-form`, dan seluruh aksi di `public/admin/assets/late-payments.js` (`verify` `terverifikasi`/`tidak_valid`, `#late-record-form`, `#late-follow-form`); label kapasitas form Pesanan Offline (`#offline-menu-capacity` di `public/admin/orders.php`) menampilkan `Sisa kuota dapur: <N> porsi`. Regresi UI & Edge headless Admin berada di `scripts/admin/test-admin-revisions.cjs`.
+- Kontrol keranjang/status Pelanggan ada di `public/pelanggan/assets/customer.js`; ringkasan kapasitas dan status Admin ada di `public/admin/dashboard.php`, `orders.php`, dan `assets/admin.js`; filter/status Owner (*read-only*, termasuk tab `Dibatalkan`, penanganan `[Dine-in]`, tawaran jadwal, pembatalan, dan penghapusan checklist mati) ada di `public/owner/dashboard.php`, `orders.php`, `order-detail.php`, `products.php`, `public/assets/js/app.js`, dan `public/assets/css/app.css`, dengan regresi VM & Edge headless di `scripts/owner/test-owner-revisions.cjs`.
 - Halaman uji statis di `public/assets/component/preview.html`; katalog, preview, dan laporan uji ada di `docs/04-implementasi/`.
 
 ## Identitas, checkout, dan background Pelanggan
 
-- Pemilih jam pengiriman WIB berada di `public/pelanggan/partials/layout.php` pada form `#checkout-form`. `submitOrder()` di `public/pelanggan/assets/customer.js` mengirim `waktu_kirim` melalui `FormData`, sedangkan kartu/detail riwayat menampilkan jam dari `tgl_kirim` melalui `dateLabel(..., true)`. Uji browser form dan riwayat ada di `scripts/test-customer-revisions-browser.cjs` dengan opsi `--delivery-time`.
+- Pemilih jam pengiriman WIB berada di `public/pelanggan/partials/layout.php` pada form `#checkout-form`. `submitOrder()` di `public/pelanggan/assets/customer.js` mengirim `waktu_kirim` melalui `FormData`, sedangkan kartu/detail riwayat menampilkan jam dari `tgl_kirim` melalui `dateLabel(..., true)`. Uji browser form dan riwayat ada di `scripts/pelanggan/test-customer-revisions-browser.cjs` dengan opsi `--delivery-time`.
 - `public/login.php` dan `public/register.php` memakai gambar `.auth-logo` dari
   `public/assets/img/logo-icon.png`; aturan mobile penuh rata tanpa bingkai luar
   pada `< 760px` (`@media (max-width: 759px)` untuk `body[data-page="login"]` dan
@@ -35,7 +35,7 @@
   `.customer-main::after`, di atas latar mobile dan di bawah `.customer-content`.
   Aset public `public/assets/img/Pattern_Se.Noesa_Background.png` disalin dari
   `foto/Pattern_Se.Noesa_Background.png`; dekorasi tidak menerima pointer events.
-- `scripts/test-customer-revisions-browser.cjs` memeriksa login/register responsif
+- `scripts/pelanggan/test-customer-revisions-browser.cjs` memeriksa login/register responsif
   (termasuk mode `--auth` untuk `320, 390, 430, 431, 759, 760, 1280` x `900`,
   `390x480`, dan `844x390`, serta ukuran dan kesejajaran `.auth-logo` mobile),
   identitas, urutan info, background, dan alur pelanggan dengan API fixture.
@@ -53,24 +53,24 @@ Filter kategori katalog (Semua, Makanan, Minuman, Snack) berada di `public/pelan
 
 Katalog menampilkan semua produk termasuk yang kuotanya nol lewat `public/pelanggan/api/catalog.php`. Kartu, detail menu, penanda stok habis, dan dialog Keluar dirender oleh `public/pelanggan/assets/customer.js`; CSS desktop di `assets/customer.css` dan mobile di `assets/catalog-mobile.css`.
 Label `Stok habis` menjadi anak langsung `.menu-card` agar berada di pojok kanan atas kartu pada kedua ukuran layar; gaya pita abu berada di `assets/customer.css`.
-Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa lebar browser ada di `scripts/test-catalog-card-layout.cjs`.
+Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa lebar browser ada di `scripts/pelanggan/test-catalog-card-layout.cjs`.
 
 ## Jumlah porsi katalog dan keranjang Pelanggan
 
 - `public/pelanggan/assets/customer.js` mengelola indikator sisa porsi, perubahan satu porsi, penghapusan menu, dan jumlah pada payload checkout. `showRemainingStock(product, remaining)` mengatur angka sisa hanya di bawah 50% kuota efektif; wrapper `#detail-stock` diperbarui saat jumlah berubah dan aturan hidden berada di `customer.css`.
-- `scripts/test-customer-cart-quantity.cjs` menguji ambang sisa porsi, batas jumlah, total, penghapusan, dan payload checkout.
-- `scripts/test-quota-ui.cjs` juga memeriksa angka sisa kartu pada batas 50% dan kuota efektif berbeda.
+- `scripts/pelanggan/test-customer-cart-quantity.cjs` menguji ambang sisa porsi, batas jumlah, total, penghapusan, dan payload checkout.
+- `scripts/admin/test-quota-ui.cjs` juga memeriksa angka sisa kartu pada batas 50% dan kuota efektif berbeda.
 
 ## Error pembayaran Pelanggan
 
-- Tenggat unggah pertama dan izin ganti bukti berada di `public/pelanggan/api/orders.php`; timer riwayat di `public/pelanggan/assets/customer.js`. `app/order-expiration.php` hanya membatalkan pesanan tanpa bukti. Uji batas waktu dan ganti bukti ada di `scripts/test-order-cancellation.php`.
+- Tenggat unggah pertama dan izin ganti bukti berada di `public/pelanggan/api/orders.php`; timer riwayat di `public/pelanggan/assets/customer.js`. `app/order-expiration.php` hanya membatalkan pesanan tanpa bukti. Uji batas waktu dan ganti bukti ada di `scripts/shared/test-order-cancellation.php`.
 
-- Bar status pada pop up detail riwayat dirender oleh `statusProgress()` di `public/pelanggan/assets/customer.js`. Tahap terakhir yang disorot adalah **Pembayaran** untuk `menunggu_pembayaran`, **Verifikasi** untuk `menunggu_validasi`, dan **Diproses** setelah Admin memvalidasi. Regresi ada di `scripts/test-customer-status-progress.cjs` dan fixture browser `scripts/test-customer-revisions-browser.cjs`.
+- Bar status pada pop up detail riwayat dirender oleh `statusProgress()` di `public/pelanggan/assets/customer.js`. Tahap terakhir yang disorot adalah **Pembayaran** untuk `menunggu_pembayaran`, **Verifikasi** untuk `menunggu_validasi`, dan **Diproses** setelah Admin memvalidasi. Regresi ada di `scripts/pelanggan/test-customer-status-progress.cjs` dan fixture browser `scripts/pelanggan/test-customer-revisions-browser.cjs`.
 
 - `public/pelanggan/assets/customer.js`: `api()` meneruskan status HTTP dan hasil respons tidak valid; `openHistoryDetail(id)` menangani kegagalan detail/metode/QRIS, aksi muat ulang, dan submit bukti. Pesan tampil lokal dalam dialog pembayaran, tidak masuk halaman Notifikasi. POST yang berhasil dipisahkan dari refresh yang gagal; hasil belum pasti harus diperiksa melalui muat ulang tanpa auto-retry upload.
 - `public/pelanggan/assets/customer.css`: `.payment-load-error` memberi ruang untuk tombol tutup dialog.
-- `scripts/test-customer-payment-errors.cjs`: regresi pemuatan detail/metode/QRIS, validasi/konflik/sesi/server/jaringan/respons upload, submit ganda, dan upload sukses dengan refresh gagal.
-- `scripts/test-order-cancellation-ui.cjs`: izin upload/pembatalan, tenggat, dan detail foto/tawaran jadwal tetap diuji.
+- `scripts/pelanggan/test-customer-payment-errors.cjs`: regresi pemuatan detail/metode/QRIS, validasi/konflik/sesi/server/jaringan/respons upload, submit ganda, dan upload sukses dengan refresh gagal.
+- `scripts/pelanggan/test-order-cancellation-ui.cjs`: izin upload/pembatalan, tenggat, dan detail foto/tawaran jadwal tetap diuji.
 
 ## Navigasi kembali Admin
 
@@ -80,7 +80,7 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 | Simpan/pulihkan tab, tinjauan, pencarian, dan tanggal pada URL daftar      | `public/admin/assets/admin.js`, `ordersPage()`, `syncOrderUrl()` |
 | Validasi tujuan kembali dan href tanpa JavaScript                          | `public/admin/order-detail.php`                                  |
 | Klik kembali biasa memakai replace; klik tab baru tetap native             | `public/admin/assets/admin.js`, `bindOrderBack()`                |
-| Uji konteks asal, debounce, click modifiers, dan validator PHP tanpa DB    | `scripts/test-admin-back-navigation.cjs`                         |
+| Uji konteks asal, debounce, click modifiers, dan validator PHP tanpa DB    | `scripts/admin/test-admin-back-navigation.cjs`                         |
 
 Rencana dan progress: `docs/02-revisi-tugas/rencana-navigasi-kembali-admin.md`.
 
@@ -91,11 +91,11 @@ Rencana dan progress: `docs/02-revisi-tugas/rencana-navigasi-kembali-admin.md`.
 | UI Admin tambah/edit/hapus rentang libur inklusif                       | `public/admin/schedules.php`, `public/admin/assets/admin.js`                                                                                                                           |
 | CRUD tanggal libur role Admin                                           | `public/admin/api/holidays.php`                                                                                                                                                        |
 | Pratinjau pesanan aktif terdampak pada konfirmasi rentang libur         | `public/admin/api/holidays.php`, `public/admin/assets/admin.js`                                                                                                                        |
-| Uji form tambah/edit dan validasi API libur tanpa database aplikasi     | `scripts/test-holidays.cjs`                                                                                                                                                            |
+| Uji form tambah/edit dan validasi API libur tanpa database aplikasi     | `scripts/admin/test-holidays.cjs`                                                                                                                                                            |
 | Overlay kuota efektif semua produk menjadi 0                            | `app/daily-quota.php`, `database/migrations/019_operational_holidays.sql`                                                                                                              |
 | Peringatan tanggal libur dan blokir checkout pelanggan                  | `public/pelanggan/api/catalog.php`, `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`                                                                           |
 | Rekap porsi per menu pada tanggal pilihan, dengan tautan detail pesanan | `database/migrations/020_daily_production_report.sql`, `public/admin/dashboard.php`, `public/admin/api/dashboard.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
-| Uji Dashboard saat rekap hilang/kosong/berisi/tidak valid dan error API | `scripts/test-admin-dashboard.cjs`                                                                                                                                                     |
+| Uji Dashboard saat rekap hilang/kosong/berisi/tidak valid dan error API | `scripts/admin/test-admin-dashboard.cjs`                                                                                                                                                     |
 
 Operasional selalu buka secara default. Kuota tersimpan tidak diubah saat
 rentang libur dibuat. Pesanan lama tidak berubah otomatis; Admin menangani
@@ -138,7 +138,7 @@ pembayaran satu jam tetap berlaku lebih dulu untuk pesanan unpaid tanpa bukti.
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Cari pesanan batal yang belum dicatat, sebelum batas 100 hasil            | `public/admin/late-payments.php`, `public/admin/assets/late-payments.js`, `public/admin/api/late-payments.php`          |
 | Cari rekonsiliasi tercatat dan calon pesanan belum dicatat di tab Pesanan | `public/admin/orders.php`, `public/admin/assets/admin.js`, `public/admin/api/late-payments.php`, `app/late-payment.php` |
-| Uji parameter pencarian, query, dan pemuatan pilihan                      | `scripts/test-admin-late-payment-search.cjs`                                                                            |
+| Uji parameter pencarian, query, dan pemuatan pilihan                      | `scripts/admin/test-admin-late-payment-search.cjs`                                                                            |
 
 ## Pembatalan pesanan dan kedaluwarsa pembayaran
 
@@ -148,7 +148,7 @@ pembayaran satu jam tetap berlaku lebih dulu untuk pesanan unpaid tanpa bukti.
 | Alasan penolakan Admin tersimpan dan terlihat pada detail pelanggan/Admin | `public/admin/api/orders.php`, `public/admin/assets/admin.js`, `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`, `database/migrations/020_order_rejection_reason.sql` |
 | Cancel milik sendiri sampai H-2, upload sebelum satu jam, izin/waktu detail | `public/pelanggan/api/orders.php` |
 | Tampilan pembatalan lama (tombol merah/kartu syarat/pesan H-2), izin server dan refund | `public/pelanggan/assets/customer.js` |
-| Keterangan pembatalan manual, otomatis, dan riwayat lama di detail Pelanggan | `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`, `scripts/test-order-cancellation-ui.cjs` |
+| Keterangan pembatalan manual, otomatis, dan riwayat lama di detail Pelanggan | `public/pelanggan/api/orders.php`, `public/pelanggan/assets/customer.js`, `scripts/pelanggan/test-order-cancellation-ui.cjs` |
 | Inventaris/dry-run dan job CLI kedaluwarsa, tanpa route publik | `scripts/expire-unpaid-orders.php` |
 | UPDATE kedaluwarsa bersama untuk job; tidak dipanggil GET katalog/riwayat | `app/order-expiration.php` |
 | Galeri foto kiriman (kandidat dari perubahan masuk) dan backfill foto lama | `database/migrations/016_multiple_dispatch_photos.sql`, API/detail Admin dan pelanggan |
@@ -161,14 +161,14 @@ pembayaran satu jam tetap berlaku lebih dulu untuk pesanan unpaid tanpa bukti.
 | Pemberitahuan belum ditinjau seluruh umur dan maksimal dua tautan prioritas di bawah rekap produksi | `public/admin/api/dashboard.php`, `public/admin/dashboard.php`, `public/admin/assets/admin.js` |
 | Tab/count Dibatalkan, ringkasan detail terstruktur, bukti/foto read-only, tombol Sudah ditinjau | `public/admin/orders.php`, `public/admin/order-detail.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
 | Hierarki antrean Dashboard, alasan prioritas, dan penjelasan tinjauan/refund | `public/admin/dashboard.php`, `public/admin/assets/admin.js`, `public/admin/assets/admin.css` |
-| Panel **Pesanan menunggu verifikasi** menampilkan dua pesanan tertua | `public/admin/api/dashboard.php` (`priority`), `public/admin/dashboard.php` (`priority-panel`), `scripts/test-admin-dashboard.cjs` |
+| Panel **Pesanan menunggu verifikasi** menampilkan dua pesanan tertua | `public/admin/api/dashboard.php` (`priority`), `public/admin/dashboard.php` (`priority-panel`), `scripts/admin/test-admin-dashboard.cjs` |
 | Filter/count batal Admin/Owner, foto kiriman bersyarat status | `public/admin/api/orders.php`, `public/owner/api/orders.php` |
 | Tab/count `Dibatalkan`, ringkasan daftar & kartu pembatalan Owner (*read-only*) | `public/owner/orders.php`, `public/owner/order-detail.php`, `public/assets/js/app.js`, `public/assets/css/app.css` |
-| Uji revisi Owner VM & Edge headless (`orders`, `order-detail`, `login`/`splash`) | `scripts/test-owner-revisions.cjs` |
-| Uji PostgreSQL terisolasi, migrasi, endpoint, batas waktu dan balapan | `scripts/test-order-cancellation.php`, `scripts/test-daily-quota.php` |
-| Uji metadata/tinjauan pertama, notifikasi, balapan tinjauan dan fixture job | `scripts/test-order-cancellation.php`, `scripts/test-payment-deadline.php` |
-| Uji tab/count/filter tinjauan dan tautan daftar Admin desktop/mobile | `scripts/test-admin-cancellation-list.cjs` |
-| Uji izin tombol/form dan pesan refund pelanggan | `scripts/test-order-cancellation-ui.cjs` |
+| Uji revisi Owner VM & Edge headless (`orders`, `order-detail`, `login`/`splash`) | `scripts/owner/test-owner-revisions.cjs` |
+| Uji PostgreSQL terisolasi, migrasi, endpoint, batas waktu dan balapan | `scripts/shared/test-order-cancellation.php`, `scripts/shared/test-daily-quota.php` |
+| Uji metadata/tinjauan pertama, notifikasi, balapan tinjauan dan fixture job | `scripts/shared/test-order-cancellation.php`, `scripts/shared/test-payment-deadline.php` |
+| Uji tab/count/filter tinjauan dan tautan daftar Admin desktop/mobile | `scripts/admin/test-admin-cancellation-list.cjs` |
+| Uji izin tombol/form dan pesan refund pelanggan | `scripts/pelanggan/test-order-cancellation-ui.cjs` |
 | Aturan dan urutan aktivasi job setiap menit | `docs/01-spesifikasi/aturan-bisnis.md`, `README.md` |
 
 Manual menerima menunggu_pembayaran/menunggu_validasi/diproses sampai akhir H-2
@@ -187,7 +187,7 @@ yang sumber/status sebelumnya belum tercatat. GET hanya membaca data.
 - `public/admin/api/orders.php`: upload foto kiriman dan transisi status selesai.
 - `public/admin/assets/admin.js`, fungsi `orderDetail()`: foto terlihat saat
   diproses maupun selesai; upload hanya saat diproses.
-- `scripts/test-quota-ui.cjs`: uji rendering foto dan pembatasan form upload.
+- `scripts/admin/test-quota-ui.cjs`: uji rendering foto dan pembatasan form upload.
 
 ## Pemilih tanggal bersama
 
@@ -199,7 +199,7 @@ yang sumber/status sebelumnya belum tercatat. GET hanya membaca data.
 | Kartu tanggal pengiriman pelanggan                                                                                           | `public/pelanggan/index.php`                                                                                                                                              |
 | Pemuatan aset bersama dan filter tanggal Admin/Owner                                                                         | `public/pelanggan/partials/layout.php`, `public/admin/partials/layout.php`, `public/owner/partials/layout.php`                                                            |
 | Sinkronisasi tanggal katalog saat checkout berubah                                                                           | `public/pelanggan/assets/customer.js`                                                                                                                                     |
-| Uji status kapasitas dan kalender browser dengan API fixture                                                                 | `scripts/test-calendar-status.php`, `scripts/test-calendar-availability-ui.cjs`, `scripts/test-date-picker.cjs`                                                           |
+| Uji status kapasitas dan kalender browser dengan API fixture                                                                 | `scripts/shared/test-calendar-status.php`, `scripts/shared/test-calendar-availability-ui.cjs`, `scripts/shared/test-date-picker.cjs`                                                           |
 | Minimum pesanan 4 porsi, validasi produk Admin, dan migration database                                                       | `app/daily-quota.php`, `public/pelanggan/assets/customer.js`, `public/admin/products.php`, `public/admin/api/products.php`, `database/migrations/026_minimum_order_4.sql` |
 
 `app/daily-quota.php` adalah sumber kapasitas dapur bersama: floor 80% total
@@ -238,11 +238,11 @@ Pesanan agar benturan grid desktop ikut diuji.
 | Pemilih tanggal kirim katalog                                                                                                                                                          | `public/pelanggan/index.php`, `public/pelanggan/assets/customer.js`                              |
 | Kapasitas dan produk kritis admin                                                                                                                                                      | `public/admin/api/dashboard.php`                                                                 |
 | Produk owner, baca kuota tanpa aksi tulis                                                                                                                                              | `public/owner/api/products.php`                                                                  |
-| Pengujian PostgreSQL dengan tabel sementara                                                                                                                                            | `scripts/test-daily-quota.php`                                                                   |
-| Uji endpoint default/rentang/hapus Admin, role-check, dan fixture batas 40 porsi dengan tabel TEMP                                                                                     | `scripts/test-quota-api.php`                                                                     |
+| Pengujian PostgreSQL dengan tabel sementara                                                                                                                                            | `scripts/shared/test-daily-quota.php`                                                                   |
+| Uji endpoint default/rentang/hapus Admin, role-check, dan fixture batas 40 porsi dengan tabel TEMP                                                                                     | `scripts/admin/test-quota-api.php`                                                                     |
 | VIEW ringkasan per tanggal                                                                                                                                                             | `database/migrations/011_daily_quota_report.sql`                                                 |
 | Default dari override terbaru, CHECK default, dan VIEW efektif                                                                                                                         | `database/migrations/015_default_product_quota.sql`                                              |
-| Uji filter tanggal dan keranjang JavaScript                                                                                                                                            | `scripts/test-quota-ui.cjs`                                                                      |
+| Uji filter tanggal dan keranjang JavaScript                                                                                                                                            | `scripts/admin/test-quota-ui.cjs`                                                                      |
 | Filter tanggal Admin dan Owner                                                                                                                                                         | `public/admin/partials/layout.php`, `public/owner/partials/layout.php`                           |
 
 Kuota mengikuti tanggal kirim Asia/Jakarta. Kuota efektif memakai override

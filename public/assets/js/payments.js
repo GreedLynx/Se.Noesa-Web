@@ -11,15 +11,16 @@ if (paymentForm) {
         try {
             const data = await api("api/payments.php");
             list.innerHTML = data.items.length ? data.items.map((item) => {
+                const isActive = item.aktif === true;
                 const image = safeImage(item.gambar);
-                return `<article class="card payment-method-item"><div class="payment-method-image">${image ? `<img src="${image}" alt="${esc(item.nama)}">` : ""}</div><div class="payment-method-copy"><span class="payment-state ${item.aktif ? "active" : "inactive"}">${item.aktif ? "Aktif" : "Disembunyikan"}</span><h3>${esc(item.nama)}</h3><small>Metode pembayaran #${Number(item.id)}</small></div><div class="payment-item-actions"><button type="button" data-edit="${Number(item.id)}">Edit</button><button type="button" data-toggle="${Number(item.id)}" data-active="${item.aktif ? "1" : "0"}">${item.aktif ? "Nonaktifkan" : "Aktifkan"}</button><button type="button" class="danger" data-delete="${Number(item.id)}">Hapus</button></div></article>`;
+                return `<article class="card payment-method-item"><div class="payment-method-image">${image ? `<img src="${image}" alt="${esc(item.nama)}">` : ""}</div><div class="payment-method-copy"><span class="payment-state ${isActive ? "active" : "inactive"}">${isActive ? "Aktif" : "Disembunyikan"}</span><h3>${esc(item.nama)}</h3><small>Metode pembayaran #${Number(item.id)}</small></div><div class="payment-item-actions"><button type="button" data-edit="${Number(item.id)}">Edit</button><button type="button" data-toggle="${Number(item.id)}" data-active="${isActive ? "1" : "0"}">${isActive ? "Nonaktifkan" : "Aktifkan"}</button><button type="button" class="danger" data-delete="${Number(item.id)}">Hapus</button></div></article>`;
             }).join("") : `<div class="card center">Belum ada metode pembayaran. Tambahkan QRIS toko untuk menampilkannya kepada pelanggan.</div>`;
 
             list.querySelectorAll("[data-edit]").forEach((button) => button.onclick = () => {
                 const item = data.items.find((row) => Number(row.id) === Number(button.dataset.edit));
                 paymentForm.elements.id.value = item.id;
                 paymentForm.elements.nama.value = item.nama;
-                paymentForm.elements.aktif.checked = Boolean(item.aktif);
+                paymentForm.elements.aktif.checked = item.aktif === true;
                 paymentForm.elements.gambar.required = false;
                 currentImage = item.gambar;
                 document.querySelector("#payment-form-title").textContent = "Ubah metode pembayaran";

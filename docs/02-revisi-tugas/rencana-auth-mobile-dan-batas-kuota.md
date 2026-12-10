@@ -20,7 +20,7 @@ Status: rencana saja, belum diterapkan.
 1. Tambah aturan CSS khusus `body[data-page="login"]` dan `body[data-page="register"]` untuk viewport di bawah 760 px: `.app.auth` selebar viewport, tanpa batas 430 px, margin/border/radius/bayangan luar, dan tinggi minimal `100dvh` dengan fallback `100vh`.
 2. Buat pertemuan hero dan form rata tanpa lengkungan putih: hilangkan overlap negatif dan radius atas `.sheet` pada mobile. Pertahankan warna dasar form, logo, serta layout desktop mulai 760 px.
 3. Pastikan padding form cukup pada 320 px, safe area, dan layar pendek; konten register serta tombol submit tetap dapat digulir dan disentuh saat keyboard muncul.
-4. Perluas pemeriksaan auth di `scripts/test-customer-revisions-browser.cjs`: lebar 320, 390, 430, 431, 759, 760, dan 1280 px; tepi kiri/kanan `.app.auth` sama dengan viewport pada mobile, tidak ada overflow horizontal, panel tidak menimpa hero, dan desktop tetap dua kolom.
+4. Perluas pemeriksaan auth di `scripts/pelanggan/test-customer-revisions-browser.cjs`: lebar 320, 390, 430, 431, 759, 760, dan 1280 px; tepi kiri/kanan `.app.auth` sama dengan viewport pada mobile, tidak ada overflow horizontal, panel tidak menimpa hero, dan desktop tetap dua kolom.
 
 ## Tahap 2 — batas kuota yang sudah terpakai
 
@@ -32,7 +32,7 @@ Status: rencana saja, belum diterapkan.
 
 ## Tahap 3 — verifikasi dan dokumentasi
 
-- Perluas `scripts/test-quota-api.php` dengan tabel TEMP dan fixture 40 porsi: default/override 39 ditolak, 40 diterima, 41 diterima, reset/delete yang kembali ke default 39 ditolak, tanggal dengan override tidak membatasi edit default, serta konflik pada satu hari membatalkan seluruh rentang. Tambahkan uji role Admin dan dua transaksi bersamaan bila PostgreSQL uji terisolasi tersedia.
+- Perluas `scripts/admin/test-quota-api.php` dengan tabel TEMP dan fixture 40 porsi: default/override 39 ditolak, 40 diterima, 41 diterima, reset/delete yang kembali ke default 39 ditolak, tanggal dengan override tidak membatasi edit default, serta konflik pada satu hari membatalkan seluruh rentang. Tambahkan uji role Admin dan dua transaksi bersamaan bila PostgreSQL uji terisolasi tersedia.
 - Jalankan PHP lint, uji API kuota, fixture browser auth, dan `git diff --check`. Uji browser tidak memerlukan login/database nyata; uji transaksi harus memakai PostgreSQL uji tanpa membaca atau mengubah `.env` dan database aplikasi.
 - Perbarui `docs/01-spesifikasi/aturan-bisnis.md`, `api.md`, `database.md`, `docs/00-panduan/peta-kode.md`, dan `HANDOFF.md` bersama implementasi. Tidak perlu migrasi karena aturan dapat diperiksa dari tabel yang ada. Setelah perubahan kuota, minta review `reviewer` dengan diff, halaman Produk Admin, serta kriteria batas 39/40 dan atomisitas rentang.
 - Kerjakan implementasi pada branch fitur dari `dev` saat diminta, sambil menjaga perubahan lokal yang sudah ada. `.opencode/revisi.md` tidak ada pada checkout ini; tidak ada item yang dapat dicentang.

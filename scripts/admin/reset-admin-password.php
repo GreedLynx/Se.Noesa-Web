@@ -3,9 +3,9 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
-require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../../app/bootstrap.php';
 if ($argc !== 2) {
-    fwrite(STDERR, "Usage: php scripts/reset-admin-password.php <admin-email>\nSet SENOESA_ADMIN_PASSWORD before running.\n");
+    fwrite(STDERR, "Usage: php scripts/admin/reset-admin-password.php <admin-email>\nSet SENOESA_ADMIN_PASSWORD before running.\n");
     exit(2);
 }
 $password = getenv('SENOESA_ADMIN_PASSWORD') ?: '';

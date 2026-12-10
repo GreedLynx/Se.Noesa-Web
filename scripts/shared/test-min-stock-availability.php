@@ -2,7 +2,7 @@
 // Regression test untuk H1: ketersediaan produk mengikuti minimum pemesanan.
 // Murni unit test terhadap helper bersama; tidak membuka koneksi database.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require_once __DIR__ . '/../app/daily-quota.php';
+require_once __DIR__ . '/../../app/daily-quota.php';
 
 function check(bool $ok, string $message): void
 {

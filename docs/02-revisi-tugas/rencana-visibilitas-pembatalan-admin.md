@@ -246,9 +246,9 @@ mengganggu hak pelanggan, perhitungan produksi, atau proses refund manual.
   pesan gagal terlihat tetap, dan input teks di-escape.
 - [ ] Uji respons hilang/kosong/tidak valid tidak membuat seluruh Dashboard kosong.
 
-**Pola pengujian:** perluas `scripts/test-order-cancellation.php` dan
-`scripts/test-daily-quota.php` untuk metadata/invarian, serta uji UI Admin pada
-`scripts/test-admin-order-detail.cjs`, `scripts/test-admin-dashboard.cjs`, dan
+**Pola pengujian:** perluas `scripts/shared/test-order-cancellation.php` dan
+`scripts/shared/test-daily-quota.php` untuk metadata/invarian, serta uji UI Admin pada
+`scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-dashboard.cjs`, dan
 uji daftar khusus bila dibutuhkan. Gunakan database PostgreSQL uji terisolasi
 untuk migrasi, batas waktu, dan transaksi bersamaan; jangan menguji mutasi pada
 database aplikasi yang dipakai pengguna.

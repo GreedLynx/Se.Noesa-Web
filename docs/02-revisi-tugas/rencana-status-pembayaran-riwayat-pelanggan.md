@@ -33,7 +33,7 @@ Setelah pelanggan mengunggah bukti bayar, bar perkembangan di pop up detail riwa
 
 **How this serves the primary goal:** Membuktikan bar tidak melompat ke Verifikasi setelah upload dan baru berubah setelah tindakan Admin.
 
-- Tambah satu uji terarah untuk `statusProgress()` atau perluas fixture `scripts/test-customer-revisions-browser.cjs`. Uji urutan kelas `.done` pada `menunggu_pembayaran`, `menunggu_validasi`, `diproses`, `selesai`, serta tampilan terminal `ditolak`/`dibatalkan`. `scripts/test-customer-payment-errors.cjs` dan `scripts/test-order-cancellation-ui.cjs` saat ini men-stub fungsi ini, sehingga belum menguji bar asli.
+- Tambah satu uji terarah untuk `statusProgress()` atau perluas fixture `scripts/pelanggan/test-customer-revisions-browser.cjs`. Uji urutan kelas `.done` pada `menunggu_pembayaran`, `menunggu_validasi`, `diproses`, `selesai`, serta tampilan terminal `ditolak`/`dibatalkan`. `scripts/pelanggan/test-customer-payment-errors.cjs` dan `scripts/pelanggan/test-order-cancellation-ui.cjs` saat ini men-stub fungsi ini, sehingga belum menguji bar asli.
 - Uji alur browser dengan data uji: buka detail riwayat sebelum upload, unggah bukti, periksa badge `Menunggu verifikasi` dan bar berhenti di Pembayaran, muat ulang halaman, lalu validasi melalui Admin dan periksa Verifikasi baru ditandai. Uji desktop dan mobile bila sesi browser tersedia; jangan menggunakan data pesanan produksi untuk pengujian.
 - Jalankan `node --check` dan uji relevan. Perbarui `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, `docs/01-spesifikasi/database.md`, serta `docs/00-panduan/HANDOFF.md` dalam perubahan implementasi sesuai AGENTS.md. Catat bahwa API/skema tidak berubah. Tandai revisi selesai hanya setelah hasil uji sesuai kriteria di atas.
 

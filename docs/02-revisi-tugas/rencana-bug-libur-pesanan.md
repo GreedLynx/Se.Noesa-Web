@@ -82,7 +82,7 @@ Ketika Admin menutup tanggal pengiriman yang sudah memiliki pesanan, setiap pesa
 
 ### Pekerjaan
 
-1. Jalankan uji PHP/Node yang relevan: `scripts/test-holidays.cjs`, `scripts/test-admin-order-detail.cjs`, `scripts/test-order-cancellation-ui.cjs`, dan `scripts/test-daily-quota.php`; tambahkan uji kecil untuk pratinjau pesanan dan handler tawaran. Uji PostgreSQL terisolasi untuk migrasi 022, role, dua Admin/tawaran, accept ketika tanggal tujuan berubah libur atau penuh, reject, dan expiry unpaid. Terapkan migrasi ke database aplikasi hanya setelah prasyarat dan persetujuan skema tim terpenuhi.
+1. Jalankan uji PHP/Node yang relevan: `scripts/admin/test-holidays.cjs`, `scripts/admin/test-admin-order-detail.cjs`, `scripts/pelanggan/test-order-cancellation-ui.cjs`, dan `scripts/shared/test-daily-quota.php`; tambahkan uji kecil untuk pratinjau pesanan dan handler tawaran. Uji PostgreSQL terisolasi untuk migrasi 022, role, dua Admin/tawaran, accept ketika tanggal tujuan berubah libur atau penuh, reject, dan expiry unpaid. Terapkan migrasi ke database aplikasi hanya setelah prasyarat dan persetujuan skema tim terpenuhi.
 2. Periksa halaman Jadwal, Detail Admin, dan Detail Riwayat Pelanggan pada desktop dan mobile; verifikasi status sesudah simpan libur, tawaran, terima/tolak, dan refresh.
 3. Setelah kode berubah, sinkronkan `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, `docs/01-spesifikasi/database.md`, aturan bisnis bila perilaku berubah, dan `docs/00-panduan/HANDOFF.md`. Minta review `reviewer` untuk checkout, pembayaran, kuota, dan hak akses. Centang `.opencode/revisi.md` hanya bila file tersedia dan fitur lulus uji.
 
@@ -136,7 +136,7 @@ Ketika Admin menutup tanggal pengiriman yang sudah memiliki pesanan, setiap pesa
 
 ### Pekerjaan
 
-1. Jalankan `scripts/test-late-payment-reconciliation.php` di PostgreSQL terisolasi, `scripts/test-payment-deadline.php` melalui harness yang aman, serta uji UI tab dan form yang mencakup pencarian. Uji ulang suite pada Phase 3 untuk tanggal libur dan tawaran jadwal.
+1. Jalankan `scripts/shared/test-late-payment-reconciliation.php` di PostgreSQL terisolasi, `scripts/shared/test-payment-deadline.php` melalui harness yang aman, serta uji UI tab dan form yang mencakup pencarian. Uji ulang suite pada Phase 3 untuk tanggal libur dan tawaran jadwal.
 2. Periksa halaman Admin pada desktop/mobile; rekam hasil nyata, status scheduler, dan status migrasi 022/026. Perbarui peta kode, API, database, aturan bisnis bila perlu, dan handoff setelah implementasi. Mintakan review `reviewer` karena pekerjaan menyentuh pembayaran, kuota, dan hak akses.
 
 ### Verifikasi

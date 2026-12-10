@@ -3,8 +3,8 @@
 // Semua fixture berada di TEMP table dan dibatalkan di akhir; tidak ada DML
 // pada tabel produksi.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require __DIR__ . '/../app/bootstrap.php';
-require_once __DIR__ . '/../app/daily-quota.php';
+require __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/../../app/daily-quota.php';
 
 function check(bool $ok, string $message): void
 {

@@ -12,7 +12,7 @@ Tanggal: 24 November 2026. Cakupan: aset dan presentasi UI; tidak ada perubahan 
 
 - Browser Chrome headless pada preview desktop dan mobile: **46/46 SVG termuat**, CSS mask aktif, dan state warna tampil sesuai contoh.
 - Server PHP lokal: `icons.css`, `menu-makanan.svg`, `kapasitas.svg`, halaman preview, dan `login.php` merespons 200. Setelah `session.save_path` diarahkan ke direktori sementara yang bisa ditulis, halaman login tidak mengeluarkan peringatan sesi; ikon mata terlihat pada screenshot.
-- `node scripts/test-icons.cjs`: 46 aset cocok dengan CSS; tombol mata mengubah kelas ikon dan label aksesibel.
+- `node scripts/shared/test-icons.cjs`: 46 aset cocok dengan CSS; tombol mata mengubah kelas ikon dan label aksesibel.
 - Suite yang lulus: `test-date-picker`, `test-customer-cart-quantity`, `test-quota-ui`, `test-admin-dashboard`, dan `test-admin-back-navigation`.
 - Pemeriksaan sintaks PHP/JavaScript pada file yang diubah dan `git diff --check` lulus.
 

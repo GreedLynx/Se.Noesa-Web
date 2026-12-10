@@ -424,12 +424,12 @@ dianggap selesai.
 
 ### What to implement
 
-1. Perluas `scripts/test-daily-quota.php` dengan fixture default, override positif,
+1. Perluas `scripts/shared/test-daily-quota.php` dengan fixture default, override positif,
    override `0`, reset ke default, pemakaian di atas kuota baru, dan kesetaraan
    query laporan/checkout.
 2. Tambahkan pengujian range API/helper yang membuktikan batas inklusif, overlap
    terbaru, satu hari, reset sebagian, input invalid, dan rollback atomik.
-3. Perluas `scripts/test-quota-ui.cjs` untuk memastikan field default dikirim,
+3. Perluas `scripts/admin/test-quota-ui.cjs` untuk memastikan field default dikirim,
    rentang memakai nama field yang benar, dan helper filter tanggal tidak
    menyisipkan `tgl_kirim` ke POST.
 4. Jalankan lint seluruh PHP yang berubah, `node --check` untuk JavaScript,
@@ -451,8 +451,8 @@ dianggap selesai.
 ### Documentation references
 
 - Salin pola TEMP table, VIEW pembanding, rollback, dan concurrency dari
-  `scripts/test-daily-quota.php:31-100`.
-- Salin pola assert request tanggal dari `scripts/test-quota-ui.cjs`.
+  `scripts/shared/test-daily-quota.php:31-100`.
+- Salin pola assert request tanggal dari `scripts/admin/test-quota-ui.cjs`.
 - Salin kontrak reviewer dari `.codex/agents/reviewer.toml`.
 
 ### Verification checklist

@@ -1,6 +1,6 @@
 # Rencana Eksekusi Revisi Owner (Read-Only Sync & Perbaikan Terverifikasi)
 
-**Status:** **Task 1–5 selesai dan terverifikasi** (1 Desember 2026) — implementasi Task 1–3, review diff, uji VM + Edge headless (`scripts/test-owner-revisions.cjs`), seluruh suite regresi terkait, serta sinkronisasi dokumentasi tuntas (Owner tetap *read-only*, `KUANTITAS PAX` #13 `PENDING` tidak diubah).  
+**Status:** **Task 1–5 selesai dan terverifikasi** (1 Desember 2026) — implementasi Task 1–3, review diff, uji VM + Edge headless (`scripts/owner/test-owner-revisions.cjs`), seluruh suite regresi terkait, serta sinkronisasi dokumentasi tuntas (Owner tetap *read-only*, `KUANTITAS PAX` #13 `PENDING` tidak diubah).
 **Aturan Cakupan & Keputusan Terbuka (`AGENTS.md` & `KEPUTUSAN-BISNIS-SE.NOESA.md`):**
 - **Dilarang** mengubah label `KUANTITAS PAX` / `PENDAPATAN /Hari` pada `public/owner/dashboard.php:129-130` karena masih berstatus **`PENDING`** pada `docs/05-keputusan-bisnis/KEPUTUSAN-BISNIS-SE.NOESA.md:120-127` (Keputusan #13).
 - **Dilarang** melakukan redesign tema/layout besar pada panel Owner karena desain Owner masih menunggu konfirmasi/revisi Mitra (`AGENTS.md` §2).
@@ -115,7 +115,7 @@ Setiap agen hanya menyentuh file miliknya sendiri:
      - **Pertahankan** seluruh fungsi lain di `app.js` (`csrfToken`, `api`, `toast`, `confirmDialog`, `PAGES.splash`, `PAGES.form`, `PAGES["forgot-password"]`, `PAGES.products`) — pastikan `test-quota-ui.cjs` (`csrfToken`..`toast` di `app.js:52-81`) tetap utuh!
 - **Kriteria selesai:**
   - `node --check public/assets/js/app.js` exit 0.
-  - `node scripts/test-quota-ui.cjs` tetap PASS.
+  - `node scripts/admin/test-quota-ui.cjs` tetap PASS.
 
 ### Task 3 — Perbaikan & Penambahan CSS Ter-scope (`owner-css-fixer`)
 - **File milik `owner-css-fixer`:**
@@ -143,8 +143,8 @@ Setiap agen hanya menyentuh file miliknya sendiri:
 
 ### Task 4 — Pembuatan Suite Uji Owner & Verifikasi Menyeluruh (`owner-verifier`)
 - **File milik `owner-verifier`:**
-  - `scripts/test-owner-revisions.cjs` *(file baru; jangan ubah test `.cjs` existing yang sudah lulus)*
-- **Lingkup `scripts/test-owner-revisions.cjs`:**
+  - `scripts/owner/test-owner-revisions.cjs` *(file baru; jangan ubah test `.cjs` existing yang sudah lulus)*
+- **Lingkup `scripts/owner/test-owner-revisions.cjs`:**
   1. **Uji VM `public/assets/js/app.js`:**
      - `PAGES.orders()`:
        - Memperbarui `#cancelled-count` bersama counter tab lainnya.
@@ -171,13 +171,13 @@ Setiap agen hanya menyentuh file miliknya sendiri:
   3. `php -l public/owner/dashboard.php`
   4. `php -l public/owner/partials/layout.php`
   5. `node --check public/assets/js/app.js`
-  6. `node --check scripts/test-owner-revisions.cjs`
+  6. `node --check scripts/owner/test-owner-revisions.cjs`
   7. `git diff --check`
-  8. `node scripts/test-owner-revisions.cjs` (VM + Edge headless `1280x900` & `390x900`)
-  9. `node scripts/test-date-picker.cjs`
-  10. `node scripts/test-icons.cjs`
-  11. `node scripts/test-quota-ui.cjs`
-  12. `node scripts/test-admin-order-detail.cjs`
+  8. `node scripts/owner/test-owner-revisions.cjs` (VM + Edge headless `1280x900` & `390x900`)
+  9. `node scripts/shared/test-date-picker.cjs`
+  10. `node scripts/shared/test-icons.cjs`
+  11. `node scripts/admin/test-quota-ui.cjs`
+  12. `node scripts/admin/test-admin-order-detail.cjs`
 
 ### Task 5 — Sinkronisasi Dokumentasi & Handoff (`owner-docs-updater`)
 - **File milik `owner-docs-updater` (dijalankan setelah Task 1–4 terverifikasi PASS):**
@@ -185,7 +185,7 @@ Setiap agen hanya menyentuh file miliknya sendiri:
   - `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`
   - `docs/00-panduan/HANDOFF.md`
 - **Perubahan:**
-  1. Perbarui `docs/00-panduan/peta-kode.md` untuk mencatat sinkronisasi Owner *read-only* (`reschedule_offer`, `reschedule_pending`, `cancellation_metadata`, `[Dine-in]`, tab `Dibatalkan` di `public/owner/orders.php`, penghapusan checklist mati di `public/assets/js/app.js`), serta skrip uji baru `scripts/test-owner-revisions.cjs`.
+  1. Perbarui `docs/00-panduan/peta-kode.md` untuk mencatat sinkronisasi Owner *read-only* (`reschedule_offer`, `reschedule_pending`, `cancellation_metadata`, `[Dine-in]`, tab `Dibatalkan` di `public/owner/orders.php`, penghapusan checklist mati di `public/assets/js/app.js`), serta skrip uji baru `scripts/owner/test-owner-revisions.cjs`.
   2. Perbarui status dan tambahkan bagian hasil implementasi & output verifikasi aktual pada `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`.
   3. Tambahkan entri terbaru di bagian paling atas `docs/00-panduan/HANDOFF.md` sesuai aturan Handoff di `AGENTS.md` (tujuan, perubahan selesai, hasil uji aktual, keputusan terkait #13 `PENDING`, langkah berikutnya).
 
@@ -205,17 +205,17 @@ Setiap agen hanya menyentuh file miliknya sendiri:
   - `L1016`: menambahkan `.btn-ic { flex: none; }` agar tombol kembali bulat tetap `42x42`.
   - `L2015-2152`: menambahkan aturan ter-scope di bawah `body[data-page="orders"]` (`.owner-order .h`, `.owner-order-badges`, `.owner-reschedule-tag`, `.owner-cancellation-summary`) dan `body[data-page="detail"] #order-detail` (`.jd`, `.jd b`, `.jd.jd-schedule`, `.owner-reschedule*`, `.owner-cancellation*`), tanpa menyentuh gaya `.app.auth` maupun `.app.splash`.
 - **Task 4 (`@owner-verifier`, #56):**
-  - Membuat `scripts/test-owner-revisions.cjs` (uji kontrak statis PHP/HTML/CSS/JS, uji VM `PAGES.orders()` & `PAGES.detail()`, serta uji Edge headless `1280x900` & `390x900` untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`).
+  - Membuat `scripts/owner/test-owner-revisions.cjs` (uji kontrak statis PHP/HTML/CSS/JS, uji VM `PAGES.orders()` & `PAGES.detail()`, serta uji Edge headless `1280x900` & `390x900` untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`).
 
 ### B. Output Verifikasi Aktual (Setelah Edit Kode Terakhir)
 - `php -l` (`public/owner/orders.php`, `order-detail.php`, `dashboard.php`, `partials/layout.php`): `No syntax errors detected` (4/4 **exit 0**).
-- `node --check public/assets/js/app.js`, `node --check scripts/test-owner-revisions.cjs`, dan `git diff --check`: **exit 0**.
-- `node scripts/test-owner-revisions.cjs "--screenshot-dir=..."` (`BypassSandbox: true` setelah sandbox Edge `ETIMEDOUT`): **exit 0** (`PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`, `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`, `PASS: Edge owner-orders 1280x900` & `390x900`, `PASS: Edge owner-order-detail 1280x900` & `390x900`, `PASS: Edge login-regression 1280x900` & `390x900`, `PASS: Edge splash-regression 1280x900` & `390x900`).
-- `node scripts/test-date-picker.cjs`: **exit 0** (`PASS: Kalender kabisat, pergantian bulan/tahun, tanggal tidak valid, dan batas min/max`).
-- `node scripts/test-icons.cjs`: **exit 0** (`PASS: 46 aset dan stylesheet cocok; tombol mata mengubah ikon serta label aksesibel`).
-- `node scripts/test-quota-ui.cjs`: **exit 0** (4/4 `PASS:`).
-- `node scripts/test-admin-order-detail.cjs`: **exit 0** (`PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.`).
-- `node scripts/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --auth` (`BypassSandbox: true`): **exit 0** (18/18 `PASS:` pada `login` & `register` lintas `320`–`1280`, pendek, dan landscape).
+- `node --check public/assets/js/app.js`, `node --check scripts/owner/test-owner-revisions.cjs`, dan `git diff --check`: **exit 0**.
+- `node scripts/owner/test-owner-revisions.cjs "--screenshot-dir=..."` (`BypassSandbox: true` setelah sandbox Edge `ETIMEDOUT`): **exit 0** (`PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`, `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`, `PASS: Edge owner-orders 1280x900` & `390x900`, `PASS: Edge owner-order-detail 1280x900` & `390x900`, `PASS: Edge login-regression 1280x900` & `390x900`, `PASS: Edge splash-regression 1280x900` & `390x900`).
+- `node scripts/shared/test-date-picker.cjs`: **exit 0** (`PASS: Kalender kabisat, pergantian bulan/tahun, tanggal tidak valid, dan batas min/max`).
+- `node scripts/shared/test-icons.cjs`: **exit 0** (`PASS: 46 aset dan stylesheet cocok; tombol mata mengubah ikon serta label aksesibel`).
+- `node scripts/admin/test-quota-ui.cjs`: **exit 0** (4/4 `PASS:`).
+- `node scripts/admin/test-admin-order-detail.cjs`: **exit 0** (`PASS: Detail/galeri tetap tampil; pembatalan mempertahankan bukti/menu/foto read-only; tinjauan memerlukan konfirmasi, menangani gagal, dan menyimpan dengan reload.`).
+- `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --auth` (`BypassSandbox: true`): **exit 0** (18/18 `PASS:` pada `login` & `register` lintas `320`–`1280`, pendek, dan landscape).
 
 ---
 
@@ -224,11 +224,11 @@ Setiap agen hanya menyentuh file miliknya sendiri:
 - **Temuan (`Sheet1!F56:G56` — `menu Produk > judulnya`):** `public/owner/products.php:4` memanggil `topbar('Produk &amp; Kuota');`, sehingga `htmlspecialchars($title, ENT_QUOTES, 'UTF-8')` pada `public/owner/partials/layout.php:55` menghasilkan double-escaping `&amp;amp;` dan merender teks literal `Produk &amp; Kuota` di topbar Owner.
 - **Perbaikan:**
   - `public/owner/products.php:4`: mengubah `topbar('Produk &amp; Kuota');` menjadi `topbar('Produk & Kuota');` agar HTML ter-render menjadi `<h1>Produk &amp; Kuota</h1>` (`Produk & Kuota` di browser).
-  - `scripts/test-owner-revisions.cjs`: menambah asersi kontrak statis bahwa `public/owner/products.php` memanggil `topbar('Produk & Kuota')` dan tidak mengandung `topbar('Produk &amp; Kuota')`, serta menambah retry/guard `EBUSY`/`EPERM` pada cleanup direktori sementara Edge di Windows.
+  - `scripts/owner/test-owner-revisions.cjs`: menambah asersi kontrak statis bahwa `public/owner/products.php` memanggil `topbar('Produk & Kuota')` dan tidak mengandung `topbar('Produk &amp; Kuota')`, serta menambah retry/guard `EBUSY`/`EPERM` pada cleanup direktori sementara Edge di Windows.
 - **Output Verifikasi Teraktual (`@owner-title-verifier`, #68):**
   - `php -r` render check (`topbar('Produk & Kuota')` via `public/owner/partials/layout.php`): menghasilkan `<h1>Produk &amp; Kuota</h1>` (bukan `&amp;amp;`).
   - `php -l public/owner/products.php`: `No syntax errors detected in public/owner/products.php` (**exit 0**).
-  - `node --check scripts/test-owner-revisions.cjs`: **exit 0**.
+  - `node --check scripts/owner/test-owner-revisions.cjs`: **exit 0**.
   - `git diff --check`: **exit 0**.
-  - `node scripts/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless setelah sandbox `ETIMEDOUT`): **exit 0** (`PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`, `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`, `PASS: Edge owner-orders 1280x900` & `390x900`, `PASS: Edge owner-order-detail 1280x900` & `390x900`, `PASS: Edge login-regression 1280x900` & `390x900`, `PASS: Edge splash-regression 1280x900` & `390x900`).
+  - `node scripts/owner/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless setelah sandbox `ETIMEDOUT`): **exit 0** (`PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`, `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`, `PASS: Edge owner-orders 1280x900` & `390x900`, `PASS: Edge owner-order-detail 1280x900` & `390x900`, `PASS: Edge login-regression 1280x900` & `390x900`, `PASS: Edge splash-regression 1280x900` & `390x900`).
 

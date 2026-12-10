@@ -87,10 +87,10 @@ status, penguncian, kuota, dan hak akses yang sudah terbukti di proyek.
   `public/admin/assets/admin.js:870-1110` menjadi pola dialog serta aksi Admin.
   `openHistoryDetail()` di `public/pelanggan/assets/customer.js` menjadi pola
   kartu detail dan aksi pelanggan.
-- Pola uji database/race tersedia di `scripts/test-order-cancellation.php`, job
-  di `scripts/test-payment-deadline.php`, penolakan pembayaran di
-  `scripts/test-order-rejection-reason.php`, dan UI pelanggan di
-  `scripts/test-order-cancellation-ui.cjs`.
+- Pola uji database/race tersedia di `scripts/shared/test-order-cancellation.php`, job
+  di `scripts/shared/test-payment-deadline.php`, penolakan pembayaran di
+  `scripts/shared/test-order-rejection-reason.php`, dan UI pelanggan di
+  `scripts/pelanggan/test-order-cancellation-ui.cjs`.
 
 ### Allowed APIs dan pola
 
@@ -327,7 +327,7 @@ pembayaran, kuota, hak akses, dan permintaan bersamaan sebelum fitur dianggap se
    `scripts/test-order-reschedule.php` yang mencakup migrasi, role, status,
    tanggal libur, bukti, accept/reject, kuota, tenggat, dan race accept versus
    perubahan Admin/checkout/job.
-3. Perluas uji job di `scripts/test-payment-deadline.php` serta buat/perluas uji
+3. Perluas uji job di `scripts/shared/test-payment-deadline.php` serta buat/perluas uji
    UI kecil untuk tombol dan kartu Admin/pelanggan. Hindari duplikasi fixture
    yang sudah tersedia di tes pembatalan.
 4. Jalankan lint PHP/JavaScript, suite terfokus pembatalan/penolakan/kuota/job/UI,
@@ -338,9 +338,9 @@ pembayaran, kuota, hak akses, dan permintaan bersamaan sebelum fitur dianggap se
 
 ### Documentation references
 
-- Ikuti harness transaksi rollback `scripts/test-order-rejection-reason.php`.
-- Ikuti pengujian migrasi/race `scripts/test-order-cancellation.php` dan tenggat
-  `scripts/test-payment-deadline.php`.
+- Ikuti harness transaksi rollback `scripts/shared/test-order-rejection-reason.php`.
+- Ikuti pengujian migrasi/race `scripts/shared/test-order-cancellation.php` dan tenggat
+  `scripts/shared/test-payment-deadline.php`.
 - Ikuti uji DOM/VM yang sudah ada daripada menambah dependency UI baru.
 
 ### Verification checklist

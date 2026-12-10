@@ -16,16 +16,16 @@ function cancellation_test_config(): array
 }
 
 // Gunakan bootstrap asli dengan satu penggantian sumber konfigurasi khusus pengujian.
-$bootstrap = file_get_contents(__DIR__ . '/../app/bootstrap.php');
+$bootstrap = file_get_contents(__DIR__ . '/../../app/bootstrap.php');
 $bootstrap = str_replace("require __DIR__ . '/../config/config.php'", 'cancellation_test_config()', $bootstrap);
 $bootstrap = str_replace('function q(string $sql, array $params = []): PDOStatement' . "\n{",
     'function q(string $sql, array $params = []): PDOStatement' . "\n{\n    \$sql = cancellation_test_sql(\$sql);", str_replace("\r\n", "\n", $bootstrap));
 $bootstrap = preg_replace('/function json\(\$data, int \$code = 200\): void\s*\{.*?\n\}/s',
     'function json($data, int $code = 200): void { cancellation_json($data, $code); }', $bootstrap);
 eval('?>' . $bootstrap);
-require __DIR__ . '/../app/daily-quota.php';
-require __DIR__ . '/../app/order-expiration.php';
-require __DIR__ . '/../app/order-cancellation.php';
+require __DIR__ . '/../../app/daily-quota.php';
+require __DIR__ . '/../../app/order-expiration.php';
+require __DIR__ . '/../../app/order-cancellation.php';
 
 function cancellation_test_sql(string $sql): string
 {
@@ -91,7 +91,7 @@ function cancellation_api(string $role, string $method, array $payload, array $f
     $area = $customerAction
         ? 'pelanggan'
         : (($method === 'POST' || in_array($role, ['admin', 'owner'], true)) ? 'admin' : 'pelanggan');
-    $source = cancellation_source(__DIR__ . '/../public/' . $area . '/api/orders.php');
+    $source = cancellation_source(__DIR__ . '/../../public/' . $area . '/api/orders.php');
     // The HTTP endpoint defines its own helper on each request; eval shares one PHP process.
     if (function_exists('reschedule_table_available')) {
         $source = preg_replace('/^function reschedule_table_available\(\): bool\R\{.*?^\}\R/ms', '', $source);
@@ -115,7 +115,7 @@ function cancellation_dashboard(array $query = [], string $role = 'admin'): Canc
     $_SESSION['user'] = ['id' => 3, 'role' => $role, 'username' => 'Penguji'];
     $_SERVER['REQUEST_METHOD'] = 'GET';
     $_GET = $query;
-    $source = str_replace('json(', 'cancellation_json(', cancellation_source(__DIR__ . '/../public/' . $role . '/api/dashboard.php'));
+    $source = str_replace('json(', 'cancellation_json(', cancellation_source(__DIR__ . '/../../public/' . $role . '/api/dashboard.php'));
     try {
         eval('?>' . $source);
     } catch (CancellationResponse $response) {
@@ -158,7 +158,7 @@ if ($schema) {
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
 }
 if (in_array($argv[1] ?? '', ['--job', '--job-config-failure'], true)) {
-    $source = cancellation_source(__DIR__ . '/expire-unpaid-orders.php');
+    $source = cancellation_source(__DIR__ . '/../expire-unpaid-orders.php');
     if ($argv[1] === '--job-config-failure') $source = str_replace('q(', 'cancellation_config_failure(', $source);
     $argv = ['expire-unpaid-orders.php', $argv[2]];
     eval('?>' . $source);
@@ -167,7 +167,10 @@ if (in_array($argv[1] ?? '', ['--job', '--job-config-failure'], true)) {
 if (($argv[1] ?? '') === '--existing') {
     if (!in_array($argv[2], ['test-daily-quota.php', 'test-quota-api.php', 'test-payment-deadline.php'], true)) exit(2);
     if ($argv[2] === 'test-payment-deadline.php') putenv('SENOESA_TEST_NOW');
-    $source = cancellation_source(__DIR__ . '/' . $argv[2]);
+    $testPath = $argv[2] === 'test-quota-api.php'
+        ? __DIR__ . '/../admin/' . $argv[2]
+        : __DIR__ . '/' . $argv[2];
+    $source = cancellation_source($testPath);
     // PHP -d memerlukan nilai INI berpetik untuk path Windows yang mengandung spasi/tilde.
     $source = str_replace("'session.save_path=' . ini_get('session.save_path')",
         "'session.save_path=' . chr(34) . str_replace(chr(92), '/', ini_get('session.save_path')) . chr(34)", $source);
@@ -203,10 +206,10 @@ try {
     putenv('SENOESA_TEST_NOW=2030-11-18T23:59:59.999999+07:00');
     q('CREATE SCHEMA ' . $schema);
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
-    $schemaSql = file_get_contents(__DIR__ . '/../database/schema.sql');
+    $schemaSql = file_get_contents(__DIR__ . '/../../database/schema.sql');
     $schemaSql = substr($schemaSql, 0, strpos($schemaSql, '-- SEED'));
     db()->exec($schemaSql);
-    foreach (glob(__DIR__ . '/../database/migrations/*.sql') as $file) {
+    foreach (glob(__DIR__ . '/../../database/migrations/*.sql') as $file) {
         if (basename($file) === '021_cancellation_admin_review.sql') {
             q("INSERT INTO pesanan (id,kode,nama_pemesan,status,status_updated_at)
                 VALUES (99,'LEGACY','Riwayat lama','dibatalkan','2020-01-01 08:00+07')");
@@ -229,8 +232,8 @@ try {
     // Upgrade 015 -> 016 tetap memvalidasi status lama dan mempertahankan kolom VIEW.
     q("ALTER TABLE pesanan DROP CONSTRAINT pesanan_status_check,
         ADD CONSTRAINT pesanan_status_check CHECK (status IN ('menunggu_pembayaran','menunggu_validasi','diproses','selesai','ditolak'))");
-    db()->exec(substr($sql = file_get_contents(__DIR__ . '/../database/migrations/015_default_product_quota.sql'), strpos($sql, 'CREATE OR REPLACE VIEW')));
-    db()->exec(file_get_contents(__DIR__ . '/../database/migrations/016_order_cancellation.sql'));
+    db()->exec(substr($sql = file_get_contents(__DIR__ . '/../../database/migrations/015_default_product_quota.sql'), strpos($sql, 'CREATE OR REPLACE VIEW')));
+    db()->exec(file_get_contents(__DIR__ . '/../../database/migrations/016_order_cancellation.sql'));
     foreach (['menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'selesai', 'ditolak', 'dibatalkan'] as $status) {
         q('UPDATE pesanan SET status=? WHERE id=1', [$status]);
     }
@@ -263,7 +266,7 @@ try {
     foreach (['admin', 'pelanggan'] as $role) {
         cancellation_check(count(cancellation_api($role, 'GET', ['id' => 1])->data['foto_kiriman_list']) === 3, 'Detail ' . $role . ' mengembalikan tiga foto');
     }
-    db()->exec(file_get_contents(__DIR__ . '/../database/migrations/029_order_receipt_confirmation.sql'));
+    db()->exec(file_get_contents(__DIR__ . '/../../database/migrations/029_order_receipt_confirmation.sql'));
     $receiptPayload = ['action' => 'confirm_received', 'id' => 1];
     cancellation_check(cancellation_api('pelanggan', 'POST', $receiptPayload)->status === 409, 'Pesanan diproses belum bisa dikonfirmasi');
     q("UPDATE pesanan SET status='selesai', sumber='offline' WHERE id=1");

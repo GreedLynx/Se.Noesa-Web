@@ -33,8 +33,8 @@ Temuan sumber:
 | `public/admin/assets/admin.js:574` | Sukses tambah pesanan offline langsung menuju detail |
 | `public/admin/assets/admin.js:1085,1150,1156` | Aksi detail memuat ulang halaman: konteks asal harus bertahan |
 | `public/admin/assets/admin.js:1185` | Saat detail gagal dimuat ada tautan kembali statis kedua |
-| `scripts/test-admin-cancellation-list.cjs` | Pola uji VM Node untuk filter dan tautan desktop/mobile |
-| `scripts/test-admin-dashboard.cjs`, `scripts/test-admin-order-detail.cjs` | Pola fixture Dashboard/detail dan pemeriksaan tautan |
+| `scripts/admin/test-admin-cancellation-list.cjs` | Pola uji VM Node untuk filter dan tautan desktop/mobile |
+| `scripts/admin/test-admin-dashboard.cjs`, `scripts/admin/test-admin-order-detail.cjs` | Pola fixture Dashboard/detail dan pemeriksaan tautan |
 
 Allowed APIs/pola:
 
@@ -94,9 +94,9 @@ Anti-pattern guards: jangan redirect PHP otomatis saat GET detail, jangan jadika
 
 **How this serves the primary goal:** membuktikan Admin benar-benar kembali ke tempat semula tanpa kehilangan filter atau mengganggu pengerjaan navbar.
 
-- Tambah satu suite kecil `scripts/test-admin-back-navigation.cjs` mengikuti fixture Node/VM yang tersedia; sertakan pemeriksaan PHP lewat harness terisolasi atau uji request lokal tanpa DB untuk validasi URL asal. Uji perilaku tujuan/escaping, bukan hanya keberadaan string implementasi.
+- Tambah satu suite kecil `scripts/admin/test-admin-back-navigation.cjs` mengikuti fixture Node/VM yang tersedia; sertakan pemeriksaan PHP lewat harness terisolasi atau uji request lokal tanpa DB untuk validasi URL asal. Uji perilaku tujuan/escaping, bukan hanya keberadaan string implementasi.
 - Kasus wajib: semua enam jenis tautan masuk, redirect offline, filter kombinasi/query khusus, klik saat debounce tertunda, reload setelah aksi, error detail, tab baru, direct link, asal invalid/eksternal/role lain/API/self/nested, JS mati, pemasangan subdirektori, serta native Back/Forward sesudah tombol aplikasi tanpa loop detail.
-- Jalankan `node scripts/test-admin-back-navigation.cjs`, `node scripts/test-admin-dashboard.cjs`, `node scripts/test-admin-order-detail.cjs`, `node scripts/test-admin-cancellation-list.cjs`, `node --check public/admin/assets/admin.js`, `php -l public/admin/order-detail.php`, dan `git diff --check`. Sesuaikan fixture VM hanya untuk platform API yang benar-benar digunakan.
+- Jalankan `node scripts/admin/test-admin-back-navigation.cjs`, `node scripts/admin/test-admin-dashboard.cjs`, `node scripts/admin/test-admin-order-detail.cjs`, `node scripts/admin/test-admin-cancellation-list.cjs`, `node --check public/admin/assets/admin.js`, `php -l public/admin/order-detail.php`, dan `git diff --check`. Sesuaikan fixture VM hanya untuk platform API yang benar-benar digunakan.
 - Uji browser desktop/mobile untuk Dashboard bertanggal dan daftar dengan filter, tab baru, reload, back/forward; data mutasi hanya fixture/lingkungan uji. Pastikan daftar kembali mengambil data terbaru setelah perubahan status, bukan menampilkan hasil lama dari cache browser.
 - Perbarui `docs/peta-kode.md` (helper/callers/tests), `docs/api.md` (kontrak query navigasi UI, API tidak berubah), `docs/database.md` (tidak ada perubahan skema/migrasi), dan `HANDOFF.md` pada perubahan implementasi yang sama.
 - Periksa diff terakhir terhadap navbar teman; jangan memasukkan perubahan tidak terkait. Bila diff ternyata menyentuh pembayaran/hak akses, minta review `reviewer` sesuai AGENTS.md.
@@ -126,11 +126,11 @@ pada konfigurasi host/proxy.
 
 Pengujian yang benar-benar dijalankan dan lulus:
 
-- `node scripts/test-admin-back-navigation.cjs`: filter round-trip, href terkini sebelum debounce, tujuan Dashboard bertanggal, modifier/tab baru, enam call sites dan redirect offline, serta 23 kasus validator PHP tanpa bootstrap/DB.
-- `node scripts/test-admin-dashboard.cjs`.
-- `node scripts/test-admin-order-detail.cjs`.
-- `node scripts/test-admin-cancellation-list.cjs`.
-- `node scripts/test-quota-ui.cjs`.
+- `node scripts/admin/test-admin-back-navigation.cjs`: filter round-trip, href terkini sebelum debounce, tujuan Dashboard bertanggal, modifier/tab baru, enam call sites dan redirect offline, serta 23 kasus validator PHP tanpa bootstrap/DB.
+- `node scripts/admin/test-admin-dashboard.cjs`.
+- `node scripts/admin/test-admin-order-detail.cjs`.
+- `node scripts/admin/test-admin-cancellation-list.cjs`.
+- `node scripts/admin/test-quota-ui.cjs`.
 - `node --check public/admin/assets/admin.js`.
 - `php -l public/admin/order-detail.php`.
 - `git diff --check`.

@@ -66,7 +66,7 @@
 ### TASK-07 — 7a2572c
 - `audit(TASK-07): verify quota checkout locking and rollback behavior`
 - Buat `docs/03-audit/AUDIT-CONCURRENCY-KUOTA.md` berisi peta jalur kuota, urutan lock kanonik, analisis isolation/rollback, dan koreksi BUG-001.
-- Menjalankan salinan sementara `scripts/test-daily-quota.php` tanpa bagian lock produksi: 44 PASS, 0 FAIL; seluruh fixture berada di TEMP table dan di-rollback.
+- Menjalankan salinan sementara `scripts/shared/test-daily-quota.php` tanpa bagian lock produksi: 44 PASS, 0 FAIL; seluruh fixture berada di TEMP table dan di-rollback.
 - Tidak menjalankan script asli karena bagian akhir mengunci `kuota_harian` pada database remote.
 - Tidak ada perubahan kode (tidak ada race condition yang terbukti).
 - Koreksi: BUG-001 dari TASK-04 dinyatakan false alarm karena migration 016 sudah memperbaiki definisi view.

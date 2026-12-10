@@ -1,6 +1,6 @@
 <?php
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require_once __DIR__ . '/../app/daily-quota.php';
+require_once __DIR__ . '/../../app/daily-quota.php';
 
 $base = ['tanggal_libur' => false, 'dailyCapacity' => 50, 'dailyRemaining' => 50];
 if (daily_kitchen_capacity([['kuota' => 50], ['kuota' => 20], ['kuota' => 50]]) !== 96
