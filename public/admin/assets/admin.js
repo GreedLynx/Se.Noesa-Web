@@ -1098,7 +1098,9 @@ function productsPage() {
                 const result = await api('api/stock-notifications.php', { method: 'POST', body: { action: 'report', produk_id: productId, tanggal: date } });
                 await loadKuotaHarian(productId);
                 refreshProducts();
-                toast(`${result.notifikasi} pelanggan diberi tahu; ${result.terdampak} pesanan terdampak.`);
+                toast(result.notifikasi
+                    ? `${result.notifikasi} notifikasi baru dikirim; ${result.sudah_ada} tidak dikirim ulang.`
+                    : `Notifikasi untuk pesanan terdampak sudah pernah dikirim; tidak ada duplikat.`);
             } catch (error) {
                 $('#product-error').textContent = error.message;
             } finally { stockReport.disabled = false; }

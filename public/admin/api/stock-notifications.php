@@ -57,16 +57,25 @@ try {
     $orders = stock_notice_targets((int)$productId, $date);
     if (!$orders) throw new DomainException('Tidak ada pesanan aktif yang terdampak. Gunakan kuota khusus biasa bila hanya ingin menutup menu.');
     daily_quota_write_range((int)$productId, $date, $date, 0);
+    $createdNotices = 0;
     foreach ($orders as $order) {
         if ($order['sumber'] !== 'online' || $order['user_id'] === null) continue;
-        q("INSERT INTO pemberitahuan_stok_pesanan
+        $createdNotices += q("INSERT INTO pemberitahuan_stok_pesanan
                 (pesanan_id, user_id, produk_id, nama_produk, tanggal_kirim, qty, harga_asal, subtotal_asal)
-            VALUES (?, ?, ?, (SELECT nama FROM produk WHERE id = ?), ?::date, ?, ?, ?)
-            ON CONFLICT (pesanan_id, produk_id, tanggal_kirim) WHERE status = 'menunggu_respons' DO NOTHING",
-            [(int)$order['pesanan_id'], (int)$order['user_id'], (int)$productId, (int)$productId, $date, (int)$order['qty'], (int)$order['harga_asal'], (int)$order['subtotal_asal']]);
+            SELECT ?, ?, ?, (SELECT nama FROM produk WHERE id = ?), ?::date, ?, ?, ?
+            WHERE NOT EXISTS (
+                SELECT 1 FROM pemberitahuan_stok_pesanan existing
+                WHERE existing.pesanan_id = ? AND existing.produk_id = ? AND existing.tanggal_kirim = ?
+            )
+            ON CONFLICT DO NOTHING",
+            [(int)$order['pesanan_id'], (int)$order['user_id'], (int)$productId, (int)$productId, $date,
+                (int)$order['qty'], (int)$order['harga_asal'], (int)$order['subtotal_asal'],
+                (int)$order['pesanan_id'], (int)$productId, $date])->rowCount();
     }
     $db->commit();
-    json(['ok' => true, 'terdampak' => count($orders), 'notifikasi' => count(array_filter($orders, static fn($row) => $row['sumber'] === 'online' && $row['user_id'] !== null)), 'tanggal' => $date]);
+    $onlineTargets = count(array_filter($orders, static fn($row) => $row['sumber'] === 'online' && $row['user_id'] !== null));
+    json(['ok' => true, 'terdampak' => count($orders), 'notifikasi' => $createdNotices,
+        'sudah_ada' => max(0, $onlineTargets - $createdNotices), 'tanggal' => $date]);
 } catch (Throwable $error) {
     if ($db->inTransaction()) $db->rollBack();
     if ($error instanceof DomainException) json(['error' => $error->getMessage()], 409);
