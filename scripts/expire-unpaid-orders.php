@@ -36,7 +36,9 @@ try {
     } else {
         // UPDATE bersyarat mengecek ulang status setelah menunggu mutasi pembayaran/pembatalan lain.
         $affected = expire_unpaid_orders();
-        echo 'Dibatalkan: ' . $affected . PHP_EOL;
+        $holidayAffected = expire_holiday_order_notifications();
+        echo 'Dibatalkan karena tenggat pembayaran: ' . $affected . PHP_EOL;
+        echo 'Dibatalkan karena tidak merespons tanggal libur: ' . $holidayAffected . PHP_EOL;
     }
     if ((int) $inventory['inconsistent'] > 0) {
         fwrite(STDERR, "Pesanan unpaid dengan waktu NULL atau bukti tersimpan dilewati; periksa secara manual.\n");

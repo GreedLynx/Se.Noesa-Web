@@ -79,9 +79,177 @@
         align-items: start;
     }
 
+    #mnc-page > .catalog-intro {
+        grid-column: 1 / -1;
+    }
+
     #mnc-page > .mnc-list,
     #mnc-page > .mnc-more {
         grid-column: 1 / -1;
+    }
+}
+
+.holiday-notice-section,
+#mnc-page > section[aria-labelledby="menu-notice-title"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.holiday-notice-section {
+    margin: 4px 0 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #f8faf6;
+    padding: 18px;
+}
+
+.holiday-notice-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 14px;
+}
+
+.holiday-notice-heading h2 {
+    margin: 2px 0 6px;
+    color: var(--brown);
+    font-size: 20px;
+}
+
+.holiday-notice-heading .catalog-description {
+    margin: 0;
+    font-size: 12px;
+}
+
+.holiday-notice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.holiday-notice-card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: #fff;
+    padding: 15px;
+    box-shadow: var(--shadow);
+}
+
+.holiday-notice-card.unread {
+    border-color: #b9cfbb;
+    box-shadow: 0 0 0 2px #e7f0e7;
+}
+
+.holiday-notice-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.holiday-notice-card-head > div {
+    display: grid;
+    gap: 4px;
+}
+
+.holiday-notice-card-head > div > b {
+    color: var(--brown);
+    font-size: 15px;
+}
+
+.holiday-notice-card-head small,
+.holiday-notice-deadline,
+.holiday-refund-action p,
+.holiday-notice-result {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.holiday-notice-message {
+    margin: 12px 0;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.holiday-notice-deadline {
+    margin: 0 0 12px;
+    border-radius: 10px;
+    background: #fff7e9;
+    padding: 9px 10px;
+    color: #735a28;
+}
+
+.holiday-reschedule-form {
+    display: grid;
+    gap: 7px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+}
+
+.holiday-reschedule-form > label {
+    color: var(--brown);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.holiday-reschedule-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+.holiday-reschedule-controls input {
+    min-width: 0;
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    padding: 0 10px;
+    color: var(--ink);
+    font: inherit;
+}
+
+.holiday-reschedule-form .field-hint {
+    font-size: 10px;
+}
+
+.holiday-reschedule-form .form-error {
+    margin: 0;
+    font-size: 11px;
+}
+
+.holiday-refund-action {
+    margin-top: 13px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+}
+
+.holiday-refund-action p {
+    margin: 0 0 8px;
+}
+
+.holiday-notice-result {
+    margin: 0;
+    border-radius: 10px;
+    background: var(--soft);
+    padding: 10px;
+}
+
+@media (max-width: 700px) {
+    .holiday-notice-list {
+        grid-template-columns: 1fr;
+    }
+
+    .holiday-notice-section {
+        padding: 14px;
+    }
+
+    .holiday-reschedule-controls {
+        grid-template-columns: 1fr;
     }
 }
 

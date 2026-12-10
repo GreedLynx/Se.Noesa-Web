@@ -356,3 +356,14 @@ berstatus `dibatalkan` yang belum tercatat, sebelum `LIMIT 100`. Pencarian
 catatan yang sudah ada memakai JOIN ke `pesanan`; keduanya memfilter nama
 pemesan atau kode melalui parameter PDO. Tidak ada perubahan skema, status
 pesanan, kuota, atau audit log untuk pencarian ini.
+
+## Migrasi 030: notifikasi tanggal libur per pesanan
+
+`030_operational_holiday_order_notifications.sql` membuat
+`pemberitahuan_libur_pesanan` untuk menyimpan tanggal asal, tanggal baru, status
+pilihan pelanggan, waktu baca/respons, dan tenggat 24 jam. Satu pesanan hanya
+memiliki satu notifikasi yang sedang menunggu; riwayat selesai tetap disimpan.
+Jadwal ulang memakai lock dan validasi kuota yang sama dengan checkout.
+Permintaan WhatsApp membatalkan pesanan, sementara refund uang tetap ditangani
+Admin di luar aplikasi. Job expiration membatalkan pesanan yang belum merespons
+jika tanggal asal masih tercatat sebagai hari libur.

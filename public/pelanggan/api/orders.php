@@ -86,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 q("UPDATE pesanan SET status = 'dibatalkan', status_updated_at = clock_timestamp(),
                         sumber_pembatalan = 'pelanggan', status_sebelum_batal = status
                     WHERE id = ?", [$id]);
+                holiday_notice_close_for_order((int) $id);
                 // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'ditolak', ditanggapi_at = clock_timestamp() WHERE id = ?", [$offer['id']]);
             } else {
@@ -145,6 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     AND (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date >=
                         (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date + 2", [$id, $customer['id']])->rowCount();
             if ($affected) {
+                holiday_notice_close_for_order((int) $id);
                 // Penutupan notifikasi ikut transaksi: kegagalan membatalkan seluruh pembatalan.
                 menu_notice_close_for_order(
                     (int) $id,
@@ -407,6 +409,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (!isset($_GET['addresses'])) {
     expire_unpaid_orders_for_user((int) $customer['id']);
+    expire_holiday_order_notifications((int) $customer['id']);
 }
 
 if (isset($_GET['addresses'])) {
