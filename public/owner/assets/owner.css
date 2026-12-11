@@ -2200,29 +2200,6 @@ body[data-page="payments"] .nav {
     border-radius: 999px;
     font-size: 12px;
 }
-.owner-capacity {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-.owner-capacity h3 {
-    margin-bottom: 4px;
-}
-.owner-capacity p {
-    color: #777;
-    font-size: 12px;
-}
-.capacity-icon {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--gl);
-    color: var(--gd);
-    font-size: 22px;
-}
 .order-tabs {
     max-width: 100%;
     overflow-x: auto;
@@ -2729,7 +2706,6 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         margin-bottom: 0;
     }
     body[data-page="orders"] .owner-orders-intro,
-    body[data-page="orders"] .owner-capacity,
     body[data-page="orders"] .order-tabs,
     body[data-page="orders"] .search {
         margin-right: 0;
@@ -3557,8 +3533,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     }
 }
 
-/* Ringkasan kuota pada halaman Produk Owner. */
-body[data-page="products"] .owner-quota-summary {
+/* Ringkasan kuota pada halaman Produk dan Pesanan Owner. */
+.owner-quota-summary {
     grid-column: 1 / -1;
     padding: 20px;
     border: 1px solid var(--line);

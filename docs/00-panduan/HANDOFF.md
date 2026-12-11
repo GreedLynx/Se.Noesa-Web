@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Ringkasan kuota Pesanan dan Produk Owner (11 Desember 2026)
+
+- Panel tiga metrik di `public/owner/partials/layout.php` sekarang muncul pada halaman Produk dan Pesanan. Kartu kapasitas lama di `public/owner/orders.php` dihapus; pemuatan angka keduanya memakai `updateOwnerQuotaSummary()` di `public/assets/js/app.js`.
+- Aturan panel bersama di `public/owner/assets/owner.css` dan fixture Owner diperbarui. Uji VM, lint PHP/JavaScript, serta fixture Edge Owner pada lebar 1280 dan 390 piksel lulus. Jalur Edge di sandbox sempat gagal karena proses GPU; pengulangan di luar sandbox lulus.
+
 ## Warna logo sidebar Admin (11 Desember 2026)
 
 - Pada branch `fix/ringkasan-kuota-owner`, filter putih pada gambar `.brand-mark img` di `public/admin/assets/admin.css` dihapus. Admin dan Owner memakai `public/assets/img/logo-icon.png` yang sama; keduanya kini menampilkan warna asli ikon (hitam dengan aksen coklat) di atas latar hijau.
