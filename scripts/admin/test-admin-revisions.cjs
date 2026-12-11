@@ -704,6 +704,25 @@ function runEdgeBrowserChecks(edgePath, screenshotDir) {
         }, 120));
     `;
 
+    const rejectedDetailChecks = `${failHelpers}
+        window.addEventListener('load', () => setTimeout(() => {
+            try {
+                const summary = document.querySelector('#order-detail .order-summary');
+                const reason = document.querySelector('#order-detail .rejection-reason');
+                check(!!summary && !!reason, 'Ringkasan dan alasan penolakan tampil');
+                const summaryBox = summary.getBoundingClientRect();
+                const reasonBox = reason.getBoundingClientRect();
+                if (innerWidth >= 800) {
+                    check(reasonBox.left >= summaryBox.right - 1, 'Alasan penolakan di kanan ringkasan');
+                    check(Math.abs(reasonBox.top - summaryBox.top) <= 1, 'Kedua panel sejajar');
+                } else {
+                    check(reasonBox.top >= summaryBox.bottom - 1, 'Panel tersusun vertikal di mobile');
+                }
+                report('PASS');
+            } catch (e) { report('FAIL: ' + e.message); }
+        }, 120));
+    `;
+
     // C. Late payments + tidak_valid danger dialog + forms confirmDialog
     const lateChecks = `${failHelpers}
         window.addEventListener('load', () => setTimeout(async () => {
@@ -763,6 +782,9 @@ function runEdgeBrowserChecks(edgePath, screenshotDir) {
             captureFullWindowScreenshot('orders', 'orders', pageMarkup('public/admin/orders.php', true), adminScriptTag, shotCheck, width, 900, ordersShot);
         }
         runScenario('order-detail', 'order-detail', pageMarkup('public/admin/order-detail.php', false), adminScriptTag, detailChecks, width, 900, '?id=42');
+        runScenario('order-detail-rejected', 'order-detail', pageMarkup('public/admin/order-detail.php', false),
+            '<script>fixtureOrderDetail.status="ditolak"; fixtureOrderDetail.alasan_penolakan="Bukti buram";</script>' + adminScriptTag,
+            rejectedDetailChecks, width, 900, '?id=42');
         runScenario('late-payments', 'late-payments', pageMarkup('public/admin/late-payments.php', false), lateScriptTag, lateChecks, width, 900);
     }
 

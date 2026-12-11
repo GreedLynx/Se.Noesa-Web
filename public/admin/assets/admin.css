@@ -1519,7 +1519,6 @@ td small {
   text-align: right;
 }
 .rejection-reason {
-  grid-column: 1 / -1;
   margin: 0;
   border-color: #efcaca;
   background: #fff8f8;

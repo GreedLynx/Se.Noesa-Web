@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Tata letak detail pesanan Ditolak Admin (11 Desember 2026)
+
+- Pada branch `fix/ringkasan-kuota-owner`, aturan bentang dua kolom untuk `.rejection-reason` di `public/admin/assets/admin.css` dihapus. Panel alasan penolakan sekarang berada di kanan `.order-summary` pada desktop dan di bawahnya pada mobile.
+- Fixture status Ditolak ditambahkan ke `scripts/admin/test-admin-revisions.cjs`. Uji VM dan Edge pada lebar 1280 dan 390 piksel lulus.
+
 ## Ringkasan kuota Pesanan dan Produk Owner (11 Desember 2026)
 
 - Panel tiga metrik di `public/owner/partials/layout.php` sekarang muncul pada halaman Produk dan Pesanan. Kartu kapasitas lama di `public/owner/orders.php` dihapus; pemuatan angka keduanya memakai `updateOwnerQuotaSummary()` di `public/assets/js/app.js`.
