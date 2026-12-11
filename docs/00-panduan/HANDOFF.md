@@ -1,5 +1,25 @@
 # Handoff Se.Noesa-Web
 
+## Pencarian path konfigurasi `.env` (11 Desember 2026)
+
+- `config/config.php` sekarang mencari `.env` di root proyek terlebih dahulu, lalu di folder induk proyek sebagai fallback. Perubahan path dari pengguna dirapikan dengan menghapus dua baris kode lama yang dikomentari dan memakai `$projectEnvPath` untuk menghindari pengulangan.
+- File `.env` tidak dibaca atau diubah selama tugas ini. Lint PHP dan `git diff --check` lulus.
+
+## Font teks merek sidebar Admin dan Owner (11 Desember 2026)
+
+- Nama `se.noesa` pada sidebar Admin dan Owner memakai Belleza dari Google Fonts, dengan fallback Georgia/serif. Label kecil `ADMIN PANEL` dan `OWNER PANEL` tetap memakai Outfit; ikon logo memakai aturan gambar yang ada.
+- Tautan Google Fonts pada kedua layout memuat Belleza bersama Outfit. Lint PHP kedua layout dan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
+
+## Tata letak detail pesanan Ditolak Admin (11 Desember 2026)
+
+- Pada branch `fix/ringkasan-kuota-owner`, aturan bentang dua kolom untuk `.rejection-reason` di `public/admin/assets/admin.css` dihapus. Panel alasan penolakan sekarang berada di kanan `.order-summary` pada desktop dan di bawahnya pada mobile.
+- Fixture status Ditolak ditambahkan ke `scripts/admin/test-admin-revisions.cjs`. Uji VM dan Edge pada lebar 1280 dan 390 piksel lulus.
+
+## Ringkasan kuota Pesanan dan Produk Owner (11 Desember 2026)
+
+- Panel tiga metrik di `public/owner/partials/layout.php` sekarang muncul pada halaman Produk dan Pesanan. Kartu kapasitas lama di `public/owner/orders.php` dihapus; pemuatan angka keduanya memakai `updateOwnerQuotaSummary()` di `public/assets/js/app.js`.
+- Aturan panel bersama di `public/owner/assets/owner.css` dan fixture Owner diperbarui. Uji VM, lint PHP/JavaScript, serta fixture Edge Owner pada lebar 1280 dan 390 piksel lulus. Jalur Edge di sandbox sempat gagal karena proses GPU; pengulangan di luar sandbox lulus.
+
 ## Warna logo sidebar Admin (11 Desember 2026)
 
 - Pada branch `fix/ringkasan-kuota-owner`, filter putih pada gambar `.brand-mark img` di `public/admin/assets/admin.css` dihapus. Admin dan Owner memakai `public/assets/img/logo-icon.png` yang sama; keduanya kini menampilkan warna asli ikon (hitam dengan aksen coklat) di atas latar hijau.

@@ -1,5 +1,7 @@
 # Peta Kode
 
+Pemuatan konfigurasi `.env` berada di `config/config.php`: root proyek diperiksa lebih dahulu, lalu folder induk proyek sebagai fallback.
+
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
 
 ## Konfirmasi penerimaan pesanan
@@ -47,6 +49,8 @@ Splash awal `public/index.php` memakai `public/assets/img/logo-icon.png`; ukuran
 Toast keberhasilan form login, registrasi, dan lupa sandi memakai `#toast` dari `public/owner/partials/layout.php`, dipicu oleh `toast()` di `public/assets/js/app.js`, dan ditata oleh aturan autentikasi di `public/assets/css/app.css` agar tetap muncul pada halaman yang tidak memuat CSS Owner.
 
 Logo sidebar Pelanggan memakai `public/assets/img/logo-icon.png`, salinan `foto/Icon_Logo.png`, melalui layout bersama dan tautan ke katalog.
+
+Teks merek pada sidebar Admin dan Owner memakai font Belleza dari Google Fonts. Tautan font berada di `public/admin/partials/layout.php` dan `public/owner/partials/layout.php`; aturan teksnya berada di `public/admin/assets/admin.css` dan `public/owner/assets/owner.css`.
 
 Header sticky semua halaman Pelanggan berada pada `.customer-top` di `public/pelanggan/assets/customer.css`, dengan override mobile di `catalog-mobile.css`. Tombol `.catalog-search-shortcut` di `public/pelanggan/index.php` diamati oleh `IntersectionObserver` dalam `catalogPage()` (`customer.js`); tombol menggulir dan memfokuskan input pencarian asli. Animasi sidebar memakai transform/opacity dan visibility tertunda pada `catalog-mobile.css`; animasi pembukaan kalender semua role ada di `public/assets/css/date-picker.css`. Keduanya menghormati reduced motion.
 
@@ -199,7 +203,7 @@ yang sumber/status sebelumnya belum tercatat. GET hanya membaca data.
 | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Kalender dialog, status/titik warna tanggal, pencarian tanggal tersedia terdekat, navigasi keyboard, dan batas tanggal input | `public/assets/js/date-picker.js`                                                                                                                                         |
 | Tampilan kartu pengiriman, kalender sage, titik status, dan legend                                                           | `public/assets/css/date-picker.css`                                                                                                                                       |
-| Grid desktop Owner dan kartu ringkasan kuota tiga metrik pada halaman Produk                                                  | `public/owner/partials/layout.php`, `public/assets/js/app.js`, `public/owner/assets/owner.css`                                                                               |
+| Grid desktop Owner dan kartu ringkasan kuota tiga metrik pada halaman Produk dan Pesanan                                       | `public/owner/partials/layout.php`, `public/owner/orders.php`, `public/assets/js/app.js`, `public/owner/assets/owner.css`                                                  |
 | Kartu tanggal pengiriman pelanggan                                                                                           | `public/pelanggan/index.php`                                                                                                                                              |
 | Pemuatan aset bersama dan filter tanggal Admin/Owner                                                                         | `public/pelanggan/partials/layout.php`, `public/admin/partials/layout.php`, `public/owner/partials/layout.php`                                                            |
 | Sinkronisasi tanggal katalog saat checkout berubah                                                                           | `public/pelanggan/assets/customer.js`                                                                                                                                     |

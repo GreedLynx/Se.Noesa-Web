@@ -9,13 +9,6 @@ topbar('Pesanan');
         <p>Periksa pembayaran, proses pesanan, dan pantau jadwal pengiriman.</p>
     </div>
 </section>
-<section class="card owner-capacity rise">
-    <div>
-        <h3>Kapasitas dapur</h3>
-        <p id="orders-capacity">Memuat kapasitas...</p>
-    </div>
-    <span class="capacity-icon" aria-hidden="true"><span class="ui-icon icon-kapasitas"></span></span>
-</section>
 <div class="seg order-tabs rise" id="order-tabs" role="tablist" aria-label="Filter status pesanan">
     <button class="on" type="button" data-tab="semua">Semua <b id="all-count">0</b></button>
     <button type="button" data-tab="pembayaran">Menunggu pembayaran <b id="payment-count">0</b></button>

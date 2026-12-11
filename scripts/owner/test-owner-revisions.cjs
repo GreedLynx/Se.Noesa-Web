@@ -255,9 +255,9 @@ async function runVmTests() {
 
     assert.equal(getEl('#all-count').textContent, 7);
     assert.equal(getEl('#cancelled-count').textContent, 1);
-    const capText = getEl('#orders-capacity').textContent;
-    assert.ok(capText.includes('60 / 150 porsi · sisa 90 porsi'), 'Capacity text renders cleanly');
-    assert.ok(!capText.includes('Â·'), 'Capacity text has no mojibake');
+    assert.equal(getEl('#owner-quota-capacity').textContent, '150');
+    assert.equal(getEl('#owner-quota-used').textContent, '60');
+    assert.equal(getEl('#owner-quota-remaining').textContent, '90');
 
     const listHtml = getEl('#order-list').innerHTML;
     assert.ok(!listHtml.includes('Â·'), 'Order list has no mojibake');
@@ -496,7 +496,8 @@ function buildOwnerMarkup(pageFile, pageName, backButton = false) {
         .replace('<?= htmlspecialchars($todayText, ENT_QUOTES, \'UTF-8\') ?>', 'Senin, 1 Desember 2026');
 
     const datePanel = pageName === 'orders'
-        ? layout.slice(layout.indexOf('<section class="date-panel"'), layout.indexOf('<?php if (($GLOBALS[\'owner_page\']'))
+        ? (layout.match(/<section class="date-panel"[\s\S]*?<\/section>/)[0]
+            + layout.match(/<section class="owner-quota-summary[\s\S]*?<\/section>/)[0])
             .replace(/value="[^"]*"/, 'value="2030-11-28"')
         : '';
 
@@ -563,8 +564,11 @@ function runBrowserTests() {
             window.addEventListener('load', () => setTimeout(async () => {
                 try {
                     fail(document.querySelector('#cancelled-count').textContent === '1', 'Counter tab dibatalkan terisi 1');
-                    const cap = document.querySelector('#orders-capacity').textContent;
-                    fail(cap.includes('50 / 150 porsi') && !cap.includes('Â·'), 'Kapasitas bebas mojibake');
+                    const quotaSummary = document.querySelector('#quota-summary');
+                    fail(!!quotaSummary && quotaSummary.querySelectorAll('.owner-quota-metric').length === 3, 'Ringkasan kuota memiliki tiga metrik');
+                    fail(document.querySelector('#owner-quota-capacity').textContent === '150', 'Kapasitas tampil');
+                    fail(document.querySelector('#owner-quota-used').textContent === '50', 'Kuota terpakai tampil');
+                    fail(document.querySelector('#owner-quota-remaining').textContent === '100', 'Sisa kapasitas tampil');
                     fail(!document.querySelector('#order-list').innerHTML.includes('Â·'), 'Daftar bebas mojibake');
                     fail(!!document.querySelector('.owner-reschedule-tag'), 'Badge reschedule_pending tampil');
                     document.querySelector('button[data-tab="dibatalkan"]').click();

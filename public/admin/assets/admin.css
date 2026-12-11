@@ -53,9 +53,15 @@ button {
   font-weight: 700;
   padding: 4px 9px 30px;
 }
+.brand > span:not(.brand-mark) {
+  font-family: "Belleza", Georgia, serif;
+  font-weight: 400;
+}
 .brand small {
   display: block;
+  font-family: Outfit, system-ui, sans-serif;
   font-size: 9px;
+  font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--green);
   margin-top: 3px;
@@ -1519,7 +1525,6 @@ td small {
   text-align: right;
 }
 .rejection-reason {
-  grid-column: 1 / -1;
   margin: 0;
   border-color: #efcaca;
   background: #fff8f8;

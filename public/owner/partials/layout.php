@@ -21,7 +21,7 @@ function head(string $title, string $page, bool $auth = false)
     <title><?= htmlspecialchars($title) ?> · <?= $auth ? 'se.noesa' : 'se.noesa' ?></title>
     <link rel="icon" type="image/png" sizes="16x16 32x32" href="<?= $auth ? 'assets/img/logo-icon.png' : '../assets/img/logo-icon.png' ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&family=Outfit:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="<?= $assetPrefix ?>css/app.css?v=<?= filemtime(__DIR__ . '/../../assets/css/app.css') ?>">
     <?php if (!$auth): ?>
     <link rel="stylesheet" href="assets/owner.css?v=<?= filemtime(__DIR__ . '/../assets/owner.css') ?>">
@@ -78,34 +78,32 @@ function topbar(string $title, bool $back = false)
                         aria-describedby="quota-date-hint" data-date-picker>
                 </div>
             </section>
-            <?php if (($GLOBALS['owner_page'] ?? '') === 'products'): ?>
-                <section class="owner-quota-summary rise" id="quota-summary" aria-labelledby="owner-quota-title">
-                    <div class="owner-quota-summary-heading">
-                        <div>
-                            <span class="date-eyebrow">KAPASITAS DAPUR</span>
-                            <h2 id="owner-quota-title">Ringkasan kuota</h2>
-                        </div>
-                        <span class="owner-quota-date" id="owner-quota-date">Memuat tanggal...</span>
+            <section class="owner-quota-summary rise" id="quota-summary" aria-labelledby="owner-quota-title">
+                <div class="owner-quota-summary-heading">
+                    <div>
+                        <span class="date-eyebrow">KAPASITAS DAPUR</span>
+                        <h2 id="owner-quota-title">Ringkasan kuota</h2>
                     </div>
-                    <div class="owner-quota-metrics" role="status" aria-live="polite">
-                        <div class="owner-quota-metric">
-                            <span>Kapasitas dapur</span>
-                            <strong id="owner-quota-capacity">—</strong>
-                            <small>porsi</small>
-                        </div>
-                        <div class="owner-quota-metric">
-                            <span>Terpakai</span>
-                            <strong id="owner-quota-used">—</strong>
-                            <small>porsi</small>
-                        </div>
-                        <div class="owner-quota-metric owner-quota-metric--remaining">
-                            <span>Sisa kapasitas</span>
-                            <strong id="owner-quota-remaining">—</strong>
-                            <small>porsi</small>
-                        </div>
+                    <span class="owner-quota-date" id="owner-quota-date">Memuat tanggal...</span>
+                </div>
+                <div class="owner-quota-metrics" role="status" aria-live="polite">
+                    <div class="owner-quota-metric">
+                        <span>Kapasitas dapur</span>
+                        <strong id="owner-quota-capacity">—</strong>
+                        <small>porsi</small>
                     </div>
-                </section>
-            <?php endif; ?>
+                    <div class="owner-quota-metric">
+                        <span>Terpakai</span>
+                        <strong id="owner-quota-used">—</strong>
+                        <small>porsi</small>
+                    </div>
+                    <div class="owner-quota-metric owner-quota-metric--remaining">
+                        <span>Sisa kapasitas</span>
+                        <strong id="owner-quota-remaining">—</strong>
+                        <small>porsi</small>
+                    </div>
+                </div>
+            </section>
         <?php endif; ?>
 <?php
 }

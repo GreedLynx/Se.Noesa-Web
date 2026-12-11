@@ -90,6 +90,19 @@ if ($('#quota-date')) $('#quota-date').onchange = () => {
     location.href = url.href
 };
 
+function updateOwnerQuotaSummary(capacity, used, remaining) {
+    const summary = $('#quota-summary');
+    if (!summary) return;
+    const quotaDate = $('#quota-date')?.value || '';
+    const quotaLabel = quotaDate ? new Date(quotaDate + 'T00:00:00+07:00').toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
+    }) : '';
+    $('#owner-quota-date').textContent = quotaLabel ? 'Tanggal ' + quotaLabel : 'Tanggal pilihan';
+    $('#owner-quota-capacity').textContent = Number(capacity).toLocaleString('id-ID');
+    $('#owner-quota-used').textContent = Number(used).toLocaleString('id-ID');
+    $('#owner-quota-remaining').textContent = Number(remaining).toLocaleString('id-ID');
+}
+
 // --- FUNGSI CUSTOM CONFIRM DIALOG ---
 function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "primary") {
     return new Promise((resolve) => {
@@ -423,8 +436,8 @@ const PAGES = {
                 const cancelledEl = $("#cancelled-count");
                 if (cancelledEl) cancelledEl.textContent = d.counts.cancelled ?? 0;
                 const capacity = d.capacity || { kapasitas: 0, pakai: 0 };
-                $("#orders-capacity").textContent =
-                    `${Number(capacity.pakai).toLocaleString("id-ID")} / ${Number(capacity.kapasitas).toLocaleString("id-ID")} porsi · sisa ${Math.max(0, capacity.kapasitas - capacity.pakai).toLocaleString("id-ID")} porsi`;
+                updateOwnerQuotaSummary(capacity.kapasitas, capacity.pakai,
+                    Math.max(0, Number(capacity.kapasitas) - Number(capacity.pakai)));
                 list.innerHTML = d.items.map((order, index) =>
                     `<a class="ord owner-order" style="--i:${index}" href="order-detail.php?id=${Number(order.id)}">
                         <div class="h"><span>${esc(order.kode)}${order.sumber === "offline" ? ' <i class="owner-source">Offline</i>' : ""}</span><span class="owner-order-badges">${order.reschedule_pending ? '<span class="owner-reschedule-tag">Menunggu konfirmasi jadwal</span>' : ""}${ownerOrderStatusBadge(order.status)}</span></div>
@@ -753,12 +766,7 @@ const PAGES = {
             const quotaLabel = quotaDate ? new Date(quotaDate + 'T00:00:00+07:00').toLocaleDateString('id-ID', {
                 day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
             }) : '';
-            if ($('#quota-summary')) {
-                $('#owner-quota-date').textContent = quotaLabel ? 'Tanggal ' + quotaLabel : 'Tanggal pilihan';
-                $('#owner-quota-capacity').textContent = Number(d.maxKitchen).toLocaleString('id-ID');
-                $('#owner-quota-used').textContent = Number(d.kitchenUsed).toLocaleString('id-ID');
-                $('#owner-quota-remaining').textContent = Number(d.kitchenRemaining).toLocaleString('id-ID');
-            }
+            updateOwnerQuotaSummary(d.maxKitchen, d.kitchenUsed, d.kitchenRemaining);
             $("#ck").textContent = d.count.kritis;
             $("#plist").innerHTML =
                 d.items
