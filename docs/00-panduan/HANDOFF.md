@@ -1,5 +1,23 @@
 # Handoff Se.Noesa-Web
 
+## Commit refactor per bagian (11 Desember 2026)
+
+- Perubahan dipisahkan di branch `fix/perbaikan-audit-lintas-role`: PHP notifikasi stok (`94069c1`), CSS pembayaran terlambat Admin (`0c78569`), CSS notifikasi Admin (`73b469d`), CSS notifikasi Pelanggan (`532caa3`), dan CSS kalender (`05899ed`). Pesan commit memakai bahasa Indonesia dengan awalan `refactor:`.
+- Catatan audit dan handoff disimpan dalam commit dokumentasi tersendiri. Belum melakukan push. Pemeriksaan whitespace lulus; tes aplikasi dan visual belum dijalankan untuk refactor format ini.
+
+## Refactor format CSS (11 Desember 2026)
+
+- Lanjutan: merapikan blok status kalender, legend, footer, fokus keyboard, dan media query pada `public/assets/css/date-picker.css` (semula baris 133 sampai akhir file), memakai indentasi 4 spasi dan satu deklarasi per baris.
+- Memecah aturan satu baris menjadi blok terbaca pada `public/admin/assets/admin.css` (notifikasi pembayaran terlambat), `public/admin/assets/notifications.css` (baris 63–102), dan `public/pelanggan/assets/holiday-notifications.css` (baris 51–146).
+- Hanya format dan indentasi yang diubah; selector, deklarasi CSS, dan perilaku visual dipertahankan.
+- `git diff --check` lulus. Belum menjalankan tes visual atau lint CSS.
+
+## Audit gaya kode notifikasi stok (11 Desember 2026)
+
+- Meninjau kode notifikasi stok terhadap `docs/00-panduan/gaya-kode.md` dan pola file sekitarnya.
+- Merapikan blok `try/catch` satu baris, assignment transaksi beruntun, dan loop pencarian produk pada `app/stock-notifications.php`, `public/admin/api/stock-notifications.php`, dan `public/pelanggan/api/stock-notifications.php`. Perubahan hanya format dan keterbacaan; perilaku tidak diubah.
+- Tidak menjalankan tes atau lint. Tindak lanjut bila diperlukan: jalankan lint PHP dan uji terarah notifikasi stok.
+
 ## Rencana empat perbaikan audit (4 Desember 2026)
 
 - Pengguna memilih pesanan offline, checkout alamat, QRIS pada detail Pelanggan, dan laporan Owner dalam WIB. Rencana implementasi, verifikasi, dan pemisahan commit ada di [rencana perbaikan audit lintas role](../02-revisi-tugas/rencana-perbaikan-audit-lintas-role.md). Pengguna meminta eksekusi dan pengujian setelah rencana dibuat.
