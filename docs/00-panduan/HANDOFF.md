@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan toast login setelah pemisahan CSS (11 Desember 2026)
+
+- Branch `fix/notifikasi-login` dibuat dari `origin/dev`. Setelah CSS Owner dipisahkan, `.toast` hanya berada di `public/owner/assets/owner.css`, sedangkan login, registrasi, dan lupa sandi memakai `public/assets/css/app.css`. Akibatnya pesan berhasil login tampil sebagai teks biasa di sisi halaman.
+- Menambahkan gaya toast khusus autentikasi di `app.css`: posisi tetap di tengah bawah, latar abu 40%, dan transisi tampil. Waktu pesan berhasil pada `public/assets/js/app.js` diperpanjang menjadi 1,2 detik sebelum transisi halaman. Fixture autentikasi memeriksa posisi, visibilitas, dan warna latar toast.
+- `git diff --check` dan pemeriksaan sintaks JavaScript lulus. Fixture Edge autentikasi tidak menghasilkan keluaran dan dihentikan setelah menunggu; verifikasi browser toast masih diperlukan.
+
 ## Audit PHP public dan pemisahan CSS Owner (11 Desember 2026)
 
 - Audit seluruh file PHP di `public/` menemukan blok kondisi/loop satu baris, pernyataan yang digabung pada satu baris, dan indentasi dua spasi pada reset sandi. Refactor format diterapkan pada 13 endpoint API. Lint PHP lulus untuk file yang diubah; review tidak menemukan perubahan perilaku. Empat commit: `8c8e1af` (reset sandi), `89fe254` (Admin), `6ffaf53` (Owner), `9090204` (Pelanggan).

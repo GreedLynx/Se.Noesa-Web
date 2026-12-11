@@ -44,6 +44,8 @@ Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `pu
 
 Splash awal `public/index.php` memakai `public/assets/img/logo-icon.png`; ukuran responsif dan animasi `.logo-pop` berada di `public/assets/css/app.css`.
 
+Toast keberhasilan form login, registrasi, dan lupa sandi memakai `#toast` dari `public/owner/partials/layout.php`, dipicu oleh `toast()` di `public/assets/js/app.js`, dan ditata oleh aturan autentikasi di `public/assets/css/app.css` agar tetap muncul pada halaman yang tidak memuat CSS Owner.
+
 Logo sidebar Pelanggan memakai `public/assets/img/logo-icon.png`, salinan `foto/Icon_Logo.png`, melalui layout bersama dan tautan ke katalog.
 
 Header sticky semua halaman Pelanggan berada pada `.customer-top` di `public/pelanggan/assets/customer.css`, dengan override mobile di `catalog-mobile.css`. Tombol `.catalog-search-shortcut` di `public/pelanggan/index.php` diamati oleh `IntersectionObserver` dalam `catalogPage()` (`customer.js`); tombol menggulir dan memfokuskan input pencarian asli. Animasi sidebar memakai transform/opacity dan visibility tertunda pada `catalog-mobile.css`; animasi pembukaan kalender semua role ada di `public/assets/css/date-picker.css`. Keduanya menghormati reduced motion.

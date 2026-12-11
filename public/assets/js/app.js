@@ -272,7 +272,7 @@ const PAGES = {
                 setTimeout(() => {
                     document.body.classList.add("leave");
                     setTimeout(() => (location.href = d.redirect), 230);
-                }, 300);
+                }, 1200);
             } catch (x) {
                 er.textContent = x.message;
                 void er.offsetWidth;
