@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Kartu ringkasan kuota Produk Owner (11 Desember 2026)
+
+- Branch `fix/ringkasan-kuota-owner` dibuat dari `origin/dev` agar perubahan ini terpisah dari branch perbaikan toast login.
+- `#quota-summary` pada `public/owner/partials/layout.php` diubah dari paragraf kosong menjadi panel berisi tanggal dan tiga metrik: kapasitas dapur, terpakai, dan sisa kapasitas. `public/assets/js/app.js` mengisi angka dari respons API produk yang sudah ada; `public/owner/assets/owner.css` mengatur kartu responsif.
+- Fixture kalender Owner kini memakai markup ringkasan asli dan memeriksa jumlah metrik serta grid pada ukuran desktop/mobile. Pemeriksaan sintaks PHP dan JavaScript lulus. Fixture Edge lulus untuk Owner pada lebar 320, 390, dan 1280 piksel serta regresi kalender Admin/Pelanggan.
+
 ## Audit PHP public dan pemisahan CSS Owner (11 Desember 2026)
 
 - Audit seluruh file PHP di `public/` menemukan blok kondisi/loop satu baris, pernyataan yang digabung pada satu baris, dan indentasi dua spasi pada reset sandi. Refactor format diterapkan pada 13 endpoint API. Lint PHP lulus untuk file yang diubah; review tidak menemukan perubahan perilaku. Empat commit: `8c8e1af` (reset sandi), `89fe254` (Admin), `6ffaf53` (Owner), `9090204` (Pelanggan).

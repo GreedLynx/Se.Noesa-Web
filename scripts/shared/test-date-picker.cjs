@@ -50,7 +50,12 @@ if (process.argv[2]) {
                 const contentWidth = app.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
                 check(document.querySelector('.date-panel').getBoundingClientRect().width >= contentWidth - 2, 'Filter tanggal memenuhi lebar grid Owner');
                 const summary = document.querySelector('#quota-summary');
-                if (summary) check(summary.getBoundingClientRect().width >= contentWidth - 2, 'Ringkasan kuota memenuhi lebar grid Owner');
+                if (summary) {
+                    check(summary.getBoundingClientRect().width >= contentWidth - 2, 'Ringkasan kuota memenuhi lebar grid Owner');
+                    check(summary.querySelectorAll('.owner-quota-metric').length === 3, 'Ringkasan kuota memiliki tiga metrik');
+                    const columns = getComputedStyle(summary.querySelector('.owner-quota-metrics')).gridTemplateColumns.split(' ').length;
+                    check(columns === (innerWidth <= 600 ? 2 : 3), 'Grid ringkasan kuota responsif');
+                }
             }
             check(input.hidden, 'Input asli disimpan');
             check(trigger.textContent.includes('11 Januari 2030'), 'Tanggal Indonesia');
@@ -90,8 +95,10 @@ if (process.argv[2]) {
             ? ['public/assets/css/app.css', 'public/owner/assets/owner.css'].map((file) => fs.readFileSync(file, 'utf8')).join('\n')
             : fs.readFileSync({ pelanggan: 'public/pelanggan/assets/customer.css', admin: 'public/admin/assets/admin.css' }[role], 'utf8');
         const mobileCss = role === 'pelanggan' ? fs.readFileSync('public/pelanggan/assets/catalog-mobile.css', 'utf8') : '';
-        const ownerPanel = fs.readFileSync('public/owner/partials/layout.php', 'utf8').match(/<section class="date-panel"[\s\S]*?<\/section>/)[0].replace(/<\?=[\s\S]*?\?>/g, '2030-01-11');
-        const content = role === 'owner' ? `<main class="app"><header class="top"><h1>${page === 'products' ? 'Produk &amp; Kuota' : 'Pesanan'}</h1></header>${ownerPanel}${page === 'products' ? '<p id="quota-summary">Ringkasan kapasitas tanggal pilihan</p><section id="plist" class="card"></section>' : '<div id="tabs"></div><section class="card center">Kapasitas Dapur</section><label class="search">Cari pesanan</label><div id="list"></div>'}</main>` : fixture;
+        const ownerLayout = fs.readFileSync('public/owner/partials/layout.php', 'utf8');
+        const ownerPanel = ownerLayout.match(/<section class="date-panel"[\s\S]*?<\/section>/)[0].replace(/<\?=[\s\S]*?\?>/g, '2030-01-11');
+        const ownerSummary = ownerLayout.match(/<section class="owner-quota-summary[\s\S]*?<\/section>/)[0];
+        const content = role === 'owner' ? `<main class="app"><header class="top"><h1>${page === 'products' ? 'Produk &amp; Kuota' : 'Pesanan'}</h1></header>${ownerPanel}${page === 'products' ? ownerSummary + '<section id="plist" class="card"></section>' : '<div id="tabs"></div><section class="card center">Kapasitas Dapur</section><label class="search">Cari pesanan</label><div id="list"></div>'}</main>` : fixture;
         const frame = `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${roleCss}\n${mobileCss}\n${css}\n${role === 'owner' ? '' : 'body{display:block;padding:16px} .date-panel{max-width:1100px}'}</style><body data-page="${page}" data-role="${role}">${content}<script>${source}</script><script>${checks.replace("const input =", `check(innerWidth === ${width}, 'Viewport sesuai ukuran uji'); const input =`)}</script></body></html>`;
         const escapedFrame = frame.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
         fs.writeFileSync(htmlPath, `<!doctype html><html><body style="margin:0"><iframe title="Uji kalender" style="border:0;width:${width}px;height:850px" srcdoc="${escapedFrame}"></iframe></body></html>`);

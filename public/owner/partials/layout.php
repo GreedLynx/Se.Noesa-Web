@@ -79,7 +79,32 @@ function topbar(string $title, bool $back = false)
                 </div>
             </section>
             <?php if (($GLOBALS['owner_page'] ?? '') === 'products'): ?>
-                <p id="quota-summary" role="status"></p>
+                <section class="owner-quota-summary rise" id="quota-summary" aria-labelledby="owner-quota-title">
+                    <div class="owner-quota-summary-heading">
+                        <div>
+                            <span class="date-eyebrow">KAPASITAS DAPUR</span>
+                            <h2 id="owner-quota-title">Ringkasan kuota</h2>
+                        </div>
+                        <span class="owner-quota-date" id="owner-quota-date">Memuat tanggal...</span>
+                    </div>
+                    <div class="owner-quota-metrics" role="status" aria-live="polite">
+                        <div class="owner-quota-metric">
+                            <span>Kapasitas dapur</span>
+                            <strong id="owner-quota-capacity">—</strong>
+                            <small>porsi</small>
+                        </div>
+                        <div class="owner-quota-metric">
+                            <span>Terpakai</span>
+                            <strong id="owner-quota-used">—</strong>
+                            <small>porsi</small>
+                        </div>
+                        <div class="owner-quota-metric owner-quota-metric--remaining">
+                            <span>Sisa kapasitas</span>
+                            <strong id="owner-quota-remaining">—</strong>
+                            <small>porsi</small>
+                        </div>
+                    </div>
+                </section>
             <?php endif; ?>
         <?php endif; ?>
 <?php

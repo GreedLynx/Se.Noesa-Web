@@ -754,8 +754,10 @@ const PAGES = {
                 day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
             }) : '';
             if ($('#quota-summary')) {
-                $('#quota-summary').textContent = (quotaLabel ? 'Tanggal ' + quotaLabel + ' · ' : '')
-                    + 'Kapasitas dapur ' + d.maxKitchen + ' porsi · Terpakai ' + d.kitchenUsed + ' porsi · Sisa ' + d.kitchenRemaining + ' porsi';
+                $('#owner-quota-date').textContent = quotaLabel ? 'Tanggal ' + quotaLabel : 'Tanggal pilihan';
+                $('#owner-quota-capacity').textContent = Number(d.maxKitchen).toLocaleString('id-ID');
+                $('#owner-quota-used').textContent = Number(d.kitchenUsed).toLocaleString('id-ID');
+                $('#owner-quota-remaining').textContent = Number(d.kitchenRemaining).toLocaleString('id-ID');
             }
             $("#ck").textContent = d.count.kritis;
             $("#plist").innerHTML =

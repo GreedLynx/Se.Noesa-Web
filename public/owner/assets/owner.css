@@ -5,6 +5,7 @@
     align-items: center;
     margin-bottom: 12px;
 }
+
 .row {
     display: flex;
     align-items: center;
@@ -3553,5 +3554,93 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     .top h1 {
         font-size: 19px;
         color: #506b55;
+    }
+}
+
+/* Ringkasan kuota pada halaman Produk Owner. */
+body[data-page="products"] .owner-quota-summary {
+    grid-column: 1 / -1;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 30px #28382b0d;
+}
+
+.owner-quota-summary-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+.owner-quota-summary-heading h2 {
+    margin-top: 4px;
+    color: var(--br);
+    font-size: 20px;
+}
+
+.owner-quota-date {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.owner-quota-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.owner-quota-metric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #f7f9f6;
+}
+
+.owner-quota-metric span {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.owner-quota-metric strong {
+    color: var(--br);
+    font-size: clamp(23px, 3vw, 30px);
+    line-height: 1.1;
+}
+
+.owner-quota-metric small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.owner-quota-metric--remaining {
+    border-color: #cddfcf;
+    background: var(--soft);
+}
+
+.owner-quota-metric--remaining strong {
+    color: var(--green-dark);
+}
+
+@media (max-width: 600px) {
+    .owner-quota-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .owner-quota-metric--remaining {
+        grid-column: 1 / -1;
     }
 }
