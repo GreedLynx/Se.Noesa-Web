@@ -3,16 +3,26 @@ require __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/stock-notifications.php';
 
-if (me() && me()['role'] !== 'pelanggan') json(['error' => 'Akses ditolak'], 403);
+if (me() && me()['role'] !== 'pelanggan') {
+    json(['error' => 'Akses ditolak'], 403);
+}
 $customer = require_role('pelanggan');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-if (!stock_notice_table_available()) json(['error' => 'Notifikasi stok belum aktif. Hubungi Admin.'], 503);
+if (!stock_notice_table_available()) {
+    json(['error' => 'Notifikasi stok belum aktif. Hubungi Admin.'], 503);
+}
 
 function stock_api_error(Throwable $error): void
 {
-    if (db()->inTransaction()) db()->rollBack();
-    if ($error instanceof OutOfBoundsException) json(['error' => $error->getMessage()], 404);
-    if ($error instanceof DomainException) json(['error' => $error->getMessage()], 409);
+    if (db()->inTransaction()) {
+        db()->rollBack();
+    }
+    if ($error instanceof OutOfBoundsException) {
+        json(['error' => $error->getMessage()], 404);
+    }
+    if ($error instanceof DomainException) {
+        json(['error' => $error->getMessage()], 409);
+    }
     error_log('[se.noesa stock notification API] ' . $error);
     json(['error' => 'Pemberitahuan stok belum dapat diproses. Muat ulang dan coba lagi.'], 500);
 }
@@ -27,16 +37,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             WHERE user_id = ? AND status = 'menunggu_respons' AND dibaca_at IS NULL", [(int)$customer['id']]);
         json(['ok' => true, 'belum_dibaca' => stock_notice_customer_unread_count((int)$customer['id'])]);
     }
-    if (!in_array($action, ['replace', 'refund_whatsapp'], true)) json(['error' => 'Aksi tidak valid'], 422);
+    if (!in_array($action, ['replace', 'refund_whatsapp'], true)) {
+        json(['error' => 'Aksi tidak valid'], 422);
+    }
     $noticeId = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-    if (!$noticeId || $noticeId < 1) json(['error' => 'Notifikasi tidak valid'], 422);
+    if (!$noticeId || $noticeId < 1) {
+        json(['error' => 'Notifikasi tidak valid'], 422);
+    }
     $replacementId = filter_var($request['produk_pengganti_id'] ?? null, FILTER_VALIDATE_INT);
-    if ($action === 'replace' && (!$replacementId || $replacementId < 1)) json(['error' => 'Pilih menu pengganti.'], 422);
+    if ($action === 'replace' && (!$replacementId || $replacementId < 1)) {
+        json(['error' => 'Pilih menu pengganti.'], 422);
+    }
     $digits = '';
     if ($action === 'refund_whatsapp') {
         $digits = preg_replace('/\D+/', '', (string)(cfg()['contact']['admin_whatsapp'] ?? '')) ?? '';
-        if (str_starts_with($digits, '0')) $digits = '62' . substr($digits, 1);
-        if ($digits === '') json(['error' => 'Nomor WhatsApp Admin belum tersedia.'], 503);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+        if ($digits === '') {
+            json(['error' => 'Nomor WhatsApp Admin belum tersedia.'], 503);
+        }
     }
 
     $db = db();
@@ -48,17 +68,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             FROM pemberitahuan_stok_pesanan n JOIN pesanan p ON p.id = n.pesanan_id
             WHERE n.id = ? AND n.user_id = ? AND p.user_id = ? AND p.sumber = 'online'
             FOR UPDATE OF n, p", [$noticeId, (int)$customer['id'], (int)$customer['id']])->fetch();
-        if (!$notice) throw new OutOfBoundsException('Notifikasi tidak ditemukan.');
-        if ($notice['status'] !== 'menunggu_respons') throw new DomainException('Notifikasi ini sudah ditindaklanjuti.');
-        if (!in_array($notice['status_pesanan'], STOCK_NOTICE_ACTIVE_ORDER_STATUSES, true)) throw new DomainException('Pesanan sudah tidak aktif.');
-        if (!(bool)q('SELECT CAST(? AS timestamptz) > clock_timestamp()', [$notice['berlaku_sampai']])->fetchColumn()) throw new DomainException('Batas respons 24 jam sudah lewat. Pesanan akan dibatalkan otomatis.');
+        if (!$notice) {
+            throw new OutOfBoundsException('Notifikasi tidak ditemukan.');
+        }
+        if ($notice['status'] !== 'menunggu_respons') {
+            throw new DomainException('Notifikasi ini sudah ditindaklanjuti.');
+        }
+        if (!in_array($notice['status_pesanan'], STOCK_NOTICE_ACTIVE_ORDER_STATUSES, true)) {
+            throw new DomainException('Pesanan sudah tidak aktif.');
+        }
+        if (!(bool)q('SELECT CAST(? AS timestamptz) > clock_timestamp()', [$notice['berlaku_sampai']])->fetchColumn()) {
+            throw new DomainException('Batas respons 24 jam sudah lewat. Pesanan akan dibatalkan otomatis.');
+        }
         $date = (string)q("SELECT (CAST(? AS timestamptz) AT TIME ZONE 'Asia/Jakarta')::date", [$notice['tgl_kirim']])->fetchColumn();
-        if ($date !== (string)$notice['tanggal_kirim']) throw new DomainException('Tanggal pesanan sudah berubah. Muat ulang halaman.');
+        if ($date !== (string)$notice['tanggal_kirim']) {
+            throw new DomainException('Tanggal pesanan sudah berubah. Muat ulang halaman.');
+        }
         $orderId = (int)$notice['pesanan_id'];
 
         if ($action === 'replace') {
             $replacement = q('SELECT id, nama, harga, min_pesan FROM produk WHERE id = ?', [(int)$replacementId])->fetch();
-            if (!$replacement || (int)$replacement['id'] === (int)$notice['produk_id']) throw new DomainException('Menu pengganti tidak valid.');
+            if (!$replacement || (int)$replacement['id'] === (int)$notice['produk_id']) {
+                throw new DomainException('Menu pengganti tidak valid.');
+            }
             $snapshot = daily_quota_snapshot($date);
             $available = null;
             foreach ($snapshot['items'] as $item) {
@@ -71,7 +103,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$available || (int)$available['kuota_harian'] <= 0 || (int)$available['sisa'] + $alreadyInOrder < (int)$notice['qty']) {
                 throw new DomainException('Stok menu pengganti tidak mencukupi untuk tanggal kirim ini.');
             }
-            if ((int)$notice['qty'] < max(4, (int)$replacement['min_pesan'])) throw new DomainException('Jumlah pesanan belum memenuhi minimal menu pengganti.');
+            if ((int)$notice['qty'] < max(4, (int)$replacement['min_pesan'])) {
+                throw new DomainException('Jumlah pesanan belum memenuhi minimal menu pengganti.');
+            }
             $newSubtotal = (int)$notice['qty'] * (int)$replacement['harga'];
             $delta = $newSubtotal - (int)$notice['subtotal_asal'];
             $totalBefore = (int)$notice['total'];
@@ -81,12 +115,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $adjustmentPhone = '';
             if ($needsSettlement) {
                 $adjustmentPhone = preg_replace('/\\D+/', '', (string)(cfg()['contact']['admin_whatsapp'] ?? '')) ?? '';
-                if (str_starts_with($adjustmentPhone, '0')) $adjustmentPhone = '62' . substr($adjustmentPhone, 1);
-                if ($adjustmentPhone === '') throw new DomainException('Nomor WhatsApp Admin belum tersedia. Hubungi Admin sebelum menyetujui penggantian dengan selisih harga.');
+                if (str_starts_with($adjustmentPhone, '0')) {
+                    $adjustmentPhone = '62' . substr($adjustmentPhone, 1);
+                }
+                if ($adjustmentPhone === '') {
+                    throw new DomainException('Nomor WhatsApp Admin belum tersedia. Hubungi Admin sebelum menyetujui penggantian dengan selisih harga.');
+                }
             }
             $updatedLines = q('UPDATE detail_pesanan SET produk_id = ?, harga = ? WHERE pesanan_id = ? AND produk_id = ?',
                 [(int)$replacementId, (int)$replacement['harga'], $orderId, (int)$notice['produk_id']])->rowCount();
-            if ($updatedLines < 1) throw new DomainException('Rincian menu pesanan berubah. Hubungi Admin untuk bantuan.');
+            if ($updatedLines < 1) {
+                throw new DomainException('Rincian menu pesanan berubah. Hubungi Admin untuk bantuan.');
+            }
             q('UPDATE pesanan SET total = GREATEST(0, total + ?) WHERE id = ?', [$delta, $orderId]);
             q("UPDATE pemberitahuan_stok_pesanan SET status = 'diganti', produk_pengganti_id = ?, nama_pengganti = ?,
                     harga_pengganti = ?, selisih_total = ?, perlu_penyesuaian_pembayaran = ?,
@@ -118,7 +158,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') json(['error' => 'Metode tidak didukung'], 405);
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    json(['error' => 'Metode tidak didukung'], 405);
+}
 try {
     expire_stock_order_notifications((int)$customer['id']);
     $items = q("SELECT n.id, n.produk_id, n.nama_produk, n.tanggal_kirim AS tanggal_asal, n.qty, n.status,
@@ -134,17 +176,29 @@ try {
         $ordered = array_column(q('SELECT produk_id, SUM(qty)::int AS qty FROM detail_pesanan WHERE pesanan_id = ? GROUP BY produk_id', [(int)$item['pesanan_id']])->fetchAll(), 'qty', 'produk_id');
         $choices = [];
         foreach ($snapshot['items'] as $product) {
-            if ((int)$product['id'] === (int)$item['produk_id'] || (int)$product['kuota_harian'] <= 0) continue;
-            if ((int)$product['sisa'] + (int)($ordered[$product['id']] ?? 0) < (int)$item['qty']) continue;
-            if ((int)$item['qty'] < (int)$product['min_pesan']) continue;
+            if ((int)$product['id'] === (int)$item['produk_id'] || (int)$product['kuota_harian'] <= 0) {
+                continue;
+            }
+            if ((int)$product['sisa'] + (int)($ordered[$product['id']] ?? 0) < (int)$item['qty']) {
+                continue;
+            }
+            if ((int)$item['qty'] < (int)$product['min_pesan']) {
+                continue;
+            }
             $choices[] = ['id' => (int)$product['id'], 'nama' => (string)$product['nama'], 'harga' => (int)$product['harga'],
                 'total_baru' => (int)$item['total'] - (int)$item['subtotal_asal'] + (int)$item['qty'] * (int)$product['harga'],
                 'selisih_total' => (int)$item['qty'] * (int)$product['harga'] - (int)$item['subtotal_asal']];
         }
         $item['pilihan_menu'] = $choices;
-        foreach (['dibuat_at','berlaku_sampai','dibaca_at','direspons_at'] as $field) if ($item[$field] !== null) $item[$field] = (new DateTimeImmutable($item[$field]))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format(DateTimeInterface::ATOM);
-        $item['total'] = (int)$item['total']; $item['qty'] = (int)$item['qty'];
-        $item['ada_bukti_bayar'] = trim((string)$item['bukti_bayar']) !== ''; unset($item['bukti_bayar']);
+        foreach (['dibuat_at','berlaku_sampai','dibaca_at','direspons_at'] as $field) {
+            if ($item[$field] !== null) {
+                $item[$field] = (new DateTimeImmutable($item[$field]))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format(DateTimeInterface::ATOM);
+            }
+        }
+        $item['total'] = (int)$item['total'];
+        $item['qty'] = (int)$item['qty'];
+        $item['ada_bukti_bayar'] = trim((string)$item['bukti_bayar']) !== '';
+        unset($item['bukti_bayar']);
     }
     unset($item);
     json(['items' => $items, 'belum_dibaca' => stock_notice_customer_unread_count((int)$customer['id'])]);

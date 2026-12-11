@@ -3,13 +3,17 @@ require __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/holiday-notifications.php';
 
-if (me() && me()['role'] !== 'pelanggan') json(['error' => 'Akses ditolak'], 403);
+if (me() && me()['role'] !== 'pelanggan') {
+    json(['error' => 'Akses ditolak'], 403);
+}
 $customer = require_role('pelanggan');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 function holiday_notice_api_error(Throwable $error): void
 {
-    if (db()->inTransaction()) db()->rollBack();
+    if (db()->inTransaction()) {
+        db()->rollBack();
+    }
     if ($error instanceof OutOfBoundsException) {
         json(['error' => $error->getMessage()], 404);
     }
@@ -44,7 +48,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         json(['error' => 'Aksi tidak valid'], 422);
     }
     $noticeId = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-    if (!$noticeId || $noticeId < 1) json(['error' => 'Notifikasi tidak valid'], 422);
+    if (!$noticeId || $noticeId < 1) {
+        json(['error' => 'Notifikasi tidak valid'], 422);
+    }
     $newDate = trim((string) ($request['tanggal_baru'] ?? ''));
     if ($action === 'reschedule') {
         $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $newDate, new DateTimeZone('Asia/Jakarta'));
@@ -56,8 +62,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if ($action === 'refund_whatsapp') {
         $configuredPhone = (string) (cfg()['contact']['admin_whatsapp'] ?? '');
         $digits = preg_replace('/\D+/', '', $configuredPhone) ?? '';
-        if (str_starts_with($digits, '0')) $digits = '62' . substr($digits, 1);
-        if ($digits === '') json(['error' => 'Nomor WhatsApp Admin belum tersedia. Hubungi Admin melalui kontak resmi.'], 503);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+        if ($digits === '') {
+            json(['error' => 'Nomor WhatsApp Admin belum tersedia. Hubungi Admin melalui kontak resmi.'], 503);
+        }
     }
 
     $db = db();
@@ -70,7 +80,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             JOIN pesanan p ON p.id = n.pesanan_id
             WHERE n.id = ? AND n.user_id = ? AND p.user_id = ? AND p.sumber = 'online'
             FOR UPDATE OF p, n", [$noticeId, (int) $customer['id'], (int) $customer['id']])->fetch();
-        if (!$notice) throw new OutOfBoundsException('Notifikasi tidak ditemukan.');
+        if (!$notice) {
+            throw new OutOfBoundsException('Notifikasi tidak ditemukan.');
+        }
         if ($notice['status'] !== 'menunggu_respons') {
             throw new DomainException('Notifikasi ini sudah ditindaklanjuti. Muat ulang halaman untuk melihat status terbaru.');
         }
@@ -103,14 +115,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 FROM detail_pesanan WHERE pesanan_id = ? GROUP BY produk_id ORDER BY produk_id", [$orderId])->fetchAll() as $item) {
                 $quantities[(int) $item['produk_id']] = (int) $item['qty'];
             }
-            if (!$quantities) throw new DomainException('Rincian pesanan tidak tersedia. Hubungi Admin.');
+            if (!$quantities) {
+                throw new DomainException('Rincian pesanan tidak tersedia. Hubungi Admin.');
+            }
             daily_quota_validate(daily_quota_snapshot($newDate), $quantities);
 
             $updated = q("UPDATE pesanan SET tgl_kirim =
                     ((CAST(? AS date) + (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::time) AT TIME ZONE 'Asia/Jakarta')
                 WHERE id = ? AND user_id = ? AND status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses')",
                 [$newDate, $orderId, (int) $customer['id']])->rowCount();
-            if ($updated !== 1) throw new DomainException('Pesanan berubah saat tanggal dipindahkan. Muat ulang halaman.');
+            if ($updated !== 1) {
+                throw new DomainException('Pesanan berubah saat tanggal dipindahkan. Muat ulang halaman.');
+            }
             q("UPDATE pemberitahuan_libur_pesanan
                 SET status = 'dijadwalkan_ulang', tanggal_baru = ?, direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp())
                 WHERE id = ?", [$newDate, $noticeId]);
@@ -129,7 +145,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 sumber_pembatalan = 'pelanggan', status_sebelum_batal = status
             WHERE id = ? AND user_id = ? AND status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses')",
             [$orderId, (int) $customer['id']])->rowCount();
-        if ($cancelled !== 1) throw new DomainException('Pesanan sudah berubah. Muat ulang halaman.');
+        if ($cancelled !== 1) {
+            throw new DomainException('Pesanan sudah berubah. Muat ulang halaman.');
+        }
         q("UPDATE pemberitahuan_libur_pesanan
             SET status = 'refund_via_whatsapp', direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp())
             WHERE id = ?", [$noticeId]);
@@ -152,7 +170,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') json(['error' => 'Metode tidak diizinkan'], 405);
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+    json(['error' => 'Metode tidak diizinkan'], 405);
+}
 
 try {
     expire_holiday_order_notifications((int) $customer['id']);

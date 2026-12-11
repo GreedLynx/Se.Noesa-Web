@@ -20,11 +20,17 @@ $matchesView = static function (array $product) use ($category, $query): bool {
 };
 $holiday = !empty($snapshot['tanggal_libur']);
 $stockState = static function (array $product) use ($holiday): string {
-    if ($holiday) return 'closed';
-    if (!daily_product_available($product, $holiday)) return 'full';
+    if ($holiday) {
+        return 'closed';
+    }
+    if (!daily_product_available($product, $holiday)) {
+        return 'full';
+    }
     $sisa = (int) $product['sisa'];
     $kuota = (int) $product['kuota'];
-    if ($kuota > 0 && $sisa <= intdiv($kuota, 5)) return 'nearly_full';
+    if ($kuota > 0 && $sisa <= intdiv($kuota, 5)) {
+        return 'nearly_full';
+    }
     return 'available';
 };
 $decorate = static function (array $product) use ($stockState, $holiday): array {

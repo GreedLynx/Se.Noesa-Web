@@ -1,7 +1,9 @@
 <?php
 require __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/order-expiration.php';
-if (me() && me()['role'] !== 'pelanggan') json(['error' => 'Akses ditolak'], 403);
+if (me() && me()['role'] !== 'pelanggan') {
+    json(['error' => 'Akses ditolak'], 403);
+}
 $customer = require_role('pelanggan');
 require_once __DIR__ . '/../../../app/daily-quota.php';
 require_once __DIR__ . '/../../../app/proof-storage.php';
@@ -29,19 +31,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (($request['action'] ?? '') === 'confirm_received') {
         $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+        if (!$id || $id < 1) {
+            json(['error' => 'ID pesanan tidak valid'], 422);
+        }
         try {
             $db = db();
             $db->beginTransaction();
             $affected = q("UPDATE pesanan SET status = 'diterima', status_updated_at = clock_timestamp()
                 WHERE id = ? AND user_id = ? AND sumber = 'online' AND status = 'selesai'", [$id, $customer['id']])->rowCount();
-            if (!$affected) throw new DomainException('Konfirmasi hanya tersedia untuk pesanan yang sudah selesai disiapkan.');
+            if (!$affected) {
+                throw new DomainException('Konfirmasi hanya tersedia untuk pesanan yang sudah selesai disiapkan.');
+            }
             $db->commit();
         } catch (DomainException $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => $e->getMessage()], 409);
         } catch (Throwable $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => 'Konfirmasi penerimaan belum dapat disimpan'], 500);
         }
         json(['ok' => true, 'status' => 'diterima']);
@@ -67,7 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $order = q('SELECT id, status, tgl_kirim FROM pesanan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
-            if (!$order) throw new OutOfBoundsException('Pesanan tidak ditemukan');
+            if (!$order) {
+                throw new OutOfBoundsException('Pesanan tidak ditemukan');
+            }
             // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
             $offer = q('SELECT * FROM penawaran_jadwal_ulang WHERE pesanan_id = ? FOR UPDATE', [$id])->fetch();
             if (!$offer || $offer['status_tawaran'] !== 'menunggu' || $offer['status_asal'] !== $order['status']
@@ -93,7 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $date = $offer['tanggal_usulan'];
                 // QUERY: Membaca/memeriksa data database (SELECT).
                 $today = q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
-                if ($date <= $today) throw new DomainException('Tanggal usulan sudah lewat. Minta Admin mengirim tanggal pengganti baru.');
+                if ($date <= $today) {
+                    throw new DomainException('Tanggal usulan sudah lewat. Minta Admin mengirim tanggal pengganti baru.');
+                }
                 // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
                 q('SELECT id FROM kuota_harian WHERE tanggal = ? ORDER BY produk_id FOR UPDATE', [$date])->fetchAll();
                 $quantities = [];
@@ -101,7 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach (q('SELECT produk_id, SUM(qty) qty FROM detail_pesanan WHERE pesanan_id = ? GROUP BY produk_id ORDER BY produk_id', [$id])->fetchAll() as $item) {
                     $quantities[(int) $item['produk_id']] = (int) $item['qty'];
                 }
-                if (!$quantities) throw new DomainException('Rincian pesanan tidak tersedia');
+                if (!$quantities) {
+                    throw new DomainException('Rincian pesanan tidak tersedia');
+                }
                 daily_quota_validate(daily_quota_snapshot($date), $quantities);
                 $targetStatus = $order['status'] === 'menunggu_validasi' ? 'diproses' : $order['status'];
                 // QUERY: Memperbarui data pesanan (UPDATE).
@@ -109,13 +125,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ((CAST(? AS date) + (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::time) AT TIME ZONE 'Asia/Jakarta'),
                         status = ?, status_updated_at = CASE WHEN status <> ? THEN clock_timestamp() ELSE status_updated_at END
                     WHERE id = ? AND user_id = ? AND status = ?", [$date, $targetStatus, $targetStatus, $id, $customer['id'], $order['status']])->rowCount();
-                if (!$updated) throw new DomainException('Status pesanan sudah berubah');
+                if (!$updated) {
+                    throw new DomainException('Status pesanan sudah berubah');
+                }
                 // QUERY: Memperbarui data penawaran_jadwal_ulang (UPDATE).
                 q("UPDATE penawaran_jadwal_ulang SET status_tawaran = 'diterima', ditanggapi_at = clock_timestamp() WHERE id = ?", [$offer['id']]);
             }
             $db->commit();
         } catch (Throwable $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             $code = $e instanceof OutOfBoundsException ? 404 : ($e instanceof DomainException ? 409 : 500);
             json(['error' => $code === 500 ? 'Respons tawaran jadwal gagal disimpan' : $e->getMessage()], $code);
         }
@@ -124,7 +144,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if (($request['action'] ?? '') === 'cancel_order') {
         $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+        if (!$id || $id < 1) {
+            json(['error' => 'ID pesanan tidak valid'], 422);
+        }
         try {
             $db = db();
             $db->beginTransaction();
@@ -151,16 +173,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $db->commit();
         } catch (OutOfBoundsException $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => $e->getMessage()], 404);
         } catch (DomainException $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => $e->getMessage()], 409);
         } catch (Throwable $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => 'Gagal membatalkan pesanan'], 500);
         }
-        if (!$affected) json(['error' => 'Status pesanan tidak dapat dibatalkan atau batas akhir H-2 sudah terlewati'], 409);
+        if (!$affected) {
+            json(['error' => 'Status pesanan tidak dapat dibatalkan atau batas akhir H-2 sudah terlewati'], 409);
+        }
         json(['ok' => true, 'status' => 'dibatalkan']);
     }
 
@@ -202,10 +232,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->commit();
             json(['ok' => true, 'id' => $id, 'is_default' => $isDefault], 201);
         } catch (DomainException $e) {
-            if (db()->inTransaction()) db()->rollBack();
+            if (db()->inTransaction()) {
+                db()->rollBack();
+            }
             json(['error' => $e->getMessage()], 422);
         } catch (Throwable $e) {
-            if (db()->inTransaction()) db()->rollBack();
+            if (db()->inTransaction()) {
+                db()->rollBack();
+            }
             json(['error' => 'Alamat belum dapat disimpan'], 500);
         }
     }
@@ -227,18 +261,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->commit();
             json(['ok' => true]);
         } catch (DomainException $e) {
-            if (db()->inTransaction()) db()->rollBack();
+            if (db()->inTransaction()) {
+                db()->rollBack();
+            }
             json(['error' => $e->getMessage()], 404);
         }
     }
 
     if (($_POST['action'] ?? '') === 'upload_proof') {
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+        if (!$id || $id < 1) {
+            json(['error' => 'ID pesanan tidak valid'], 422);
+        }
         // SELECT memastikan pesanan milik pelanggan yang sedang login sebelum menerima bukti pembayaran.
         // QUERY: Membaca/memeriksa data pesanan (SELECT).
         $order = q('SELECT id, status, bukti_bayar, created_at FROM pesanan WHERE id = ? AND user_id = ?', [$id, $customer['id']])->fetch();
-        if (!$order) json(['error' => 'Pesanan tidak ditemukan'], 404);
+        if (!$order) {
+            json(['error' => 'Pesanan tidak ditemukan'], 404);
+        }
         if (!in_array($order['status'], ['menunggu_pembayaran', 'menunggu_validasi'], true)) {
             if ($order['status'] === 'dibatalkan') {
                 json(['error' => 'Pesanan sudah dibatalkan dan tidak dapat menerima bukti pembayaran.'], 409);
@@ -255,10 +295,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $file = $_FILES['proof'] ?? null;
-        if (!$file) json(['error' => 'Pilih file bukti pembayaran terlebih dahulu'], 422);
+        if (!$file) {
+            json(['error' => 'Pilih file bukti pembayaran terlebih dahulu'], 422);
+        }
 
         $payerName = trim($_POST['nama_pembayar'] ?? '');
-        if ($payerName === '' || strlen($payerName) > 100) json(['error' => 'Nama pembayar wajib diisi (maksimal 100 karakter)'], 422);
+        if ($payerName === '' || strlen($payerName) > 100) {
+            json(['error' => 'Nama pembayar wajib diisi (maksimal 100 karakter)'], 422);
+        }
 
         $storedPath = null;
         $oldPath = (string) ($order['bukti_bayar'] ?? '');
@@ -269,7 +313,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Pisahkan lock dan mutasi agar deadline memakai waktu setelah menunggu lock.
             // QUERY: Membaca/memeriksa data pesanan (SELECT).
             $locked = q('SELECT id FROM pesanan WHERE id = ? AND user_id = ? FOR UPDATE', [$id, $customer['id']])->fetch();
-            if (!$locked) throw new DomainException('Pesanan tidak ditemukan');
+            if (!$locked) {
+                throw new DomainException('Pesanan tidak ditemukan');
+            }
             // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
             if ((bool) q("SELECT CASE WHEN EXISTS(SELECT 1 FROM penawaran_jadwal_ulang WHERE pesanan_id = ? AND status_tawaran = 'menunggu' AND berlaku_sampai > clock_timestamp()) THEN 1 ELSE 0 END", [$id])->fetchColumn()) {
                 throw new DomainException('Tawaran jadwal sedang menunggu respons');
@@ -285,14 +331,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         AND clock_timestamp() < created_at + interval '1 hour'))",
                 [$storedPath, $payerName, $id, $customer['id']]
             )->rowCount();
-            if (!$affected) throw new DomainException('Status pesanan sudah berubah atau tenggat pembayaran satu jam telah berakhir');
+            if (!$affected) {
+                throw new DomainException('Status pesanan sudah berubah atau tenggat pembayaran satu jam telah berakhir');
+            }
             $db->commit();
         } catch (Throwable $e) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
-            if ($storedPath !== null) proof_delete_if_unreferenced($storedPath);
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
+            if ($storedPath !== null) {
+                proof_delete_if_unreferenced($storedPath);
+            }
             json(['error' => $e->getMessage()], $e instanceof DomainException ? 409 : 500);
         }
-        if ($oldPath !== '' && $oldPath !== $storedPath) proof_delete_if_unreferenced($oldPath);
+        if ($oldPath !== '' && $oldPath !== $storedPath) {
+            proof_delete_if_unreferenced($oldPath);
+        }
         json(['ok' => true, 'bukti_bayar' => $storedPath]);
     }
 
@@ -321,7 +375,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($name === '' || strlen($name) > 100 || $recipient === '' || strlen($recipient) > 100 || !preg_match('/^[0-9+() .-]{8,20}$/', $phone) || $address === '' || strlen($address) > 2000 || !is_array($items) || !count($items)) {
         json(['error' => 'Nama pemesan, penerima, nomor HP, alamat, dan pilihan menu wajib diisi dengan benar'], 422);
     }
-    if (strlen($note) > 120) json(['error' => 'Catatan maksimal 120 karakter'], 422);
+    if (strlen($note) > 120) {
+        json(['error' => 'Catatan maksimal 120 karakter'], 422);
+    }
 
     $zone = new DateTimeZone('Asia/Jakarta');
     $delivery = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time, $zone);
@@ -333,7 +389,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $quantities = [];
     foreach ($items as $line) {
-        if (!is_array($line)) json(['error' => 'Pilihan menu tidak valid'], 422);
+        if (!is_array($line)) {
+            json(['error' => 'Pilihan menu tidak valid'], 422);
+        }
         $productId = filter_var($line['id'] ?? null, FILTER_VALIDATE_INT);
         $quantity = filter_var($line['qty'] ?? null, FILTER_VALIDATE_INT);
         if (!$productId || $productId < 1 || !$quantity || $quantity < 1) {
@@ -373,7 +431,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $quantity = $line['qty'];
             $total += (int) $product['harga'] * $quantity;
             $portions += $quantity;
-            if ($total > 2147483647) throw new DomainException('Total pesanan melebihi batas transaksi.');
+            if ($total > 2147483647) {
+                throw new DomainException('Total pesanan melebihi batas transaksi.');
+            }
         }
 
         $code = 'SN-' . (new DateTimeImmutable('now', $zone))->format('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
@@ -392,10 +452,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->commit();
         json(['ok' => true, 'id' => $orderId, 'kode' => $code, 'total' => $total], 201);
     } catch (DomainException $e) {
-        if (db()->inTransaction()) db()->rollBack();
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
         json(['error' => $e->getMessage()], 422);
     } catch (Throwable $e) {
-        if (db()->inTransaction()) db()->rollBack();
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
         error_log('[se.noesa order] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
         json(['error' => 'Pesanan belum dapat disimpan. Coba beberapa saat lagi.'], 500);
     }
@@ -431,7 +495,9 @@ if (isset($_GET['id'])) {
         FROM pesanan WHERE id = ? AND user_id = ?",
         [(int) $_GET['id'], $customer['id']]
     )->fetch();
-    if (!$order) json(['error' => 'Pesanan tidak ditemukan'], 404);
+    if (!$order) {
+        json(['error' => 'Pesanan tidak ditemukan'], 404);
+    }
 
     $order['can_confirm_received'] = $order['status'] === 'selesai' && $order['sumber'] === 'online';
     $order['reschedule_offer'] = null;
@@ -445,7 +511,9 @@ if (isset($_GET['id'])) {
         $order['reschedule_offer'] = $offer ?: null;
         $order['can_respond_reschedule'] = $offer && $offer['status_tawaran'] === 'menunggu'
             && $offer['status_asal'] === $order['status'];
-        if ($order['can_respond_reschedule']) $order['can_upload_proof'] = false;
+        if ($order['can_respond_reschedule']) {
+            $order['can_upload_proof'] = false;
+        }
     }
 
     foreach (['payment_expires_at', 'cancel_before'] as $field) {
@@ -477,7 +545,9 @@ $allowedStatuses = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses', 'sel
 $filter = $status === 'selesai' ? "AND status IN ('selesai', 'diterima')"
     : (in_array($status, $allowedStatuses, true) ? 'AND status = ?' : '');
 $queryArgs = [$customer['id']];
-if ($filter === 'AND status = ?') $queryArgs[] = $status;
+if ($filter === 'AND status = ?') {
+    $queryArgs[] = $status;
+}
 
 $rescheduleColumn = reschedule_table_available()
     ? "EXISTS (SELECT 1 FROM penawaran_jadwal_ulang r WHERE r.pesanan_id = pesanan.id AND r.status_tawaran = 'menunggu' AND r.berlaku_sampai > clock_timestamp()) reschedule_pending"

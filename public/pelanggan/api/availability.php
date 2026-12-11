@@ -35,7 +35,9 @@ for ($day = new DateTimeImmutable($start, $zone), $last = new DateTimeImmutable(
     $holiday = !empty($snapshot['tanggal_libur']);
     $availableItems = 0;
     foreach ($snapshot['items'] as $item) {
-        if (daily_product_available($item, $holiday)) $availableItems++;
+        if (daily_product_available($item, $holiday)) {
+            $availableItems++;
+        }
     }
     $remaining = (int) $snapshot['dailyRemaining'];
     $capacity = (int) $snapshot['dailyCapacity'];
