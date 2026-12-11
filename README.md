@@ -78,6 +78,8 @@ git push origin feature/nama-fitur
 
 ## Struktur Aplikasi
 
+Halaman Owner memuat `public/owner/assets/owner.css` sesudah stylesheet dasar `public/assets/css/app.css`. Halaman autentikasi dan splash hanya memakai stylesheet dasar.
+
 Pemilih tanggal katalog pelanggan dan filter kuota Admin/Owner memakai JavaScript
 lokal `public/assets/js/date-picker.js` dan CSS `public/assets/css/date-picker.css`,
 tanpa library baru. Kalender mendukung keyboard, tanggal berbahasa Indonesia,

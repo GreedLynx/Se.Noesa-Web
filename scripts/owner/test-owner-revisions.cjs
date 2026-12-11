@@ -68,11 +68,12 @@ function runStaticContractTests() {
     );
 
     const appCss = read('public/assets/css/app.css');
+    const ownerCss = read('public/owner/assets/owner.css');
     assert.match(appCss, /\.btn-ic\s*\{[^}]*flex:\s*none;/, 'app.css memiliki .btn-ic { flex: none; }');
     assert.match(
-        appCss,
+        ownerCss,
         /body\[data-page="detail"\]\s+#order-detail\s+\.jd\.jd-schedule\s*\{[^}]*margin-top:\s*14px;/,
-        'app.css memiliki aturan .jd.jd-schedule ter-scope di #order-detail',
+        'owner.css memiliki aturan .jd.jd-schedule ter-scope di #order-detail',
     );
     for (const selector of [
         'body[data-page="orders"] .owner-order-badges',
@@ -87,7 +88,7 @@ function runStaticContractTests() {
         'body[data-page="detail"] #order-detail .owner-cancellation-review.is-reviewed',
         'body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed',
     ]) {
-        assert.ok(appCss.includes(selector), `app.css memuat selector ter-scope: ${selector}`);
+        assert.ok(ownerCss.includes(selector), `owner.css memuat selector ter-scope: ${selector}`);
     }
 
     const appJs = read('public/assets/js/app.js');
@@ -519,6 +520,7 @@ function runBrowserTests() {
     try {
         const ownerCss = inlineCssUrls([
             'public/assets/css/app.css',
+            'public/owner/assets/owner.css',
             'public/assets/component/icons.css',
             'public/assets/css/date-picker.css',
         ]);

@@ -23,6 +23,9 @@ function head(string $title, string $page, bool $auth = false)
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="<?= $assetPrefix ?>css/app.css?v=<?= filemtime(__DIR__ . '/../../assets/css/app.css') ?>">
+    <?php if (!$auth): ?>
+    <link rel="stylesheet" href="assets/owner.css?v=<?= filemtime(__DIR__ . '/../assets/owner.css') ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="<?= $assetPrefix ?>component/icons.css?v=<?= filemtime(__DIR__ . '/../../assets/component/icons.css') ?>">
     <link rel="stylesheet" href="<?= $assetPrefix ?>css/date-picker.css?v=<?= filemtime(__DIR__ . '/../../assets/css/date-picker.css') ?>">
 </head>

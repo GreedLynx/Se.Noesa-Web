@@ -86,7 +86,9 @@ if (process.argv[2]) {
         } catch (error) { parent.document.body.dataset.result = 'FAIL: ' + error.message; }
     `;
     for (const [role, width, page = 'products'] of [['owner', 1280], ['owner', 1280, 'orders'], ['pelanggan', 1280, 'catalog'], ['pelanggan', 390, 'catalog'], ['admin', 1280], ['owner', 390], ['owner', 320], ['pelanggan', 320, 'catalog']]) {
-        const roleCss = fs.readFileSync({ pelanggan: 'public/pelanggan/assets/customer.css', admin: 'public/admin/assets/admin.css', owner: 'public/assets/css/app.css' }[role], 'utf8');
+        const roleCss = role === 'owner'
+            ? ['public/assets/css/app.css', 'public/owner/assets/owner.css'].map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+            : fs.readFileSync({ pelanggan: 'public/pelanggan/assets/customer.css', admin: 'public/admin/assets/admin.css' }[role], 'utf8');
         const mobileCss = role === 'pelanggan' ? fs.readFileSync('public/pelanggan/assets/catalog-mobile.css', 'utf8') : '';
         const ownerPanel = fs.readFileSync('public/owner/partials/layout.php', 'utf8').match(/<section class="date-panel"[\s\S]*?<\/section>/)[0].replace(/<\?=[\s\S]*?\?>/g, '2030-01-11');
         const content = role === 'owner' ? `<main class="app"><header class="top"><h1>${page === 'products' ? 'Produk &amp; Kuota' : 'Pesanan'}</h1></header>${ownerPanel}${page === 'products' ? '<p id="quota-summary">Ringkasan kapasitas tanggal pilihan</p><section id="plist" class="card"></section>' : '<div id="tabs"></div><section class="card center">Kapasitas Dapur</section><label class="search">Cari pesanan</label><div id="list"></div>'}</main>` : fixture;
