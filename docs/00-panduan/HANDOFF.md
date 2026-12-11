@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Label opsional formulir pembayaran terlambat Admin (11 Desember 2026)
+
+- Pada `public/admin/late-payments.php`, judul label Referensi transaksi dan Catatan Admin dibungkus bersama teks `(opsional)` agar tetap satu baris dalam grid. Teks opsional berukuran sama dan berbobot reguler, dipisahkan satu spasi dari judul; aturan CSS `span` lama yang memecah baris dihapus.
+- Pemeriksaan lint PHP dan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
+
 ## Pencarian path konfigurasi `.env` (11 Desember 2026)
 
 - `config/config.php` sekarang mencari `.env` di root proyek terlebih dahulu, lalu di folder induk proyek sebagai fallback. Perubahan path dari pengguna dirapikan dengan menghapus dua baris kode lama yang dikomentari dan memakai `$projectEnvPath` untuk menghindari pengulangan.

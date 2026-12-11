@@ -981,15 +981,14 @@ td small.order-code {
   min-width: 0;
   color: var(--ink);
 }
-.late-form label > span {
-  font-weight: 400;
-  color: var(--muted);
-}
 .late-form label small {
   font-weight: 400;
   color: var(--muted);
   font-size: 10px;
   line-height: 1.35;
+}
+.late-form label .late-optional {
+  font-size: inherit;
 }
 .late-field-wide {
   grid-column: 1 / -1;
