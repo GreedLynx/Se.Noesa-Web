@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Pertukaran panel detail pesanan ditolak Admin (11 Desember 2026)
+
+- Pada `public/admin/assets/admin.js`, panel Daftar menu dipindahkan sebelum Alasan penolakan: ringkasan di kiri dan daftar menu di kanan pada desktop, alasan penolakan di baris berikutnya. Mobile mengikuti urutan ringkasan, daftar menu, lalu alasan penolakan.
+- Fixture browser di `scripts/admin/test-admin-revisions.cjs` disesuaikan dengan urutan baru. Pemeriksaan sintaks JavaScript, regresi VM Admin, dan `git diff --check` lulus. Verifikasi browser belum dijalankan untuk perubahan ini.
+
 ## Tinjauan efisiensi skema database (11 Desember 2026)
 
 - Audit baca-saja skema, migrasi indeks, VIEW kuota, dan `daily_quota_snapshot()` dibandingkan dengan pedoman resmi PostgreSQL. Jumlah tabel dinilai wajar untuk fitur saat ini; relasi inti, constraint, dan snapshot transaksi memiliki alasan yang jelas.
