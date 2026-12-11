@@ -1,8 +1,14 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan toast login setelah pemisahan CSS (11 Desember 2026)
+
+- Perbaikan dari branch `fix/notifikasi-login` digabung ke `fix/ringkasan-kuota-owner` agar keduanya dapat diajukan dalam satu PR. Setelah CSS Owner dipisahkan, `.toast` hanya berada di `public/owner/assets/owner.css`, sedangkan login, registrasi, dan lupa sandi memakai `public/assets/css/app.css`. Akibatnya pesan berhasil login tampil sebagai teks biasa di sisi halaman.
+- Menambahkan gaya toast khusus autentikasi di `app.css`: posisi tetap di tengah bawah, latar abu 40%, dan transisi tampil. Waktu pesan berhasil pada `public/assets/js/app.js` diperpanjang menjadi 1,2 detik sebelum transisi halaman. Fixture autentikasi memeriksa posisi, visibilitas, dan warna latar toast.
+- `git diff --check` dan pemeriksaan sintaks JavaScript lulus. Fixture Edge autentikasi tidak menghasilkan keluaran dan dihentikan setelah menunggu; verifikasi browser toast masih diperlukan.
+
 ## Kartu ringkasan kuota Produk Owner (11 Desember 2026)
 
-- Branch `fix/ringkasan-kuota-owner` dibuat dari `origin/dev` agar perubahan ini terpisah dari branch perbaikan toast login.
+- Branch `fix/ringkasan-kuota-owner` dibuat dari `origin/dev` dan kini juga memuat perbaikan toast login.
 - `#quota-summary` pada `public/owner/partials/layout.php` diubah dari paragraf kosong menjadi panel berisi tanggal dan tiga metrik: kapasitas dapur, terpakai, dan sisa kapasitas. `public/assets/js/app.js` mengisi angka dari respons API produk yang sudah ada; `public/owner/assets/owner.css` mengatur kartu responsif.
 - Fixture kalender Owner kini memakai markup ringkasan asli dan memeriksa jumlah metrik serta grid pada ukuran desktop/mobile. Pemeriksaan sintaks PHP dan JavaScript lulus. Fixture Edge lulus untuk Owner pada lebar 320, 390, dan 1280 piksel serta regresi kalender Admin/Pelanggan.
 
