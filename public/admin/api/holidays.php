@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../../../app/bootstrap.php';
+require_once __DIR__ . '/../../../app/holiday-notifications.php';
 require_role('admin');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
@@ -19,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = db();
     $db->beginTransaction();
     try {
+        // QUERY: Mengunci data tanggal_libur_operasional (LOCK TABLE).
         q('LOCK TABLE tanggal_libur_operasional IN SHARE ROW EXCLUSIVE MODE');
 
         if ($action === 'delete') {
@@ -27,6 +29,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->rollBack();
                 json(['error' => 'ID tanggal libur tidak valid'], 422);
             }
+            if (holiday_notice_table_available()) {
+                q("UPDATE pemberitahuan_libur_pesanan n
+                    SET status = 'ditarik', direspons_at = clock_timestamp()
+                    FROM pesanan p
+                    WHERE n.tanggal_libur_id = ? AND n.pesanan_id = p.id
+                      AND n.status = 'menunggu_respons'
+                      AND NOT EXISTS (
+                        SELECT 1 FROM tanggal_libur_operasional h
+                        WHERE h.id <> ?
+                          AND h.tanggal_mulai <= (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date
+                          AND h.tanggal_selesai >= (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date
+                      )", [$id, $id]);
+            }
+            // QUERY: Menghapus data tanggal_libur_operasional (DELETE FROM).
             $deleted = q('DELETE FROM tanggal_libur_operasional WHERE id = ?', [$id])->rowCount();
             $db->commit();
             json($deleted ? ['ok' => true] : ['error' => 'Tanggal libur tidak ditemukan'], $deleted ? 200 : 404);
@@ -57,7 +73,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             json(['error' => 'Tanggal mulai harus sama dengan atau sebelum tanggal akhir'], 422);
         }
 
+        // Seluruh rentang libur wajib berada setelah hari ini, termasuk saat mengedit.
+        $today = q("SELECT (clock_timestamp() AT TIME ZONE 'Asia/Jakarta')::date")->fetchColumn();
+        if ($start <= $today || $end <= $today) {
+            $db->rollBack();
+            json(['error' => 'Tanggal libur harus setelah tanggal hari ini'], 422);
+        }
+
+        if (!holiday_notice_table_available()) {
+            throw new RuntimeException('Fitur notifikasi libur belum aktif. Jalankan migrasi database terbaru.');
+        }
+
         if ($id !== null) {
+            // QUERY: Memperbarui data tanggal_libur_operasional (UPDATE).
             $updated = q('UPDATE tanggal_libur_operasional
                 SET tanggal_mulai = ?, tanggal_selesai = ?
                 WHERE id = ?', [$start, $end, $id])->rowCount();
@@ -65,11 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->rollBack();
                 json(['error' => 'Tanggal libur tidak ditemukan'], 404);
             }
+            $holidayId = $id;
         } else {
-            q('INSERT INTO tanggal_libur_operasional (tanggal_mulai, tanggal_selesai) VALUES (?, ?)', [$start, $end]);
+            // QUERY: Menambahkan data tanggal_libur_operasional (INSERT INTO).
+            $holidayId = (int) q('INSERT INTO tanggal_libur_operasional (tanggal_mulai, tanggal_selesai) VALUES (?, ?) RETURNING id', [$start, $end])->fetchColumn();
         }
+
+        holiday_notice_withdraw_stale($holidayId);
+        $noticeCounts = holiday_notice_create_for_range($holidayId, $start, $end);
         $db->commit();
-        json(['ok' => true]);
+        json(['ok' => true, 'id' => $holidayId, 'notified' => $noticeCounts['notified'], 'manual' => $noticeCounts['manual']]);
     } catch (Throwable $error) {
         if ($db->inTransaction()) {
             $db->rollBack();
@@ -79,6 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// QUERY: Membaca/memeriksa data tanggal_libur_operasional (SELECT).
 $rows = q('SELECT id, tanggal_mulai, tanggal_selesai
     FROM tanggal_libur_operasional
     ORDER BY tanggal_mulai DESC, id DESC')->fetchAll();
@@ -88,7 +122,8 @@ if (isset($_GET['preview_start']) || isset($_GET['preview_end'])) {
     if (!valid_holiday_date($start) || !valid_holiday_date($end) || $start > $end) {
         json(['error' => 'Rentang pratinjau libur tidak valid'], 422);
     }
-    $affected = q("SELECT id, kode, nama_pemesan,
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
+    $affected = q("SELECT id, kode, nama_pemesan, sumber, user_id,
             (tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date AS tanggal_kirim, status
         FROM pesanan
         WHERE status IN ('menunggu_pembayaran', 'menunggu_validasi', 'diproses')

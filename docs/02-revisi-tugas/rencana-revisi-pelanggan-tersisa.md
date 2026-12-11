@@ -14,7 +14,7 @@ Pelanggan mendapat pemberitahuan yang jelas saat proses pembayaran bermasalah, d
 - Klarifikasi F7 dari teman pengguna: jika ada error saat proses pembayaran, tampilkan notifikasi/pemberitahuan. F7 kini aktif dan berarti penanganan error pembayaran, bukan indikator tahapan pesanan.
 - Cakupan F7: pemuatan detail/metode pembayaran dan gambar QRIS, upload/ganti bukti, serta penyegaran status setelah upload. Aplikasi menerima bukti transfer; tidak mendeteksi transaksi bank atau memproses uang.
 - H6 logo dan H9 galeri foto sudah tersedia di kode; tidak perlu dibuat ulang.
-- H7 menggunakan aset `foto/Pattern_se.noesa_Background.png`, sudah ditemukan dan diperiksa visualnya. Gambar berpola hijau; tidak perlu generator gambar atau dependency baru.
+- H7 menggunakan aset `foto/Pattern_Se.Noesa_Background.png`, sudah ditemukan dan diperiksa visualnya. Gambar berpola hijau; tidak perlu generator gambar atau dependency baru.
 - Asumsi kerja H7: pola pada area latar konten semua halaman Pelanggan (katalog, riwayat, notifikasi), opacity awal 0.06; sesuaikan sekitar 0.04–0.08 setelah pemeriksaan desktop/mobile. Kartu, header, sidebar, form, dan dialog mempertahankan permukaan solid.
 - H4 mencakup teks merek yang ditulis aplikasi pada halaman Pelanggan dan splash bersama. Tidak mengganti nama produk, data pengguna, nama file, logo raster, atau tampilan khusus Admin/Owner.
 - F13: pindahkan blok info yang sama ke tepat sebelum field Tanggal kirim dalam dialog checkout. Tidak membuat halaman pembayaran baru atau menambah blok duplikat.
@@ -38,11 +38,11 @@ Referensi yang dibaca:
 - `public/pelanggan/assets/customer.js:58,249,292-318`: logout, merek, kartu, detail, dan pembaruan sisa.
 - `public/pelanggan/assets/customer.css:1-24,1960-1974` serta `catalog-mobile.css`: token, background, info, dan override mobile.
 - `public/pelanggan/api/catalog.php`: mengambil `daily_quota_snapshot($date)` lalu mengirim produk berisi `kuota` dan `sisa`.
-- `scripts/test-customer-cart-quantity.cjs`: fixture VM dan assert sisa yang perlu disesuaikan untuk aturan visibilitas baru.
-- `scripts/test-quota-ui.cjs`, `scripts/test-catalog-card-layout.cjs`: regresi kuota dan fixture browser katalog.
+- `scripts/pelanggan/test-customer-cart-quantity.cjs`: fixture VM dan assert sisa yang perlu disesuaikan untuk aturan visibilitas baru.
+- `scripts/admin/test-quota-ui.cjs`, `scripts/pelanggan/test-catalog-card-layout.cjs`: regresi kuota dan fixture browser katalog.
 - `customer.js:18-38,574-600,780-800`: helper `api()`, `openHistoryDetail(id)`, pemuatan QRIS, dan handler submit bukti. Error upload sudah masuk `#proof-error`, tetapi pemuatan detail/metode dan refresh perlu diperiksa; QRIS gagal kini memakai gambar makanan sebagai fallback.
 - `public/login.php`, `public/register.php`, `public/owner/partials/layout.php` (`head(..., true)`), dan `public/assets/css/app.css` (`.hero`, `.hero.short`, breakpoint auth 760px): halaman auth belum menampilkan ikon logo. Referensi memperlihatkan logo vertikal kanan atas pada hero; form login/register berada di bawah pada mobile, di kolom kanan pada desktop existing.
-- `public/pelanggan/api/orders.php:194-260`, `api/payment-methods.php`, dan `scripts/test-order-cancellation-ui.cjs`: kontrak upload/error, pembacaan metode, dan fixture detail tanpa database aplikasi.
+- `public/pelanggan/api/orders.php:194-260`, `api/payment-methods.php`, dan `scripts/pelanggan/test-order-cancellation-ui.cjs`: kontrak upload/error, pembacaan metode, dan fixture detail tanpa database aplikasi.
 
 Allowed APIs/pola:
 
@@ -50,7 +50,7 @@ Allowed APIs/pola:
 - Produk katalog memakai `product.kuota` sebagai kapasitas efektif tanggal pilihan, bukan konstanta 50/100 atau default produk.
 - Tetap gunakan `showProduct(product)`, `setQuantity(value, normalize = false)`, serta elemen `#detail-sisa` yang sudah ada. `setQuantity` harus tetap dapat memperbarui elemen ketika angkanya disembunyikan.
 - CSS background pada pseudo-element area konten dengan `pointer-events: none`, opacity hanya pada lapisan dekorasi; gunakan stacking context lokal agar tidak menutup konten atau hilang di belakang body.
-- Salin aset saat implementasi ke `public/assets/img/Pattern_se.noesa_Background.png`; dari `public/pelanggan/assets/customer.css` URL-nya `../../assets/img/Pattern_se.noesa_Background.png`.
+- Salin aset saat implementasi ke `public/assets/img/Pattern_Se.Noesa_Background.png`; dari `public/pelanggan/assets/customer.css` URL-nya `../../assets/img/Pattern_Se.Noesa_Background.png`.
 - Pakai token CSS yang sudah ada; tidak menambah library UI atau menganggap Bootstrap tersedia.
 - F7 memakai `#proof-error[role="alert"]`, `textContent`, `toast()`, dan handler yang ada. Periksa seluruh pemanggil sebelum mengubah helper `api()` bersama; utamakan penanganan lokal bila cukup.
 
@@ -60,13 +60,13 @@ Anti-pattern: jangan menyamakan ambang tampilan 50% dengan `stok_status` API ata
 
 ## Prioritas dan dampak
 
-| Urutan | Item | Alasan prioritas dan dampak |
-|---|---|---|
-| 1 | F7 | Kegagalan pembayaran harus terlihat dan bisa ditindaklanjuti; mengurangi ketidakpastian status bukti serta pengiriman ulang yang tidak perlu. |
-| 2 | F18 | Informasi stok memengaruhi keputusan jumlah/menu; angka harus konsisten terhadap tanggal dan perubahan jumlah. |
-| 3 | F13, H4, logo login/register | Info sebelum tanggal membantu pelanggan memahami pemesanan; penyamaan merek dan logo memperjelas identitas sejak masuk/daftar. Logo bersifat presentasional sehingga tidak mendahului kepastian pembayaran/stok. |
-| 4 | H7 | Penyempurnaan visual setelah alur dan informasi utama beres; tidak menghambat pemesanan. |
-| 5 | Verifikasi | Pastikan semua perubahan dan alur lama tetap bekerja sebelum ditandai selesai. |
+| Urutan | Item                         | Alasan prioritas dan dampak                                                                                                                                                                                      |
+| ------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | F7                           | Kegagalan pembayaran harus terlihat dan bisa ditindaklanjuti; mengurangi ketidakpastian status bukti serta pengiriman ulang yang tidak perlu.                                                                    |
+| 2      | F18                          | Informasi stok memengaruhi keputusan jumlah/menu; angka harus konsisten terhadap tanggal dan perubahan jumlah.                                                                                                   |
+| 3      | F13, H4, logo login/register | Info sebelum tanggal membantu pelanggan memahami pemesanan; penyamaan merek dan logo memperjelas identitas sejak masuk/daftar. Logo bersifat presentasional sehingga tidak mendahului kepastian pembayaran/stok. |
+| 4      | H7                           | Penyempurnaan visual setelah alur dan informasi utama beres; tidak menghambat pemesanan.                                                                                                                         |
+| 5      | Verifikasi                   | Pastikan semua perubahan dan alur lama tetap bekerja sebelum ditandai selesai.                                                                                                                                   |
 
 ## Phase 1 — Pemberitahuan kegagalan pembayaran (F7)
 
@@ -82,16 +82,16 @@ Implementasi:
 4. Ketika upload berlangsung, cegah submit ganda. Jika gagal dan server belum menerima bukti, pulihkan tombol agar dapat dicoba lagi selama izin/tenggat masih berlaku; jangan mereset form/file tanpa kebutuhan. Pada 401 ikuti alur login existing; pada 409/status atau tenggat berubah, muat ulang status dan tampilkan penjelasan yang sesuai, bukan terus menawarkan upload yang tidak sah.
 5. Pisahkan keberhasilan POST upload dari kegagalan refresh. Jika server sudah mengonfirmasi bukti tersimpan tetapi refresh gagal, nyatakan bukti terkirim dan status belum berhasil dimuat; sediakan muat ulang tanpa mengirim ulang upload.
 6. Jika koneksi putus sebelum respons diterima, hasil upload belum dapat dipastikan. Jangan menyatakan pembayaran atau upload pasti gagal; minta periksa/muat ulang status sebelum mencoba mengirim ulang. Tidak ada auto-retry POST.
-7. Tambahkan uji regresi kecil memakai pola VM detail yang tersedia; buat `scripts/test-customer-payment-errors.cjs` hanya bila suite existing tidak sesuai. Tidak mengubah format/ukuran file yang diizinkan atau aturan pembayaran.
+7. Tambahkan uji regresi kecil memakai pola VM detail yang tersedia; buat `scripts/pelanggan/test-customer-payment-errors.cjs` hanya bila suite existing tidak sesuai. Tidak mengubah format/ukuran file yang diizinkan atau aturan pembayaran.
 
-Referensi: `customer.js` fungsi `api()`, `openHistoryDetail(id)`, handler `#proof-form`; `api/orders.php` action `upload_proof`; `api/payment-methods.php`; `scripts/test-order-cancellation-ui.cjs`.
+Referensi: `customer.js` fungsi `api()`, `openHistoryDetail(id)`, handler `#proof-form`; `api/orders.php` action `upload_proof`; `api/payment-methods.php`; `scripts/pelanggan/test-order-cancellation-ui.cjs`.
 
 Verifikasi:
 
 - Simulasikan gagal GET detail, gagal GET metode, metode kosong, gambar QRIS 404, validasi upload 422, konflik 409, sesi 401, error 500, jaringan gagal, dan JSON tidak valid. Pesan terlihat, tidak ada error Promise yang terlewat, dan tindakan selanjutnya sesuai.
 - Uji upload sukses + refresh gagal terpisah dari upload gagal; tidak ada POST ulang otomatis atau pesan yang menganggap transfer bank gagal.
 - Submit ganda ditahan; tombol pulih setelah kegagalan yang dapat dicoba ulang; file/nama tetap ada selama form yang sama masih berlaku; status terminal/tenggat tetap memblokir upload.
-- Jalankan uji error pembayaran terarah dan `node scripts/test-order-cancellation-ui.cjs`, `node --check public/pelanggan/assets/customer.js`; uji browser desktop/mobile untuk visibilitas pesan dan fokus.
+- Jalankan uji error pembayaran terarah dan `node scripts/pelanggan/test-order-cancellation-ui.cjs`, `node --check public/pelanggan/assets/customer.js`; uji browser desktop/mobile untuk visibilitas pesan dan fokus.
 - Delegasikan review pembayaran ke reviewer jika tersedia; tindak lanjuti temuan sebelum melanjutkan.
 
 Anti-pattern: jangan menambah payment gateway, sistem notifikasi baru, mengubah status pesanan dari client, membuka detail error server, auto-retry upload, atau memperluas pekerjaan menjadi perbaikan seluruh helper/API tanpa bukti kebutuhan.
@@ -111,14 +111,14 @@ Implementasi:
 5. Kuota hilang/tidak valid: jangan mengarang kapasitas; sembunyikan angka bersyarat. Pertahankan seluruh guard existing yang menonaktifkan pemesanan.
 6. Sesuaikan fixture/asserter yang dahulu mengharapkan sisa selalu terlihat. Gunakan satu predicate kecil bersama hanya bila diperlukan agar kartu dan detail tidak berbeda aturan.
 
-Referensi: `api/catalog.php`, `customer.js:239-250,277-318`, `scripts/test-customer-cart-quantity.cjs:17-44,75-77`, dan suite kuota/layout yang sudah tersedia.
+Referensi: `api/catalog.php`, `customer.js:239-250,277-318`, `scripts/pelanggan/test-customer-cart-quantity.cjs:17-44,75-77`, dan suite kuota/layout yang sudah tersedia.
 
 Verifikasi:
 
 - Kuota 50: sisa 26/25 tidak terlihat, 24 terlihat. Kuota 80: sisa 40 tidak terlihat, 39 terlihat; membuktikan tidak hardcode 50/100.
 - Detail: tambah/kurangi melewati ambang kedua arah; sisa tetap berubah satu porsi dan menghitung pilihan keranjang seperti sebelumnya.
 - Kuota nol, stok habis, produk tidak tersedia, pergantian tanggal/kategori, serta produk dengan minimum lebih tinggi tidak merusak UI/guard.
-- Jalankan `node scripts/test-customer-cart-quantity.cjs`, `node scripts/test-quota-ui.cjs`, dan `node --check public/pelanggan/assets/customer.js`.
+- Jalankan `node scripts/pelanggan/test-customer-cart-quantity.cjs`, `node scripts/admin/test-quota-ui.cjs`, dan `node --check public/pelanggan/assets/customer.js`.
 - Review terarah oleh reviewer jika tersedia untuk memastikan tampilan kuota tidak mengubah checkout, batas, atau akses; tindak lanjuti temuan sebelum menutup fase.
 
 Anti-pattern: jangan mengubah `daily-quota.php`, status server, stok tersimpan, atau payload checkout untuk menyembunyikan teks.
@@ -154,7 +154,7 @@ Anti-pattern: jangan melakukan global replace seluruh repo, mengubah struktur fo
 
 **How this serves the primary goal:** mengisi latar kosong dengan identitas se.noesa tanpa mengurangi kenyamanan membaca atau mengakses tombol.
 
-Status: implementasi selesai. Aset `Pattern_se.noesa_Background.png` disalin ke public. Lapisan aktual `.customer-main::after` memakai opacity 0.40, background berulang 402px, dan pointer-events none. `.customer-content` berada di atas dekorasi; main terisolasi agar pola mencakup tinggi halaman kosong/panjang. Verifikasi browser perlu dilakukan.
+Status: implementasi selesai. Aset `Pattern_Se.Noesa_Background.png` disalin ke public. Lapisan aktual `.customer-main::after` memakai opacity 0.40, background berulang 402px, dan pointer-events none. `.customer-content` berada di atas dekorasi; main terisolasi agar pola mencakup tinggi halaman kosong/panjang. Verifikasi browser perlu dilakukan.
 
 Implementasi:
 
@@ -163,7 +163,7 @@ Implementasi:
 3. Pastikan CSS mobile tidak menutup lapisan pola dengan latar lain. Pertahankan kartu/form/dialog solid serta sticky header, sidebar, backdrop, dan tombol mengambang tetap di atas dekorasi.
 4. Tidak menambah kontrol opacity, animasi pola, atau library. Jangan menaruh opacity pada body/main karena akan memudarkan teks dan tombol.
 
-Referensi: aset `foto/Pattern_se.noesa_Background.png`, `customer.css:1-24` dan layout `.customer-main`/`.customer-content`, `catalog-mobile.css`, `partials/layout.php`.
+Referensi: aset `foto/Pattern_Se.Noesa_Background.png`, `customer.css:1-24` dan layout `.customer-main`/`.customer-content`, `catalog-mobile.css`, `partials/layout.php`.
 
 Verifikasi: aset berhasil dimuat; pola terlihat lembut pada ruang kosong katalog, riwayat, dan notifikasi di lebar 320/390/1280. Cek halaman panjang/kosong, tidak ada horizontal overflow, tombol tetap dapat diklik, serta kontras teks biasa minimal 4.5:1. Screenshot diperiksa setelah render, bukan sekadar memastikan CSS terpasang.
 
@@ -199,4 +199,4 @@ Phase 5 belum selesai. Regresi kartu katalog Chrome320/390/1280 lulus; subset br
 
 Uji browser menggunakan markup/CSS/JS aplikasi dan API simulasi, bukan akun/database aplikasi nyata. Percobaan awal Chrome dalam sandbox gagal karena proses GPU. Masalah pesan error tertimpa tombol tutup ditemukan dari screenshot awal dan diperbaiki; fixture tenggat2099 diperbaiki menjadi satu jam agar tidak memicu overflow timer buatan pengujian. Risiko tersisa: posisi logo/teks pada breakpoint, layering dan keterbacaan pola, serta tampilan akhir error pembayaran belum diverifikasi menyeluruh.
 
-Langkah berikutnya ketika eksekusi browser diizinkan: jalankan `node scripts/test-customer-revisions-browser.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`, periksa screenshot hasilnya, tindak lanjuti kegagalan, kemudian tutup checkbox visual yang benar-benar lulus. Implementasi tidak boleh dilaporkan sebagai seluruh plan terverifikasi sebelum langkah ini selesai.
+Langkah berikutnya ketika eksekusi browser diizinkan: jalankan `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`, periksa screenshot hasilnya, tindak lanjuti kegagalan, kemudian tutup checkbox visual yang benar-benar lulus. Implementasi tidak boleh dilaporkan sebagai seluruh plan terverifikasi sebelum langkah ini selesai.

@@ -70,6 +70,7 @@ $hasCustomEnd   = array_key_exists('end_date', $_GET);
 $useCustomRange = false;
 $selected       = null;
 $jakartaZone    = new DateTimeZone('Asia/Jakarta');
+$jakartaToday   = new DateTimeImmutable('today', $jakartaZone);
 
 if ($hasCustomStart || $hasCustomEnd) {
     $range = owner_dashboard_validate_custom_range(
@@ -111,15 +112,15 @@ if ($hasCustomStart || $hasCustomEnd) {
 
 if (!$useCustomRange) {
     $period  = $_GET['period'] ?? 'today';
-    $endDate = new DateTime('today', $jakartaZone);
+    $endDate = DateTime::createFromImmutable($jakartaToday);
 
     if ($period === 'week') {
         $startDate         = (clone $endDate)->modify('-6 day');
         $previousStartDate = (clone $endDate)->modify('-13 day');
         $previousEndDate   = (clone $endDate)->modify('-7 day');
     } elseif ($period === 'month') {
-        $startDate         = new DateTime('first day of this month', $jakartaZone);
-        $previousStartDate = new DateTime('first day of last month', $jakartaZone);
+        $startDate         = (clone $endDate)->modify('first day of this month');
+        $previousStartDate = (clone $startDate)->modify('-1 month');
         $previousEndDate   = (clone $startDate)->modify('-1 day');
     } else {
         $startDate         = clone $endDate;
@@ -151,11 +152,16 @@ if (!$useCustomRange) {
     }
 }
 
+// Gunakan batas hari WIB pada nilai timestamp agar indeks created_at dapat dipakai.
+$summaryDateFilter = "s.created_at >= (CAST(? AS date)::timestamp AT TIME ZONE 'Asia/Jakarta')
+     AND s.created_at < ((CAST(? AS date) + 1)::timestamp AT TIME ZONE 'Asia/Jakarta')";
+
 // SELECT menghitung omzet dan jumlah pesanan pada rentang tanggal.
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $summarize = fn($fromDate, $toDate) => q(
     "SELECT COALESCE(SUM(total), 0) om, COUNT(*) n
-     FROM pesanan
-     WHERE status = 'selesai' AND created_at::date BETWEEN ? AND ?",
+     FROM pesanan s
+     WHERE s.status IN ('selesai', 'diterima') AND $summaryDateFilter",
     [$fromDate->format('Y-m-d'), $toDate->format('Y-m-d')]
 )->fetch();
 
@@ -168,69 +174,71 @@ $currentSummary  = $summarize($summaryStartDate, $summaryEndDate);
 $previousSummary = $summarize($previousStartDate, $previousEndDate);
 
 // JOIN header dan detail pesanan, lalu SUM menghitung jumlah porsi pada periode.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan (SELECT).
 $items = (int) q(
     "SELECT COALESCE(SUM(d.qty), 0)
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?",
+     WHERE s.status IN ('selesai', 'diterima') AND $summaryDateFilter",
     $summaryRange
 )->fetchColumn();
 
 // Chart:
 // - custom  : per hari, label DD/MM
 // - month   : per bulan dalam tahun berjalan
-// - week    : 7 hari terakhir
-if ($period === 'custom') {
-    $chart = q(
-        "SELECT to_char(d, 'DD/MM') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
-         FROM generate_series(?::date, ?::date, '1 day') d
-         LEFT JOIN pesanan s
-           ON s.created_at::date = d AND s.status = 'selesai'
-         GROUP BY d
-         ORDER BY d",
-        $dateRange
-    )->fetchAll();
-} elseif ($period === 'month') {
+// - today/week: 7 hari terakhir
+if ($period === 'month') {
+    // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
     $chart = q(
         "SELECT to_char(m, 'Mon') l, to_char(m, 'YYYY-MM') k, COALESCE(SUM(s.total), 0) v
-         FROM generate_series(
-                date_trunc('year', CURRENT_DATE),
-                date_trunc('year', CURRENT_DATE) + INTERVAL '11 month',
-                '1 month') m
+         FROM generate_series(CAST(? AS timestamp), CAST(? AS timestamp), INTERVAL '1 month') m
          LEFT JOIN pesanan s
-           ON date_trunc('month', s.created_at) = m AND s.status = 'selesai'
+           ON s.created_at >= (m AT TIME ZONE 'Asia/Jakarta')
+           AND s.created_at < ((m + INTERVAL '1 month') AT TIME ZONE 'Asia/Jakarta')
+           AND s.status IN ('selesai', 'diterima')
          GROUP BY m
-         ORDER BY m"
+         ORDER BY m",
+        [$jakartaToday->format('Y-01-01'), $jakartaToday->format('Y-12-01')]
     )->fetchAll();
 } else {
+    $chartRange = $useCustomRange ? $dateRange : [
+        $jakartaToday->modify('-6 days')->format('Y-m-d'),
+        $jakartaToday->format('Y-m-d'),
+    ];
+    // QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
     $chart = q(
-        "SELECT to_char(d, 'Dy') l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
-         FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, '1 day') d
+        "SELECT to_char(d, ?) l, to_char(d, 'YYYY-MM-DD') k, COALESCE(SUM(s.total), 0) v
+         FROM generate_series(CAST(? AS timestamp), CAST(? AS timestamp), INTERVAL '1 day') d
          LEFT JOIN pesanan s
-           ON s.created_at::date = d AND s.status = 'selesai'
+           ON s.created_at >= (d AT TIME ZONE 'Asia/Jakarta')
+           AND s.created_at < ((d + INTERVAL '1 day') AT TIME ZONE 'Asia/Jakarta')
+           AND s.status IN ('selesai', 'diterima')
          GROUP BY d
-         ORDER BY d"
+         ORDER BY d",
+        [$useCustomRange ? 'DD/MM' : 'Dy', ...$chartRange]
     )->fetchAll();
 }
 
 // JOIN detail, pesanan, dan produk; GROUP BY kategori.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan, produk (SELECT).
 $categories = q(
     "SELECT pr.kategori k, MAX(pr.harga) h, SUM(d.qty) n
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
      JOIN produk pr ON pr.id = d.produk_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?
+     WHERE s.status IN ('selesai', 'diterima') AND $summaryDateFilter
      GROUP BY pr.kategori",
     $summaryRange
 )->fetchAll();
 
 // JOIN detail, pesanan, dan produk; top 5 produk terlaris.
+// QUERY: Membaca/memeriksa data detail_pesanan, pesanan, produk (SELECT).
 $top = q(
     "SELECT pr.nama, pr.gambar, pr.harga, SUM(d.qty) n, SUM(d.qty * d.harga) om
      FROM detail_pesanan d
      JOIN pesanan s ON s.id = d.pesanan_id
      JOIN produk pr ON pr.id = d.produk_id
-     WHERE s.status = 'selesai' AND s.created_at::date BETWEEN ? AND ?
+     WHERE s.status IN ('selesai', 'diterima') AND $summaryDateFilter
      GROUP BY pr.id
      ORDER BY n DESC
      LIMIT 5",

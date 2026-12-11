@@ -20,11 +20,17 @@ $matchesView = static function (array $product) use ($category, $query): bool {
 };
 $holiday = !empty($snapshot['tanggal_libur']);
 $stockState = static function (array $product) use ($holiday): string {
-    if ($holiday) return 'closed';
-    if (!daily_product_available($product, $holiday)) return 'full';
+    if ($holiday) {
+        return 'closed';
+    }
+    if (!daily_product_available($product, $holiday)) {
+        return 'full';
+    }
     $sisa = (int) $product['sisa'];
     $kuota = (int) $product['kuota'];
-    if ($kuota > 0 && $sisa <= intdiv($kuota, 5)) return 'nearly_full';
+    if ($kuota > 0 && $sisa <= intdiv($kuota, 5)) {
+        return 'nearly_full';
+    }
     return 'available';
 };
 $decorate = static function (array $product) use ($stockState, $holiday): array {
@@ -52,6 +58,7 @@ $habis = array_map(static function (array $product) use ($stockState): array {
     return !daily_product_available($product, $holiday) && $matchesView($product);
 })));
 // SELECT memilih satu jadwal PO aktif yang tanggal bukanya paling awal.
+// QUERY: Membaca/memeriksa data jadwal_po (SELECT).
 $schedule = q('SELECT id, tgl_buka, tgl_tutup, nama FROM jadwal_po WHERE aktif ORDER BY tgl_buka LIMIT 1')->fetch();
 
 json([
@@ -60,11 +67,4 @@ json([
     'schedule' => $schedule,
     'tanggal' => $snapshot['tanggal'],
     'tanggal_libur' => $snapshot['tanggal_libur'],
-    'maxKitchen' => $snapshot['maxKitchen'],
-    'kitchenUsed' => $snapshot['kitchenUsed'],
-    'kitchenRemaining' => $snapshot['kitchenRemaining'],
-    'dailyCapacity' => $snapshot['dailyCapacity'],
-    'dailyUsed' => $snapshot['dailyUsed'],
-    'dailyRemaining' => $snapshot['dailyRemaining'],
-    'dailyStatus' => $snapshot['dailyStatus'],
 ]);

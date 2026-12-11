@@ -8,6 +8,8 @@ yarn-debug.log*
 .env
 .env.local
 .env.production
+.cpanel.yml
+.htaccess
 
 # Uploads Lokal (Agar foto dummy saat testing tidak mengotori Git)
 /public/uploads/*

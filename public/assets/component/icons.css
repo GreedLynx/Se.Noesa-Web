@@ -17,6 +17,7 @@
 .icon-produk { --ui-icon: url("./produk.svg"); }
 .icon-kalender { --ui-icon: url("./kalender.svg"); }
 .icon-cari { --ui-icon: url("./cari.svg"); }
+.icon-whatsapp { --ui-icon: url("./whatsapp.svg"); }
 .icon-keranjang { --ui-icon: url("./keranjang.svg"); }
 .icon-profil { --ui-icon: url("./profil.svg"); }
 .icon-pembayaran { --ui-icon: url("./pembayaran.svg"); }

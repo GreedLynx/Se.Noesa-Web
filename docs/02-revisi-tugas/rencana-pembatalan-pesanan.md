@@ -84,9 +84,9 @@ Allowed APIs/pola yang tersedia:
 - Transaksi `beginTransaction()/commit()/rollBack()` dan SELECT FOR UPDATE:
   pola penolakan `public/admin/api/orders.php`.
 - UPDATE status bersyarat dan `rowCount()`: akhir transisi status endpoint Admin.
-- Guard `PHP_SAPI !== 'cli'`: awal `scripts/create-admin.php`.
-- Uji PostgreSQL TEMP dan respons endpoint: `scripts/test-daily-quota.php`,
-  `scripts/test-quota-api.php`.
+- Guard `PHP_SAPI !== 'cli'`: awal `scripts/admin/create-admin.php`.
+- Uji PostgreSQL TEMP dan respons endpoint: `scripts/shared/test-daily-quota.php`,
+  `scripts/admin/test-quota-api.php`.
 
 Verifikasi: cocokkan daftar ini lagi pada branch implementasi. Hindari framework,
 folder MVC baru, dependency scheduler, akses `.env`, dan asumsi tabel status baru.

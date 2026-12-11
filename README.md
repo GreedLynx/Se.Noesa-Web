@@ -44,7 +44,6 @@ pendukung berikut:
 | `detail_pesanan` | Item produk, jumlah porsi, snapshot harga, dan checklist dispatch. |
 | `pesanan_foto_kiriman` | Galeri foto pengiriman; kolom foto lama dipertahankan untuk kompatibilitas. |
 | `penawaran_jadwal_ulang` | Satu tawaran tanggal pengganti per pesanan beserta alasan, status, dan tenggat jawaban. |
-| `pemberitahuan_perubahan_menu*` | Pemberitahuan perubahan menu, pilihan respons, snapshot item/harga, audit konfirmasi, dan tindak lanjut. |
 | `password_resets`, `password_reset_otps` | Token dan OTP pemulihan akun. Pengaktifan email tetap mengikuti keputusan tim tentang PIC dan metode. |
 
 VIEW PostgreSQL menyediakan agregat kuota dan laporan, termasuk
@@ -79,15 +78,17 @@ git push origin feature/nama-fitur
 
 ## Struktur Aplikasi
 
+Halaman Owner memuat `public/owner/assets/owner.css` sesudah stylesheet dasar `public/assets/css/app.css`. Halaman autentikasi dan splash hanya memakai stylesheet dasar.
+
 Pemilih tanggal katalog pelanggan dan filter kuota Admin/Owner memakai JavaScript
 lokal `public/assets/js/date-picker.js` dan CSS `public/assets/css/date-picker.css`,
 tanpa library baru. Kalender mendukung keyboard, tanggal berbahasa Indonesia,
 dan batas input yang sudah ada. Bootstrap belum dimuat pada branch ini; pemuatan
 Bootstrap tetap menunggu keputusan tim.
 
-Uji kalender: `node scripts/test-date-picker.cjs`. Untuk uji DOM dengan CSS ketiga
+Uji kalender: `node scripts/shared/test-date-picker.cjs`. Untuk uji DOM dengan CSS ketiga
 role, tambahkan path executable Chrome/Edge sebagai argumen, misalnya
-`node scripts/test-date-picker.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`.
+`node scripts/shared/test-date-picker.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`.
 
 Aplikasi menggunakan PHP native dan PostgreSQL, dengan area terpisah untuk owner, admin, dan pelanggan. Antarmuka menggunakan HTML, CSS, dan JavaScript.
 
@@ -96,7 +97,12 @@ app/                         Helper database, session, dan hak akses bersama
 config/config.php            Konfigurasi koneksi PostgreSQL
 database/schema.sql          Skema awal dan data contoh
 database/migrations/         Perubahan aman untuk database yang sudah berisi data
-scripts/create-admin.php     Membuat akun admin melalui CLI
+scripts/README.md             Panduan isi dan pengelompokan skrip
+scripts/admin/                Skrip akun dan pengujian area Admin
+scripts/owner/                Pengujian area Owner
+scripts/pelanggan/            Skrip demo dan pengujian area Pelanggan
+scripts/shared/               Pengujian lintas role dan aturan inti
+scripts/migrate.php            Entry point migrasi database
 public/
   api/auth.php               API login, registrasi, dan logout bersama
   assets/                    Aset bersama owner dan pelanggan
@@ -114,7 +120,7 @@ public/
 
    ```powershell
    $env:SENOESA_ADMIN_PASSWORD = 'gunakan-password-pribadi'
-   php scripts/create-admin.php admin admin@senoesa.id
+   php scripts/admin/create-admin.php admin admin@senoesa.id
    Remove-Item Env:SENOESA_ADMIN_PASSWORD
    ```
 
@@ -122,8 +128,11 @@ public/
 5. Buka `http://localhost:8000/`. Registrasi publik selalu membuat akun dengan peran `pelanggan`.
 6. Untuk membatalkan pesanan yang belum dibayar tepat waktu, jadwalkan
    `php scripts/expire-unpaid-orders.php --apply` setiap menit setelah inventaris
-   dan dry-run. Rincian aktivasi, argumen Task Scheduler, dan cron ada di bawah.
+   dan dry-run. Job yang sama membatalkan pesanan terdampak hari libur setelah
+   pelanggan tidak merespons selama 24 jam. Rincian aktivasi, argumen Task
+   Scheduler, dan cron ada di bawah.
 7. cara migrasi ke supabase dengan ketik di terminal: `php scripts/migrate.php`.
+8. untuk menjalankan di localhost dan akses database nya ganti bagian file: 'config/config.php' pada bagian lokasi envnya yang sebelumnya $envPath = dirname(dirname(__DIR__)) . '/.env'; menjadi $envPath = dirname(__DIR__) . '/.env';
 
 ## Alur Fitur Utama
 
@@ -207,8 +216,8 @@ database kosong bernama `senoesa_cancellation_test`, lalu PowerShell:
 
 ```powershell
 $env:SENOESA_TEST_PGPORT = '55432' # port PostgreSQL uji
-php scripts/test-order-cancellation.php
-node scripts/test-order-cancellation-ui.cjs
+php scripts/shared/test-order-cancellation.php
+node scripts/pelanggan/test-order-cancellation-ui.cjs
 ```
 
 User uji default `postgres`; bila perlu isi `SENOESA_TEST_PGUSER` dan

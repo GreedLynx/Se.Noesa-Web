@@ -1,6 +1,6 @@
 # Indeks Dokumentasi se.noesa
 
-Seluruh dokumentasi proyek dikelompokkan ke tujuh kategori berdasarkan perannya. `README.md` di root tetap dipakai sebagai halaman utama repositori; dokumentasi dependency pihak ketiga tetap berada di `vendor/`.
+Seluruh dokumentasi proyek dikelompokkan ke delapan kategori berdasarkan perannya. `README.md` di root tetap dipakai sebagai halaman utama repositori; dokumentasi dependency pihak ketiga tetap berada di `vendor/`.
 
 | Kategori | Peran | Isi |
 |---|---|---|
@@ -11,6 +11,7 @@ Seluruh dokumentasi proyek dikelompokkan ke tujuh kategori berdasarkan perannya.
 | [`04-implementasi/`](04-implementasi/) | Catatan eksekusi & bukti test | `PROGRESS-IMPLEMENTASI-se.noesa.md`, `CHANGELOG-IMPLEMENTASI-se.noesa.md`, `TEST-REPORT-se.noesa.md`, `TEST-MATRIX-PEMBAYARAN.md`, `katalog-ikon.md`, `laporan-uji-ikon-2026-11-24.md` |
 | [`05-keputusan-bisnis/`](05-keputusan-bisnis/) | Register & review keputusan pemilik | `KEPUTUSAN-BISNIS-se.noesa.md`, `REVIEW-KEPUTUSAN-BISNIS-se.noesa.md` |
 | [`06-rilis/`](06-rilis/) | Review task, rencana test, kesiapan rilis | `REVIEW-BLOCKED-TASKS-se.noesa.md`, `TEST-PLAN-RELEASE-se.noesa.md`, `RELEASE-READINESS-se.noesa.md` |
+| [`07-scripts/`](07-scripts/) | Panduan skrip terminal di `scripts/` berdasarkan peran | `README.md` |
 
 ## Urutan baca yang disarankan
 
@@ -25,6 +26,7 @@ Seluruh dokumentasi proyek dikelompokkan ke tujuh kategori berdasarkan perannya.
 
 ## Catatan
 
+- Panduan peran dan fungsi setiap skrip terminal tersedia di [`07-scripts/`](07-scripts/README.md).
 - Semua plan/rencana revisi atau perbaikan fitur disimpan di `02-revisi-tugas/`. Enam rencana yang sebelumnya berada di root `docs/` sudah dipindahkan ke folder tersebut; referensi path ikut diperbarui.
 - Rencana bar status detail riwayat Pelanggan setelah unggah bukti: [`rencana-status-pembayaran-riwayat-pelanggan.md`](02-revisi-tugas/rencana-status-pembayaran-riwayat-pelanggan.md).
 - Rencana tenggat unggah dan penggantian bukti pembayaran: [`rencana-tenggat-bukti-pembayaran.md`](02-revisi-tugas/rencana-tenggat-bukti-pembayaran.md).

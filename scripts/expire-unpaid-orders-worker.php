@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/order-expiration.php';
+require_once __DIR__ . '/../app/stock-notifications.php';
 
 $interval = max(30, (int) (getenv('EXPIRATION_INTERVAL_SECONDS') ?: 60));
 fwrite(STDOUT, "Payment expiration worker started; interval={$interval}s\n");
@@ -15,10 +16,14 @@ while (true) {
 
     try {
         $cancelled = expire_unpaid_orders();
+        $holidayCancelled = expire_holiday_order_notifications();
+        $stockCancelled = expire_stock_order_notifications();
         fwrite(STDOUT, sprintf(
-            "[%s] Payment expiration completed; cancelled=%d\n",
+            "[%s] Order expiration completed; payment_cancelled=%d holiday_cancelled=%d stock_cancelled=%d\n",
             (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format(DATE_ATOM),
-            $cancelled
+            $cancelled,
+            $holidayCancelled,
+            $stockCancelled
         ));
     } catch (Throwable $error) {
         fwrite(STDERR, sprintf(

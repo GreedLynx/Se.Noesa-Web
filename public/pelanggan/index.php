@@ -3,6 +3,7 @@ require __DIR__ . '/partials/layout.php';
 
 $customer = customer_head('Pilih Menu', 'catalog');
 // SELECT mengambil nama dan nomor telepon pelanggan untuk mengisi informasi katalog.
+// QUERY: Membaca/memeriksa data users (SELECT).
 $profile = q('SELECT username, phone FROM users WHERE id = ?', [$customer['id']])->fetch();
 $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->modify('+7 days')->format('Y-m-d');
 ?>
@@ -13,15 +14,21 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
         <p class="catalog-description">Pilih menu favorit untuk pesanan berikutnya.</p>
     </div>
 </section>
+<section class="catalog-policy catalog-policy--catalog" aria-label="Info pemesanan">
+    <ul>
+        <li>Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).</li>
+        <li>Pastikan tanggal kirim dan jumlah porsi sesuai kebutuhan acara.</li>
+        <li>Kuota menu mengikuti tanggal pengiriman yang dipilih.</li>
+    </ul>
+</section>
 <section class="date-panel date-panel--delivery" aria-label="Pilih tanggal pengiriman">
     <div class="date-field">
         <label for="catalog-delivery-date">Tanggal pengiriman</label>
         <input class="form-control" id="catalog-delivery-date" type="date" min="<?= $firstDelivery ?>" value="<?= $firstDelivery ?>"
-            aria-describedby="delivery-hint quota-full-hint daily-quota-hint" data-date-picker data-availability-url="api/availability.php" required>
+            aria-describedby="delivery-hint quota-full-hint" data-date-picker data-availability-url="api/availability.php" required>
     </div>
     <p class="date-panel-hint" id="delivery-hint" role="status" hidden></p>
     <p class="date-panel-hint" id="quota-full-hint" role="status" hidden></p>
-    <p class="date-panel-hint" id="daily-quota-hint" role="status" hidden></p>
 </section>
 <div class="catalog-toolbar">
     <div class="category-tabs" id="catalog-category-tabs" aria-label="Filter kategori">
@@ -39,6 +46,9 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
 <button type="button" class="catalog-search-shortcut" aria-label="Kembali ke pencarian menu" hidden>
     <span class="ui-icon icon-cari" aria-hidden="true"></span>
 </button>
+<a class="catalog-contact-shortcut" href="#" aria-label="Hubungi Admin via WhatsApp">
+    <span class="ui-icon icon-whatsapp" aria-hidden="true"></span>
+</a>
 <div class="cart-bar" id="cart-bar" hidden>
     <div class="cart-icon"><span class="ui-icon icon-keranjang" aria-hidden="true"></span><b id="cart-count">0</b></div>
     <span><strong id="cart-total">Rp 0</strong><small id="cart-summary">0 menu dipilih</small></span>
@@ -50,6 +60,7 @@ $firstDelivery = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))
     <h2 id="cart-title">Menu pilihan</h2>
     <div id="cart-lines"></div>
     <div class="cart-total-row"><span>Total sementara</span><b id="cart-dialog-total">Rp 0</b></div>
+    <p id="cart-checkout-error" class="form-error" role="alert"></p>
     <button id="continue-checkout" class="customer-button primary">Lanjutkan</button>
 </dialog>
 <script>

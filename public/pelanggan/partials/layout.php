@@ -1,14 +1,15 @@
 <?php
 require_once __DIR__ . '/../../../app/bootstrap.php';
-require_once __DIR__ . '/../../../app/menu-notifications.php';
+require_once __DIR__ . '/../../../app/holiday-notifications.php';
 
-function customer_head(string $title, string $page): array
+function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
-    $GLOBALS['customer_page'] = $page;
-    $unreadNotifications = menu_notice_customer_unread_count((int) $customer['id']);
-    $GLOBALS['customer_unread'] = $unreadNotifications;
-    $css = fn($file) => filemtime(__DIR__ . '/../assets/' . $file);
+    $GLOBALS['customer_page'] =$page;
+      require_once __DIR__ . '/../../../app/stock-notifications.php';
+      $unreadNotifications = holiday_notice_customer_unread_count((int)$customer['id']) + stock_notice_customer_unread_count((int)$customer['id']);
+    $GLOBALS['customer_unread'] =$unreadNotifications;
+    $css = fn($file) => filemtime(__DIR__ . '/../assets/' .$file);
 ?>
 <!doctype html>
 <html lang="id">
@@ -27,7 +28,7 @@ function customer_head(string $title, string $page): array
     <link rel="stylesheet" href="assets/quantity-input.css?v=<?= $css('quantity-input.css') ?>">
     <link rel="stylesheet" href="assets/catalog-mobile.css?v=<?= $css('catalog-mobile.css') ?>">
     <link rel="stylesheet" href="../assets/css/date-picker.css?v=<?= filemtime(__DIR__ . '/../../assets/css/date-picker.css') ?>">
-    <link rel="stylesheet" href="assets/menu-notifications.css?v=<?= $css('menu-notifications.css') ?>">
+    <link rel="stylesheet" href="assets/holiday-notifications.css?v=<?= $css('holiday-notifications.css') ?>">
 </head>
 
 <body data-page="<?= htmlspecialchars($page) ?>">
@@ -46,10 +47,10 @@ function customer_head(string $title, string $page): array
                     <span class="ui-icon icon-riwayat" aria-hidden="true"></span>
                     <small>Riwayat</small>
                 </a>
-                <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="menu-notifications.php">
+                <a class="<?= $page === 'notifications' ? 'active' : '' ?>" href="notifikasi.php">
                     <span class="ui-icon icon-notifikasi" aria-hidden="true"></span>
                     <small>Notifikasi</small>
-                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?= $unreadNotifications ?></b>
+                    <b class="customer-notif-count desktop" data-notif-count<?= $unreadNotifications > 0 ? '' : ' hidden' ?>><?=$unreadNotifications ?></b>
                 </a>
             </nav>
             <button class="rail-logout" type="button" data-logout aria-label="Keluar dari akun">
@@ -128,6 +129,7 @@ function customer_foot(): void
                 </div>
                 <div class="catalog-policy" style="margin-top:10px">
                     <ul>
+                        <li>Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).</li>
                         <li>Pastikan tanggal kirim dan jumlah porsi sesuai kebutuhan acara.</li>
                         <li>Kuota menu mengikuti tanggal pengiriman yang dipilih.</li>
                     </ul>
@@ -138,7 +140,12 @@ function customer_foot(): void
                 </label>
                 <label for="checkout-time">
                     Jam pengiriman (WIB)
-                    <input id="checkout-time" name="waktu_kirim" type="time" value="12:00" required>
+                    <select id="checkout-time" name="waktu_kirim" required>
+                        <?php for ($hour = 7; $hour <= 17; $hour++): ?>
+                            <option value="<?= sprintf('%02d:00', $hour) ?>" <?= $hour === 12 ? 'selected' : '' ?>><?= sprintf('%02d.00', $hour) ?></option>
+                        <?php endfor; ?>
+                    </select>
+                    <small class="field-hint">Pengiriman tersedia pukul 07.00–17.00 WIB. Untuk waktu di luar jam tersebut, silakan hubungi Admin.</small>
                 </label>
                 <label for="checkout-note">
                     Keterangan pesanan (opsional)
@@ -155,11 +162,9 @@ function customer_foot(): void
     </div>
     <script>window.snoesaContact = <?= json_encode([
         'adminWhatsapp' => cfg()['contact']['admin_whatsapp'] ?? '',
-        'instagram' => cfg()['contact']['instagram'] ?? '',
-        'tiktok' => cfg()['contact']['tiktok'] ?? '',
     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
     <script src="assets/customer.js?v=<?= filemtime(__DIR__ . '/../assets/customer.js') ?>"></script>
-    <script src="assets/menu-notifications.js?v=<?= filemtime(__DIR__ . '/../assets/menu-notifications.js') ?>"></script>
+    <script src="assets/holiday-notifications.js?v=<?= filemtime(__DIR__ . '/../assets/holiday-notifications.js') ?>"></script>
     <script src="../assets/js/date-picker.js?v=<?= filemtime(__DIR__ . '/../../assets/js/date-picker.js') ?>"></script>
 </body>
 

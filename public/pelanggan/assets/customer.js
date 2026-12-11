@@ -1,4 +1,4 @@
-const MIN_ORDER_QTY = 4, MAX_ORDER_QTY = 50;
+const MIN_ORDER_QTY = 4;
 const cartTotalQty = () => Object.values(cart).reduce((sum, qty) => sum + Number(qty || 0), 0);
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -117,8 +117,10 @@ function imagePath(name) {
 let catalog = [], productCache = {
 }, category = '', schedule = null, catalogClosed = false, cart = {
 }, activeProduct = null, activeQty = 1, searchTimer, savedAddresses = [];
+let checkoutState = '';
 function catalogPage() {
     const shortcut = document.querySelector('.catalog-search-shortcut');
+    const contactShortcut = document.querySelector('.catalog-contact-shortcut');
     const searchField = document.querySelector('.customer-search');
     if (shortcut && searchField && 'IntersectionObserver' in window) {
         const header = document.querySelector('.customer-top');
@@ -131,6 +133,16 @@ function catalogPage() {
             input.focus({ preventScroll: true });
             input.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
         };
+    }
+    if (contactShortcut) {
+        const digits = String(window.snoesaContact?.adminWhatsapp || '').replace(/\D/g, '');
+        if (digits) {
+            contactShortcut.href = `https://wa.me/${encodeURIComponent(digits)}`;
+            contactShortcut.target = '_blank';
+            contactShortcut.rel = 'noopener';
+        } else {
+            contactShortcut.remove();
+        }
     }
     const search = $('#catalog-search'),
         filters = $$('#catalog-category-tabs [data-category]');
@@ -155,10 +167,7 @@ function catalogPage() {
         searchTimer = setTimeout(refreshCatalog, 200)
     };
     $('#checkout-button').onclick = openCart;
-    $('#continue-checkout').onclick = () => {
-        $('#cart-dialog').close();
-        openCheckout()
-    };
+    $('#continue-checkout').onclick = openCheckout;
     $$('[data-close-cart]').forEach(b => b.onclick = () => $('#cart-dialog').close());
     $$('[data-close-detail]').forEach(b => b.onclick = () => $('#detail-dialog').close());
 
@@ -192,9 +201,9 @@ function catalogPage() {
             $('#schedule-note').textContent = catalogClosed
                 ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
                 : 'Sisa kapasitas mengikuti tanggal ' + e.target.value + '. Kuota diperiksa kembali saat pesanan dikirim.';
-            $('#submit-order').disabled = catalogClosed;
+            $('#submit-order').disabled = catalogClosed || checkoutBlocked();
         } catch (err) {
-            $('#checkout-error').textContent = err.message
+            if (!checkoutBlocked()) $('#checkout-error').textContent = err.message;
         }
     };
 
@@ -233,22 +242,6 @@ async function loadCatalog() {
         }
     }
     $('#checkout-button').disabled = catalogClosed;
-    const dailyHint = $('#daily-quota-hint');
-    if (dailyHint) {
-        const capacity = Number(d.dailyCapacity ?? 0);
-        const used = Number(d.dailyUsed ?? 0);
-        const remaining = Number(d.dailyRemaining ?? Math.max(0, capacity - used));
-        const label = d.dailyStatus === 'closed' ? 'Tanggal libur'
-            : d.dailyStatus === 'full' ? 'Kuota harian penuh'
-            : d.dailyStatus === 'nearly_full' ? 'Kuota harian hampir penuh'
-            : 'Kuota harian tersedia';
-        const hasIssue = !catalogClosed && ['full', 'nearly_full'].includes(d.dailyStatus);
-        dailyHint.textContent = hasIssue
-            ? label + ': sisa ' + remaining + ' dari ' + capacity + ' porsi.' : '';
-        dailyHint.hidden = !hasIssue;
-        dailyHint.dataset.status = catalogClosed ? 'closed' : (d.dailyStatus || 'available');
-    }
-
     const previous = productCache;
     productCache = Object.fromEntries(d.items.map(p => [p.id, p]));
     const invalid = Object.entries(cart)
@@ -316,8 +309,7 @@ function showProduct(product) {
     const productMinimum = Math.max(MIN_ORDER_QTY, Number(product.min_pesan));
     const minimum = Math.max(1, productMinimum - inCart);
     const available = Math.max(0, Number(product.sisa) - inCart);
-    const orderRoom = Math.max(0, MAX_ORDER_QTY - cartTotalQty());
-    const maximum = Math.min(available, orderRoom);
+    const maximum = available;
     activeQty = Math.min(maximum, minimum);
     const sisaAfter = available - activeQty;
     $('#detail-content').innerHTML = '<div class="detail-product detail-compact"><div class="detail-compact-hero"><img class="detail-compact-image" src="'
@@ -365,16 +357,11 @@ function showProduct(product) {
         input.disabled = true;
         add.disabled = true;
         add.textContent = catalogClosed ? 'Tanggal ini libur'
-            : orderRoom < minimum ? 'Satu pesanan maksimal ' + MAX_ORDER_QTY + ' porsi'
             : inCart ? 'Kuota tidak cukup untuk menambah porsi'
             : Number(product.sisa) <= 0 ? 'Kuota habis' : 'Stok kurang dari minimal pesanan';
     }
     add.onclick = () => {
         if (add.disabled) return;
-        if (cartTotalQty() + activeQty > MAX_ORDER_QTY) {
-            toast('Satu pesanan maksimal ' + MAX_ORDER_QTY + ' porsi.');
-            return;
-        }
         cart[product.id] = (cart[product.id] || 0) + activeQty;
         $('#detail-dialog').close();
         renderCart();
@@ -398,6 +385,7 @@ function cartTotals() {
 function renderCart() {
     const {count, total} = cartTotals(),
         bar = $('#cart-bar');
+    if (!count && checkoutState === 'retry') checkoutState = '';
     bar.hidden = count === 0;
     document.body.classList.toggle('has-cart', count > 0);
     $('#cart-count').textContent = count;
@@ -412,12 +400,11 @@ function openCart() {
         return;
     }
     const lines = $('#cart-lines');
-    const orderFull = cartTotalQty() >= MAX_ORDER_QTY;
     lines.innerHTML = Object.entries(cart).map(([id, qty]) => {
         const p = productCache[id];
         const min = Math.max(MIN_ORDER_QTY, Number(p?.min_pesan || 0));
         return p ? '<div class="cart-line"><img src="' + esc(imagePath(p.gambar)) + '" alt=""><span><b>' + esc(p.nama) + '</b><small>'
-            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (orderFull || qty >= Number(p.sisa) ? ' disabled' : '') + '><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua"><span class="ui-icon icon-hapus" aria-hidden="true"></span></button></div>': ''
+            + Number(qty) + ' × ' + money(p.harga) + '</small></span><div class="cart-qty-control"><button type="button" data-dec="' + Number(id) + '" aria-label="Kurangi"' + (qty <= min ? ' disabled' : '') + '><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><span>' + Number(qty) + '</span><button type="button" data-inc="' + Number(id) + '" aria-label="Tambah"' + (qty >= Number(p.sisa) ? ' disabled' : '') + '><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div><strong>' + money(Number(qty) * Number(p.harga)) + '</strong><button type="button" data-remove="' + Number(id) + '" aria-label="Hapus semua"><span class="ui-icon icon-hapus" aria-hidden="true"></span></button></div>': ''
     }).join('');
     $$('[data-dec]').forEach(b => b.onclick = () => {
         const id = b.dataset.dec;
@@ -431,7 +418,7 @@ function openCart() {
     $$('[data-inc]').forEach(b => b.onclick = () => {
         const id = b.dataset.inc;
         const p = productCache[id];
-        if (cart[id] >= Number(p?.sisa || 0) || cartTotalQty() >= MAX_ORDER_QTY) return;
+        if (cart[id] >= Number(p?.sisa || 0)) return;
         cart[id] += 1;
         renderCart();
         openCart()
@@ -455,77 +442,164 @@ function toggleAddressFields() {
     $('#address-fields').querySelectorAll('input:not([type=checkbox]),textarea')
         .forEach(x => x.required = !useSaved)
 }
-async function openCheckout() {
-    if (!Object.keys(cart).length) {
-        toast('Keranjang masih kosong');
-        return
-    }
-
-    const form = $('#checkout-form');
-    form.elements.nama_pemesan.value = window.customerInfo?.name || '';
+function checkoutBlocked() {
+    return checkoutState === 'sending' || checkoutState === 'review';
+}
+async function loadCheckoutAddresses() {
     const d = await api('api/orders.php?addresses=1');
+    if (!Array.isArray(d?.addresses)) throw Error('Daftar alamat belum dapat dimuat.');
     savedAddresses = d.addresses;
+}
+
+function renderCheckoutAddresses(addressId) {
     const select = $('#address-select');
     select.innerHTML = '<option value="">+ Tambah alamat baru</option>' + savedAddresses.map(a =>
-        '<option value="' + Number(a.id) + '" ' + (a.is_default ? 'selected' : '') + '>'
+        '<option value="' + Number(a.id) + '">'
             + esc(a.label) + ' — ' + esc(a.nama_penerima) + ' (' + esc(a.telepon) + ')'
             + (a.is_default ? ' · Default' : '') + '</option>'
     ).join('');
-    const defaultAddress = savedAddresses.find(a => a.is_default);
-    if (defaultAddress) {
-        form.elements.nama_penerima.value = defaultAddress.nama_penerima;
-        form.elements.telepon.value = defaultAddress.telepon;
-        form.elements.alamat.value = defaultAddress.alamat
-    } else select.value = '';
-
+    select.value = String(addressId ?? '');
     toggleAddressFields();
-    form.elements.tgl_kirim.min = $('#catalog-delivery-date').min;
-    form.elements.tgl_kirim.removeAttribute('max');
-    form.elements.tgl_kirim.value = $('#catalog-delivery-date').value;
-    $('#schedule-note').textContent = catalogClosed
-        ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
-        : 'Kuota mengikuti tanggal pengiriman yang dipilih. Pemesanan minimal 7 hari sebelumnya.';
-    $('#checkout-error').textContent = '';
-    $('#submit-order').disabled = catalogClosed;
-    $('#checkout-dialog').showModal()
+}
+
+async function openCheckout() {
+    if (!Object.keys(cart).length) {
+        toast('Keranjang masih kosong');
+        return;
+    }
+
+    const proceed = $('#continue-checkout'), cartDialog = $('#cart-dialog');
+    if (proceed.disabled) return;
+    const fromCart = cartDialog.open;
+    const cartError = $('#cart-checkout-error');
+    proceed.disabled = true;
+    cartError.textContent = '';
+    try {
+        const form = $('#checkout-form');
+        if (!checkoutState) {
+            await loadCheckoutAddresses();
+            if (fromCart && !cartDialog.open) return;
+
+            const defaultAddress = savedAddresses.find(a => a.is_default);
+            form.elements.nama_pemesan.value = window.customerInfo?.name || '';
+            if (defaultAddress) {
+                form.elements.nama_penerima.value = defaultAddress.nama_penerima;
+                form.elements.telepon.value = defaultAddress.telepon;
+                form.elements.alamat.value = defaultAddress.alamat;
+            }
+            renderCheckoutAddresses(defaultAddress?.id);
+            form.elements.waktu_kirim.value = '12:00';
+            $('#checkout-error').textContent = '';
+        }
+        if (!checkoutBlocked()) {
+            form.elements.tgl_kirim.min = $('#catalog-delivery-date').min;
+            form.elements.tgl_kirim.removeAttribute('max');
+            form.elements.tgl_kirim.value = $('#catalog-delivery-date').value;
+            $('#schedule-note').textContent = catalogClosed
+                ? 'Tanggal ini libur. Pesanan untuk tanggal tersebut tidak dapat dikirim.'
+                : 'Kuota mengikuti tanggal pengiriman yang dipilih. Pemesanan minimal 7 hari sebelumnya.';
+            $('#submit-order').disabled = catalogClosed;
+        }
+        if (cartDialog.open) cartDialog.close();
+        $('#checkout-dialog').showModal();
+    } catch (err) {
+        if (err.status !== 401) cartError.textContent = 'Daftar alamat belum dapat dimuat. Tekan Lanjutkan untuk mencoba lagi.';
+    } finally {
+        proceed.disabled = false;
+    }
+}
+
+function showCheckoutRecovery(addressToCheck) {
+    checkoutState = 'review';
+    const error = $('#checkout-error');
+    error.innerHTML = addressToCheck
+        ? '<span>Alamat belum dapat dipastikan tersimpan. Muat ulang daftar alamat sebelum mengirim lagi.</span> '
+            + '<button type="button" id="checkout-retry">Muat ulang alamat</button>'
+        : '<span>Status pesanan belum dapat dipastikan. Periksa apakah pesanan sudah tercatat di </span>'
+            + '<a href="riwayat.php" target="_blank" rel="noopener">Riwayat</a>. '
+            + '<button type="button" id="checkout-retry">Lanjutkan setelah cek Riwayat</button>';
+    const retry = $('#checkout-retry');
+    retry.onclick = async () => {
+        if (retry.disabled) return;
+        retry.disabled = true;
+        if (addressToCheck) {
+            try {
+                await loadCheckoutAddresses();
+            } catch (err) {
+                if (err.status !== 401) error.querySelector('span').textContent = 'Daftar alamat belum dapat dimuat. Coba lagi.';
+                retry.disabled = false;
+                return;
+            }
+            const existing = savedAddresses.find(address =>
+                ['label', 'nama_penerima', 'telepon', 'alamat'].every(field => address[field] === addressToCheck[field]));
+            renderCheckoutAddresses(existing?.id);
+        }
+        checkoutState = 'retry';
+        $('#submit-order').disabled = catalogClosed;
+        error.textContent = '';
+        if (!catalogClosed) $('#submit-order').focus();
+    };
 }
 
 async function submitOrder(e) {
     e.preventDefault();
     const form = e.currentTarget,
         button = $('#submit-order');
+    if (checkoutBlocked()) return;
+    const deliveryTime = form.elements.waktu_kirim.value;
+    if (deliveryTime < '07:00' || deliveryTime > '17:00') {
+        const contact = (window.snoesaContact?.adminWhatsapp || '').trim();
+        const digits = contact.replace(/\D/g, '');
+        const link = digits ? ` <a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp ${esc(contact)}</a>.` : ' Silakan hubungi Admin.';
+        $('#checkout-error').innerHTML = 'Jam pengiriman hanya tersedia pukul 07.00–17.00 WIB.' + link;
+        return;
+    }
     if (catalogClosed) {
         $('#checkout-error').textContent = 'Tanggal pengiriman ini libur. Silakan pilih tanggal lain.';
         return;
     }
+    const waktuKirim = form.elements.waktu_kirim.value;
+    if (!waktuKirim || waktuKirim < '07:00' || waktuKirim > '17:00') {
+        $('#checkout-error').textContent = 'Jam pengiriman hanya tersedia pada pukul 07.00–17.00 WIB.';
+        return;
+    }
+    checkoutState = 'sending';
     button.disabled = true;
     $('#checkout-error').textContent = '';
+    let addressToCheck = null;
     try {
-        let addressId = form.elements.alamat_id.value;
-        if (!addressId && form.elements.simpan_alamat.checked) {
+        const values = Object.fromEntries(new FormData(form));
+        values.items = Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty: Number(qty)}));
+        if (!values.alamat_id && form.elements.simpan_alamat.checked) {
+            addressToCheck = {
+                label: (form.elements.label_alamat?.value || 'Rumah').trim(),
+                nama_penerima: form.elements.nama_penerima.value.trim(),
+                telepon: form.elements.telepon.value.trim(),
+                alamat: form.elements.alamat.value.trim(),
+            };
             const saved = await api('api/orders.php', {
                 method: 'POST',
-                body: {
-                    action: 'save_address',
-                    label: form.elements.label_alamat?.value || 'Rumah',
-                    nama_penerima: form.elements.nama_penerima.value,
-                    telepon: form.elements.telepon.value,
-                    alamat: form.elements.alamat.value,
-                    is_default: form.elements.jadikan_default.checked
-                }
+                body: {action: 'save_address', ...addressToCheck, is_default: form.elements.jadikan_default.checked}
             });
-            addressId = saved.id
+            if (!Number.isInteger(saved?.id) || saved.id < 1) throw Error('Respons simpan alamat tidak valid.');
+            if (saved.is_default) savedAddresses.forEach(address => address.is_default = false);
+            savedAddresses.push({...addressToCheck, id: saved.id, is_default: saved.is_default});
+            values.alamat_id = saved.id;
+            renderCheckoutAddresses(saved.id);
+            addressToCheck = null;
         }
-
-        const values = Object.fromEntries(new FormData(form));
-        values.alamat_id = addressId;
-        values.items = Object.entries(cart).map(([id, qty]) => ({id: Number(id), qty: Number(qty)}));
         const d = await api('api/orders.php', {method: 'POST', body: values});
+        if (!Number.isInteger(d?.id) || d.id < 1) throw Error('Respons checkout tidak valid.');
         cart = {};
         location.href = 'riwayat.php?order=' + d.id
     } catch (err) {
+        if (err.uncertain || !err.status || err.status >= 500) {
+            showCheckoutRecovery(addressToCheck);
+            return;
+        }
+        checkoutState = 'retry';
         $('#checkout-error').textContent = err.message;
-        button.disabled = false
+        button.disabled = catalogClosed;
     }
 }
 const statusLabels = {
@@ -533,6 +607,7 @@ const statusLabels = {
     menunggu_validasi: 'Menunggu verifikasi', 
     diproses: 'Diproses',
     selesai: 'Selesai', 
+    diterima: 'Diterima',
     ditolak: 'Ditolak',
     dibatalkan: 'Dibatalkan'
 };
@@ -541,12 +616,16 @@ function statusProgress(status) {
     if (status === 'dibatalkan' || status === 'ditolak') {
         return '<div class="detail-status-line"><span class="detail-step" style="color:var(--red); font-weight:700;">Pesanan ' + statusLabels[status] + '</span></div>';
     }
-    const complete = status === 'selesai' ? 5: status === 'diproses' ? 4: status === 'menunggu_validasi' ? 2: 1;
+    const complete = ['selesai', 'diterima'].includes(status) ? 5
+        : status === 'diproses' ? 4
+        : status === 'menunggu_validasi' ? 3
+        : status === 'menunggu_pembayaran' ? 2 : 1;
     return '<div class="detail-status-line">' + steps.map((s, i) => '<span class="detail-step ' + (i < complete ? 'done': '')
         + '">' + s + '</span>').join('') + '</div>'
 }
 
 let historyStatus = '', historyTimer, paymentExpiryTimer = null, paymentCountdownInterval = null;
+const pendingReceiptOrders = new Set();
 function historyPage() {
     const dialog = $('#history-dialog');
     $$('[data-close-history]').forEach(b => b.onclick = () => {
@@ -607,13 +686,13 @@ function dateLabel(value, withTime = false) {
     })
 }
 
-async function openHistoryDetail(id) {
+async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum dapat dimuat. Periksa koneksi lalu coba lagi.') {
     let d;
     try {
         d = await api('api/orders.php?id=' + id);
         if (!d || typeof d !== 'object' || !d.id) throw Error('Detail tidak valid');
     } catch (err) {
-        $('#history-detail').innerHTML = '<div class="payment-load-error"><p class="form-error" role="alert">Detail pesanan belum dapat dimuat. Periksa koneksi lalu coba lagi.</p><button type="button" class="customer-button secondary" id="retry-payment">Muat ulang detail</button></div>';
+        $('#history-detail').innerHTML = '<div class="payment-load-error"><p class="form-error" role="alert">' + esc(loadErrorMessage) + '</p><button type="button" class="customer-button secondary" id="retry-payment">Muat ulang detail</button></div>';
         $('#retry-payment').onclick = () => openHistoryDetail(id);
         if (!$('#history-dialog').open) $('#history-dialog').showModal();
         return false;
@@ -621,40 +700,35 @@ async function openHistoryDetail(id) {
     const itemsArray = Array.isArray(d.items) ? d.items : [];
     const items = itemsArray.map(i => '<div class="detail-menu-line"><span><b>' + esc(i.nama !== undefined && i.nama !== null ? i.nama : 'Menu') + '</b><small>' + Number(i.qty)
         + ' porsi × ' + money(i.harga !== undefined && i.harga !== null ? Number(i.harga) : 0) + '</small></span><strong>' + money(i.subtotal !== undefined && i.subtotal !== null ? Number(i.subtotal) : 0) + '</strong></div>').join('');
-    const menuNoticeLabels = {
-        menunggu_respons: 'Menunggu responsmu',
-        menunggu_konfirmasi: 'Menunggu konfirmasi Admin',
-        menunggu_tindak_lanjut: 'Menunggu tindak lanjut Admin',
-        dikonfirmasi: 'Perubahan dikonfirmasi Admin',
-        selesai: 'Tindak lanjut selesai',
-    };
-    const menuNotices = Array.isArray(d.menu_notifications) ? d.menu_notifications : [];
-    const menuNoticeSection = menuNotices.length
-        ? '<section class="detail-section"><h3>Notifikasi perubahan menu</h3>' + menuNotices.map(notice =>
-            '<div class="detail-menu-line"><span><b>' + esc(notice.nama_produk_snapshot || notice.nama_produk_lama_snapshot)
-            + '</b><small>' + esc(menuNoticeLabels[notice.status_respons] || notice.status_respons || '')
-            + ' · ' + esc(notice.catatan_admin || '') + '</small></span><a class="customer-button secondary" href="menu-notifications.php?notice_id='
-            + Number(notice.id) + '">Lihat dan tindak lanjuti</a></div>'
-        ).join('') + '</section>'
-        : '';
     const proof = d.bukti_bayar ? '<img class="uploaded-proof" src="api/proof.php?order=' + Number(d.id)
         + '" alt="Bukti pembayaran" onerror="this.onerror=null;this.alt=\'Bukti tidak dapat ditampilkan\';this.style.opacity=\'.4\'">' : '';
+    const isInitialPayment = d.status === 'menunggu_pembayaran';
+    const expiresAt = Date.parse(d.payment_expires_at);
+    const paymentAllowed = isInitialPayment && d.can_upload_proof === true && d.can_respond_reschedule !== true;
     let paymentError = false;
     let paymentItems = [];
-    try {
-        const paymentData = await api('api/payment-methods.php');
-        if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
-        paymentItems = paymentData.items;
-    } catch (_) {
-        paymentError = true;
+    if (paymentAllowed && expiresAt > Date.now()) {
+        try {
+            const paymentData = await api('api/payment-methods.php');
+            if (!Array.isArray(paymentData?.items)) throw Error('Metode pembayaran tidak valid');
+            paymentItems = paymentData.items;
+        } catch (_) {
+            paymentError = true;
+        }
     }
-    const qris = paymentError
-        ? '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div></section>'
-        : paymentItems.length ? '<section class="detail-section"><h3>Pembayaran</h3>' + paymentItems.map(method => {
-            return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
-                + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>'
-        }).join('') + '</section>': '<section class="detail-section"><h3>Pembayaran</h3><div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div></section>';
-    const canUploadProof = d.can_upload_proof === true, hasProof = !!d.bukti_bayar;
+    const hasPaymentWindow = paymentAllowed && expiresAt > Date.now();
+    let qris = '';
+    if (hasPaymentWindow) {
+        const methods = paymentError
+            ? '<div class="payment-load-error"><p class="form-error" role="alert">Metode pembayaran belum dapat dimuat. Muat ulang status atau hubungi Admin sebelum membayar.</p></div>'
+            : paymentItems.length ? paymentItems.map(method => {
+                return '<div class="payment-method-card"><span>' + esc(method.nama) + '</span><div class="qris-display"><img src="'
+                    + esc(imagePath(method.gambar)) + '" alt="' + esc(method.nama) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p class="form-error" role="alert" hidden>Gambar pembayaran belum dapat dimuat. Muat ulang detail atau hubungi Admin sebelum membayar.</p></div></div>';
+            }).join('') : '<div class="payment-method-card"><span>Metode Pembayaran</span><div class="qris-display"><div class="qris-placeholder"><strong>Belum tersedia</strong><small>Silakan hubungi owner untuk informasi pembayaran.</small></div></div></div>';
+        qris = '<section class="detail-section" id="payment-methods"><h3>Pembayaran</h3>' + methods + '</section>';
+    }
+    const canUploadProof = d.can_upload_proof === true && (!isInitialPayment || hasPaymentWindow);
+    const hasProof = !!d.bukti_bayar;
     const proofForm = canUploadProof ? '<form class="proof-upload" id="proof-form" ' + (hasProof ? 'hidden': '') + '><label for="payer-name">Atas nama</label><input id="payer-name" name="nama_pembayar" type="text" maxlength="100" value="'
         + esc(d.nama_pembayar || d.nama_pemesan || '') + '" placeholder="Nama yang membayar" required><label for="proof-file">'
         + (hasProof ? 'Pilih bukti pembayaran baru': 'Upload bukti transfer') + '</label><input id="proof-file" name="proof" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">Format JPG, PNG, WebP · Maksimal 2 MB</small><input type="hidden" name="id" value="'
@@ -663,36 +737,22 @@ async function openHistoryDetail(id) {
 
     const snoesaContact = typeof window !== 'undefined' ? window.snoesaContact : null;
     const adminWhatsapp = (snoesaContact && snoesaContact.adminWhatsapp || '').trim();
-    const socialUrl = value => {
-        try {
-            const url = new URL(String(value || ''));
-            return url.protocol === 'https:' ? url.href : '';
-        } catch (_) { return ''; }
-    };
     const whatsappDigits = adminWhatsapp.replace(/\D/g, '');
     const contactLine = adminWhatsapp && whatsappDigits
         ? `<a class="admin-wa-text" href="https://wa.me/${esc(whatsappDigits)}" target="_blank" rel="noopener">Hubungi Admin via WhatsApp <span>${esc(adminWhatsapp)}</span></a>`
-        : '<p class="admin-wa-text">Nomor kontak Admin belum tersedia. Silakan hubungi Admin melalui kanal resmi se.noesa.</p>';
-    const socialChannels = [
-        ['Instagram', socialUrl(snoesaContact && snoesaContact.instagram), '◎'],
-        ['TikTok', socialUrl(snoesaContact && snoesaContact.tiktok), '<span class="ui-icon icon-musik-sosial" aria-hidden="true"></span>'],
-    ].filter(([, url]) => url);
-    const socialLine = socialChannels.length
-        ? `<div class="admin-socials"><small>Ikuti info se.noesa</small><div>${socialChannels.map(([name, url, icon]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Buka ${name} se.noesa"><i aria-hidden="true">${icon}</i>${name}</a>`).join('')}</div></div>`
-        : '';
+        : '<p class="admin-wa-text">Nomor HP/WhatsApp Admin belum tersedia. Silakan isi ADMIN_WHATSAPP pada file .env agar nomor tampil di website.</p>';
     const expiredAdminContact = `
         <div class="payment-expired-notice">
             <b>Tenggat waktu upload bukti pembayaran telah berakhir.</b>
             <p>Jika Anda sudah melakukan pembayaran namun belum sempat mengunggah bukti transfer, silakan hubungi Admin dengan menyertakan kode pesanan <b>${esc(d.kode)}</b> dan bukti transfer Anda.</p>
             ${contactLine}
-            ${socialLine}
         </div>
     `;
 
     const rejectedReschedule = d.status === 'dibatalkan' && d.reschedule_offer?.status_tawaran === 'ditolak';
     const isPaymentExpiredWithoutProof = !rejectedReschedule && !hasProof && (
-        (d.status === 'menunggu_pembayaran' && !canUploadProof) ||
-        d.status === 'dibatalkan'
+        (isInitialPayment && Number.isFinite(expiresAt) && !canUploadProof && d.can_respond_reschedule !== true) ||
+        (d.status === 'dibatalkan' && d.cancellation_source === 'otomatis' && d.status_before_cancel === 'menunggu_pembayaran')
     );
 
     const proofSection = canUploadProof
@@ -758,7 +818,6 @@ async function openHistoryDetail(id) {
                         Sisa waktu Anda untuk membatalkan: <b>${daysLeftToCancel} hari lagi</b>.<br>
                         ${refundNotice}
                         ${contactLine}
-                        ${socialLine}
                         </div>
                     </details>
                 </div>
@@ -773,22 +832,33 @@ async function openHistoryDetail(id) {
                 </div>
             `;
         }
-    } else if (rejectedReschedule) {
-        cancelSection = '<section class="detail-section"><h3>Refund</h3><div class="payment-expired-notice">'
-            + '<b>Tawaran jadwal ditolak. Pesanan telah dibatalkan.</b>'
-            + '<p>Jika sudah membayar, siapkan bukti transfer dan hubungi Admin dengan kode pesanan <b>' + esc(d.kode)
-            + '</b>. Admin akan memeriksa pembayaran dan mengurus refund di luar aplikasi.</p>'
-            + contactLine + socialLine + '</div></section>';
-    } else if (d.status === 'dibatalkan' && hasProof) {
-        cancelSection = '<section class="detail-section"><h3>Refund</h3><p>' + refundNotice + '</p></section>';
+    } else if (d.status === 'dibatalkan' && !isPaymentExpiredWithoutProof) {
+        const title = hasProof || rejectedReschedule ? 'Refund' : 'Pembatalan';
+        const cancellationMessage = d.cancellation_source === 'pelanggan'
+            ? 'Pesanan dibatalkan atas permintaan Anda.'
+            : 'Pesanan telah dibatalkan.';
+        const message = rejectedReschedule ? 'Tawaran jadwal ditolak. Pesanan telah dibatalkan.' : cancellationMessage;
+        const orderCode = `<strong>${esc(d.kode)}</strong>`;
+        const refundHelp = hasProof
+            ? `Bukti pembayaran Anda sudah tersimpan. Hubungi Admin dengan kode pesanan ${orderCode} untuk pemeriksaan pembayaran dan pengembalian dana penuh di luar aplikasi.`
+            : `Bukti pembayaran belum diunggah. Jika Anda sudah transfer, kirim bukti transfer dan kode pesanan ${orderCode} ke Admin untuk pemeriksaan dan pengembalian dana penuh di luar aplikasi.`;
+        cancelSection = `<section class="detail-section"><h3>${title}</h3><div class="payment-expired-notice">
+            <b>${message}</b><p>${refundHelp}</p>${contactLine}
+        </div></section>`;
     }
 
     const rejectionNotice = d.status === 'ditolak' && d.alasan_penolakan
         ? '<section class="rejection-notice" role="alert"><b>Pesanan ditolak</b><p>Alasan: ' + esc(d.alasan_penolakan) + '</p></section>'
         : '';
-    const hasPaymentWindow = d.status === 'menunggu_pembayaran' && canUploadProof && d.payment_expires_at;
     const paymentTimerBox = hasPaymentWindow
         ? '<section class="payment-countdown" role="status"><b>Batas waktu pembayaran</b><p>Unggah bukti pembayaran sebelum waktu ini habis.</p><strong id="payment-countdown" data-expires="' + esc(d.payment_expires_at) + '">Menghitung sisa waktu…</strong><small>Jika belum ada bukti saat waktu habis, pesanan akan dibatalkan otomatis.</small></section>'
+        : '';
+    const receiptSection = d.can_confirm_received === true && d.status === 'selesai'
+        ? `<section class="detail-section">
+            <button type="button" class="customer-button primary" id="confirm-received" data-receipt-order="${Number(d.id)}"${pendingReceiptOrders.has(id) ? ' disabled' : ''}>Konfirmasi Pesanan Diterima</button>
+            <p id="receipt-error" class="form-error" role="alert"></p>
+            <button type="button" class="customer-button secondary" id="reload-receipt" hidden>Muat ulang status pesanan</button>
+        </section>`
         : '';
     $('#history-detail').innerHTML = '<div class="detail-product"><p class="eyebrow">DETAIL PESANAN</p><h2>' + esc(d.kode)
         + '</h2><div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
@@ -797,10 +867,10 @@ async function openHistoryDetail(id) {
         + esc(d.nama_pemesan) + ' · ' + esc(d.telepon_penerima || '') + '<b>' + esc(d.alamat_pengiriman || 'Alamat belum tercatat')
         + '</b></span><span>Tanggal kirim<b>' + (d.tgl_kirim ? dateLabel(d.tgl_kirim, true) + ' WIB' : '-') + '</b></span></div></section>' + qris + '<div class="detail-total"><span>Total</span><b>'
         + (d.total !== undefined && d.total !== null ? money(d.total) : 'Rp 0') + '</b></div>' 
-        + menuNoticeSection
         + '<p id="payment-status" class="form-error" role="alert" tabindex="-1"></p><button type="button" id="retry-payment" class="customer-button secondary" hidden>Muat ulang status pembayaran</button>'
         + proofSection 
         + deliveryPhotoSection 
+        + receiptSection
         + cancelSection 
         + '</div>';
         
@@ -814,20 +884,72 @@ async function openHistoryDetail(id) {
     };
     const retryPaymentButton = $('#retry-payment');
     if (retryPaymentButton) {
-        retryPaymentButton.hidden = !paymentError;
+        retryPaymentButton.hidden = !hasPaymentWindow || !paymentError;
         retryPaymentButton.onclick = () => openHistoryDetail(id);
+    }
+    const paymentMethods = $('#payment-methods');
+    const hidePaymentMethods = () => {
+        paymentMethods?.remove();
+        if (paymentError && retryPaymentButton) retryPaymentButton.hidden = true;
+    };
+
+    const receiptButton = $('#confirm-received');
+    if (receiptButton) {
+        const currentReceiptButton = () => $('#history-dialog').open
+            ? $(`[data-receipt-order="${Number(d.id)}"]`)
+            : null;
+        $('#reload-receipt').onclick = () => Promise.all([openHistoryDetail(id), loadHistory()]);
+        receiptButton.onclick = async () => {
+            if (receiptButton.disabled || pendingReceiptOrders.has(id)) return;
+            pendingReceiptOrders.add(id);
+            receiptButton.disabled = true;
+            try {
+                const confirmed = await confirmDialog('Konfirmasi Pesanan Diterima',
+                    'Apakah Anda sudah menerima pesanan ' + d.kode + '?', 'Ya, Sudah Diterima');
+                if (!confirmed) {
+                    receiptButton.disabled = false;
+                    return;
+                }
+                $('#receipt-error').textContent = '';
+                const result = await api('api/orders.php', {method: 'POST', body: {action: 'confirm_received', id: d.id}});
+                if (result?.ok !== true) throw Error('Hasil konfirmasi belum dapat dipastikan.');
+            } catch (err) {
+                const button = currentReceiptButton();
+                if (!button || err.status === 401) return;
+                const needsReload = !err.status || err.uncertain || err.status === 409;
+                $('#receipt-error').textContent = needsReload
+                    ? 'Muat ulang status pesanan sebelum mencoba konfirmasi lagi.'
+                    : err.message;
+                $('#reload-receipt').hidden = !needsReload;
+                button.disabled = needsReload;
+                return;
+            } finally {
+                pendingReceiptOrders.delete(id);
+            }
+            toast('Penerimaan pesanan berhasil dikonfirmasi');
+            const refreshDetail = currentReceiptButton()
+                ? openHistoryDetail(id, 'Penerimaan pesanan berhasil dikonfirmasi. Muat ulang detail untuk melihat status terbaru.')
+                : null;
+            await Promise.all([refreshDetail, loadHistory()]);
+        };
     }
 
     // --- AUTO REFRESH SAAT WAKTU PEMBAYARAN HABIS ---
     clearTimeout(paymentExpiryTimer);
     if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
+    const form = $('#proof-form');
+    let uploadingProof = false;
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
-        const expiresAt = new Date(d.payment_expires_at).getTime();
+        const showExpired = () => {
+            countdown.textContent = 'Waktu pembayaran telah habis';
+            hidePaymentMethods();
+            if (form) form.hidden = true;
+        };
         const renderCountdown = () => {
             const remainingMs = expiresAt - Date.now();
             if (remainingMs <= 0) {
-                countdown.textContent = 'Waktu pembayaran telah habis';
+                showExpired();
                 return;
             }
             const totalSeconds = Math.ceil(remainingMs / 1000);
@@ -841,16 +963,15 @@ async function openHistoryDetail(id) {
             clearInterval(paymentCountdownInterval);
             paymentCountdownInterval = setInterval(renderCountdown, 1000);
         }
-        const remainingMs = expiresAt - Date.now();
-        if (remainingMs > 0) {
-            paymentExpiryTimer = setTimeout(() => {
-                if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
-                if ($('#history-dialog')?.open) {
-                    openHistoryDetail(id);
-                    loadHistory();
-                }
-            }, remainingMs + 500);
-        }
+        paymentExpiryTimer = setTimeout(() => {
+            if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
+            if (!$('#history-dialog')?.open || $('#payment-countdown') !== countdown) return;
+            showExpired();
+            if (!uploadingProof) {
+                openHistoryDetail(id);
+                loadHistory();
+            }
+        }, Math.max(0, expiresAt - Date.now()));
     }
     // -----------------------------------------------
     for (const decision of ['accept', 'reject']) {
@@ -889,6 +1010,7 @@ async function openHistoryDetail(id) {
             try {
                 await api('api/orders.php', { method: 'POST', body: { action: 'cancel_order', id: d.id } });
                 toast('Pesanan berhasil dibatalkan');
+                hidePaymentMethods();
                 await openHistoryDetail(id); // Refresh detail
                 loadHistory(); // Refresh list
             } catch (err) {
@@ -900,7 +1022,6 @@ async function openHistoryDetail(id) {
     }
     // -----------------------------------------
 
-    const form = $('#proof-form');
     const replaceButton = $('#replace-proof');
     if (replaceButton) replaceButton.onclick = () => {
         replaceButton.hidden = true;
@@ -909,8 +1030,9 @@ async function openHistoryDetail(id) {
     if (form) form.onsubmit = async e => {
         e.preventDefault();
         const button = form.querySelector('button');
-        if (button.disabled) return;
+        if (button.disabled || (hasPaymentWindow && expiresAt <= Date.now())) return;
         button.disabled = true;
+        uploadingProof = true;
         $('#proof-error').textContent = '';
         try {
             const body = new FormData(form);
@@ -919,23 +1041,30 @@ async function openHistoryDetail(id) {
         } catch (err) {
             if (err.status === 401) return;
             const uncertain = !err.status || err.uncertain;
+            const expired = hasPaymentWindow && expiresAt <= Date.now();
+            const needsRefresh = expired || err.status === 409;
             const message = uncertain
                 ? 'Hasil pengiriman bukti belum dapat dipastikan. Muat ulang status sebelum mencoba mengirim lagi.'
-                : err.status === 409 ? 'Status pesanan atau tenggat pembayaran berubah. Muat ulang status untuk melanjutkan.'
+                : needsRefresh ? 'Status pesanan atau tenggat pembayaran berubah. Muat ulang status untuk melanjutkan.'
                 : err.status >= 500 ? 'Server belum dapat menyimpan bukti pembayaran. Silakan coba lagi.'
                 : err.message;
             $('#proof-error').textContent = message;
-            paymentNotice(message, uncertain || err.status === 409);
-            button.disabled = uncertain || err.status === 409;
-            if (err.status === 409) {
+            paymentNotice(message, uncertain || needsRefresh);
+            button.disabled = uncertain || needsRefresh;
+            if (needsRefresh) {
+                hidePaymentMethods();
                 if (await openHistoryDetail(id)) paymentNotice(message, true);
+                if (expired) loadHistory();
             }
             return;
+        } finally {
+            uploadingProof = false;
         }
         // Bukti sudah tersimpan; kegagalan refresh tidak boleh menawarkan upload ulang.
         clearTimeout(paymentExpiryTimer);
         if (typeof paymentCountdownInterval !== 'undefined') clearInterval(paymentCountdownInterval);
         $('#history-detail .payment-countdown')?.remove();
+        hidePaymentMethods();
         form.hidden = true;
         if ($('#replace-proof')) $('#replace-proof').hidden = true;
         toast('Bukti pembayaran berhasil dikirim');

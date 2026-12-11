@@ -541,7 +541,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             document.getElementById('omzet').textContent  = Number(data.omzet).toLocaleString('id-ID');
             document.getElementById('tiket').textContent  = 'Rp ' + Number(data.tiket).toLocaleString('id-ID');
-            document.getElementById('items').textContent  = Number(data.items).toLocaleString('id-ID') + ' Item';
+            document.getElementById('items').textContent  = Number(data.items).toLocaleString('id-ID') + ' Porsi';
             document.getElementById('orders').textContent = Number(data.orders).toLocaleString('id-ID') + ' Pesanan';
 
             const growthEl  = document.getElementById('growth');

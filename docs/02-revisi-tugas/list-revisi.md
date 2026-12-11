@@ -7,12 +7,12 @@ Hasil pencocokan spreadsheet **Kumpulan REVISI** dengan kode terbaru di branch `
 ## Prioritas Tinggi (Bug Fungsional / Kritis)
 
 - [x] **Admin — Bukti Pembayaran 404 (`storage/payments/`)**
-  - **Masalah:** `proofUrl` masih mengarah ke path langsung (`../storage/payments/...`), bukan melalui endpoint proxy terautentikasi, sehingga bukti transfer baru gagal dimuat (`404`) dan `scripts/test-admin-order-detail.cjs` gagal.
+  - **Masalah:** `proofUrl` masih mengarah ke path langsung (`../storage/payments/...`), bukan melalui endpoint proxy terautentikasi, sehingga bukti transfer baru gagal dimuat (`404`) dan `scripts/admin/test-admin-order-detail.cjs` gagal.
   - **File:** `public/admin/assets/admin.js`
   - **Perbaikan:** Ubah `proofUrl` agar memakai `api/proof.php?order=${id}` (selaras dengan Owner & Pelanggan).
 
 - [x] **Pelanggan — Error Handling Metode Pembayaran (`F7`)**
-  - **Masalah:** Pemanggilan `api('api/payment-methods.php')` tidak dibungkus `try/catch` lokal, sehingga seluruh detail pesanan gagal terbuka jika API metode pembayaran error (`scripts/test-customer-payment-errors.cjs` gagal).
+  - **Masalah:** Pemanggilan `api('api/payment-methods.php')` tidak dibungkus `try/catch` lokal, sehingga seluruh detail pesanan gagal terbuka jika API metode pembayaran error (`scripts/pelanggan/test-customer-payment-errors.cjs` gagal).
   - **File:** `public/pelanggan/assets/customer.js`
   - **Perbaikan:** Bungkus fetch `api/payment-methods.php` dengan `try/catch` lokal dan tampilkan pesan error di bagian pembayaran tanpa memblokir detail pesanan & form upload bukti.
 

@@ -1,4 +1,6 @@
+-- QUERY: Membuat atau memperbarui VIEW v_rekap_produksi_harian untuk menyajikan hasil query laporan.
 CREATE OR REPLACE VIEW v_rekap_produksi_harian AS
+-- QUERY: Membaca/mendefinisikan data untuk struktur database.
 SELECT (p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date AS tanggal,
        d.produk_id,
        pr.nama AS menu,

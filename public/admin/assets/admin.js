@@ -134,24 +134,39 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 
         dialog.showModal();
 
-        const close = (result) => {
-            dialog.close();
-            cleanup();
-            resolve(result);
-        };
-
-        const onCancel = () => close(false);
-        const onConfirm = () => close(true);
+        let settled = false;
         const closeBtns = $$("[data-close-confirm]", dialog);
 
         const cleanup = () => {
             closeBtns.forEach(b => b.onclick = null);
             btnYes.onclick = null;
             dialog.onclick = null;
+            dialog.removeEventListener?.("cancel", onDialogCancel);
+            dialog.removeEventListener?.("close", onDialogClose);
+        };
+
+        const close = (result) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (dialog.open !== false) dialog.close();
+            resolve(result);
+        };
+
+        const onCancel = () => close(false);
+        const onConfirm = () => close(true);
+        const onDialogCancel = (e) => {
+            e?.preventDefault?.();
+            onCancel();
+        };
+        const onDialogClose = () => {
+            if (!dialog.open) onCancel();
         };
 
         closeBtns.forEach(b => b.onclick = onCancel);
         btnYes.onclick = onConfirm;
+        dialog.addEventListener?.("cancel", onDialogCancel);
+        dialog.addEventListener?.("close", onDialogClose);
 
         dialog.onclick = (e) => {
             if (e.target === dialog) onCancel();
@@ -167,12 +182,13 @@ function badge(status) {
         menunggu_validasi: "Menunggu verifikasi",
         diproses: "Sedang diproses",
         selesai: "Selesai",
+        diterima: "✓ Diterima",
         ditolak: "Ditolak",
         dibatalkan: "Dibatalkan",
     };
     return (
         '<span class="status-badge ' +
-        esc(status) +
+        esc(status) + (status === "diterima" ? " selesai" : "") +
         '">' +
         (labels[status] || esc(status)) +
         "</span>"
@@ -192,7 +208,7 @@ function cancellationSourceLabel(source) {
     return source === "pelanggan" ? "Dibatalkan oleh pelanggan"
         : source === "otomatis" ? "Otomatis · 1 jam tanpa bukti bayar" : "Sumber belum tercatat (data lama)";
 }
-function cancellationTime(value) {
+function orderStatusTime(value) {
     if (!value) return "Belum tercatat";
     return new Date(value).toLocaleString("id-ID", {
         day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
@@ -208,7 +224,7 @@ function cancellationSummary(order) {
     if (order.status !== "dibatalkan") return "";
     return '<div class="cancellation-summary"><small>' + esc(cancellationSourceLabel(order.cancellation_source)) +
         '</small><small>' + (order.cancellation_source ? "Dibatalkan: " : "Waktu status tercatat: ") +
-        esc(cancellationTime(order.cancelled_at)) + '</small><small>' +
+        esc(orderStatusTime(order.cancelled_at)) + '</small><small>' +
         (order.reviewed_at ? "Sudah ditinjau" : "Belum ditinjau") + '</small></div>';
 }
 function countUp(el, target) {
@@ -275,6 +291,11 @@ async function schedulesPage() {
         const start = form.elements.tanggal_mulai.value;
         const end = form.elements.tanggal_selesai.value;
         $("#holiday-error").textContent = "";
+        const minHolidayDate = form.elements.tanggal_mulai.min;
+        if (!start || !end || start < minHolidayDate || end < minHolidayDate) {
+            $("#holiday-error").textContent = "Tanggal mulai dan akhir libur harus setelah tanggal hari ini.";
+            return;
+        }
         let affected;
         try {
             const preview = await api("api/holidays.php?preview_start=" + encodeURIComponent(start) + "&preview_end=" + encodeURIComponent(end));
@@ -283,12 +304,13 @@ async function schedulesPage() {
             $("#holiday-error").textContent = err.message;
             return;
         }
+        const onlineCount = affected.filter(order => order.sumber === "online" && order.user_id).length;
         const orderWarning = affected.length
             ? `<section class="holiday-impact" aria-label="${affected.length} pesanan terdampak"><b>${affected.length} pesanan terdampak</b><div class="holiday-impact-pills">${affected.map(order =>
                 `<span class="holiday-impact-pill"><strong>${esc(order.kode)}</strong><span>${esc(order.nama_pemesan)}</span></span>`
-            ).join("")}</div><p>Pesanan tidak berubah otomatis. Tindak lanjuti melalui detail pesanan.</p></section>`
+            ).join("")}</div><p>${onlineCount} pesanan online terdampak. Sistem mengirim notifikasi baru untuk pesanan yang belum memiliki pemberitahuan aktif. Pelanggan punya waktu 24 jam untuk mengganti tanggal atau menghubungi Admin soal refund. Pesanan tanpa respons dibatalkan otomatis. Pesanan offline tetap perlu dihubungi manual.</p></section>`
             : '<p class="holiday-impact-empty">Tidak ada pesanan aktif pada rentang ini.</p>';
-        const message = `Terapkan tanggal libur ${start} s/d ${end}? Pelanggan tidak dapat memesan pada rentang ini.`;
+        const message = `Terapkan tanggal libur ${start} s/d ${end} dan beri tahu pelanggan terdampak?`;
         const messageHtml = `<span>${esc(message)}</span>${orderWarning}`;
         const confirmed = await confirmDialog(
             isEdit ? "Simpan Perubahan Libur" : "Simpan Tanggal Libur",
@@ -299,6 +321,8 @@ async function schedulesPage() {
         );
         if (!confirmed) return;
 
+        const submitBtn = $('button[type="submit"], button:not([type="button"])', form);
+        if (submitBtn) submitBtn.disabled = true;
         const body = {
             action: "save",
             ...(isEdit ? { id: Number(form.elements.id.value) } : {}),
@@ -306,12 +330,18 @@ async function schedulesPage() {
             tanggal_selesai: end,
         };
         try {
-            await api("api/holidays.php", { method: "POST", body });
+            const result = await api("api/holidays.php", { method: "POST", body });
             $("#holiday-dialog").close();
-            toast("Tanggal libur tersimpan");
+            const noticeCount = Number(result.notified) || 0;
+            const manualCount = Number(result.manual) || 0;
+            toast(noticeCount
+                ? `Tanggal libur tersimpan · ${noticeCount} notifikasi baru${manualCount ? ` · ${manualCount} pesanan offline perlu dihubungi` : ""}`
+                : `Tanggal libur tersimpan · Tidak ada notifikasi baru${manualCount ? ` · ${manualCount} pesanan offline perlu dihubungi` : ""}`);
             loadHolidays();
         } catch (err) {
             $("#holiday-error").textContent = err.message;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     };
     loadHolidays();
@@ -412,7 +442,7 @@ async function dashboard() {
         cancellationList.innerHTML = cancellations.items.length
             ? cancellations.items.map(order => '<a class="cancellation-alert" href="' + esc(orderDetailUrl(order.id)) +
                 '"><span><b>' + esc(order.kode) + ' · ' + esc(order.nama_pemesan) + '</b><small>' +
-                esc(cancellationSourceLabel(order.cancellation_source)) + ' · ' + esc(cancellationTime(order.cancelled_at)) +
+                esc(cancellationSourceLabel(order.cancellation_source)) + ' · ' + esc(orderStatusTime(order.cancelled_at)) +
                 '</small></span><p>' + esc(cancellationAttention(order)) + '</p><span class="cancellation-open">Lihat detail pesanan &rarr;</span></a>').join("")
             : '<div class="empty-state">Tidak ada pembatalan yang belum ditinjau.</div>';
     }
@@ -733,7 +763,7 @@ function ordersPage() {
                 offlineProducts.reduce((sum, product) => sum + Number(product.kuota), 0) * 0.8,
             );
             const kitchenUsed = offlineProducts.reduce((sum, product) => sum + Number(product.terpakai), 0);
-            $("#offline-menu-capacity").textContent = "Sisa dapur " +
+            $("#offline-menu-capacity").textContent = "Sisa kuota dapur: " +
                 Math.max(0, kitchenMaximum - kitchenUsed).toLocaleString("id-ID") + " porsi";
             renderOfflineProducts();
         } catch (error) {
@@ -1043,6 +1073,38 @@ function productsPage() {
         };
         kuotaAddBtn.onclick = () => saveRange('save');
         $('#kuota-reset').onclick = () => saveRange('reset');
+        const stockReport = $('#stock-shortage-report');
+        stockReport.onclick = async () => {
+            const date = $('#kuota-tanggal').value;
+            const productId = Number($('#product-form').elements.id.value);
+            if (!date || !productId || date !== $('#kuota-tanggal-selesai').value) {
+                $('#product-error').textContent = 'Pilih satu tanggal yang sama pada tanggal mulai dan selesai.';
+                return;
+            }
+            stockReport.disabled = true;
+            $('#product-error').textContent = '';
+            try {
+                const preview = await api(`api/stock-notifications.php?action=preview&produk_id=${productId}&tanggal=${encodeURIComponent(date)}`);
+                const orderLines = preview.orders.length
+                    ? preview.orders.map(order => `• ${order.kode} — ${order.nama_pemesan || 'Pelanggan'} (${order.qty} porsi)`).join('\n')
+                    : 'Tidak ada pesanan aktif.';
+                const confirmed = await confirmDialog(
+                    'Tandai stok habis',
+                    `${preview.product.nama} pada ${date}.\n\nPesanan terdampak (${preview.orders.length}):\n${orderLines}\n\nPelanggan online menerima pilihan ganti menu atau hubungi Admin soal refund. Pesanan tanpa respons dibatalkan setelah 24 jam. Kuota tanggal ini akan menjadi 0.`,
+                    'Tandai dan beri tahu',
+                    'danger'
+                );
+                if (!confirmed) return;
+                const result = await api('api/stock-notifications.php', { method: 'POST', body: { action: 'report', produk_id: productId, tanggal: date } });
+                await loadKuotaHarian(productId);
+                refreshProducts();
+                toast(result.notifikasi
+                    ? `${result.notifikasi} notifikasi baru dikirim; ${result.sudah_ada} tidak dikirim ulang.`
+                    : `Notifikasi untuk pesanan terdampak sudah pernah dikirim; tidak ada duplikat.`);
+            } catch (error) {
+                $('#product-error').textContent = error.message;
+            } finally { stockReport.disabled = false; }
+        };
     }
     $("#product-form").elements.gambar_file.onchange = (e) => {
         const file = e.target.files[0],
@@ -1066,6 +1128,8 @@ function productsPage() {
         );
         if (!confirmed) return;
 
+        const submitBtn = $('button[type="submit"], button:not([type="button"])', f);
+        if (submitBtn) submitBtn.disabled = true;
         const body = new FormData(f);
         body.set("action", "save");
         try {
@@ -1102,6 +1166,8 @@ function productsPage() {
             toast("Produk dan gambar tersimpan. Daftar admin diperbarui.");
         } catch (err) {
             $("#product-error").textContent = err.message;
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     };
     refreshProducts();
@@ -1116,6 +1182,12 @@ async function orderDetail() {
     const o = await api("api/orders.php?id=" + id);
     const offer = o.reschedule_offer;
     const pendingOffer = offer?.status_tawaran === "menunggu";
+    const received = o.status === "diterima";
+    const completed = o.status === "selesai" || received;
+    const canOfferReschedule = !completed && o.can_offer_reschedule === true;
+    const canDispatch = o.status === "diproses" && !pendingOffer;
+    const awaitingReception = o.status === "selesai" && o.sumber === "online"
+        && o.akun_pemesan && o.can_confirm_received !== false;
     const isDineIn = String(o.keterangan || '').startsWith('[Dine-in]');
     const scheduleLabel = isDineIn ? 'Jadwal Dine-in' : 'Jadwal pengiriman';
     const recipientLabel = isDineIn ? 'Nama tamu' : 'Nama penerima';
@@ -1154,7 +1226,7 @@ async function orderDetail() {
     const menu = menuItems.map((m) =>
         '<label class="dispatch-item"><input type="checkbox" data-item-check="' +
         Number(m.item_id) + '" ' + (isItemChecked(m.sudah_dicek) ? "checked" : "") + " " +
-        (o.status === "diproses" && !pendingOffer ? "" : "disabled") + "><span><b>" + esc(m.nama) +
+        (canDispatch ? "" : "disabled") + "><span><b>" + esc(m.nama) +
         "</b><small>" + Number(m.qty).toLocaleString("id-ID") + " porsi &times; " +
         money(m.harga) + "</small></span><strong>" + money(m.subtotal) + "</strong></label>"
     ).join("");
@@ -1174,13 +1246,13 @@ async function orderDetail() {
         : '<p class="muted">Belum ada foto makanan yang diunggah.</p>';
     const showDispatchPanel = !isDineIn && (
         o.status === "diproses" ||
-        o.status === "selesai" ||
+        completed ||
         (o.status === "dibatalkan" && sentPhotos.length > 0)
     );
     const dispatch = showDispatchPanel
         ? '<article class="panel"><div class="panel-heading"><h2>' + (o.status === "dibatalkan" ? 'Foto pesanan tersimpan' : 'Foto makanan siap kirim') + '</h2><span class="tag soft">Foto kiriman</span></div>' +
             sentPhotoGallery +
-             (o.status === "diproses" && !pendingOffer
+             (canDispatch
                 ? '<form id="dispatch-photo-form" class="dispatch-upload"><label for="dispatch-photo">Tambah foto makanan yang akan dikirim</label><input id="dispatch-photo" name="foto_kiriman[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small>Pilih satu atau beberapa foto JPG, PNG, atau WebP. Maksimal 2 MB per foto.</small><button class="button secondary">Simpan foto</button><span id="dispatch-photo-error" class="form-error"></span></form>'
                 : "") +
             "</article>"
@@ -1230,9 +1302,11 @@ async function orderDetail() {
     const dispatchView =
         '<article class="panel order-summary"><div class="panel-heading"><div><p class="eyebrow">DETAIL PESANAN</p><h2>' +
         esc(o.kode) + "</h2></div>" + (o.status === "dibatalkan" ? "" : badge(o.status)) +
-        '</div>' + orderTypeRow + '<div class="detail-pair"><span>Waktu status</span><b>' +
-        (o.status_updated_at ? dateLabel(o.status_updated_at, true) : "Belum tercatat") +
-        '</b></div><div class="detail-pair"><span>Sumber pesanan</span><b>' +
+        '</div>' + orderTypeRow + '<div class="detail-pair"><span>' +
+        (received ? "Dikonfirmasi pelanggan" : "Waktu status") + '</span><b>' +
+        esc(received ? orderStatusTime(o.status_updated_at) : (o.status_updated_at ? dateLabel(o.status_updated_at, true) : "Belum tercatat")) +
+        '</b></div>' + (awaitingReception ? '<p class="muted">Menunggu konfirmasi penerimaan</p>' : '') +
+        '<div class="detail-pair"><span>Sumber pesanan</span><b>' +
         (o.sumber === "offline" ? "Offline (dicatat Admin)" : "Online") +
         '</b></div><div class="detail-pair"><span>' + recipientLabel + '</span><b>' + esc(o.nama_pemesan) +
         '</b></div><div class="detail-pair"><span>Kontak penerima</span><b>' +
@@ -1249,18 +1323,18 @@ async function orderDetail() {
         ? '<article class="panel cancellation-detail"><div class="panel-heading"><div><p class="eyebrow">RIWAYAT & TINDAK LANJUT</p><h2>Pembatalan pesanan</h2></div>' +
             '</div><div class="cancellation-meta"><div class="detail-pair"><span>Sumber pembatalan</span><b>' + esc(cancellationSourceLabel(o.cancellation_source)) + '</b></div>' +
             '<div class="detail-pair"><span>' + (o.cancellation_source ? 'Waktu dibatalkan' : 'Waktu status tercatat') + '</span><b>' +
-            esc(cancellationTime(o.cancelled_at)) + '</b></div>' +
+            esc(orderStatusTime(o.cancelled_at)) + '</b></div>' +
             '<div class="detail-pair"><span>Status sebelumnya</span><b>' + (o.status_before_cancel ? badge(o.status_before_cancel) : 'Belum tercatat (data lama)') + '</b></div></div>' +
             '<div class="cancellation-next-step"><b>Yang perlu diperiksa</b><p>' + esc(cancellationAttention(o)) + '</p></div>' +
             '<p class="muted">Bukti bayar yang diunggah belum memastikan dana diterima. Jika pembayaran sudah diterima, refund penuh ditangani Admin di luar aplikasi.</p>' +
             (o.reviewed_at ? '<p class="cancellation-reviewed">Sudah ditinjau oleh <b>' + esc(o.reviewed_by_name || 'Admin') + '</b> pada ' +
-                esc(cancellationTime(o.reviewed_at)) + '.</p>' : '<p class="cancellation-unreviewed">Belum ditinjau.</p>') +
+                esc(orderStatusTime(o.reviewed_at)) + '.</p>' : '<p class="cancellation-unreviewed">Belum ditinjau.</p>') +
             '<p class="muted">Sudah ditinjau berarti pembatalan telah diperiksa, bukan konfirmasi refund selesai.</p></article>'
         : '';
 
     const proofSection = isPendingPayment
         ? '<article class="panel proof-panel"><div class="panel-heading"><h2>Bukti pembayaran pelanggan</h2><span class="tag soft">QRIS</span></div>' + proofPending + '</article>'
-        : (o.status === "dibatalkan" ? proofPanel + receipt : '');
+        : (o.status === "dibatalkan" || (completed && raw) ? proofPanel + receipt : '');
 
     const rescheduleInfo = offer
         ? '<article class="panel"><div class="panel-heading"><h2>Tawaran jadwal pengganti</h2><span class="tag soft">' +
@@ -1271,9 +1345,25 @@ async function orderDetail() {
             '</b></div>' + (pendingOffer ? '<p class="muted">Menunggu jawaban pelanggan. Jeda produksi sampai pelanggan menjawab.</p>' : '') + '</article>'
         : '';
 
+    const holidayNotice = o.holiday_notification;
+    const holidayNoticeInfo = holidayNotice
+        ? '<article class="panel"><div class="panel-heading"><h2>Pemberitahuan tanggal libur</h2><span class="tag soft">' +
+            esc(holidayNotice.status === 'dijadwalkan_ulang' ? 'Jadwal dipindahkan'
+                : holidayNotice.status === 'refund_via_whatsapp' ? 'Minta refund via WhatsApp'
+                : holidayNotice.status === 'dibatalkan_timeout' ? 'Dibatalkan otomatis'
+                : holidayNotice.status === 'pesanan_dibatalkan' ? 'Pesanan dibatalkan'
+                : holidayNotice.status === 'ditarik' ? 'Pemberitahuan ditarik' : 'Menunggu respons') +
+            '</span></div><div class="detail-pair"><span>Tanggal libur asal</span><b>' + esc(holidayNotice.tanggal_asal || '-') +
+            '</b></div>' + (holidayNotice.tanggal_baru
+                ? '<div class="detail-pair"><span>Tanggal baru pilihan pelanggan</span><b>' + esc(holidayNotice.tanggal_baru) + '</b></div>'
+                : '') + (holidayNotice.direspons_at
+                ? '<div class="detail-pair"><span>Waktu tindak lanjut</span><b>' + dateLabel(holidayNotice.direspons_at, true) + '</b></div>'
+                : '') + '</article>'
+        : '';
+
     $("#order-detail").innerHTML = isValidation
-        ? validationView + rescheduleInfo
-        : cancellationInfo + dispatchView + proofSection + rescheduleInfo;
+        ? validationView + holidayNoticeInfo + rescheduleInfo
+        : cancellationInfo + dispatchView + proofSection + holidayNoticeInfo + rescheduleInfo;
 
     const actions = $("#detail-actions");
     const rejectionDialog = $("#reject-order-dialog");
@@ -1291,21 +1381,41 @@ async function orderDetail() {
     $$('[data-cancel-reschedule]').forEach(button => button.onclick = () => rescheduleDialog.close());
     rescheduleForm.onsubmit = async event => {
         event.preventDefault();
+        if (!canOfferReschedule) return;
         const submit = $('button[type="submit"]', rescheduleForm);
-        submit.disabled = true;
+        const tanggalUsulan = rescheduleForm.elements.tanggal_usulan.value;
+        const alasan = rescheduleForm.elements.alasan.value.trim();
         $("#reschedule-order-error").textContent = "";
+        if (!tanggalUsulan || !alasan) {
+            $("#reschedule-order-error").textContent = "Tanggal usulan dan alasan perubahan jadwal wajib diisi.";
+            return;
+        }
+        const confirmMsg = o.status === "menunggu_validasi"
+            ? `Kirim tawaran jadwal pengiriman ke ${tanggalUsulan}? Pembayaran pesanan dianggap valid dan jika pelanggan menerima, pesanan langsung berstatus Diproses.`
+            : `Kirim tawaran jadwal pengiriman ke ${tanggalUsulan} kepada pelanggan?`;
+        const confirmed = await confirmDialog(
+            "Kirim Tawaran Jadwal",
+            confirmMsg,
+            "Ya, Kirim",
+            "primary"
+        );
+        if (!confirmed) {
+            if (submit) submit.disabled = false;
+            return;
+        }
+        if (submit) submit.disabled = true;
         try {
             await api("api/orders.php", { method: "POST", body: {
                 action: "offer_reschedule", id,
-                tanggal_usulan: rescheduleForm.elements.tanggal_usulan.value,
-                alasan: rescheduleForm.elements.alasan.value.trim(),
+                tanggal_usulan: tanggalUsulan,
+                alasan,
             } });
             rescheduleDialog.close();
             toast("Tawaran jadwal terkirim");
             setTimeout(() => location.reload(), 400);
         } catch (error) {
             $("#reschedule-order-error").textContent = error.message;
-            submit.disabled = false;
+            if (submit) submit.disabled = false;
         }
     };
     $$("[data-cancel-rejection]").forEach((button) => {
@@ -1316,13 +1426,14 @@ async function orderDetail() {
     actionButtons.forEach((btn) => {
         const action = btn.dataset.orderAction;
         btn.hidden = !(
-            (action === "offer_reschedule" && o.can_offer_reschedule === true) ||
+            (action === "offer_reschedule" && canOfferReschedule) ||
             (o.status === "menunggu_validasi" &&
                 !pendingOffer && (action === "validate" || action === "reject")) ||
             (o.status === "diproses" && !pendingOffer && action === "complete") ||
             (o.status === "dibatalkan" && !o.reviewed_at && action === "review_cancellation")
         );
         btn.onclick = async () => {
+            if (btn.hidden || btn.disabled) return;
             if (action === "offer_reschedule") {
                 rescheduleForm.reset();
                 rescheduleForm.elements.tanggal_usulan.value = offer?.tanggal_usulan || "";
@@ -1371,6 +1482,13 @@ async function orderDetail() {
                 });
                 if (submitted === null) return;
                 rejectionNote = submitted;
+                const confirmed = await confirmDialog(
+                    "Tolak Pembayaran",
+                    "Tolak pembayaran pesanan ini? Alasan penolakan akan dikirim ke pelanggan.",
+                    "Ya, Tolak",
+                    "danger"
+                );
+                if (!confirmed) return;
             }
             if (action === "validate") {
                 const confirmed = await confirmDialog(
@@ -1424,6 +1542,7 @@ async function orderDetail() {
     $$("[data-item-check]").forEach(
         (box) =>
             (box.onchange = async () => {
+                if (!canDispatch || box.disabled) return;
                 const targetChecked = box.checked;
                 syncCompleteButton();
                 box.disabled = true;
@@ -1455,6 +1574,7 @@ async function orderDetail() {
     const upload = $("#dispatch-photo-form");
     upload?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!canDispatch) return;
         const button = $("button", upload),
             input = $('input[type="file"]', upload),
             photos = Array.from(input.files || []);

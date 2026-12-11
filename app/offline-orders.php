@@ -15,7 +15,7 @@ function create_offline_order(array $request): array
     $time = trim((string) ($request['waktu_kirim'] ?? '12:00'));
     $items = $request['items'] ?? null;
 
-    $invalidAddress = !$isDineIn and ($address === '' or strlen($address) > 2000);
+    $invalidAddress = !$isDineIn && ($address === '' || strlen($address) > 2000);
     if ($name === '' or strlen($name) > 100 or $recipient === '' or strlen($recipient) > 100
         or !preg_match('/^[0-9+() .-]{8,20}$/', $phone)
         or $invalidAddress
@@ -38,7 +38,7 @@ function create_offline_order(array $request): array
     $delivery = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time, $zone);
     $dateErrors = DateTimeImmutable::getLastErrors();
     $now = new DateTimeImmutable('now', $zone);
-    $hasDateError = $dateErrors and ($dateErrors['warning_count'] or $dateErrors['error_count']);
+    $hasDateError = $dateErrors && ($dateErrors['warning_count'] || $dateErrors['error_count']);
     if (!$delivery or $hasDateError
         or $delivery->format('Y-m-d') !== $date or $delivery->format('H:i') !== $time
         or $delivery < $now) {
@@ -49,19 +49,18 @@ function create_offline_order(array $request): array
     }
 
     $quantities = [];
+    $totalPortions = 0;
     foreach ($items as $item) {
         if (!is_array($item)) {
             throw new DomainException('Pilihan menu tidak valid.');
         }
         $productId = filter_var($item['id'] ?? null, FILTER_VALIDATE_INT);
         $quantity = filter_var($item['qty'] ?? null, FILTER_VALIDATE_INT);
-        if (!$productId or $productId < 1 or !$quantity or $quantity < 1 or $quantity > SENOESA_MAX_ORDER_QTY) {
+        if (!$productId || $productId < 1 || !$quantity || $quantity < 1 || $quantity > 2147483647 - $totalPortions) {
             throw new DomainException('Jumlah menu tidak valid.');
         }
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $quantity;
-        if (array_sum($quantities) > SENOESA_MAX_ORDER_QTY) {
-            throw new DomainException('Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi.');
-        }
+        $totalPortions += $quantity;
     }
     ksort($quantities);
 
@@ -73,6 +72,7 @@ function create_offline_order(array $request): array
 
     try {
         daily_quota_lock_tables();
+        // QUERY: Membaca/memeriksa data kuota_harian (SELECT).
         q('SELECT id FROM kuota_harian WHERE tanggal = ? ORDER BY produk_id FOR UPDATE', [$date])->fetchAll();
 
         $snapshot = daily_quota_snapshot($date);
@@ -81,12 +81,8 @@ function create_offline_order(array $request): array
             throw new DomainException('Tanggal ini merupakan hari libur operasional. Silakan pilih tanggal lain.');
         }
 
-        $totalPortions = array_sum($quantities);
         if (!$isDineIn and $totalPortions < SENOESA_MIN_PACKAGE_QTY) {
             throw new DomainException('Minimal pesanan diantar adalah ' . SENOESA_MIN_PACKAGE_QTY . ' porsi.');
-        }
-        if ($totalPortions > SENOESA_MAX_ORDER_QTY) {
-            throw new DomainException('Satu pesanan maksimal ' . SENOESA_MAX_ORDER_QTY . ' porsi.');
         }
 
         $capacity = (int) ($snapshot['dailyCapacity'] ?? $snapshot['maxKitchen'] ?? 0);
@@ -113,20 +109,20 @@ function create_offline_order(array $request): array
         }
 
         $total = 0;
-        $portions = 0;
         foreach ($lines as $line) {
             $total += (int) $line['product']['harga'] * $line['qty'];
-            $portions += $line['qty'];
             if ($total > 2147483647) {
                 throw new DomainException('Total pesanan melebihi batas transaksi.');
             }
         }
 
+        // QUERY: Membaca/memeriksa data jadwal_po (SELECT).
         $scheduleId = q('SELECT id FROM jadwal_po WHERE aktif ORDER BY tgl_buka LIMIT 1 FOR UPDATE')->fetchColumn();
         $code = 'SN-' . (new DateTimeImmutable('now', $zone))->format('ymd')
             . '-OF-' . strtoupper(bin2hex(random_bytes(3)));
         
         // Tidak ada kolom jenis_pesanan di query ini
+        // QUERY: Menambahkan data pesanan (INSERT INTO).
         $orderId = (int) q(
             "INSERT INTO pesanan
                 (kode, jadwal_id, nama_pemesan, keterangan, pax, total, status, sumber,
@@ -138,7 +134,7 @@ function create_offline_order(array $request): array
                 $scheduleId ?: null,
                 $recipient !== $name ? "{$name} (Penerima: {$recipient})" : $name,
                 $note ?: null,
-                $portions,
+                $totalPortions,
                 $total,
                 $delivery->format('Y-m-d H:i:sP'),
                 $address,
@@ -147,6 +143,7 @@ function create_offline_order(array $request): array
         )->fetchColumn();
 
         foreach ($lines as $line) {
+            // QUERY: Menambahkan data detail_pesanan (INSERT INTO).
             q(
                 'INSERT INTO detail_pesanan (pesanan_id, produk_id, qty, harga) VALUES (?, ?, ?, ?)',
                 [$orderId, $line['product']['id'], $line['qty'], $line['product']['harga']]

@@ -12,22 +12,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($action === 'record') {
             $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
-            if (!$id || $id < 1) json(['error' => 'ID pesanan tidak valid'], 422);
+            if (!$id || $id < 1) {
+                json(['error' => 'ID pesanan tidak valid'], 422);
+            }
             $file = $_FILES['proof'] ?? null;
-            if (!$file) json(['error' => 'Pilih file bukti pembayaran'], 422);
+            if (!$file) {
+                json(['error' => 'Pilih file bukti pembayaran'], 422);
+            }
             $row = late_payment_record($id, $request, $file, (int) me()['id']);
             json(['ok' => true, 'id' => (int) ($row['id'] ?? 0)]);
         }
         if ($action === 'verify') {
             $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-            if (!$id || $id < 1) json(['error' => 'ID rekonsiliasi tidak valid'], 422);
+            if (!$id || $id < 1) {
+                json(['error' => 'ID rekonsiliasi tidak valid'], 422);
+            }
             $row = late_payment_verify($id, (string) ($request['status'] ?? ''),
                 (string) ($request['hasil_catatan'] ?? ''), (int) me()['id']);
             json(['ok' => true, 'status' => $row['status_rekonsiliasi'] ?? null]);
         }
         if ($action === 'follow_up') {
             $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
-            if (!$id || $id < 1) json(['error' => 'ID rekonsiliasi tidak valid'], 422);
+            if (!$id || $id < 1) {
+                json(['error' => 'ID rekonsiliasi tidak valid'], 422);
+            }
             late_payment_follow_up($id, $request, (int) me()['id']);
             json(['ok' => true]);
         }
@@ -40,15 +48,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') json(['error' => 'Method tidak didukung'], 405);
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    json(['error' => 'Method tidak didukung'], 405);
+}
 
 $search = $_GET['q'] ?? '';
-if (!is_string($search)) json(['error' => 'Pencarian tidak valid'], 422);
+if (!is_string($search)) {
+    json(['error' => 'Pencarian tidak valid'], 422);
+}
 $search = trim($search);
 if (!empty($_GET['eligible'])) {
-    if (!late_payment_table_available()) json(['items' => [], 'feature_available' => false]);
-    if (strlen($search) < 3) json(['items' => [], 'feature_available' => true, 'search_required' => true]);
-    if (strlen($search) > 50) json(['error' => 'Kode pesanan maksimal 50 karakter'], 422);
+    if (!late_payment_table_available()) {
+        json(['items' => [], 'feature_available' => false]);
+    }
+    if (strlen($search) < 3) {
+        json(['items' => [], 'feature_available' => true, 'search_required' => true]);
+    }
+    if (strlen($search) > 50) {
+        json(['error' => 'Kode pesanan maksimal 50 karakter'], 422);
+    }
+    // QUERY: Membaca/memeriksa data pesanan, pembayaran_terlambat (SELECT).
     $matches = q("SELECT p.id, p.kode, p.nama_pemesan, p.telepon_penerima, p.total,
             p.created_at, p.tgl_kirim, p.status, r.id rekonsiliasi_id
         FROM pesanan p
@@ -80,7 +99,9 @@ if (!empty($_GET['eligible'])) {
 $id = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : null;
 if ($id !== null && $id > 0) {
     $row = late_payment_get($id);
-    if (!$row) json(['error' => 'Catatan rekonsiliasi tidak ditemukan'], 404);
+    if (!$row) {
+        json(['error' => 'Catatan rekonsiliasi tidak ditemukan'], 404);
+    }
     $row['bukti_url'] = 'api/proof.php?late=' . (int) $row['id'];
     json(['item' => $row, 'logs' => late_payment_logs($id)]);
 }

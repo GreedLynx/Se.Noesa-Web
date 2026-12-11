@@ -1,5 +1,210 @@
 # Handoff Se.Noesa-Web
 
+## Audit PHP public dan pemisahan CSS Owner (11 Desember 2026)
+
+- Audit seluruh file PHP di `public/` menemukan blok kondisi/loop satu baris, pernyataan yang digabung pada satu baris, dan indentasi dua spasi pada reset sandi. Refactor format diterapkan pada 13 endpoint API. Lint PHP lulus untuk file yang diubah; review tidak menemukan perubahan perilaku. Empat commit: `8c8e1af` (reset sandi), `89fe254` (Admin), `6ffaf53` (Owner), `9090204` (Pelanggan).
+- CSS Owner dipisahkan dari `public/assets/css/app.css` ke `public/owner/assets/owner.css`, dimuat hanya untuk halaman Owner oleh layout. Fixture Owner dan kalender bersama serta peta kode/README diperbarui. Tidak ada URL aset pada blok yang dipindahkan.
+- Implementasi CSS dan penyesuaian fixture/dokumentasi kode dicatat pada commit `28a28e5` (`refactor: pisahkan stylesheet khusus Owner`).
+- Regresi Owner VM dan Edge untuk orders/detail/login/splash lulus pada 390/1280 piksel; regresi kalender lulus pada Owner 320/390/1280, Admin 1280, Pelanggan 320/390/1280. Lint PHP layout dan diff whitespace lulus. Edge pertama kali gagal di sandbox akibat GPU, lalu lulus di luar sandbox. Perbandingan screenshot baseline dan computed style menyeluruh belum dilakukan.
+- Langkah berikutnya: verifikasi visual matriks lengkap sebelum menyatakan kesetaraan tampilan penuh.
+
+## Commit refactor per bagian (11 Desember 2026)
+
+- Perubahan dipisahkan di branch `fix/perbaikan-audit-lintas-role`: PHP notifikasi stok (`94069c1`), CSS pembayaran terlambat Admin (`0c78569`), CSS notifikasi Admin (`73b469d`), CSS notifikasi Pelanggan (`532caa3`), dan CSS kalender (`05899ed`). Pesan commit memakai bahasa Indonesia dengan awalan `refactor:`.
+- Catatan audit dan handoff disimpan dalam commit dokumentasi tersendiri. Belum melakukan push. Pemeriksaan whitespace lulus; tes aplikasi dan visual belum dijalankan untuk refactor format ini.
+
+## Refactor format CSS (11 Desember 2026)
+
+- Lanjutan: merapikan blok status kalender, legend, footer, fokus keyboard, dan media query pada `public/assets/css/date-picker.css` (semula baris 133 sampai akhir file), memakai indentasi 4 spasi dan satu deklarasi per baris.
+- Memecah aturan satu baris menjadi blok terbaca pada `public/admin/assets/admin.css` (notifikasi pembayaran terlambat), `public/admin/assets/notifications.css` (baris 63–102), dan `public/pelanggan/assets/holiday-notifications.css` (baris 51–146).
+- Hanya format dan indentasi yang diubah; selector, deklarasi CSS, dan perilaku visual dipertahankan.
+- `git diff --check` lulus. Belum menjalankan tes visual atau lint CSS.
+
+## Audit gaya kode notifikasi stok (11 Desember 2026)
+
+- Meninjau kode notifikasi stok terhadap `docs/00-panduan/gaya-kode.md` dan pola file sekitarnya.
+- Merapikan blok `try/catch` satu baris, assignment transaksi beruntun, dan loop pencarian produk pada `app/stock-notifications.php`, `public/admin/api/stock-notifications.php`, dan `public/pelanggan/api/stock-notifications.php`. Perubahan hanya format dan keterbacaan; perilaku tidak diubah.
+- Tidak menjalankan tes atau lint. Tindak lanjut bila diperlukan: jalankan lint PHP dan uji terarah notifikasi stok.
+
+## Rencana empat perbaikan audit (4 Desember 2026)
+
+- Pengguna memilih pesanan offline, checkout alamat, QRIS pada detail Pelanggan, dan laporan Owner dalam WIB. Rencana implementasi, verifikasi, dan pemisahan commit ada di [rencana perbaikan audit lintas role](../02-revisi-tugas/rencana-perbaikan-audit-lintas-role.md). Pengguna meminta eksekusi dan pengujian setelah rencana dibuat.
+- Implementasi dan review selesai di branch `fix/perbaikan-audit-lintas-role`. Checkout menyimpan draft setelah penolakan, memakai ulang alamat yang sudah tersimpan, dan memberi langkah pemeriksaan ketika hasil POST belum pasti. QRIS hanya tampil saat pembayaran terbuka, lalu ditutup sebelum refresh ketika waktu habis.
+- Uji PostgreSQL offline dan 16 pemeriksaan laporan WIB lulus pada PHP 8.1.10 dan 8.5.13. Uji Node, fixture checkout dan pembayaran di Edge pada 320/390/1280 piksel, dan konfirmasi penerimaan `--receipt-only` lulus. Suite Edge yang luas sempat mencapai batas waktu dan fixture jam checkout lama diselaraskan dengan pilihan jam formulir sebelum tes terarah diulang. PostgreSQL uji sudah dihentikan.
+- Pembaruan aplikasi memakai skema yang sudah tersedia. Commit disiapkan per bagian dan pengujian dilakukan dengan data uji. Deploy dan verifikasi produksi masih di luar sesi ini.
+
+## Audit fitur lintas role (4 Desember 2026)
+
+- Audit baca-saja pada `dev` lokal (`d5aaec9`), dibandingkan dengan `origin/dev` (`811f431`). Selisih hanya `public/forgot-password.php`, sehingga file temuan sama. Checklist Notion Revisi Bu Dinny mencentang empat revisi wajib. Penanda produk kritis berdasarkan tanggal masih opsional dan ditunda.
+- Prioritas: API metode pembayaran menerima mutasi Owner yang seharusnya hanya baca (`public/owner/api/payments.php`). Fixture Owner sah mencapai query UPDATE tanpa database. Pesanan offline Admin memakai konstanta `SENOESA_MAX_ORDER_QTY` yang tidak didefinisikan dan memiliki ekspresi PHP yang salah untuk tanggal/alamat (`app/offline-orders.php`). Kedua blocker direproduksi dengan helper lokal.
+- Fixture JavaScript mereproduksi dua masalah checkout saat pemuatan alamat gagal atau pemesanan gagal setelah alamat disimpan (`public/pelanggan/assets/customer.js`). QRIS juga tetap tampil pada pesanan Dibatalkan, Ditolak, dan Diterima. Di Owner, query laporan memakai tanggal zona sesi PostgreSQL dan gambar lama seperti `NK-02.png` dirender dari path yang keliru.
+- Uji: 12 dari 17 suite Node lulus. Lima gagal pada daftar pembatalan Admin, keranjang, jadwal libur, ikon, dan petunjuk kuota. PostgreSQL uji lulus untuk CSRF/sesi dan API kuota. Suite pembatalan berhenti pada unggah usia 59:59 dan suite notifikasi konkuren pada assertion urutan lock. Penyebab runner belum dikonfirmasi untuk kedua kegagalan database tersebut.
+- Tanggapan pengguna: lingkungan deploy memakai PHP 8.5, sehingga reproduksi tanggal valid ditolak di PHP 8.1 tidak berlaku di sana. Konstanta offline yang hilang tetap relevan. Akses metode pembayaran Owner tidak diprioritaskan pada audit ini. Verifikasi kode menunjukkan unggahan produk baru wajib dan disimpan sebagai `uploads/products/...`, sehingga temuan foto terbatas pada format path lama. Untuk laporan, `Asia/Jakarta` dapat diterapkan langsung pada query tanpa mengubah data yang tersimpan.
+- Tidak ada perubahan kode aplikasi, migrasi, atau data produksi.
+
+## Tahap pembayaran sebelum unggah bukti (3 Desember 2026)
+
+- Detail Riwayat Pelanggan kini menyorot hingga **Pembayaran** pada `menunggu_pembayaran`. `statusProgress()` tetap menyorot hingga **Verifikasi** pada `menunggu_validasi`. Penyesuaian di `public/pelanggan/assets/customer.js` memakai status API yang sudah ada.
+- Pemeriksaan sintaks, uji progres, pembatalan UI, dan error pembayaran Pelanggan lulus. Fixture Riwayat lulus di Edge pada 320, 390, dan 1280 piksel. Reviewer tidak menemukan regresi. Peta kode dan spesifikasi diselaraskan.
+
+## Penyesuaian isi kartu pembatalan Pelanggan (3 Desember 2026)
+
+- Sesuai arahan pengguna, perubahan dikerjakan langsung di worktree `dev` yang aktif. Detail pembatalan dengan bukti tersimpan meminta pelanggan menghubungi Admin dengan kode pesanan. Untuk pelanggan tanpa bukti, petunjuk meminta bukti transfer jika sudah membayar. Penolakan tawaran jadwal memakai petunjuk yang sama sesuai kondisi bukti dan tetap menyebut penolakannya.
+- Uji Node pembatalan dan error pembayaran lulus, termasuk pembatalan manual, penolakan tawaran, dan pembatalan otomatis. Reviewer tidak menemukan regresi. Perubahan lokal belum dideploy dan tidak mengubah API atau database.
+
+## Pesan pembatalan Pelanggan dan panel verifikasi Admin (3 Desember 2026)
+
+- Tujuan: detail Riwayat Pelanggan harus membedakan batal atas permintaan pelanggan dengan batal otomatis karena tenggat bukti pembayaran. Pengguna melaporkan contoh `SN-261129-EA084D`. Dashboard Admin menampilkan maksimal dua pesanan di panel **Pesanan menunggu verifikasi**.
+- `public/pelanggan/api/orders.php` mengirim sumber dan status asal pembatalan milik pelanggan. `public/pelanggan/assets/customer.js` menampilkan kartu pembatalan dan info refund yang sesuai. Riwayat lama tanpa metadata mendapat pesan umum. `public/admin/api/dashboard.php` mengambil dua pesanan menunggu verifikasi tertua dan mempertahankan hitungan seluruh antrean.
+- Regresi Node dan PHP lint lulus. Edge lulus untuk katalog, riwayat, dan notifikasi di 320, 390, dan 1280 piksel. Uji PostgreSQL terisolasi lulus untuk metadata, kepemilikan, dan dua pesanan prioritas. Suite penuh berhenti pada uji unggah usia 59:59 dan salinan `origin/dev` menghasilkan kegagalan yang sama. Reviewer tidak menemukan regresi pada diff.
+- Perubahan memakai skema yang sudah ada. Berikutnya, deploy kode untuk memeriksa tampilan pesanan yang dilaporkan pada situs. Data produksi belum diperiksa.
+- Setelah pengguna menarik `origin/dev` (`0ff1c4f`), merge di branch perbaikan (`004589f`) memuat revisi halaman lupa kata sandi. Tidak ada tumpang tindih dengan file perbaikan. Empat suite Node dan lint PHP lulus saat diuji ulang sebelum integrasi ke `dev` lokal.
+
+## Konfirmasi penerimaan berhasil di senosa.my.id (3 Desember 2026)
+
+- Pengguna melaporkan bahwa migrasi `029_order_receipt_confirmation.sql` berhasil diterapkan di Supabase dan tombol **Konfirmasi Pesanan Diterima** berhasil digunakan di `senosa.my.id`. Pencatatan di `schema_migrations` belum diperiksa.
+- Pengguna melaporkan `php scripts/migrate.php` berhenti di PowerShell dengan `File .env tidak ditemukan!`. `config/config.php` mencari konfigurasi di folder induk repo (`Coding_PBL/.env` pada checkout ini), sehingga percobaan lokal belum membuka koneksi atau menerapkan migrasi. Gunakan terminal hosting yang sudah dikonfigurasi atau koneksi Supabase yang benar dari PowerShell.
+- Pengguna mengonfirmasi error muncul setelah menekan **Konfirmasi Pesanan Diterima**. Request terkait adalah `POST /pelanggan/api/orders.php` dengan `action=confirm_received`. Akses publik tanpa sesi ke endpoint mendapat 401 JSON dan aset `customer.js` mendapat 200.
+- PostgreSQL 15 terisolasi mereproduksi HTTP 500 saat CHECK lama menolak `diterima` dengan SQLSTATE `23514` pada `pesanan_status_check`. Setelah migrasi `029_order_receipt_confirmation.sql`, suite konfirmasi lulus, termasuk dua POST paralel, foto, filter, kuota, dan laporan. Percobaan pertama membuat salinan harness sementara gagal karena penggantian `__DIR__` mengenai literal PHP. Pengulangan yang menjaga literal lulus.
+- Versi SQL yang benar sudah ada di `origin/dev` setelah PR #109 dan belum ada pada `origin/main` saat pemeriksaan. Investigasi ini tidak mengubah kode aplikasi atau mengakses database produksi.
+
+## Sinkronisasi PR #106 dengan dev (3 Desember 2026)
+
+- GitHub melaporkan konflik saat `feature/konfirmasi-penerimaan` (`c75e79a`) dibandingkan dengan `dev` (`92935cc`). Merge lokal berjalan bersih dan menghasilkan isi aplikasi yang sama dengan branch konfirmasi. Commit merge membawa riwayat `dev` terbaru agar GitHub dapat menghitung ulang status PR.
+
+## Konfirmasi Penerimaan Pesanan (3 Desember 2026)
+
+- Poin 2 Revisi Bu Dinny sudah diimplementasikan di `feature/konfirmasi-penerimaan`. Pelanggan mengonfirmasi dari detail Riwayat untuk pesanan online miliknya yang berstatus `selesai`. Admin dan Owner melihat **✓ Diterima** dengan waktu WIB di tab **Selesai**. Poin produk kritis berdasarkan tanggal tetap ditunda.
+- Migrasi `029_order_receipt_confirmation.sql` menambah status `diterima` pada CHECK dan mempertahankan pemakaian dalam VIEW kuota. Kuota, rekap, pendapatan serta akses foto dipertahankan. Waktu penerimaan memakai `status_updated_at`. Jalankan migrasi tersebut sebelum memakai fitur di lingkungan aplikasi.
+- `scripts/shared/test-order-cancellation.php --receipt-only` lulus pada PostgreSQL 15 terisolasi, termasuk satu keberhasilan dari dua POST paralel, kepemilikan, foto, filter, kuota, produksi, dan omzet. Tes Edge Pelanggan, suite Admin/Owner, lint dan diff check lulus. Suite penuh gagal pada upload usia 59:59 yang juga gagal di HEAD. Tes kuota UI masih gagal pada hint katalog dari baseline.
+- API, aturan bisnis, database, peta kode, dan rencana sudah diperbarui. Belum menerapkan migrasi pada database aplikasi atau memperbarui tracker eksternal.
+
+## Tampilan Konfirmasi Penerimaan Admin dan Owner (3 Desember 2026)
+
+- Poin 2 sudah disetujui. `public/admin/assets/admin.js` dan `public/assets/js/app.js` menampilkan **Selesai** serta **✓ Diterima** dalam tab **Selesai** yang sudah ada. Detail menggunakan `status_updated_at` dalam WIB dan menampilkan keterangan menunggu hanya untuk pesanan online dengan akun yang memenuhi syarat.
+- Bukti pembayaran dan foto kiriman tetap terlihat. Aksi perubahan pada detail Admin terkunci setelah penerimaan, dan detail Owner hanya baca. Backend, migrasi, dan alur Pelanggan dikerjakan paralel.
+- Uji detail Admin, navigasi Admin, dashboard Admin, serta kontrak, VM, dan delapan skenario Edge Owner lulus. Edge memerlukan eksekusi di luar sandbox karena gagal menjalankan GPU. `test-quota-ui.cjs` gagal pada pemeriksaan hint katalog Pelanggan, dan kegagalan yang sama muncul dengan kode JavaScript dari `HEAD`.
+- Berikutnya, verifikasi integrasi gabungan pada PostgreSQL uji terisolasi. Sesi UI Admin/Owner tidak mengakses `.env` atau database aplikasi.
+
+## Persiapan Konfirmasi Penerimaan (3 Desember 2026)
+
+- Pengguna meminta eksekusi poin 2 pada rencana Revisi Bu Dinny. Poin 3 tetap ditunda. Persetujuan tim untuk perubahan CHECK status di database lama diminta sebelum implementasi.
+- Baseline lulus untuk `scripts/pelanggan/test-customer-status-progress.cjs`, `scripts/admin/test-admin-order-detail.cjs`, dan lint `public/pelanggan/api/orders.php`. PostgreSQL 15 dan `pdo_pgsql` tersedia, tetapi `SENOESA_TEST_PGPORT` belum tersedia. Belum menjalankan migrasi, memakai `.env`, atau mengubah kode aplikasi.
+
+## Rencana Revisi Bu Dinny (3 Desember 2026)
+
+- Rencana poin 2 dan 3 tersimpan di `docs/02-revisi-tugas/rencana-revisi-bu-dinny-penerimaan-produk-kritis.md`. Jam pengiriman sudah tersedia dan berada di luar cakupan.
+- Konfirmasi penerimaan sudah punya handler API. Berikutnya, minta persetujuan perubahan CHECK untuk database lama, jaga perhitungan kuota dan laporan untuk status `diterima`, lalu pasang aksi di riwayat Pelanggan.
+- Tampilan Admin dan Owner disetujui: **Selesai** dan **✓ Diterima** dibedakan lewat label dalam tab **Selesai**, dengan status menunggu atau waktu konfirmasi WIB di detail.
+- Penanda produk kritis berdasarkan tanggal ditunda atas arahan pengguna. Jika dibuka kembali, konfirmasi apakah acuannya tanggal kuota/pengiriman atau kedaluwarsa produk/batch. Belum ada perubahan kode, migrasi, atau pengujian aplikasi pada tugas ini.
+
+## Resolusi Konflik PR ke dev (2 Desember 2026)
+
+- Menggabungkan origin/dev (e0b81b2) ke feature/perbaikan-ui-pelanggan. Peta kode mempertahankan referensi Owner. CSS mempertahankan panel Info pemesanan, ukuran tombol ikon Owner, animasi splash, dan kapitalisasi nama aset dari dev.
+- Hasil merge otomatis sempat mengembalikan perilaku lama. Versi dev dipulihkan untuk kuota, konfirmasi penerimaan, jam pengiriman, dan tanggal libur. Tambahan keterangan H-7 dan perubahan bar Verifikasi dari branch fitur tetap diterapkan.
+- Verifikasi: tes bar status, lint orders.php, dan suite Owner Edge lulus. Edge dalam sandbox gagal menjalankan GPU. Di luar sandbox, percobaan awal sempat timeout. Percobaan terakhir lulus untuk katalog, riwayat, dan notifikasi pada 320, 390, dan 1280 piksel. Tes detail Admin lulus. Tes Node keranjang gagal juga dengan customer.js dari origin/dev, dan tes kuota UI gagal pada pemeriksaan hint yang tidak ditampilkan oleh versi dev. Tidak menjalankan migrasi atau menguji database aplikasi.
+
+
+## Perbaikan Double-Escaping Judul Topbar Produk Owner (2 Desember 2026)
+- Tujuan: memperbaiki judul topbar pada halaman Produk Owner (`Sheet1!F56:G56`, `menu Produk > judulnya`) yang sebelumnya tampil literal `Produk &amp; Kuota` akibat double-escaping.
+- Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md` §4):
+  - `public/owner/products.php:4`: mengubah `topbar('Produk &amp; Kuota');` menjadi `topbar('Produk & Kuota');` sehingga `htmlspecialchars($title, ENT_QUOTES, 'UTF-8')` di `public/owner/partials/layout.php:55` merender `<h1>Produk &amp; Kuota</h1>` (`Produk & Kuota` di UI).
+  - `scripts/owner/test-owner-revisions.cjs`: menambah asersi kontrak statis untuk `public/owner/products.php` (memastikan `topbar('Produk & Kuota')` ada dan `topbar('Produk &amp; Kuota')` tidak ada) serta guard `EBUSY`/`EPERM` (`maxRetries: 10, retryDelay: 200`) pada cleanup direktori sementara Edge di Windows.
+  - Dokumentasi diperbarui: `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md` dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@owner-title-verifier`, #68):
+  - Render check `php -r` (`public/owner/partials/layout.php` + `topbar('Produk & Kuota')`): menghasilkan `<h1>Produk &amp; Kuota</h1>` (bukan `&amp;amp;`).
+  - `php -l public/owner/products.php` (**exit 0**): `No syntax errors detected in public/owner/products.php`.
+  - `node --check scripts/owner/test-owner-revisions.cjs` (**exit 0**) dan `git diff --check` (**exit 0**).
+  - `node scripts/owner/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless setelah sandbox `ETIMEDOUT`, **exit 0**):
+    - `PASS: Kontrak statis PHP/HTML/CSS/JS Owner valid`
+    - `PASS: VM test PAGES.orders() dan PAGES.detail() Owner read-only lulus`
+    - `PASS: Edge owner-orders 1280x900` & `PASS: Edge owner-orders 390x900`
+    - `PASS: Edge owner-order-detail 1280x900` & `PASS: Edge owner-order-detail 390x900`
+    - `PASS: Edge login-regression 1280x900` & `PASS: Edge login-regression 390x900`
+    - `PASS: Edge splash-regression 1280x900` & `PASS: Edge splash-regression 390x900`
+- Berikutnya: perubahan sudah siap di branch `feature/perbaikan-ui-pelanggan`; lanjutkan review/merge atau perbarui status spreadsheet bila diminta.
+
+## Penuntasan Revisi Owner Read-Only & Sinkronisasi Catatan Pesanan (1 Desember 2026)
+- Tujuan: menyinkronkan tampilan **Owner** (*read-only*) terhadap data pesanan aktual (`reschedule_offer`, `reschedule_pending`, metadata pembatalan, `[Dine-in]`, `akun_pemesan`, `Offline (dicatat Admin)`), menambahkan tab `Dibatalkan`, mengubah satuan `' Item'` menjadi `' Porsi'`, memperbaiki jarak `Dibuat` vs `Jadwal pengiriman`, menjaga tombol `.btn-ic` tetap `42x42`, dan menghapus checklist mati di detail Owner tanpa mengubah `KUANTITAS PAX` (`KEPUTUSAN-BISNIS-SE.NOESA.md` #13 `PENDING`) atau desain besar yang menunggu Mitra.
+- Perubahan selesai (`docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`):
+  - `public/owner/orders.php:26` & `public/owner/dashboard.php:544` (`@owner-php-fixer`, #53): menambahkan `<button type="button" data-tab="dibatalkan">Dibatalkan <b id="cancelled-count">0</b></button>` di `#order-tabs` (memakai `data-tab` agar cocok dengan `app.js:410-415`) serta mengubah `#items` dari `' Item'` ke `' Porsi'`; `dashboard.php:129-130` (`PENDAPATAN /Hari` & `KUANTITAS PAX`) tetap utuh.
+  - `public/assets/js/app.js` (`@owner-js-fixer`, #55):
+    - `L210-228`: menambah helper pembatalan *read-only* (`ownerCancellationSourceLabel`, `ownerCancellationTime`, `ownerCancellationAttention`).
+    - `L406-431` (`PAGES.orders()`): memperbarui `#cancelled-count`, memperbaiki mojibake `Â·` -> `·` (`L423, L427`), menambahkan badge `.owner-reschedule-tag` (`reschedule_pending`) dan ringkasan `.owner-cancellation-summary` dengan `esc()`.
+    - `L546-646` (`PAGES.detail()`): menangani `[Dine-in]` (`Nama tamu`, `Jadwal Dine-in`, menyembunyikan `Alamat pengiriman`), memperbaiki `"Offline (dicatat owner)"` -> `"Offline (dicatat Admin)"`, menampilkan `Jenis pesanan` & `Akun pemesan`, memberi kelas `jd jd-schedule` (`L569`), merender kartu *read-only* `.owner-reschedule` & `.owner-cancellation` di `leftCards`, serta menghapus instruksi/checkbox checklist mati (`L615-616`) dan handler `check_item` (`L708-711`).
+  - `public/assets/css/app.css` (`@owner-css-fixer`, #54): menambahkan `.btn-ic { flex: none; }` (`L1016`) serta gaya ter-scope di bawah `body[data-page="orders"]` dan `body[data-page="detail"] #order-detail` (`L2015-2152`) untuk `.jd.jd-schedule`, `.owner-order-badges`, `.owner-reschedule-tag`, `.owner-cancellation-summary`, `.owner-reschedule*`, dan `.owner-cancellation*` tanpa memengaruhi halaman auth (`.app.auth`) maupun splash (`.app.splash`).
+  - `scripts/owner/test-owner-revisions.cjs` (`@owner-verifier`, #56): suite baru VM + kontrak statis + Edge headless (`1280x900` & `390x900`) untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`.
+  - Dokumentasi diperbarui (`@owner-planner`, Task 5): `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-owner.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@owner-verifier`, #56, setelah edit kode terakhir):
+  - `php -l` (`public/owner/orders.php`, `order-detail.php`, `dashboard.php`, `partials/layout.php`): `No syntax errors detected` (4/4 **exit 0**).
+  - `node --check public/assets/js/app.js`, `node --check scripts/owner/test-owner-revisions.cjs`, dan `git diff --check`: **exit 0**.
+  - `node scripts/owner/test-owner-revisions.cjs` (`BypassSandbox: true` untuk Edge headless): **exit 0** (kontrak statis PASS, VM `PAGES.orders()` & `PAGES.detail()` PASS, Edge `1280x900` & `390x900` PASS untuk `owner-orders`, `owner-order-detail`, `login-regression`, dan `splash-regression`; tangkapan layar `1280x900` & `390x900` terverifikasi).
+  - Suite `.cjs` existing PASS (**exit 0**): `test-date-picker.cjs`, `test-icons.cjs`, `test-quota-ui.cjs` (4 `PASS:`), `test-admin-order-detail.cjs`, dan `test-customer-revisions-browser.cjs ... --auth` (18/18 `PASS:`, `BypassSandbox: true`).
+- Catatan non-blocking: `app.js:596` merender `<span>Alasan</span>` di `.owner-reschedule-reason` sedangkan `app.css:2090` menarget `.owner-reschedule-reason small`; label tetap terbaca baik pada `1280x900` & `390x900`.
+- Berikutnya: tunggu keputusan pemilik/mitra pada `KEPUTUSAN-BISNIS-SE.NOESA.md` #13 (`KUANTITAS PAX`) & desain Owner/Admin dari Mitra sebelum perubahan lanjutan; lanjutkan perbaikan case-sensitivity `Pattern_Se.Noesa*.png` (`customer.css`/`app.css`) untuk deploy Linux serta pembaruan spreadsheet eksternal bila diminta.
+
+## Penuntasan Revisi Admin `ada yg kurang` & `X` (1 Desember 2026)
+- Tujuan: menuntaskan item Admin pada spreadsheet **Kumpulan REVISI** (`Sheet1`) yang berstatus **`X`** (teks kapasitas di sebelah `Pilih menu` pada Pesanan Offline) dan **`ada yg kurang`** (peringatan verifikasi keputusan FE dan perbaikan bug popup Admin) sesuai keputusan terkonfirmasi pengguna (`A1`: `"Sisa kuota dapur: <N> porsi"`, `A2`: tambah konfirmasi pada 4 form/aksi + perbaikan popup, kecualikan `check_item` dan 2 popup Pelanggan yang sudah aman).
+- Perubahan selesai:
+  - `public/admin/assets/admin.js` (`@admin-js-fixer`, #34 & #36):
+    - `L755-756` (`loadOfflineProducts`): mengubah teks `#offline-menu-capacity` dari `"Sisa dapur "` menjadi `"Sisa kuota dapur: "` (`"Sisa kuota dapur: <N> porsi"`).
+    - `L137-174` (`confirmDialog`): menambah guard `settled`, listener `cancel` (`Escape`) & `close` dengan `if (!dialog.open) onCancel();` (mencegah event `close` tertunda membatalkan dialog baru yang langsung dibuka kembali), membersihkan seluruh handler/listener pada `cleanup()`, dan menjaga `if (dialog.open !== false) dialog.close();` agar kompatibel dengan VM stub.
+    - `L1318-1352` (`offer_reschedule` / `rescheduleForm.onsubmit`): validasi input lalu memanggil `confirmDialog("Kirim Tawaran Jadwal", ...)` (menyebutkan status pembayaran dianggap valid bila `o.status === "menunggu_validasi"`) sebelum `POST`; bila dibatalkan dialog form tetap terbuka/dapat diedit.
+    - `L1416-1422` (`reject`): setelah alasan penolakan diisi di `#reject-order-dialog`, memanggil `confirmDialog("Tolak Pembayaran", ..., "Ya, Tolak", "danger")` sebelum `POST`.
+    - `L317-334` (`#holiday-form`) & `L1088-1128` (`#product-form`): men-disable tombol submit selama `POST` berjalan dan mengaktifkan kembali pada `finally`.
+  - `public/admin/assets/late-payments.js` (`@late-payment-fixer`, #33):
+    - `L139-167` (`[data-late-verify]`): untuk `status === 'tidak_valid'` memanggil `confirmDialog('Tolak bukti pembayaran', 'Bukti pembayaran akan ditandai tidak valid dan tidak dapat dilanjutkan.', 'Ya, Tolak', 'danger')` dan men-disable tombol verifikasi selama `POST`.
+    - `L188-218` (`#late-follow-form`): menjalankan `reportValidity()`, memanggil `confirmDialog('Simpan Tindak Lanjut', ...)` (dengan pesan khusus `lanjutkan_pesanan` yang mengubah status ke `diproses`) sebelum `POST`, dan men-disable tombol submit via `try/finally`.
+    - `L238-291` (`#late-record-form`): memvalidasi `#late-order`, `nominal_dilaporkan`, `waktu_transaksi`, dan `proof` sebelum `confirmDialog('Catat Pembayaran Terlambat', ...)`, serta men-disable tombol submit via `try/finally`.
+  - `scripts/admin/test-admin-order-detail.cjs` (`L210-225`) & `scripts/admin/test-admin-revisions.cjs` (`@admin-verifier`, #39): menambah uji `offer_reschedule` `confirmDialog` (`false` membatalkan `POST`, `true` mengirim `POST`) tanpa melonggarkan asersi lama, serta menambah suite VM & Edge headless untuk `confirmDialog` `Escape`/race guard, `#offline-menu-capacity`, `reject` danger dialog, dan `late-payments.js`.
+  - Dokumentasi diperbarui (`@admin-planner`, Task 4): `docs/00-panduan/peta-kode.md`, `docs/02-revisi-tugas/rencana-eksekusi-revisi-admin.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil (`@admin-verifier`, #39, setelah edit kode terakhir):
+  - `php -l` (`public/admin/orders.php`, `order-detail.php`, `late-payments.php`, `products.php`, `schedules.php`, `dashboard.php`, `partials/layout.php`): `No syntax errors detected` (7/7 **exit 0**).
+  - `node --check` (`public/admin/assets/admin.js`, `public/admin/assets/late-payments.js`, `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-revisions.cjs`) dan `git diff --check`: **exit 0**.
+  - **8/8 suite Node `.cjs` Admin PASS (exit 0):** `test-admin-order-detail.cjs`, `test-admin-dashboard.cjs`, `test-admin-back-navigation.cjs`, `test-admin-late-payment-search.cjs`, `test-admin-completed-order-sort.cjs`, `test-holidays.cjs`, `test-quota-ui.cjs` (4 `PASS:`), dan `test-admin-revisions.cjs` (4 VM `PASS:`).
+  - **Edge headless (`msedge.exe`, `BypassSandbox: true` setelah sandbox `ETIMEDOUT`):** `test-admin-revisions.cjs` (4 VM `PASS:` + 6 Edge `PASS:` pada `orders`, `order-detail`, `late-payments` di `1280x900` & `390x900`, termasuk tangkapan layar Pesanan Offline `Sisa kuota dapur: 60 porsi`) dan `test-date-picker.cjs` (1 VM `PASS:` + 8 DOM `PASS:`).
+- Berikutnya: lanjutkan audit/eksekusi batch Owner bila disetujui, commit perubahan terverifikasi pada branch kerja, dan perbarui status spreadsheet **Kumpulan REVISI** bila diminta.
+
+## Pembaruan Bar Status `menunggu_validasi` Pelanggan (1 Desember 2026)
+- Tujuan: menyelaraskan bar progres `statusProgress('menunggu_validasi')` pada detail riwayat Pelanggan agar menandai tahap `Verifikasi` (`complete = 3`) selama menunggu verifikasi Admin, karena verifikasi Admin langsung mengubah status pesanan ke `diproses` (`complete = 4`).
+- Perubahan selesai:
+  - `public/pelanggan/assets/customer.js:544` (`@js-fixer`): mengubah `statusProgress(status)` untuk `status === 'menunggu_validasi'` dari `complete = 2` menjadi `complete = 3` (menyorot `'Pesanan'`, `'Pembayaran'`, `'Verifikasi'`); status lain tetap (`menunggu_pembayaran`: 1, `diproses`: 4, `selesai`: 5, `dibatalkan`/`ditolak` tidak berubah).
+  - `scripts/pelanggan/test-customer-status-progress.cjs:13` & `scripts/pelanggan/test-customer-revisions-browser.cjs:174-180` (`@status-verifier`): memperbarui ekspektasi `menunggu_validasi` menjadi `['Pesanan', 'Pembayaran', 'Verifikasi']` tanpa melonggarkan asersi lain.
+  - Dokumentasi diperbarui (`@docs-updater`): `docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`, `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil:
+  - `@js-fixer`: `node --check public/pelanggan/assets/customer.js` -> **exit 0**; `git diff --check` -> **exit 0**.
+  - `@status-verifier` (setelah edit terakhir):
+    - `node --check` (`public/pelanggan/assets/customer.js`, `scripts/pelanggan/test-customer-status-progress.cjs`, `scripts/pelanggan/test-customer-revisions-browser.cjs`) & `git diff --check`: **exit 0**.
+    - **7/7 suite Node `.cjs` PASS (exit 0):**
+      - `node scripts/pelanggan/test-customer-status-progress.cjs` -> `PASS: bar status riwayat pelanggan mengikuti verifikasi Admin`
+      - `node scripts/pelanggan/test-order-cancellation-ui.cjs` -> `PASS: Detail mengikuti izin server, tenggat upload, konfirmasi refund, dan respons tawaran jadwal`
+      - `node scripts/pelanggan/test-customer-payment-errors.cjs` -> `PASS: Payment detail/method/QR failures, upload validation/conflict/session/network/JSON, duplicate guard and confirmed upload with failed refresh`
+      - `node scripts/pelanggan/test-customer-cart-quantity.cjs` -> `PASS: sisa porsi, batas cart, hapus, total, dan payload checkout`
+      - `node scripts/admin/test-quota-ui.cjs` -> `PASS` (`admin.js`, `app.js`, Form Admin, Pergantian tanggal)
+      - `node scripts/shared/test-icons.cjs` -> `PASS: 46 aset dan stylesheet cocok; tombol mata mengubah ikon serta label aksesibel`
+      - `node scripts/shared/test-date-picker.cjs` -> `PASS: Kalender kabisat, pergantian bulan/tahun, tanggal tidak valid, dan batas min/max`
+    - **Browser Edge headless (`msedge.exe`, `BypassSandbox: true` setelah sandbox `ETIMEDOUT`):**
+      - `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --payment --progress` -> **exit 0** (`PASS: history 320x900`, `PASS: history 390x900`, `PASS: history 1280x900`; screenshot `1280x900` modal detail riwayat `menunggu_validasi` dengan pill `Verifikasi` tersorot terverifikasi).
+      - `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --delivery-time` -> **exit 0** (`PASS: catalog 320x900`, `PASS: catalog 390x900`, `PASS: catalog 1280x900`, `PASS: history 320x900`, `PASS: history 390x900`, `PASS: history 1280x900`).
+- Berikutnya: commit perubahan batch Pelanggan pada branch kerja, perbarui status spreadsheet **Kumpulan REVISI** bila diminta, dan jadwalkan batch berikutnya (termasuk perbaikan case-sensitivity `Pattern_Se.Noesa*.png` di `customer.css`/`app.css` untuk deploy Linux).
+
+## Penuntasan Revisi Pelanggan `ada yg kurang` (1 Desember 2026)
+- Tujuan: mengaudit dan menuntaskan item Pelanggan berstatus `ada yg kurang` sesuai arahan pengguna (fokus batch 1: Customer Hasil uji coba #4 & #10; Admin Pk.Unggul #1 #1 crosscheck customer dikonfirmasi sudah sesuai dan dikecualikan; item `Perubahan`/`under review`/out-of-scope dipisahkan ke batch berikutnya).
+- Hasil audit & keputusan cakupan (`docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`):
+  - **Already Done:** Customer Hasil uji coba #4 (`statusProgress()` & `statusLabels.menunggu_validasi` di `public/pelanggan/assets/customer.js:531-547, 794-796`, `public/pelanggan/riwayat.php:15`, `test-customer-status-progress.cjs` PASS) dan Admin Pk.Unggul #1 #1 crosscheck customer popups (`customer.js:72-87, 856-900`, `test-order-cancellation-ui.cjs` PASS, dikonfirmasi pengguna sudah aman).
+  - **Out-of-scope / temuan batch berikutnya:** `customer.css:162` (`Pattern_se.noesa_Background.png`) dan `app.css:965` (`Pattern_se.noesa.png`) memakai casing huruf kecil yang berbeda dari file di `public/assets/img/` (`Pattern_Se.Noesa_Background.png` & `Pattern_Se.Noesa.png` — berisiko 404 pada Linux/Azure), serta `scripts/pelanggan/test-customer-revisions-browser.cjs:118-119` masih mengecek `Pattern_se.noesa.png` dan `opacity <= .08` (vs `0.40`). Mitra #2 warna tampilan tetap `PENDING` (`KEPUTUSAN-BISNIS-SE.NOESA.md` #14); `Perubahan` #15 tidak terbaca karena `gsheets` prompt izin timeout.
+- Perubahan selesai (Customer Hasil uji coba #10):
+  - `public/pelanggan/index.php` (`L16-22`): menambah `<section class="catalog-policy catalog-policy--catalog" aria-label="Info pemesanan">` tepat di atas `<section class="date-panel date-panel--delivery">` (`L23`) dengan 3 butir informasi yang diawali `Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).`.
+  - `public/pelanggan/partials/layout.php` (`L129-135`): menambah butir pertama `Pemesanan minimal H-7 (7 hari sebelum tanggal pengiriman).` pada `.catalog-policy` di `#checkout-dialog` (sebelum `label[for="checkout-date"]`).
+  - `public/pelanggan/assets/customer.css` (`L231-233, 2050-2064`): menambahkan `body[data-page="catalog"] .catalog-policy` ke aturan `width: 100%; min-width: 0;` dan gaya `.catalog-policy--catalog` (`margin: 0 0 16px` desktop, `0 0 12px` `@media(max-width:700px)`, latar solid `var(--soft)`).
+  - `scripts/pelanggan/test-customer-revisions-browser.cjs` (`L121-133`): menyelaraskan asersi untuk memverifikasi `.catalog-policy--catalog` di halaman `catalog` (sebelum `.date-panel--delivery`, berisi `Pemesanan minimal H-7`) dan `#checkout-dialog .catalog-policy` pada seluruh halaman Pelanggan (sebelum `label[for="checkout-date"]`, berisi `Pemesanan minimal H-7`), tanpa melonggarkan asersi lain.
+  - Dokumentasi diperbarui: `docs/02-revisi-tugas/rencana-eksekusi-revisi-pelanggan.md`, `docs/00-panduan/peta-kode.md`, `docs/01-spesifikasi/api.md`, dan `docs/00-panduan/HANDOFF.md`.
+- Verifikasi yang dijalankan & hasil:
+  - `php -l public/pelanggan/index.php` & `php -l public/pelanggan/partials/layout.php`, `node --check public/pelanggan/assets/customer.js` & `scripts/pelanggan/test-customer-revisions-browser.cjs`, serta `git diff --check`: seluruhnya **exit 0**.
+  - **7/7 suite Node `.cjs` PASS (exit 0):** `test-customer-status-progress.cjs`, `test-order-cancellation-ui.cjs`, `test-customer-payment-errors.cjs`, `test-customer-cart-quantity.cjs`, `test-quota-ui.cjs`, `test-icons.cjs`, dan `test-date-picker.cjs`.
+  - **Edge headless (`msedge.exe`, `BypassSandbox: true`):** `test-date-picker.cjs` (9/9 PASS `1280/390/320px`), `test-customer-revisions-browser.cjs --delivery-time` (`catalog` & `history` PASS `320x900`, `390x900`, `1280x900`), cek DOM/layout katalog (`1280x900` `scrollWidth=1265`, `policyBottom=361 <= deliveryTop=377`, `policyWidth=1057 === deliveryWidth=1057`; `390x900` `scrollWidth=375`, `policyBottom=304 <= deliveryTop=316`, `policyWidth=347 === deliveryWidth=347`; `320x900` `scrollWidth=305`, `policyBottom=348 <= deliveryTop=360`, `policyWidth=277 === deliveryWidth=277`), serta blok asersi policy `L121-133` PASS pada `catalog`, `history`, dan `notifications` (dengan tangkapan layar desktop `1280x900` & mobile `390x900` terverifikasi oleh `@verifier`).
+- Berikutnya: commit/review perubahan batch Pelanggan `ada yg kurang` pada branch kerja, perbarui status spreadsheet **Kumpulan REVISI** untuk Customer Hasil uji coba #4 & #10 bila diminta, dan jadwalkan batch berikutnya (termasuk perbaikan case-sensitivity `Pattern_Se.Noesa*.png` di `customer.css`/`app.css` untuk deploy Linux).
+
 ## Implementasi Fase 4, Perbaikan UI Owner, Test Drift, & QA Browser (30 November 2026)
 - Tujuan: mengeksekusi Fase 4 dari `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` (penyelarasan *test-harness drift*, QA browser desktop/mobile, dan pembaruan dokumen) sekaligus dua revisi UI Owner tambahan (samakan warna logo mobile Owner dengan desktop, dan pindahkan kode produk menjadi `"Kode produk | nama produk"`).
 - Perubahan selesai:
@@ -12,17 +217,17 @@
     - `PAGES.detail()` (`L549`): memperbaiki mojibake `Â·` menjadi `·` pada baris menu.
   - `public/admin/api/late-payments.php:88`: memulihkan argumen `$search` pada `late_payment_list($search)` yang sempat hilang pada merge sebelumnya (ditemukan saat menyelaraskan `test-admin-late-payment-search.cjs`).
   - `scripts/`: menyelaraskan 6 skrip uji `.cjs` yang mengalami *harness drift* tanpa melonggarkan asersi:
-    - `scripts/test-admin-order-detail.cjs`, `scripts/test-quota-ui.cjs`, `scripts/test-admin-dashboard.cjs`: memperbarui ekstraksi potongan `csrfToken`/`api` dari `admin.js` (plus `addEventListener`/`close`/`confirmDialog` & cek `[data-product]` di `test-quota-ui.cjs`).
-    - `scripts/test-holidays.cjs`: memperbarui mock & asersi `confirmDialog` untuk argumen ke-5 `messageHtml` (`.holiday-impact-pill` `ORD-42` & `Siti`).
-    - `scripts/test-admin-back-navigation.cjs`: menyesuaikan jumlah call site `orderDetailUrl` di `admin.js` (`6`, sesuai penghapusan `#affected-order-rows` di `24b58f0`).
-    - `scripts/test-admin-late-payment-search.cjs`: menyelaraskan asersi SQL `?eligible=1` (`LEFT JOIN pembayaran_terlambat ... LIMIT 50`) dan pesan kosong (`late-payments.js:50`).
+    - `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-quota-ui.cjs`, `scripts/admin/test-admin-dashboard.cjs`: memperbarui ekstraksi potongan `csrfToken`/`api` dari `admin.js` (plus `addEventListener`/`close`/`confirmDialog` & cek `[data-product]` di `test-quota-ui.cjs`).
+    - `scripts/admin/test-holidays.cjs`: memperbarui mock & asersi `confirmDialog` untuk argumen ke-5 `messageHtml` (`.holiday-impact-pill` `ORD-42` & `Siti`).
+    - `scripts/admin/test-admin-back-navigation.cjs`: menyesuaikan jumlah call site `orderDetailUrl` di `admin.js` (`6`, sesuai penghapusan `#affected-order-rows` di `24b58f0`).
+    - `scripts/admin/test-admin-late-payment-search.cjs`: menyelaraskan asersi SQL `?eligible=1` (`LEFT JOIN pembayaran_terlambat ... LIMIT 50`) dan pesan kosong (`late-payments.js:50`).
   - `docs/02-revisi-tugas/list-revisi.md`, `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md`, & `docs/00-panduan/HANDOFF.md`: menandai item Fase 1–4.2 selesai terverifikasi (menyisakan deploy Azure dan update spreadsheet eksternal).
 - Verifikasi yang dijalankan & hasil (setelah edit kode terakhir):
   - `node --check public/assets/js/app.js`, `php -l` (`public/owner/dashboard.php`, `public/owner/api/dashboard.php`, `public/owner/products.php`, `public/admin/api/late-payments.php`), serta `git diff --check`: seluruhnya **exit 0**.
   - **13/13 skrip uji Node `.cjs` PASS (exit 0):** `test-admin-order-detail.cjs`, `test-quota-ui.cjs`, `test-admin-dashboard.cjs`, `test-holidays.cjs`, `test-admin-back-navigation.cjs`, `test-admin-late-payment-search.cjs`, `test-admin-completed-order-sort.cjs`, `test-customer-payment-errors.cjs`, `test-customer-status-progress.cjs`, `test-customer-cart-quantity.cjs`, `test-order-cancellation-ui.cjs`, `test-icons.cjs`, dan `test-date-picker.cjs`.
   - **QA Browser Edge Headless (`msedge.exe`):**
-    - `node scripts/test-date-picker.cjs ".../msedge.exe"`: **9/9 PASS** (`owner 1280px/390px/320px`, `pelanggan 1280px/390px/320px`, `admin 1280px`, `scrollWidth === 390` tanpa overflow).
-    - `node scripts/test-customer-revisions-browser.cjs ".../msedge.exe" --auth`: **18/18 PASS** (`login` & `register` `320px–1280px`, pendek & landscape).
+    - `node scripts/shared/test-date-picker.cjs ".../msedge.exe"`: **9/9 PASS** (`owner 1280px/390px/320px`, `pelanggan 1280px/390px/320px`, `admin 1280px`, `scrollWidth === 390` tanpa overflow).
+    - `node scripts/pelanggan/test-customer-revisions-browser.cjs ".../msedge.exe" --auth`: **18/18 PASS** (`login` & `register` `320px–1280px`, pendek & landscape).
     - QA DOM/CSS/Layout simulasi API (`1280x900`, `390x844`, `320x700`): lulus untuk logo Owner desktop/mobile (`filter: "none"`), produk Owner `"Kode | Nama"` tanpa `.kode`/overflow, detail Owner 2 kolom & drawer mobile, dashboard Owner pilih bulan + drill-down, detail/jadwal Admin (`proofUrl`, `DD/MM/YY`, 3 backdrop dialog, `Verifikasi`), dan `F7` Pelanggan (`.payment-load-error` + `#retry-payment` + `#proof-form` tetap aktif).
 - Berikutnya: commit perubahan Fase 4 + perbaikan UI Owner dalam Bahasa Indonesia jika diminta, lalu update status spreadsheet **Kumpulan REVISI** setelah izin CLI `gsheets` disetujui (atau secara manual) dan ikuti checklist deploy Azure.
 
@@ -37,7 +242,7 @@
 - Verifikasi yang dijalankan & hasil:
   - `php -l public/owner/dashboard.php`, `php -l public/owner/api/dashboard.php`, `node --check public/assets/js/app.js`, cek sintaks JS inline `public/owner/dashboard.php` (`vm.Script`), dan `git diff --check`: seluruhnya **exit 0**.
   - Uji unit PHP non-DB sementara (`owner_dashboard_validate_selected_date` + stub query endpoint): **25/25 PASS** (skrip sementara sudah dihapus).
-  - `node scripts/test-icons.cjs`, `node scripts/test-date-picker.cjs`, `node scripts/test-admin-completed-order-sort.cjs`, `node scripts/test-customer-payment-errors.cjs`, `node scripts/test-customer-status-progress.cjs`, `node scripts/test-customer-cart-quantity.cjs`, dan `node scripts/test-order-cancellation-ui.cjs`: seluruhnya **PASS (exit 0)**.
+  - `node scripts/shared/test-icons.cjs`, `node scripts/shared/test-date-picker.cjs`, `node scripts/admin/test-admin-completed-order-sort.cjs`, `node scripts/pelanggan/test-customer-payment-errors.cjs`, `node scripts/pelanggan/test-customer-status-progress.cjs`, `node scripts/pelanggan/test-customer-cart-quantity.cjs`, dan `node scripts/pelanggan/test-order-cancellation-ui.cjs`: seluruhnya **PASS (exit 0)**.
   - Belum dilakukan: penyesuaian *test-harness drift* dan QA browser desktop/mobile di **Fase 4**, serta pembaruan status spreadsheet **Kumpulan REVISI** (menunggu persetujuan eksekusi CLI `gsheets`).
 - Berikutnya: setelah commit Fase 3 selesai, lanjut ke **Fase 4** (perbaikan *test-harness drift* dan verifikasi browser desktop/mobile) dan sinkronisasi spreadsheet bila diminta.
 
@@ -52,7 +257,7 @@
   - `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` & `docs/00-panduan/HANDOFF.md`: memperbarui status Fase 2 menjadi selesai pada kode & uji Node.
 - Verifikasi yang dijalankan & hasil:
   - `node --check public/admin/assets/admin.js`, `node --check public/assets/js/app.js`, dan `git diff --check`: seluruhnya **exit 0**.
-  - `node scripts/test-icons.cjs`, `node scripts/test-admin-completed-order-sort.cjs`, `node scripts/test-customer-status-progress.cjs`, `node scripts/test-customer-cart-quantity.cjs`, dan `node scripts/test-order-cancellation-ui.cjs`: seluruhnya **PASS (exit 0)**.
+  - `node scripts/shared/test-icons.cjs`, `node scripts/admin/test-admin-completed-order-sort.cjs`, `node scripts/pelanggan/test-customer-status-progress.cjs`, `node scripts/pelanggan/test-customer-cart-quantity.cjs`, dan `node scripts/pelanggan/test-order-cancellation-ui.cjs`: seluruhnya **PASS (exit 0)**.
   - Belum dilakukan: commit Fase 2, verifikasi browser live untuk dialog/tabel Admin & label Owner, pengerjaan **Fase 3** (UI/UX Owner yang menunggu konfirmasi/revisi Mitra per `AGENTS.md`), serta penyesuaian test harness di **Fase 4.1**.
 - Catatan repo: branch `feature/perbaikan-ui-pelanggan` (`ahead 4` dari commit Fase 1+docs: `b6623ea`, `0b9fd31`, `2a9081a`, `1c9d79a`); `AGENTS.md` tetap untracked di working tree karena `.gitignore:40`, dan penghapusan pra-ada `Se.Noesa-Ikon-Semua-Role.figcraft` dibiarkan tidak tersentuh.
 - Berikutnya: commit Fase 2 per fitur bila diminta, atau konfirmasi apakah **Fase 3** (revisi Owner) sudah disetujui Mitra untuk dikerjakan, lalu lanjut **Fase 4** (perbaikan test drift & QA browser).
@@ -66,8 +271,8 @@
   - `docs/02-revisi-tugas/rencana-perbaikan-list-revisi.md` & `docs/00-panduan/HANDOFF.md`: memperbarui status Fase 1 menjadi selesai diterapkan pada kode.
 - Verifikasi yang dijalankan & hasil:
   - `node --check` pada `public/admin/assets/admin.js`, `public/pelanggan/assets/customer.js`, `public/assets/js/app.js` serta `git diff --check`: semuanya lulus (exit 0).
-  - `node scripts/test-customer-payment-errors.cjs`, `node scripts/test-admin-completed-order-sort.cjs`, `node scripts/test-customer-status-progress.cjs`, `node scripts/test-customer-cart-quantity.cjs`, `node scripts/test-order-cancellation-ui.cjs`, dan `node scripts/test-icons.cjs`: seluruhnya **PASS** (exit 0).
-  - `node scripts/test-admin-order-detail.cjs`: asersi baris 83–218 (termasuk baris 142 `api/proof.php?order=42`) **PASS**, namun keluar dengan kode 1 di baris 234 (`ReferenceError: csrfToken is not defined` di `uploadDispatchPhoto`) akibat *pre-existing test-harness drift* di baris 12 (`'// Token CSRF dari meta tag layout'`).
+  - `node scripts/pelanggan/test-customer-payment-errors.cjs`, `node scripts/admin/test-admin-completed-order-sort.cjs`, `node scripts/pelanggan/test-customer-status-progress.cjs`, `node scripts/pelanggan/test-customer-cart-quantity.cjs`, `node scripts/pelanggan/test-order-cancellation-ui.cjs`, dan `node scripts/shared/test-icons.cjs`: seluruhnya **PASS** (exit 0).
+  - `node scripts/admin/test-admin-order-detail.cjs`: asersi baris 83–218 (termasuk baris 142 `api/proof.php?order=42`) **PASS**, namun keluar dengan kode 1 di baris 234 (`ReferenceError: csrfToken is not defined` di `uploadDispatchPhoto`) akibat *pre-existing test-harness drift* di baris 12 (`'// Token CSRF dari meta tag layout'`).
   - Belum dilakukan: verifikasi browser live untuk dashboard Owner (`owner/dashboard.php`), detail Admin/Pelanggan, serta Fase 2–4 dari rencana.
 - Catatan keputusan pengguna: halaman Notifikasi (`menu-notifications`) tetap dipertahankan apa adanya karena dampak penghapusannya belum sepenuhnya dipetakan.
 - Berikutnya: lanjutkan ke **Fase 2** (Admin minor & konsistensi istilah `Verifikasi`) dan/atau penyesuaian test harness di **Fase 4.1**, serta verifikasi browser desktop/mobile.
@@ -93,21 +298,21 @@
 - Tujuan: menerapkan Tahap 1–3 dari `docs/02-revisi-tugas/rencana-auth-mobile-dan-batas-kuota.md` agar halaman `login` dan `register` mobile (`< 760px`) tampil penuh layar secara rata tanpa bingkai luar atau sudut putih menimpa hero, serta mencegah Admin menyimpan kuota efektif produk di bawah porsi pesanan aktif pada tanggal terdampak (mis. terpakai 40: 39 ditolak HTTP 409, 40 diterima) tanpa mengubah pesanan lama.
 - Perubahan selesai:
   - `public/assets/css/app.css`: aturan `@media (max-width: 759px)` khusus `body[data-page="login"]` dan `body[data-page="register"]` untuk `.app.auth` selebar/setinggi viewport (`100vh`/`100dvh`), tanpa margin/border/radius/shadow luar, `#fff` body, `.sheet` rata (`margin-top: 0`, `border-radius: 0`), safe-area padding, serta penyesuaian `.auth-logo` mobile (`height: 168px; width: auto; top: auto; right: max(clamp(36px, 12vw, 110px), env(safe-area-inset-right));` agar tergeser lebih ke arah tengah dari tepi kanan tanpa bertabrakan dengan `.hello` pada `320px`, dengan `bottom: 24px` pada `login` agar sejajar bawah `"Welcome to se.noesa"` dan `bottom: 12px` pada `register` agar muat di `.hero.short`); penyesuaian `< 360px` dan layar pendek `max-height: 560px` (`.auth-logo` `112px` dengan `bottom: 18px` pada `login`, `92px` dengan `bottom: 14px` pada `register`), sementara layout desktop dua kolom `>= 760px` beserta logo tengah dan `max-height: 540px` dipertahankan.
-  - `scripts/test-customer-revisions-browser.cjs`: opsi `--auth` dan perluasan cek auth pada lebar `320, 390, 430, 431, 759, 760, 1280` (`900px` tinggi), `390x480`, dan `844x390`; pada mobile (`innerWidth < 760` dan `innerHeight > 560`) juga memeriksa tinggi `.auth-logo` `160..200px`, kesejajaran bawah dengan `.hello` (`<= 6px`), dan tidak menimpa teks secara horizontal.
+  - `scripts/pelanggan/test-customer-revisions-browser.cjs`: opsi `--auth` dan perluasan cek auth pada lebar `320, 390, 430, 431, 759, 760, 1280` (`900px` tinggi), `390x480`, dan `844x390`; pada mobile (`innerWidth < 760` dan `innerHeight > 560`) juga memeriksa tinggi `.auth-logo` `160..200px`, kesejajaran bawah dengan `.hello` (`<= 6px`), dan tidak menimpa teks secara horizontal.
   - `app/daily-quota.php`: menambah `daily_quota_product_usage_by_date()`, `daily_quota_find_usage_conflict()`, dan `daily_quota_conflict_payload()` berbasis `daily_reserved_clause('p')` dan `(p.tgl_kirim AT TIME ZONE 'Asia/Jakarta')::date`.
   - `public/admin/api/products.php`: membungkus simpan dalam transaksi; saat `$id > 0` mengambil `daily_quota_lock_tables()`, mengecek tanggal tanpa override via `daily_quota_find_usage_conflict(..., false)` sebelum `UPDATE` atau `move_uploaded_file()`, menolak HTTP 409 (`error`, `tanggal`, `terpakai`, `minimum_kuota`), serta me-rollback dan menghapus upload baru saat gagal.
   - `public/admin/api/kuota-harian.php`: memakai `daily_quota_lock_tables()` untuk `save`, `reset`, dan `delete` (dengan `FOR UPDATE OF k`), memeriksa konflik pemakaian secara atomik untuk seluruh rentang/baris sebelum menulis, dan mengembalikan HTTP 409 saat terjadi konflik.
   - `public/admin/assets/admin.js`: handler `[data-delete-kuota]` di `loadKuotaHarian()` kini mengosongkan dan menulis pesan error API ke `#product-error` di samping `toast()`.
-  - `scripts/test-quota-api.php`: menambah tabel TEMP (`tanggal_libur_operasional`, `pesanan`, `detail_pesanan`), dukungan `SENOESA_TEST_PGPORT`, quoting `session.save_path` aman Windows, dan fixture uji batas 40 porsi + atomisitas rentang.
+  - `scripts/admin/test-quota-api.php`: menambah tabel TEMP (`tanggal_libur_operasional`, `pesanan`, `detail_pesanan`), dukungan `SENOESA_TEST_PGPORT`, quoting `session.save_path` aman Windows, dan fixture uji batas 40 porsi + atomisitas rentang.
   - Dokumentasi diperbarui: `docs/01-spesifikasi/aturan-bisnis.md`, `docs/01-spesifikasi/api.md`, `docs/01-spesifikasi/database.md`, `docs/00-panduan/peta-kode.md`, `docs/00-panduan/HANDOFF.md`. Tidak memerlukan migrasi skema baru.
 - Verifikasi yang dijalankan & hasil:
-  - `node scripts/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --auth`: **18/18 PASS** (`login` dan `register` pada `320x900`, `390x900`, `430x900`, `431x900`, `759x900`, `760x900`, `1280x900`, `390x480`, `844x390`). Percobaan ulang dengan Chrome headless gagal karena proses GPU crash; catatan sebelumnya menyebut suite penuh tanpa `--auth` berhenti di kasus pra-ada `catalog 320px` (`FAIL: Pola rendah opacity tersedia` pada `public/pelanggan/assets/customer.css`).
-  - `php -l` pada `app/daily-quota.php`, `public/admin/api/products.php`, `public/admin/api/kuota-harian.php`, `scripts/test-quota-api.php`: lulus tanpa error sintaks.
-  - `node --check public/admin/assets/admin.js` dan `node --check scripts/test-customer-revisions-browser.cjs`: lulus (exit 0).
+  - `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --auth`: **18/18 PASS** (`login` dan `register` pada `320x900`, `390x900`, `430x900`, `431x900`, `759x900`, `760x900`, `1280x900`, `390x480`, `844x390`). Percobaan ulang dengan Chrome headless gagal karena proses GPU crash; catatan sebelumnya menyebut suite penuh tanpa `--auth` berhenti di kasus pra-ada `catalog 320px` (`FAIL: Pola rendah opacity tersedia` pada `public/pelanggan/assets/customer.css`).
+  - `php -l` pada `app/daily-quota.php`, `public/admin/api/products.php`, `public/admin/api/kuota-harian.php`, `scripts/admin/test-quota-api.php`: lulus tanpa error sintaks.
+  - `node --check public/admin/assets/admin.js` dan `node --check scripts/pelanggan/test-customer-revisions-browser.cjs`: lulus (exit 0).
   - `git diff --check`: lulus (exit 0).
-  - `php scripts/test-quota-api.php` (dengan `SENOESA_TEST_PGPORT=55433`): **4/4** uji subproses `--role-check` (`pelanggan` dan `owner` ditolak `401 Unauthorized` pada `products` dan `kuota-harian`) lulus; asersi fixture tabel TEMP PostgreSQL belum dapat dijalankan karena koneksi ke `127.0.0.1:55433` ditolak. Percobaan sebelumnya juga mencatat blokir TCP sandbox (`0x0000271D/10013`) dan `initdb.exe` (`Illegal System DLL Relocation`). `.env` dan database aplikasi tidak dibaca atau diubah.
+  - `php scripts/admin/test-quota-api.php` (dengan `SENOESA_TEST_PGPORT=55433`): **4/4** uji subproses `--role-check` (`pelanggan` dan `owner` ditolak `401 Unauthorized` pada `products` dan `kuota-harian`) lulus; asersi fixture tabel TEMP PostgreSQL belum dapat dijalankan karena koneksi ke `127.0.0.1:55433` ditolak. Percobaan sebelumnya juga mencatat blokir TCP sandbox (`0x0000271D/10013`) dan `initdb.exe` (`Illegal System DLL Relocation`). `.env` dan database aplikasi tidak dibaca atau diubah.
 - Review kuota menemukan ID edit negatif dapat masuk jalur insert; `products.php` kini menolak ID negatif dengan HTTP 422, dan fixture `test-quota-api.php` mencakup kasus tersebut. Pemeriksaan inti default/override/reset/delete dan lock tidak menemukan penghalang lain pada review sumber.
-- Catatan status repo: `.opencode/revisi.md` tidak ada pada checkout ini sehingga tidak ada item yang dicentang. Branch aktif `feature/perbaikan-ui-pelanggan`; perbaikan auth mobile sudah di-commit sebagai `e4bedae`, perbaikan kuota belum di-commit/merge ke `dev` pada saat catatan ini ditulis. Berikutnya saat PostgreSQL uji terisolasi tersedia: jalankan `php scripts/test-quota-api.php` terhadap DB uji untuk mengeksekusi seluruh fixture tabel TEMP 40 porsi.
+- Catatan status repo: `.opencode/revisi.md` tidak ada pada checkout ini sehingga tidak ada item yang dicentang. Branch aktif `feature/perbaikan-ui-pelanggan`; perbaikan auth mobile sudah di-commit sebagai `e4bedae`, perbaikan kuota belum di-commit/merge ke `dev` pada saat catatan ini ditulis. Berikutnya saat PostgreSQL uji terisolasi tersedia: jalankan `php scripts/admin/test-quota-api.php` terhadap DB uji untuk mengeksekusi seluruh fixture tabel TEMP 40 porsi.
 
 ## Rencana auth mobile penuh dan batas kuota terpakai (27 November 2026)
 - Pengguna meminta rencana untuk dua masalah; implementasi belum dilakukan. Dokumen: `docs/02-revisi-tugas/rencana-auth-mobile-dan-batas-kuota.md`.
@@ -123,11 +328,11 @@
 - Rencana ada di `docs/02-revisi-tugas/rencana-pemilihan-jam-pengiriman-pelanggan.md`. Fixture Edge `--delivery-time` lulus pada 320, 390, dan 1280 piksel untuk nilai awal, jam pilihan `16:30`, payload, pembukaan ulang dialog, riwayat, perubahan tanggal, dan data tanpa tanggal. PHP/JavaScript lint serta `git diff --check` lulus.
 - API dan skema sudah mendukung `waktu_kirim` serta `tgl_kirim` Asia/Jakarta; tidak diubah. PostgreSQL uji di `127.0.0.1:55432` sebelumnya menolak koneksi, sehingga penyimpanan end-to-end database belum diverifikasi pada tugas ini.
 
-Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-bukti-pembayaran.md`. API GET/POST sekarang membatasi satu jam hanya pada unggah pertama, mengizinkan ganti bukti selama `menunggu_validasi`, dan menutupnya saat `diproses`. Timer detail berhenti saat upload berhasil dan tidak muncul lagi pada status menunggu validasi. Uji UI Node lulus; fixture Edge lulus pada lebar 320, 390, dan 1280 piksel untuk timer sebelum/sesudah upload dan setelah muat ulang. PHP lint, JS syntax, dan diff check lulus. Reviewer memeriksa balapan upload/validasi dan tidak menemukan penghalang. Uji PostgreSQL terisolasi belum berjalan karena 127.0.0.1:55432 menolak koneksi. Uji `scripts/test-customer-payment-errors.cjs` masih gagal pada kasus metode pembayaran `gagal` yang sudah ada. Belum ada uji API/database nyata atau dua koneksi bersamaan.
+Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-bukti-pembayaran.md`. API GET/POST sekarang membatasi satu jam hanya pada unggah pertama, mengizinkan ganti bukti selama `menunggu_validasi`, dan menutupnya saat `diproses`. Timer detail berhenti saat upload berhasil dan tidak muncul lagi pada status menunggu validasi. Uji UI Node lulus; fixture Edge lulus pada lebar 320, 390, dan 1280 piksel untuk timer sebelum/sesudah upload dan setelah muat ulang. PHP lint, JS syntax, dan diff check lulus. Reviewer memeriksa balapan upload/validasi dan tidak menemukan penghalang. Uji PostgreSQL terisolasi belum berjalan karena 127.0.0.1:55432 menolak koneksi. Uji `scripts/pelanggan/test-customer-payment-errors.cjs` masih gagal pada kasus metode pembayaran `gagal` yang sudah ada. Belum ada uji API/database nyata atau dua koneksi bersamaan.
 
 ## Rencana bar status detail riwayat Pelanggan (26 November 2026)
 - Tujuan tercapai pada kode: `statusProgress()` di `public/pelanggan/assets/customer.js` menandai hanya Pesanan dan Pembayaran untuk `menunggu_validasi`; Verifikasi baru ditandai saat status `diproses`. Badge `Menunggu verifikasi` dan transisi API tetap.
-- Rencana ada di `docs/02-revisi-tugas/rencana-status-pembayaran-riwayat-pelanggan.md`. Uji `node scripts/test-customer-status-progress.cjs` lulus untuk enam status. Fixture Edge `node scripts/test-customer-revisions-browser.cjs <edge> --payment --progress` lulus pada 320, 390, dan 1280 piksel. Pemeriksaan sintaks dan `git diff --check` lulus.
+- Rencana ada di `docs/02-revisi-tugas/rencana-status-pembayaran-riwayat-pelanggan.md`. Uji `node scripts/pelanggan/test-customer-status-progress.cjs` lulus untuk enam status. Fixture Edge `node scripts/pelanggan/test-customer-revisions-browser.cjs <edge> --payment --progress` lulus pada 320, 390, dan 1280 piksel. Pemeriksaan sintaks dan `git diff --check` lulus.
 - Review agent tidak menemukan masalah pada perubahan produksi. Uji browser memakai respons fixture; POST Admin dan PostgreSQL nyata belum diuji. Suite browser penuh masih gagal pada kasus `method-error` lama dengan pesan `Offline`; Chrome headless crash/timeout. `.opencode/revisi.md` tidak ditemukan, jadi tidak ada item yang dicentang.
 - Langkah berikutnya bila lingkungan uji aplikasi tersedia: verifikasi upload Pelanggan dan validasi Admin pada pesanan uji terisolasi. Tidak ada perubahan API/skema atau `.env`.
 
@@ -191,10 +396,10 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
 - F7: GET detail/metode dan QRIS gagal memberikan pesan lokal pembayaran dan muat ulang; upload menangani validasi/status/sesi/jaringan/respons tidak valid, mencegah submit ganda, dan memisahkan POST sukses dari refresh gagal. Error tidak disimpan ke halaman Notifikasi; tidak ada auto-retry POST. F18: sisa angka hanya <50% kuota efektif; detail memperbarui pembungkus hidden saat jumlah berubah.
 - F13/H4: info sebelum tanggal checkout; merek pelanggan/splash dan copy auth terkait memakai se.noesa. Login/register menampilkan `.auth-logo` di kanan atas hero. Shared Owner layout memilih assets/ untuk auth public root dan ../assets/ untuk Owner agar deployment subdirektori tidak kehilangan CSS/JS. Autentikasi/role tidak berubah.
 - H7: aset `foto/Pattern_Se.Noesa_Background.png` disalin identik ke `public/assets/img/Pattern_Se.Noesa_Background.png`; `.customer-main::after` beropacity40%, pola402px, pointer-events none; konten di lapisan atas. Pseudo after menghindari konflik before mobile dan mencakup main kosong/panjang. Kartu/form/dialog tetap solid.
-- File terkait: `public/pelanggan/assets/customer.js`, `customer.css`, `partials/layout.php`, `index.php`; `public/index.php`, `login.php`, `register.php`, `public/assets/css/app.css`, `public/owner/partials/layout.php`; test payment errors/cart/quota/cancellation serta `scripts/test-customer-revisions-browser.cjs`; docs peta/API/database/plan.
+- File terkait: `public/pelanggan/assets/customer.js`, `customer.css`, `partials/layout.php`, `index.php`; `public/index.php`, `login.php`, `register.php`, `public/assets/css/app.css`, `public/owner/partials/layout.php`; test payment errors/cart/quota/cancellation serta `scripts/pelanggan/test-customer-revisions-browser.cjs`; docs peta/API/database/plan.
 - Lulus: empat suite Node payment-errors/cart-quantity/quota-ui/cancellation-ui, PHP lint6 file, JS syntax, diffcheck, review F7/F18/final tanpa P1/P2. Regresi Chrome `test-catalog-card-layout.cjs`320/390/1280 lulus. Subset Chrome awal API-simulasi320/390/1280 lulus untuk F7 sebelum CSS akhir; screenshot menemukan close button menimpa pesan lalu diperbaiki. Tidak ada hasil/screenshot final terverifikasi untuk suite auth/background/pembayaran menyeluruh; jangan klaim seluruh plan selesai diuji.
 - Percobaan gagal: Chrome sandbox GPU crash. Dua permintaan eksekusi/eskalasi browser menyeluruh dibatalkan, terakhir oleh pengguna setelah166detik tanpa hasil/sesi yang dapat diteruskan; tidak ada permintaan Chrome tambahan. Fixture tenggat2099 memicu overflow timer; diganti waktu sekarang+1jam. Tidak membaca .env, menjalankan transaksi DB aplikasi, mengubah spreadsheet, commit/push.
-- Berikutnya saat eksekusi browser diizinkan: `node scripts/test-customer-revisions-browser.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`, periksa screenshot dan tindak lanjuti kegagalan. Checkbox visual pada plan tetap terbuka; posisi logo/breakpoint, layering/kontras pola, dan error pembayaran akhir masih perlu diperiksa. Uji memakai markup/CSS/JS aktual+API simulasi, bukan login/database aplikasi nyata.
+- Berikutnya saat eksekusi browser diizinkan: `node scripts/pelanggan/test-customer-revisions-browser.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"`, periksa screenshot dan tindak lanjuti kegagalan. Checkbox visual pada plan tetap terbuka; posisi logo/breakpoint, layering/kontras pola, dan error pembayaran akhir masih perlu diperiksa. Uji memakai markup/CSS/JS aktual+API simulasi, bukan login/database aplikasi nyata.
 
 ## Pembaruan plan: logo login/register (20 November 2026)
 - Pengguna menambah ikon logo login dan register untuk semua tampilan. Referensi aktual ada di `public/assets/img/desain/Login Page - Owner.png` dan `Register Page - Owner.png` (bukan folder asset). Keduanya sudah dilihat: logo vertikal di kanan atas hero berpola.
@@ -243,7 +448,7 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
 ## Verifikasi yang sudah dilakukan
 - Uji PostgreSQL terisolasi untuk migrasi 001 sampai 021, pembatalan, role, metadata, transaksi bersamaan, kuota, dan job lulus.
 - Uji UI Dashboard, Detail Pesanan, daftar/filter pembatalan, dan halaman terkait lulus.
-- Uji `scripts/test-order-rejection-reason.php` dan `scripts/test-offline-order.php` lulus; keduanya membungkus data uji dalam transaksi yang di-rollback.
+- Uji `scripts/shared/test-order-rejection-reason.php` dan `scripts/admin/test-offline-order.php` lulus; keduanya membungkus data uji dalam transaksi yang di-rollback.
 - Lint PHP dan `git diff --check` lulus.
 - Migrasi 021 sebelumnya diterapkan secara terarah; pemeriksaan API Admin baca-saja menemukan jumlah pesanan tetap 47 dan 15 pesanan batal. Tidak ada POST tinjauan pada database aplikasi.
 - Tahap 4A: seluruh 11 uji Node lulus; seluruh uji PHP lulus di database uji terisolasi (termasuk `test-menu-change-notifications.php` dengan D2/D3/C6 dan `test-menu-notification-concurrency.php` dengan skenario lock kanonik + tanpa deadlock). `test-payment-deadline.php` diverifikasi lewat harness pembatalan; mode standalone tidak dipakai karena menyambung ke DB konfigurasi aplikasi.
@@ -258,7 +463,7 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
   - Harga penggantian dikunci saat pelanggan memilih (`MENU_NOTICE_PRICE_POLICY = 'snapshot_saat_pelanggan_memilih'`); konfirmasi Admin memakai harga snapshot untuk detail dan total, dan perubahan harga katalog hanya diaudit (`harga_katalog_saat_konfirmasi`, `perbedaan_harga_katalog` — migrasi `024_menu_change_price_audit.sql`, tersinkron di `database/schema.sql`).
   - Transparansi pembayaran hanya membaca data yang ada: `pembayaran` pada detail respons memuat status pembayaran, bukti, nominal tagihan dari `pesanan.total`, total lama/baru, selisih, dan status penyelesaian selisih. Tidak ada status pembayaran baru, charge, atau refund otomatis.
   - Urutan lock tabel kanonik `produk` → `kuota_harian` → `tanggal_libur_operasional` dibungkus `daily_quota_lock_tables()` (`app/daily-quota.php`) dan dipakai checkout pelanggan, pesanan offline, respons penggantian pelanggan, serta konfirmasi/penolakan Admin.
-  - `scripts/test-payment-deadline.php` hanya dijalankan lewat harness `scripts/test-order-cancellation.php` (mode `--existing`); mode standalone menyambung ke DB konfigurasi aplikasi dan tidak boleh dipakai.
+  - `scripts/shared/test-payment-deadline.php` hanya dijalankan lewat harness `scripts/shared/test-order-cancellation.php` (mode `--existing`); mode standalone menyambung ke DB konfigurasi aplikasi dan tidak boleh dipakai.
 
 ## Rujukan implementasi utama
 - Aturan dan indeks file fitur: `docs/00-panduan/peta-kode.md` (kalender libur, rekap produksi, pembatalan, tinjauan Admin).
@@ -276,8 +481,8 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
 - Pengguna menyetujui alur dalam aplikasi: Admin memberi satu tanggal usulan; pelanggan menerima atau menolak. Penerimaan memeriksa ulang tanggal libur dan kuota; penolakan membatalkan pesanan dan refund pembayaran valid tetap manual di luar aplikasi.
 - Rencana minimum mempertahankan status pesanan selama tawaran menunggu dan menyimpan tawaran pada tabel terpisah. Tawaran paid/diproses berlaku 24 jam; unpaid tetap mengikuti tenggat pembayaran satu jam. Tanggal tujuan tidak memesan kuota sampai diterima.
 - Rencana dan hasil eksekusi ada di `docs/02-revisi-tugas/rencana-penolakan-reschedule.md`. Migrasi 022 menambah tabel tawaran terpisah; Admin membuat/mengganti tawaran dan pelanggan menerima/menolak dengan token versi. Accept memeriksa kuota ulang; reject mencatat pembatalan pelanggan. Aksi pembayaran/produksi yang bentrok dijaga di server.
-- Verifikasi yang lulus: PHP lint pada API Admin/Pelanggan dan job kedaluwarsa; JavaScript syntax check; `scripts/test-order-cancellation-ui.cjs`, `scripts/test-admin-order-detail.cjs`, `scripts/test-admin-cancellation-list.cjs`, `scripts/test-admin-dashboard.cjs`; `git diff --check`.
-- Verifikasi yang belum dilakukan: integrasi PostgreSQL/migrasi dan browser login. Tes `scripts/test-payment-deadline.php` disesuaikan untuk tawaran aktif tetapi tidak dijalankan karena harness tersebut membaca konfigurasi proyek dan variabel koneksi PostgreSQL uji tidak tersedia. Tidak ada akses ke `.env` atau database aplikasi.
+- Verifikasi yang lulus: PHP lint pada API Admin/Pelanggan dan job kedaluwarsa; JavaScript syntax check; `scripts/pelanggan/test-order-cancellation-ui.cjs`, `scripts/admin/test-admin-order-detail.cjs`, `scripts/admin/test-admin-cancellation-list.cjs`, `scripts/admin/test-admin-dashboard.cjs`; `git diff --check`.
+- Verifikasi yang belum dilakukan: integrasi PostgreSQL/migrasi dan browser login. Tes `scripts/shared/test-payment-deadline.php` disesuaikan untuk tawaran aktif tetapi tidak dijalankan karena harness tersebut membaca konfigurasi proyek dan variabel koneksi PostgreSQL uji tidak tersedia. Tidak ada akses ke `.env` atau database aplikasi.
 - Review sumber akhir selesai: tiga temuan tentang lock, tanggal kedaluwarsa, dan tombol Admin diperbaiki; reviewer tidak menemukan isu tambahan. Berikutnya, jalankan suite PostgreSQL terisolasi dan migrasi fresh/upgrade saat koneksi test tersedia, lalu commit dengan Conventional Commit. Jangan push/merge tanpa langkah eksplisit berikutnya.
 - Percobaan awal membuat branch gagal karena sandbox tidak dapat menulis `.git`; operasi diulang dengan izin Git, lalu `dev` berhasil di-fast-forward dan branch fitur berhasil dibuat tanpa kehilangan perubahan handoff.
 - Tidak ada perubahan `.env`; tidak ada push yang dilakukan pada tugas ini.
@@ -312,7 +517,7 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
 - public/admin/assets/admin.js: orderDetailUrl untuk empat sumber Dashboard, dua daftar desktop/mobile, dan redirect offline; syncOrderUrl menyimpan tab/review/q dan mempertahankan tanggal, memulihkan pencarian, serta memperbarui href sebelum debounce. bindOrderBack memakai location.replace hanya untuk klik biasa; modifier/target tab baru tetap native. Error detail memakai tujuan tervalidasi yang sama.
 - public/admin/order-detail.php: validasi return_to relatif hanya dashboard.php/orders.php, whitelist query dan validasi nilai, tolak duplikat/array/tujuan asing/control character, fallback orders.php. Href server-side tetap berfungsi tanpa JS. Guard Admin dan mutasi tidak diubah.
 - Dev belum memiliki filter source; jangan membawa fitur branch reschedule diam-diam. Saat source terintegrasi, persistensi JS/allowlist PHP/tests perlu diperbarui bersama. Navbar/layout/CSS tidak disentuh.
-- Docs api/database/peta dan progress di docs/02-revisi-tugas/rencana-navigasi-kembali-admin.md diperbarui. scripts/test-admin-back-navigation.cjs baru; fixture dashboard dan cancellation-list disesuaikan dengan API browser.
+- Docs api/database/peta dan progress di docs/02-revisi-tugas/rencana-navigasi-kembali-admin.md diperbarui. scripts/admin/test-admin-back-navigation.cjs baru; fixture dashboard dan cancellation-list disesuaikan dengan API browser.
 - Lulus: test-admin-back-navigation.cjs, test-admin-dashboard.cjs, test-admin-order-detail.cjs, test-admin-cancellation-list.cjs, test-quota-ui.cjs, node --check admin.js, php -l order-detail.php, git diff --check. Tes PHP validator diekstrak tanpa bootstrap/DB.
 - Belum: browser login desktop/mobile, native Back/Forward nyata, reload mutasi nyata dan offline end-to-end. Phase 3 masih sebagian. Tidak membaca .env, mengubah DB/Notion, atau commit/push/merge.
 - Percobaan gagal: switch branch awal ditolak sandbox; setelah eskalasi tertahan perubahan HANDOFF. Catatan diamankan ke TEMP lalu dikembalikan sesudah switch. Uji awal gagal karena fixture VM belum menyediakan helper/History dan ekstraksi handler CRLF; disesuaikan, kemudian seluruh uji terarah lulus.
@@ -380,7 +585,7 @@ Rencana hitung mundur bukti bayar ada di `docs/02-revisi-tugas/rencana-tenggat-b
 ## Kartu katalog mobile dan label stok habis
 - Kartu mobile kini memiliki latar putih, batas, radius, bayangan, jarak antarkartu, dan ruang luar/dalam. Gambar, teks, label stok, dan tombol tidak menempel sisi kartu/halaman.
 - Ikon peringatan pada kedua ukuran diganti label horizontal `Stok habis` dengan latar abu transparan dan teks abu gelap. Tombol tambah tetap pudar/nonaktif. Tanda kutip berlebih pada atribut kartu yang ditemukan saat pemeriksaan renderer diperbaiki.
-- `scripts/test-quota-ui.cjs`, `scripts/test-customer-cart-quantity.cjs`, sintaks JS, diff check, dan Chrome fixture 320/390/1280 lulus. Belum diuji dengan data/login aplikasi asli. Tidak commit/push.
+- `scripts/admin/test-quota-ui.cjs`, `scripts/pelanggan/test-customer-cart-quantity.cjs`, sintaks JS, diff check, dan Chrome fixture 320/390/1280 lulus. Belum diuji dengan data/login aplikasi asli. Tidak commit/push.
 
 ## Label stok habis menimpa foto
 - Sesuai permintaan terakhir, label `Stok habis` dipindah dari atas tombol tambah ke sudut kanan atas foto produk pada desktop dan mobile. Tombol tambah tetap pudar/nonaktif dan kartu tetap berjarak dari tepi.

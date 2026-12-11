@@ -29,7 +29,7 @@ Sumber yang dibaca:
 - `public/pelanggan/index.php:26-41`: toolbar dan search bar katalog.
 - `public/assets/js/date-picker.js:39-53,201-221`: pembuatan dialog kalender, `showModal()`, close, dan fokus tanggal.
 - `public/assets/css/date-picker.css:78-92,154-160`: dialog, backdrop, dan breakpoint kalender bersama.
-- `scripts/test-quota-ui.cjs`, `scripts/test-catalog-card-layout.cjs`, `scripts/test-date-picker.cjs`: pola fixture DOM/VM dan Chrome headless yang sudah dipakai.
+- `scripts/admin/test-quota-ui.cjs`, `scripts/pelanggan/test-catalog-card-layout.cjs`, `scripts/shared/test-date-picker.cjs`: pola fixture DOM/VM dan Chrome headless yang sudah dipakai.
 
 Allowed APIs dan pola yang sudah tersedia:
 

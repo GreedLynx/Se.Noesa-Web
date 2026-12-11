@@ -23,6 +23,7 @@ topbar('Pesanan');
     <button type="button" data-tab="proses">Proses <b id="processing-count">0</b></button>
     <button type="button" data-tab="selesai">Selesai <b id="completed-count">0</b></button>
     <button type="button" data-tab="ditolak">Ditolak <b id="rejected-count">0</b></button>
+    <button type="button" data-tab="dibatalkan">Dibatalkan <b id="cancelled-count">0</b></button>
 </div>
 <label class="search rise">
     <span class="ui-icon icon-cari" aria-hidden="true"></span>

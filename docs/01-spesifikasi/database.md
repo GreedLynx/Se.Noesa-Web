@@ -1,16 +1,18 @@
 # Database
 
+Migrasi `029_order_receipt_confirmation.sql` memperluas CHECK `pesanan.status` agar menerima `diterima`. Waktu konfirmasi menggunakan `status_updated_at` saat pelanggan mengubah status dari `selesai`. `v_kuota_harian` tetap menghitung pemakaian pesanan yang diterima. `v_rekap_produksi_harian` sudah memasukkan status tersebut melalui aturan yang hanya mengecualikan pesanan ditolak dan dibatalkan.
+
 Pilihan jam pengiriman Pelanggan disimpan bersama tanggal pada `pesanan.tgl_kirim` (`TIMESTAMPTZ`) dalam zona Asia/Jakarta. Input waktu di form dan tampilan jam pada riwayat memakai kolom yang sudah ada, tanpa migrasi.
 
 Tenggat satu jam hanya berlaku untuk unggah bukti pertama saat status `menunggu_pembayaran`. Setelah bukti tersimpan, status `menunggu_validasi` mengizinkan penggantian tanpa tenggat asli sampai Admin memvalidasi. Perubahan ini memakai kolom dan status yang sudah ada, tanpa migrasi.
 
-Bar tahap pada detail riwayat Pelanggan membaca `pesanan.status` yang sudah ada. `menunggu_validasi` tetap berarti bukti menunggu pemeriksaan Admin, sedangkan `diproses` terjadi setelah validasi; koreksi bar Pembayaran/Verifikasi hanya di UI dan tidak menambah kolom, VIEW, atau migrasi.
+Bar tahap pada detail riwayat Pelanggan memakai `pesanan.status`. `menunggu_pembayaran` menyorot sampai Pembayaran, `menunggu_validasi` sampai Verifikasi, dan `diproses` sampai Diproses. Pemetaan tahap ada di UI.
 
 Penerapan ikon SVG pada website uji tidak mengubah tabel, kolom, VIEW, migrasi, atau data tersimpan.
 
 Urutan info checkout, penulisan merek, logo autentikasi, dan pola background
 Pelanggan tidak memerlukan perubahan skema atau migrasi. Background memakai
-salinan aset `foto/Pattern_se.noesa_Background.png` di `public/assets/img/Pattern_se.noesa_Background.png`;
+salinan aset `foto/Pattern_Se.Noesa_Background.png` di `public/assets/img/Pattern_Se.Noesa_Background.png`;
 opacity dekorasi 40% hanya diterapkan lewat CSS, tanpa state database baru.
 Pembesaran dan pemusatan logo login/register desktop serta animasi pattern juga hanya perubahan CSS.
 
@@ -150,81 +152,10 @@ Migrasi 020 menambahkan `pesanan.alasan_penolakan` (maksimal 500 karakter).
 Penolakan pembayaran oleh Admin mewajibkan alasan; detail API pelanggan dan
 riwayat menampilkan alasan tersebut untuk pesanan berstatus `ditolak`.
 
-## Pemberitahuan perubahan menu
+## Notifikasi perubahan menu lama
 
-Migrasi 021 menambahkan tiga tabel tanpa mengubah `pesanan`, `detail_pesanan`,
-status pesanan, status pembayaran, atau mekanisme kuota:
-
-- `pemberitahuan_perubahan_menu` menyimpan produk sumber, snapshot kode/nama
-  produk, catatan Admin, pembuat, dan waktu pembuatan.
-- `pemberitahuan_perubahan_menu_opsi` menyimpan opsi yang tersedia untuk satu
-  pemberitahuan (`menu_pengganti`, `hubungi_admin`, atau `tunggu_informasi`).
-- `pemberitahuan_perubahan_menu_pesanan` menghubungkan pemberitahuan dengan satu
-  `detail_pesanan`, menyimpan status respons, snapshot menu/kuantitas/harga lama
-  dan pengganti, serta audit konfirmasi dan penyelesaian selisih harga.
-
-Satu detail pesanan hanya dapat ditautkan satu kali pada pemberitahuan yang sama.
-Relasi pemberitahuan, opsi, dan detail memakai `ON DELETE RESTRICT`; menghapus
-pesanan/detail yang menjadi target tidak menghapus riwayat pemberitahuan.
-Referensi produk lama/pengganti dapat menjadi NULL bila produk dihapus, tetapi
-snapshot kode, nama, dan harga tetap tersimpan. Perubahan kuota atau penonaktifan
-produk tidak menghapus tabel-tabel ini.
-
-`status_respons` dan `status_penyelesaian_selisih` hanya mencatat alur pemberitahuan
-dan penyelesaian selisih; keduanya bukan status pesanan maupun pembayaran.
-`selisih_total` menyimpan selisih bertanda: positif untuk tagihan pelanggan dan
-negatif untuk pengembalian. Status penyelesaian dapat menandai tindak lanjut
-manual tanpa memindahkan dana atau mengubah status pembayaran.
-
-Target pemberitahuan mengacu ke detail pesanan, sehingga kepemilikan pelanggan
-harus selalu ditentukan melalui `detail_pesanan.pesanan_id` dan
-`pesanan.user_id` pada query/API pelanggan. Pesanan offline tetap dapat ditautkan
-untuk tindak lanjut manual karena target menggunakan detail pesanan dan tidak
-mewajibkan `pesanan.user_id`.
-
-Status pesanan aktif untuk pemilihan target adalah `menunggu_pembayaran`,
-`menunggu_validasi`, dan `diproses`, mengikuti status yang masih dapat
-ditindaklanjuti dalam alur pesanan saat ini. Status terminal tetap tersimpan
-sebagai riwayat, tetapi tidak menjadi target pemberitahuan baru. Migrasi tidak
-membuat pemberitahuan historis dan tidak menjalankan penggantian, pembatalan,
-atau perubahan status otomatis.
-
-Migrasi 022 menambahkan snapshot total pesanan sebelum/sesudah persetujuan serta
-audit Admin dan catatan untuk tindak lanjut manual. Persetujuan memperbarui detail
-menu dan total pesanan secara transaksional; status pesanan/pembayaran tidak
-diubah. Selisih bertanda dicatat sebagai menunggu tagihan atau pengembalian.
-Penyelesaian tersebut tetap manual dan tidak memindahkan uang.
-
-Migrasi 023 menambahkan audit penutupan respons (`jenis_penutupan`,
-`alasan_penutupan`, `ditutup_oleh`, `ditutup_at`) sehingga penolakan penggantian
-serta penutupan otomatis oleh pembatalan/kedaluwarsa pesanan terekam tanpa
-menghapus riwayat.
-
-Migrasi 024 menambahkan audit harga katalog pada konfirmasi penggantian:
-`harga_katalog_saat_konfirmasi` (harga produk pengganti pada tabel `produk`
-saat Admin menyetujui) dan `perbedaan_harga_katalog` (selisih harga katalog
-terhadap snapshot pelanggan, bertanda). Keduanya hanya audit: total pesanan
-tetap memakai harga snapshot yang dikunci saat pelanggan memilih
-(`MENU_NOTICE_PRICE_POLICY = 'snapshot_saat_pelanggan_memilih'`), dan
-pembayaran tidak diubah. CHECK idempoten memastikan kedua kolom selalu
-terisi bersama dan harga katalog tidak negatif.
-
-Locking: urutan lock tabel kanonik `produk` → `kuota_harian` →
-`tanggal_libur_operasional` (SHARE ROW EXCLUSIVE) dibungkus
-`daily_quota_lock_tables()` dan dipakai checkout pelanggan, pesanan offline,
-respons penggantian pelanggan, konfirmasi/penolakan Admin, edit produk Admin
-(`products.php`), serta `save`/`reset`/`delete` override (`kuota-harian.php`). Urutan sama
-pada semua pemanggil mencegah deadlock; pengecekan kuota dan tanggal libur
-berlangsung dalam satu transaksi dengan penyimpanan pesanan atau perubahan kuota.
-
-Runner `scripts/migrate.php` mengurutkan nama file migrasi lengkap, merekam nama
-file di `schema_migrations`, dan menjalankan setiap file dalam transaksi.
-Migrasi 021 menggunakan `CREATE TABLE IF NOT EXISTS` dan `CREATE INDEX IF NOT
-EXISTS`; migrasi 022 menambahkan kolom secara idempoten. Pemanggilan ulang
-melalui runner melewati file yang sudah tercatat. Definisi akhir tabel dan
-indeks juga ada pada `database/schema.sql` untuk instalasi baru. File skema
-tersebut menghapus tabel saat inisialisasi; jangan jalankan pada database yang
-sudah berisi data.
+Tabel alur lama dihapus oleh migrasi 031. Notifikasi tanggal libur tersimpan pada
+`pemberitahuan_libur_pesanan` (lihat migrasi 030).
 
 ## Penguncian
 
@@ -354,3 +285,14 @@ berstatus `dibatalkan` yang belum tercatat, sebelum `LIMIT 100`. Pencarian
 catatan yang sudah ada memakai JOIN ke `pesanan`; keduanya memfilter nama
 pemesan atau kode melalui parameter PDO. Tidak ada perubahan skema, status
 pesanan, kuota, atau audit log untuk pencarian ini.
+
+## Migrasi 030: notifikasi tanggal libur per pesanan
+
+`030_operational_holiday_order_notifications.sql` membuat
+`pemberitahuan_libur_pesanan` untuk menyimpan tanggal asal, tanggal baru, status
+pilihan pelanggan, waktu baca/respons, dan tenggat 24 jam. Satu pesanan hanya
+memiliki satu notifikasi yang sedang menunggu; riwayat selesai tetap disimpan.
+Jadwal ulang memakai lock dan validasi kuota yang sama dengan checkout.
+Permintaan WhatsApp membatalkan pesanan, sementara refund uang tetap ditangani
+Admin di luar aplikasi. Job expiration membatalkan pesanan yang belum merespons
+jika tanggal asal masih tercatat sebagai hari libur.

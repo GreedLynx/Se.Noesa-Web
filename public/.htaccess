@@ -1,0 +1,13 @@
+Options -MultiViews
+RewriteEngine On
+
+# Redirect browser requests for admin pages to their clean URL.
+RewriteCond %{THE_REQUEST} \s/+admin/([^\s?]+)\.php(?:[\s?]) [NC]
+RewriteCond %{REQUEST_URI} !^/admin/api/ [NC]
+RewriteRule ^admin/(.+)\.php$ /admin/$1 [R=302,L,NE]
+
+# Serve existing PHP pages without exposing the .php extension.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [L]

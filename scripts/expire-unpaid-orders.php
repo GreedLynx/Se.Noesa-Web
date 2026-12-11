@@ -14,6 +14,7 @@ register_shutdown_function(static function () use (&$jobFinished): void {
 });
 require __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/order-expiration.php';
+require_once __DIR__ . '/../app/stock-notifications.php';
 
 $mode = $argv[1] ?? '';
 if (count($argv) !== 2 || !in_array($mode, ['--inventory', '--dry-run', '--apply'], true)) {
@@ -22,6 +23,7 @@ if (count($argv) !== 2 || !in_array($mode, ['--inventory', '--dry-run', '--apply
 }
 
 try {
+    // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $inventory = q("SELECT
         COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran') AS unpaid,
         COUNT(*) FILTER (WHERE status = 'menunggu_pembayaran' AND NULLIF(BTRIM(bukti_bayar), '') IS NULL
@@ -35,7 +37,11 @@ try {
     } else {
         // UPDATE bersyarat mengecek ulang status setelah menunggu mutasi pembayaran/pembatalan lain.
         $affected = expire_unpaid_orders();
-        echo 'Dibatalkan: ' . $affected . PHP_EOL;
+        $holidayAffected = expire_holiday_order_notifications();
+        $stockAffected = expire_stock_order_notifications();
+        echo 'Dibatalkan karena tenggat pembayaran: ' . $affected . PHP_EOL;
+        echo 'Dibatalkan karena tidak merespons tanggal libur: ' . $holidayAffected . PHP_EOL;
+        echo 'Dibatalkan karena tidak merespons stok habis: ' . $stockAffected . PHP_EOL;
     }
     if ((int) $inventory['inconsistent'] > 0) {
         fwrite(STDERR, "Pesanan unpaid dengan waktu NULL atau bukti tersimpan dilewati; periksa secara manual.\n");

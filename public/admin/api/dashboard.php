@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../../app/order-cancellation.php';
 
 $today = (new DateTimeImmutable('today'))->format('Y-m-d');
 // COUNT dengan FILTER menghitung pesanan hari ini dan yang menunggu validasi dalam satu query.
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $stats = q(
     "SELECT COUNT(*) FILTER (WHERE created_at::date = ?) AS orders,
         COUNT(*) FILTER (WHERE status = 'menunggu_validasi') AS pending
@@ -20,6 +21,7 @@ try {
     json(['error' => $e->getMessage()], 422);
 }
 
+// QUERY: Membaca/memeriksa data v_rekap_produksi_harian (SELECT).
 $productionRows = q(
     'SELECT produk_id, menu, pesanan_id, kode, status, porsi
     FROM v_rekap_produksi_harian
@@ -56,23 +58,26 @@ if ($quota['tanggal_libur']) {
     $critical = 0;
 }
 // LEFT JOIN ke rentang tujuh hari dan COUNT FILTER menghasilkan grafik pesanan selesai per hari.
+// QUERY: Membaca/memeriksa data generate_series, pesanan (SELECT).
 $chart = q(
     "SELECT d::date AS hari, to_char(d, 'Dy') AS label,
-        COUNT(p.id) FILTER (WHERE p.status = 'selesai') AS jumlah
+        COUNT(p.id) FILTER (WHERE p.status IN ('selesai', 'diterima')) AS jumlah
     FROM generate_series(current_date - 6, current_date, '1 day') d
     LEFT JOIN pesanan p ON p.created_at::date = d
     GROUP BY d
     ORDER BY d"
 )->fetchAll();
-// SELECT mengambil lima pesanan tertua yang menunggu validasi untuk dijadikan prioritas.
+// SELECT mengambil dua pesanan tertua yang menunggu validasi untuk dijadikan prioritas.
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $priority = q(
     "SELECT p.id, p.kode, p.nama_pemesan, p.keterangan, p.pax, p.total, p.status, p.tgl_kirim, p.created_at
     FROM pesanan p
     WHERE p.status = 'menunggu_validasi'
-    ORDER BY p.created_at ASC
-    LIMIT 5"
+    ORDER BY p.created_at ASC, p.id ASC
+    LIMIT 2"
 )->fetchAll();
 // SELECT mengambil enam pesanan terbaru tanpa membatasi status.
+// QUERY: Membaca/memeriksa data pesanan (SELECT).
 $recent = q(
     'SELECT p.id, p.kode, p.nama_pemesan, p.total, p.status, p.created_at
     FROM pesanan p
@@ -80,9 +85,11 @@ $recent = q(
     LIMIT 6'
 )->fetchAll();
 
+// QUERY: Membaca/memeriksa data v_pembatalan_pesanan (SELECT).
 $cancellationCounts = q('SELECT COUNT(*) AS unreviewed_count,
         COUNT(*) FILTER (WHERE needs_payment_review OR production_stop_required) AS urgent_count
     FROM v_pembatalan_pesanan WHERE reviewed_at IS NULL')->fetch();
+// QUERY: Membaca/memeriksa data v_pembatalan_pesanan (SELECT).
 $cancellations = q('SELECT * FROM v_pembatalan_pesanan
     WHERE reviewed_at IS NULL
     ORDER BY production_stop_required DESC, needs_payment_review DESC,
