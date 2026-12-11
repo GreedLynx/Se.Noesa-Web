@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Peta fungsi tabel dan relasi database (11 Desember 2026)
+
+- Audit baca-saja `database/schema.sql`, seluruh `database/migrations/`, dan `scripts/migrate.php` untuk menjelaskan 17 tabel domain ditambah `schema_migrations`, serta tiga VIEW laporan. Tabel notifikasi menu lama dihapus oleh migrasi 031. `schema.sql` masih memerlukan migrasi untuk tabel `metode_pembayaran` dan `kuota_harian` pada instalasi baru; jangan dijalankan pada database berisi data karena memiliki `DROP TABLE`.
+- Dokumentasi minimum 4 porsi diperbaiki dari nomor migrasi 026 ke nama file aktual `027_minimum_order_4.sql` di spesifikasi database dan peta kode. Belum memeriksa ledger atau skema database aplikasi secara langsung; daftar tabel mencerminkan kode setelah seluruh migrasi diterapkan.
+
 ## Label opsional formulir pembayaran terlambat Admin (11 Desember 2026)
 
 - Pada `public/admin/late-payments.php`, judul label Referensi transaksi dan Catatan Admin dibungkus bersama teks `(opsional)` agar tetap satu baris dalam grid. Teks opsional berukuran sama dan berbobot reguler, dipisahkan satu spasi dari judul; aturan CSS `span` lama yang memecah baris dihapus.

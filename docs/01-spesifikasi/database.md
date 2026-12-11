@@ -179,9 +179,9 @@ mengubah pesanan lama), serta tidak memerlukan migrasi skema baru. Batas dapur
 semua produk, 0 saat libur) sebelum mengambil `floor` 80%-nya; VIEW laporan dan
 checkout memakai kuota produk efektif yang sama.
 
-## Migrasi 026: minimum pemesanan 4 porsi
+## Migrasi 027: minimum pemesanan 4 porsi
 
-`produk.min_pesan` memiliki default dan batas minimum 4 porsi. Migrasi 026
+`produk.min_pesan` memiliki default dan batas minimum 4 porsi. Migrasi 027
 memulihkan nilai 10 menjadi 4 setelah normalisasi pada migrasi 025; nilai di
 atas 10 tetap menjadi minimum khusus produk.
 

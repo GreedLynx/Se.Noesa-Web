@@ -208,7 +208,7 @@ yang sumber/status sebelumnya belum tercatat. GET hanya membaca data.
 | Pemuatan aset bersama dan filter tanggal Admin/Owner                                                                         | `public/pelanggan/partials/layout.php`, `public/admin/partials/layout.php`, `public/owner/partials/layout.php`                                                            |
 | Sinkronisasi tanggal katalog saat checkout berubah                                                                           | `public/pelanggan/assets/customer.js`                                                                                                                                     |
 | Uji status kapasitas dan kalender browser dengan API fixture                                                                 | `scripts/shared/test-calendar-status.php`, `scripts/shared/test-calendar-availability-ui.cjs`, `scripts/shared/test-date-picker.cjs`                                                           |
-| Minimum pesanan 4 porsi, validasi produk Admin, dan migration database                                                       | `app/daily-quota.php`, `public/pelanggan/assets/customer.js`, `public/admin/products.php`, `public/admin/api/products.php`, `database/migrations/026_minimum_order_4.sql` |
+| Minimum pesanan 4 porsi, validasi produk Admin, dan migrasi database                                                         | `app/daily-quota.php`, `public/pelanggan/assets/customer.js`, `public/admin/products.php`, `public/admin/api/products.php`, `database/migrations/027_minimum_order_4.sql` |
 
 `app/daily-quota.php` adalah sumber kapasitas dapur bersama: floor 80% total
 kuota efektif produk pada tanggal. Kapasitas/sisa ini dipakai checkout, laporan
