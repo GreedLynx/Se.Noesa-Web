@@ -3077,6 +3077,11 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     font-weight: 400;
 }
 
+.owner-brand small {
+    font-family: Outfit, system-ui, sans-serif;
+    font-weight: 700;
+}
+
 .today-label {
     color: var(--muted);
     font-size: 12px;

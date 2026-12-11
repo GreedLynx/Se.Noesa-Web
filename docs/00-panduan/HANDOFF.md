@@ -2,7 +2,7 @@
 
 ## Font teks merek sidebar Admin dan Owner (11 Desember 2026)
 
-- Teks merek pada sidebar Admin dan Owner memakai Belleza dari Google Fonts, dengan fallback Georgia/serif. Font diterapkan pada span teks merek; ikon logo tetap memakai aturan gambar yang ada.
+- Nama `se.noesa` pada sidebar Admin dan Owner memakai Belleza dari Google Fonts, dengan fallback Georgia/serif. Label kecil `ADMIN PANEL` dan `OWNER PANEL` tetap memakai Outfit; ikon logo memakai aturan gambar yang ada.
 - Tautan Google Fonts pada kedua layout memuat Belleza bersama Outfit. Lint PHP kedua layout dan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
 
 ## Tata letak detail pesanan Ditolak Admin (11 Desember 2026)
