@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Warna logo sidebar Admin (11 Desember 2026)
+
+- Pada branch `fix/ringkasan-kuota-owner`, filter putih pada gambar `.brand-mark img` di `public/admin/assets/admin.css` dihapus. Admin dan Owner memakai `public/assets/img/logo-icon.png` yang sama; keduanya kini menampilkan warna asli ikon (hitam dengan aksen coklat) di atas latar hijau.
+- Perubahan hanya pada warna gambar logo. Pemeriksaan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
+
 ## Perbaikan toast login setelah pemisahan CSS (11 Desember 2026)
 
 - Perbaikan dari branch `fix/notifikasi-login` digabung ke `fix/ringkasan-kuota-owner` agar keduanya dapat diajukan dalam satu PR. Setelah CSS Owner dipisahkan, `.toast` hanya berada di `public/owner/assets/owner.css`, sedangkan login, registrasi, dan lupa sandi memakai `public/assets/css/app.css`. Akibatnya pesan berhasil login tampil sebagai teks biasa di sisi halaman.

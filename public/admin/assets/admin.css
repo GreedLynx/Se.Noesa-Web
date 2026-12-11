@@ -77,7 +77,6 @@ button {
   width: 22px;
   height: 30px;
   object-fit: contain;
-  filter: brightness(0) invert(1);
 }
 .side-label,
 .eyebrow {
