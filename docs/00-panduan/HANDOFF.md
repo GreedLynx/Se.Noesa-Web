@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Tinjauan efisiensi skema database (11 Desember 2026)
+
+- Audit baca-saja skema, migrasi indeks, VIEW kuota, dan `daily_quota_snapshot()` dibandingkan dengan pedoman resmi PostgreSQL. Jumlah tabel dinilai wajar untuk fitur saat ini; relasi inti, constraint, dan snapshot transaksi memiliki alasan yang jelas.
+- Kandidat audit lanjutan: `detail_pesanan.pesanan_id`/`produk_id` masih nullable, kolom warisan `produk.kuota`/`produk.terpakai`, `pesanan.foto_kiriman`, `jadwal_po.kapasitas`, `pesanan.pax`, tabel `password_resets`, serta indeks `idx_kuota_harian_produk` yang mungkin tumpang tindih dengan indeks UNIQUE `(produk_id, tanggal)`. Periksa statistik penggunaan dan `EXPLAIN (ANALYZE, BUFFERS)` pada query SELECT terarah sebelum mengubah indeks/skema; VIEW kuota biasa menghitung ulang saat dibaca.
+- Tidak ada perubahan skema atau pengukuran database aplikasi. Referensi utama: dokumentasi PostgreSQL tentang constraint, indeks, VIEW, EXPLAIN, dan statistik penggunaan indeks.
+
 ## Peta fungsi tabel dan relasi database (11 Desember 2026)
 
 - Audit baca-saja `database/schema.sql`, seluruh `database/migrations/`, dan `scripts/migrate.php` untuk menjelaskan 17 tabel domain ditambah `schema_migrations`, serta tiga VIEW laporan. Tabel notifikasi menu lama dihapus oleh migrasi 031. `schema.sql` masih memerlukan migrasi untuk tabel `metode_pembayaran` dan `kuota_harian` pada instalasi baru; jangan dijalankan pada database berisi data karena memiliki `DROP TABLE`.
