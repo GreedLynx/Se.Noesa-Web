@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Pencarian path konfigurasi `.env` (11 Desember 2026)
+
+- `config/config.php` sekarang mencari `.env` di root proyek terlebih dahulu, lalu di folder induk proyek sebagai fallback. Perubahan path dari pengguna dirapikan dengan menghapus dua baris kode lama yang dikomentari dan memakai `$projectEnvPath` untuk menghindari pengulangan.
+- File `.env` tidak dibaca atau diubah selama tugas ini. Lint PHP dan `git diff --check` lulus.
+
 ## Font teks merek sidebar Admin dan Owner (11 Desember 2026)
 
 - Nama `se.noesa` pada sidebar Admin dan Owner memakai Belleza dari Google Fonts, dengan fallback Georgia/serif. Label kecil `ADMIN PANEL` dan `OWNER PANEL` tetap memakai Outfit; ikon logo memakai aturan gambar yang ada.

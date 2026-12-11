@@ -1,5 +1,7 @@
 # Peta Kode
 
+Pemuatan konfigurasi `.env` berada di `config/config.php`: root proyek diperiksa lebih dahulu, lalu folder induk proyek sebagai fallback.
+
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
 
 ## Konfirmasi penerimaan pesanan
