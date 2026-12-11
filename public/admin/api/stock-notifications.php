@@ -24,7 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $productId = filter_var($_GET['produk_id'] ?? null, FILTER_VALIDATE_INT);
     $date = trim((string)($_GET['tanggal'] ?? ''));
     if (!$productId || $productId < 1) json(['error' => 'Produk tidak valid'], 422);
-    try { daily_quota_range($date, $date); } catch (DomainException $error) { json(['error' => $error->getMessage()], 422); }
+    try {
+        daily_quota_range($date, $date);
+    } catch (DomainException $error) {
+        json(['error' => $error->getMessage()], 422);
+    }
     $product = q('SELECT id, nama FROM produk WHERE id = ?', [$productId])->fetch();
     if (!$product) json(['error' => 'Produk tidak ditemukan'], 404);
     $orders = stock_notice_targets((int)$productId, $date);
@@ -40,9 +44,14 @@ if (($request['action'] ?? '') !== 'report') json(['error' => 'Aksi tidak valid'
 $productId = filter_var($request['produk_id'] ?? null, FILTER_VALIDATE_INT);
 $date = trim((string)($request['tanggal'] ?? ''));
 if (!$productId || $productId < 1) json(['error' => 'Produk tidak valid'], 422);
-try { daily_quota_range($date, $date); } catch (DomainException $error) { json(['error' => $error->getMessage()], 422); }
+try {
+    daily_quota_range($date, $date);
+} catch (DomainException $error) {
+    json(['error' => $error->getMessage()], 422);
+}
 
-$db = db(); $db->beginTransaction();
+$db = db();
+$db->beginTransaction();
 try {
     daily_quota_lock_tables();
     $product = q('SELECT id FROM produk WHERE id = ?', [$productId])->fetchColumn();

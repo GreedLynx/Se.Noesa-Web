@@ -39,7 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($digits === '') json(['error' => 'Nomor WhatsApp Admin belum tersedia.'], 503);
     }
 
-    $db = db(); $db->beginTransaction();
+    $db = db();
+    $db->beginTransaction();
     try {
         daily_quota_lock_tables();
         $notice = q("SELECT n.*, p.kode, p.status AS status_pesanan, p.total, p.tgl_kirim, p.bukti_bayar,
@@ -60,7 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$replacement || (int)$replacement['id'] === (int)$notice['produk_id']) throw new DomainException('Menu pengganti tidak valid.');
             $snapshot = daily_quota_snapshot($date);
             $available = null;
-            foreach ($snapshot['items'] as $item) if ((int)$item['id'] === (int)$replacementId) { $available = $item; break; }
+            foreach ($snapshot['items'] as $item) {
+                if ((int)$item['id'] === (int)$replacementId) {
+                    $available = $item;
+                    break;
+                }
+            }
             $alreadyInOrder = (int)q('SELECT COALESCE(SUM(qty), 0) FROM detail_pesanan WHERE pesanan_id = ? AND produk_id = ?', [$orderId, (int)$replacementId])->fetchColumn();
             if (!$available || (int)$available['kuota_harian'] <= 0 || (int)$available['sisa'] + $alreadyInOrder < (int)$notice['qty']) {
                 throw new DomainException('Stok menu pengganti tidak mencukupi untuk tanggal kirim ini.');
@@ -107,7 +113,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'Halo Admin Se.Noesa, saya memilih membatalkan pesanan ' . $notice['kode'] . ' karena stok ' . $notice['nama_produk'] . ' habis untuk ' . $date . '. Total pesanan Rp ' . number_format($total, 0, ',', '.') . '. Mohon dibantu menindaklanjuti refund.';
         json(['ok' => true, 'status' => 'refund_via_whatsapp', 'whatsapp_url' => 'https://wa.me/' . $digits . '?text=' . rawurlencode($message),
             'belum_dibaca' => stock_notice_customer_unread_count((int)$customer['id'])]);
-    } catch (Throwable $error) { stock_api_error($error); }
+    } catch (Throwable $error) {
+        stock_api_error($error);
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') json(['error' => 'Metode tidak didukung'], 405);
@@ -140,4 +148,7 @@ try {
     }
     unset($item);
     json(['items' => $items, 'belum_dibaca' => stock_notice_customer_unread_count((int)$customer['id'])]);
-} catch (Throwable $error) { error_log('[se.noesa stock notification list] ' . $error); json(['error' => 'Pemberitahuan stok belum dapat dimuat.'], 500); }
+} catch (Throwable $error) {
+    error_log('[se.noesa stock notification list] ' . $error);
+    json(['error' => 'Pemberitahuan stok belum dapat dimuat.'], 500);
+}

@@ -6,8 +6,11 @@ function stock_notice_table_available(): bool
 {
     static $available = null;
     if ($available === null) {
-        try { $available = (bool) q("SELECT to_regclass('public.pemberitahuan_stok_pesanan')")->fetchColumn(); }
-        catch (Throwable $error) { $available = false; }
+        try {
+            $available = (bool) q("SELECT to_regclass('public.pemberitahuan_stok_pesanan')")->fetchColumn();
+        } catch (Throwable $error) {
+            $available = false;
+        }
     }
     return $available;
 }
@@ -32,7 +35,10 @@ function expire_stock_order_notifications(?int $userId = null): int
     if (!stock_notice_table_available()) return 0;
     $params = [];
     $scope = '';
-    if ($userId !== null) { $scope = ' AND n.user_id = ?'; $params[] = $userId; }
+    if ($userId !== null) {
+        $scope = ' AND n.user_id = ?';
+        $params[] = $userId;
+    }
     $db = db();
     $owns = !$db->inTransaction();
     if ($owns) $db->beginTransaction();
