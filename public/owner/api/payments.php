@@ -26,7 +26,9 @@ function payment_delete_image(string $relative): void
 {
     if (preg_match('#^uploads/payment-methods/method-[a-f0-9]+\.(?:jpg|png|webp)$#iD', $relative)) {
         $path = dirname(__DIR__, 2) . '/' . $relative;
-        if (is_file($path)) @unlink($path);
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
 }
 
@@ -60,7 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id !== false && $id !== null) {
                 // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
                 $existing = q('SELECT id, gambar FROM metode_pembayaran WHERE id = ?', [$id])->fetch();
-                if (!$existing) json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
+                if (!$existing) {
+                    json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
+                }
             } elseif (!empty($_POST['id'])) {
                 throw new DomainException('ID metode pembayaran tidak valid.');
             }
@@ -72,7 +76,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
                     throw new RuntimeException('Folder gambar pembayaran tidak dapat dibuat.');
                 }
-                if (!is_writable($directory)) throw new RuntimeException('Folder gambar pembayaran tidak dapat ditulis.');
+                if (!is_writable($directory)) {
+                    throw new RuntimeException('Folder gambar pembayaran tidak dapat ditulis.');
+                }
                 $filename = 'method-' . bin2hex(random_bytes(12)) . '.' . $extension;
                 if (!move_uploaded_file($_FILES['gambar']['tmp_name'], $directory . '/' . $filename)) {
                     throw new RuntimeException('Gagal menyimpan gambar pembayaran.');
@@ -80,13 +86,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPath = 'uploads/payment-methods/' . $filename;
             }
 
-            if (!$existing && $newPath === null) throw new DomainException('Unggah gambar QRIS terlebih dahulu.');
+            if (!$existing && $newPath === null) {
+                throw new DomainException('Unggah gambar QRIS terlebih dahulu.');
+            }
             if ($existing) {
                 $gambar = $newPath ?? $existing['gambar'];
                 // QUERY: Memperbarui data metode_pembayaran (UPDATE).
                 $updated = q('UPDATE metode_pembayaran SET nama = ?, gambar = ?, aktif = ?, updated_at = now() WHERE id = ?', [$nama, $gambar, $aktif, $id])->rowCount();
-                if ($updated !== 1) throw new RuntimeException('Metode pembayaran tidak berhasil diperbarui.');
-                if ($newPath !== null && $existing['gambar'] !== $newPath) payment_delete_image($existing['gambar']);
+                if ($updated !== 1) {
+                    throw new RuntimeException('Metode pembayaran tidak berhasil diperbarui.');
+                }
+                if ($newPath !== null && $existing['gambar'] !== $newPath) {
+                    payment_delete_image($existing['gambar']);
+                }
             } else {
                 // QUERY: Menambahkan data metode_pembayaran (INSERT INTO).
                 q('INSERT INTO metode_pembayaran (nama, gambar, aktif) VALUES (?, ?, ?)', [$nama, $newPath, $aktif]);
@@ -95,17 +107,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'toggle') {
-            if (!$id) json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            if (!$id) {
+                json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            }
             // QUERY: Memperbarui data metode_pembayaran (UPDATE).
             q('UPDATE metode_pembayaran SET aktif = ?, updated_at = now() WHERE id = ?', [($_POST['aktif'] ?? '0') === '1', $id]);
             json(['ok' => true]);
         }
 
         if ($action === 'delete') {
-            if (!$id) json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            if (!$id) {
+                json(['error' => 'ID metode pembayaran tidak valid.'], 422);
+            }
             // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
             $existing = q('SELECT gambar FROM metode_pembayaran WHERE id = ?', [$id])->fetch();
-            if (!$existing) json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
+            if (!$existing) {
+                json(['error' => 'Metode pembayaran tidak ditemukan.'], 404);
+            }
             // QUERY: Menghapus data metode_pembayaran (DELETE FROM).
             q('DELETE FROM metode_pembayaran WHERE id = ?', [$id]);
             payment_delete_image($existing['gambar']);
@@ -114,14 +132,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         json(['error' => 'Aksi metode pembayaran tidak dikenal.'], 422);
     } catch (DomainException $error) {
-        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
+        if (isset($newPath) && $newPath !== null) {
+            payment_delete_image($newPath);
+        }
         json(['error' => $error->getMessage()], 422);
     } catch (PDOException $error) {
-        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
+        if (isset($newPath) && $newPath !== null) {
+            payment_delete_image($newPath);
+        }
         error_log('Owner payment method database error: ' . $error->getMessage());
         json(['error' => 'Gagal menyimpan ke database. Pastikan migrasi database/004_payment_methods.sql sudah diterapkan.'], 500);
     } catch (Throwable $error) {
-        if (isset($newPath) && $newPath !== null) payment_delete_image($newPath);
+        if (isset($newPath) && $newPath !== null) {
+            payment_delete_image($newPath);
+        }
         error_log('Owner payment method error: ' . $error->getMessage());
         json(['error' => $error->getMessage() !== '' ? $error->getMessage() : 'Metode pembayaran gagal disimpan.'], 500);
     }
