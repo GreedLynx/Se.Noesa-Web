@@ -1,5 +1,13 @@
 # Handoff Se.Noesa-Web
 
+## Audit PHP public dan pemisahan CSS Owner (11 Desember 2026)
+
+- Audit seluruh file PHP di `public/` menemukan blok kondisi/loop satu baris, pernyataan yang digabung pada satu baris, dan indentasi dua spasi pada reset sandi. Refactor format diterapkan pada 13 endpoint API. Lint PHP lulus untuk file yang diubah; review tidak menemukan perubahan perilaku. Empat commit: `8c8e1af` (reset sandi), `89fe254` (Admin), `6ffaf53` (Owner), `9090204` (Pelanggan).
+- CSS Owner dipisahkan dari `public/assets/css/app.css` ke `public/owner/assets/owner.css`, dimuat hanya untuk halaman Owner oleh layout. Fixture Owner dan kalender bersama serta peta kode/README diperbarui. Tidak ada URL aset pada blok yang dipindahkan.
+- Implementasi CSS dan penyesuaian fixture/dokumentasi kode dicatat pada commit `28a28e5` (`refactor: pisahkan stylesheet khusus Owner`).
+- Regresi Owner VM dan Edge untuk orders/detail/login/splash lulus pada 390/1280 piksel; regresi kalender lulus pada Owner 320/390/1280, Admin 1280, Pelanggan 320/390/1280. Lint PHP layout dan diff whitespace lulus. Edge pertama kali gagal di sandbox akibat GPU, lalu lulus di luar sandbox. Perbandingan screenshot baseline dan computed style menyeluruh belum dilakukan.
+- Langkah berikutnya: verifikasi visual matriks lengkap sebelum menyatakan kesetaraan tampilan penuh.
+
 ## Commit refactor per bagian (11 Desember 2026)
 
 - Perubahan dipisahkan di branch `fix/perbaikan-audit-lintas-role`: PHP notifikasi stok (`94069c1`), CSS pembayaran terlambat Admin (`0c78569`), CSS notifikasi Admin (`73b469d`), CSS notifikasi Pelanggan (`532caa3`), dan CSS kalender (`05899ed`). Pesan commit memakai bahasa Indonesia dengan awalan `refactor:`.
