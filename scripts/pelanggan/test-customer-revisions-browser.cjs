@@ -119,10 +119,14 @@ for (const page of paymentOnly || receiptOnly || customerOnly || deliveryTimeOnl
   ? []
   : ["login", "register"]) {
   const source = read(`public/${page}.php`);
-  const markup = `<main class="app auth">${stripPhp(source.slice(source.indexOf("<section"), source.lastIndexOf("<?php foot")))}</main>`;
+  const markup = `<main class="app auth">${stripPhp(source.slice(source.indexOf("<section"), source.lastIndexOf("<?php foot")))}</main><div class="toast on" id="toast">Berhasil</div>`;
   const checks = `${fail}
     window.addEventListener('load',()=>{try {
         const logos=document.querySelectorAll('.auth-logo');check(logos.length===1,'Tepat satu logo');
+        const toast=document.querySelector('#toast'),toastStyle=getComputedStyle(toast),toastBox=box(toast);
+        check(toastStyle.position==='fixed'&&toastStyle.visibility==='visible','Notifikasi autentikasi tampil sebagai pop up');
+        check(Math.abs((toastBox.left+toastBox.right)/2-innerWidth/2)<2&&toastBox.bottom<innerHeight&&toastBox.bottom>innerHeight-80,'Notifikasi di tengah bawah viewport');
+        check(toastStyle.backgroundColor==='rgba(90, 90, 90, 0.4)','Latar notifikasi abu dengan opacity 40%');
         const logo=logos[0], app=document.querySelector('.app.auth'), hero=document.querySelector('.hero'), drift=hero.querySelector('.drift'), sheet=document.querySelector('.sheet'), form=document.querySelector('form'), submit=form.querySelector('button');
         check(logo.complete&&logo.naturalWidth>0,'Aset logo termuat');
         const l=box(logo),h=box(hero),a=box(app),s=box(sheet);check(l.width>0&&l.height>0,'Logo terlihat');
