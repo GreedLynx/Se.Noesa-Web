@@ -39,14 +39,14 @@ admin_head('Pembayaran Terlambat', 'late-payments');
             <label>Waktu transaksi
                 <input type="datetime-local" name="waktu_transaksi" required>
             </label>
-            <label>Referensi transaksi <span>(opsional)</span>
+            <label><span>Referensi transaksi <small class="late-optional">(opsional)</small></span>
                 <input type="text" name="referensi_transaksi" maxlength="100" placeholder="Nomor referensi QRIS">
             </label>
             <label>File bukti
                 <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required>
                 <small>JPG, PNG, atau WebP &middot; maksimal 2 MB</small>
             </label>
-            <label class="late-field-wide">Catatan Admin <span>(opsional)</span>
+            <label class="late-field-wide"><span>Catatan Admin <small class="late-optional">(opsional)</small></span>
                 <textarea name="catatan_admin" maxlength="1000" rows="3" placeholder="Contoh: Pelanggan menghubungi melalui WhatsApp pada 18 Nov."></textarea>
             </label>
         </div>

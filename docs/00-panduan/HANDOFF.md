@@ -1,5 +1,26 @@
 # Handoff Se.Noesa-Web
 
+## Pertukaran panel detail pesanan ditolak Admin (11 Desember 2026)
+
+- Pada `public/admin/assets/admin.js`, panel Daftar menu dipindahkan sebelum Alasan penolakan: ringkasan di kiri dan daftar menu di kanan pada desktop, alasan penolakan di baris berikutnya. Mobile mengikuti urutan ringkasan, daftar menu, lalu alasan penolakan.
+- Fixture browser di `scripts/admin/test-admin-revisions.cjs` disesuaikan dengan urutan baru. Pemeriksaan sintaks JavaScript, regresi VM Admin, dan `git diff --check` lulus. Verifikasi browser belum dijalankan untuk perubahan ini.
+
+## Tinjauan efisiensi skema database (11 Desember 2026)
+
+- Audit baca-saja skema, migrasi indeks, VIEW kuota, dan `daily_quota_snapshot()` dibandingkan dengan pedoman resmi PostgreSQL. Jumlah tabel dinilai wajar untuk fitur saat ini; relasi inti, constraint, dan snapshot transaksi memiliki alasan yang jelas.
+- Kandidat audit lanjutan: `detail_pesanan.pesanan_id`/`produk_id` masih nullable, kolom warisan `produk.kuota`/`produk.terpakai`, `pesanan.foto_kiriman`, `jadwal_po.kapasitas`, `pesanan.pax`, tabel `password_resets`, serta indeks `idx_kuota_harian_produk` yang mungkin tumpang tindih dengan indeks UNIQUE `(produk_id, tanggal)`. Periksa statistik penggunaan dan `EXPLAIN (ANALYZE, BUFFERS)` pada query SELECT terarah sebelum mengubah indeks/skema; VIEW kuota biasa menghitung ulang saat dibaca.
+- Tidak ada perubahan skema atau pengukuran database aplikasi. Referensi utama: dokumentasi PostgreSQL tentang constraint, indeks, VIEW, EXPLAIN, dan statistik penggunaan indeks.
+
+## Peta fungsi tabel dan relasi database (11 Desember 2026)
+
+- Audit baca-saja `database/schema.sql`, seluruh `database/migrations/`, dan `scripts/migrate.php` untuk menjelaskan 17 tabel domain ditambah `schema_migrations`, serta tiga VIEW laporan. Tabel notifikasi menu lama dihapus oleh migrasi 031. `schema.sql` masih memerlukan migrasi untuk tabel `metode_pembayaran` dan `kuota_harian` pada instalasi baru; jangan dijalankan pada database berisi data karena memiliki `DROP TABLE`.
+- Dokumentasi minimum 4 porsi diperbaiki dari nomor migrasi 026 ke nama file aktual `027_minimum_order_4.sql` di spesifikasi database dan peta kode. Belum memeriksa ledger atau skema database aplikasi secara langsung; daftar tabel mencerminkan kode setelah seluruh migrasi diterapkan.
+
+## Label opsional formulir pembayaran terlambat Admin (11 Desember 2026)
+
+- Pada `public/admin/late-payments.php`, judul label Referensi transaksi dan Catatan Admin dibungkus bersama teks `(opsional)` agar tetap satu baris dalam grid. Teks opsional berukuran sama dan berbobot reguler, dipisahkan satu spasi dari judul; aturan CSS `span` lama yang memecah baris dihapus.
+- Pemeriksaan lint PHP dan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
+
 ## Pencarian path konfigurasi `.env` (11 Desember 2026)
 
 - `config/config.php` sekarang mencari `.env` di root proyek terlebih dahulu, lalu di folder induk proyek sebagai fallback. Perubahan path dari pengguna dirapikan dengan menghapus dua baris kode lama yang dikomentari dan memakai `$projectEnvPath` untuk menghindari pengulangan.

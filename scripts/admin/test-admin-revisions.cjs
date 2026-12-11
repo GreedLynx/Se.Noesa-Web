@@ -710,13 +710,18 @@ function runEdgeBrowserChecks(edgePath, screenshotDir) {
                 const summary = document.querySelector('#order-detail .order-summary');
                 const reason = document.querySelector('#order-detail .rejection-reason');
                 check(!!summary && !!reason, 'Ringkasan dan alasan penolakan tampil');
+                const checklist = summary.nextElementSibling;
+                check(checklist.querySelector('h2')?.textContent === 'Daftar menu', 'Daftar menu setelah ringkasan');
+                check(checklist.nextElementSibling === reason, 'Alasan penolakan setelah daftar menu');
                 const summaryBox = summary.getBoundingClientRect();
+                const checklistBox = checklist.getBoundingClientRect();
                 const reasonBox = reason.getBoundingClientRect();
                 if (innerWidth >= 800) {
-                    check(reasonBox.left >= summaryBox.right - 1, 'Alasan penolakan di kanan ringkasan');
-                    check(Math.abs(reasonBox.top - summaryBox.top) <= 1, 'Kedua panel sejajar');
+                    check(checklistBox.left >= summaryBox.right - 1, 'Daftar menu di kanan ringkasan');
+                    check(Math.abs(checklistBox.top - summaryBox.top) <= 1, 'Kedua panel sejajar');
+                    check(reasonBox.top >= Math.max(summaryBox.bottom, checklistBox.bottom) - 1, 'Alasan penolakan di baris berikutnya');
                 } else {
-                    check(reasonBox.top >= summaryBox.bottom - 1, 'Panel tersusun vertikal di mobile');
+                    check(checklistBox.top >= summaryBox.bottom - 1 && reasonBox.top >= checklistBox.bottom - 1, 'Panel tersusun vertikal di mobile');
                 }
                 report('PASS');
             } catch (e) { report('FAIL: ' + e.message); }

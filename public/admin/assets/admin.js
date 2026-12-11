@@ -1313,11 +1313,11 @@ async function orderDetail() {
         esc(o.telepon_penerima || o.phone || "-") + '</b></div>' + (isDineIn ? '' : '<div class="detail-pair"><span>Alamat pengiriman</span><b>' +
         esc(o.alamat_pengiriman || "-") + '</b></div>') + '<div class="detail-pair"><span>' + scheduleLabel + '</span><b>' +
         delivery + '</b></div><div class="detail-pair total-row"><span>Total pesanan</span><b>' +
-        money(o.total) + "</b></div></article>" +
+        money(o.total) + "</b></div></article>" + checklist +
         (o.status === "ditolak" && o.alasan_penolakan
             ? '<article class="panel rejection-reason"><b>Alasan penolakan</b><p>' +
                 esc(o.alasan_penolakan) + '</p></article>'
-            : "") + checklist + dispatch;
+            : "") + dispatch;
 
     const cancellationInfo = o.status === "dibatalkan"
         ? '<article class="panel cancellation-detail"><div class="panel-heading"><div><p class="eyebrow">RIWAYAT & TINDAK LANJUT</p><h2>Pembatalan pesanan</h2></div>' +
