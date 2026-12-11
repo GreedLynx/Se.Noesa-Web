@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Font teks merek sidebar Admin dan Owner (11 Desember 2026)
+
+- Teks merek pada sidebar Admin dan Owner memakai Belleza dari Google Fonts, dengan fallback Georgia/serif. Font diterapkan pada span teks merek; ikon logo tetap memakai aturan gambar yang ada.
+- Tautan Google Fonts pada kedua layout memuat Belleza bersama Outfit. Lint PHP kedua layout dan `git diff --check` lulus; verifikasi visual browser belum dijalankan.
+
 ## Tata letak detail pesanan Ditolak Admin (11 Desember 2026)
 
 - Pada branch `fix/ringkasan-kuota-owner`, aturan bentang dua kolom untuk `.rejection-reason` di `public/admin/assets/admin.css` dihapus. Panel alasan penolakan sekarang berada di kanan `.order-summary` pada desktop dan di bawahnya pada mobile.

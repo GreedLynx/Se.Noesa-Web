@@ -53,6 +53,10 @@ button {
   font-weight: 700;
   padding: 4px 9px 30px;
 }
+.brand > span:not(.brand-mark) {
+  font-family: "Belleza", Georgia, serif;
+  font-weight: 400;
+}
 .brand small {
   display: block;
   font-size: 9px;

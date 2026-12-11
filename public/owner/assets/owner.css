@@ -3072,6 +3072,11 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     display: none;
 }
 
+.owner-brand > span:not(.owner-brand-mark) {
+    font-family: "Belleza", Georgia, serif;
+    font-weight: 400;
+}
+
 .today-label {
     color: var(--muted);
     font-size: 12px;
