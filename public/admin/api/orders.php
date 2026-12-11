@@ -121,7 +121,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $review = cancellation_metadata(q('SELECT * FROM v_pembatalan_pesanan WHERE id = ?', [$id])->fetch());
             $db->commit();
         } catch (Throwable $error) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             $code = $error instanceof OutOfBoundsException ? 404 : ($error instanceof DomainException ? 409 : 500);
             json(['error' => $code === 500 ? 'Pembatalan belum dapat ditandai ditinjau' : $error->getMessage()], $code);
         }
@@ -252,7 +254,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             )->fetch();
             $db->commit();
         } catch (Throwable $error) {
-            if (isset($db) && $db->inTransaction()) $db->rollBack();
+            if (isset($db) && $db->inTransaction()) {
+                $db->rollBack();
+            }
             $code = $error instanceof OutOfBoundsException ? 404
                 : ($error instanceof DomainException ? 422 : ($error instanceof LogicException ? 409 : 500));
             json(['error' => $code === 500 ? 'Tawaran jadwal belum dapat disimpan' : $error->getMessage()], $code);
@@ -278,7 +282,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $db->commit();
         } catch (Throwable $error) {
-            if ($db->inTransaction()) $db->rollBack();
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             json(['error' => $error instanceof DomainException ? $error->getMessage() : 'Checklist belum dapat diperbarui'], $error instanceof DomainException ? 409 : 500);
         }
         json(['ok' => true, 'checked' => $isChecked]);
@@ -334,7 +340,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         // QUERY: Membaca/memeriksa data pesanan (SELECT).
         $current = q('SELECT id FROM pesanan WHERE id = ? AND status = ? FOR UPDATE', [(int) ($request['id'] ?? 0), $transition[0]])->fetch();
-        if (!$current) throw new DomainException('Status pesanan sudah berubah atau tidak sesuai');
+        if (!$current) {
+            throw new DomainException('Status pesanan sudah berubah atau tidak sesuai');
+        }
         // QUERY: Membaca/memeriksa data penawaran_jadwal_ulang (SELECT).
         if ((bool) q("SELECT CASE WHEN EXISTS(SELECT 1 FROM penawaran_jadwal_ulang WHERE pesanan_id = ? AND status_tawaran = 'menunggu' AND berlaku_sampai > clock_timestamp()) THEN 1 ELSE 0 END", [$current['id']])->fetchColumn()) {
             throw new DomainException('Tawaran jadwal sedang menunggu jawaban pelanggan');
@@ -379,10 +387,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $affectedRows = q("UPDATE pesanan
             SET status = ?, status_updated_at = now()
             WHERE id = ? AND status = ?", [$transition[1], $current['id'], $transition[0]])->rowCount();
-        if (!$affectedRows) throw new DomainException('Status pesanan sudah berubah atau tidak sesuai');
+        if (!$affectedRows) {
+            throw new DomainException('Status pesanan sudah berubah atau tidak sesuai');
+        }
         $db->commit();
     } catch (Throwable $error) {
-        if ($db->inTransaction()) $db->rollBack();
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         $code = $error instanceof DomainException ? 409 : 500;
         json(['error' => $code === 409 ? $error->getMessage() : 'Status pesanan belum dapat diperbarui'], $code);
     }
