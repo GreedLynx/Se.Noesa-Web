@@ -6,9 +6,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 );
 const productImage = (value) => {
     const raw = String(value || "");
-    if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw)) return "../" + raw;
+    if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw)) return appPrefix + raw;
     const file = raw.replace(/[^a-zA-Z0-9_.-]/g, "");
-    return "../assets/img/produk/" + (file || "NK-01.png");
+    return appPrefix + "assets/img/produk/" + (file || "NK-01.png");
 };
 const page = document.body.dataset.page;
 const appPrefix = /\/(owner|pelanggan)\//.test(location.pathname) ? "../" : "";

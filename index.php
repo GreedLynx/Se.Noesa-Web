@@ -1,5 +1,30 @@
 <?php
 declare(strict_types=1);
 
-// Entry point for hosting providers that use the project root as document root.
-require __DIR__ . '/public/index.php';
+// Preserve root-relative URLs used throughout the app when the hosting
+// provider cannot point its document root directly at /public.
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
+
+$publicDir = realpath(__DIR__ . '/public');
+$publicPath = realpath(__DIR__ . '/public' . $requestPath);
+
+if ($publicDir !== false && $publicPath !== false
+    && str_starts_with($publicPath, $publicDir . DIRECTORY_SEPARATOR)
+    && is_file($publicPath)) {
+    if (strtolower(pathinfo($publicPath, PATHINFO_EXTENSION)) === 'php') {
+        require $publicPath;
+        exit;
+    }
+
+    $mime = function_exists('mime_content_type') ? mime_content_type($publicPath) : false;
+    if (is_string($mime)) {
+        header('Content-Type: ' . $mime);
+    }
+    header('Content-Length: ' . (string) filesize($publicPath));
+    readfile($publicPath);
+    exit;
+}
+
+http_response_code(404);
+echo 'Halaman tidak ditemukan.';

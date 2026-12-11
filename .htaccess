@@ -1,5 +1,9 @@
+Options -Indexes -MultiViews
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^(?:app|config|database|scripts|storage|vendor|docs|\.git|\.aws|\.codex)(?:/|$) - [F,L,NC]
+    RewriteRule ^index\.php$ - [L]
 
     # Redirect page requests to clean URLs. Keep API endpoints unchanged.
     RewriteCond %{THE_REQUEST} \s/+((?!api/|admin/api/|owner/api/|pelanggan/api/)[^\s?]+)\.php(?:[\s?]) [NC]
@@ -13,6 +17,13 @@
     # Map clean page URLs to their PHP files inside public/.
     RewriteCond %{DOCUMENT_ROOT}/public/$1.php -f
     RewriteRule ^(.+?)/?$ public/$1.php [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
-Options -Indexes -MultiViews
+# Do not expose environment files or project metadata from the project root.
+<FilesMatch "^(\.env(?:\..*)?|composer\.(?:json|lock)|Dockerfile|compose\.yaml)$">
+    Require all denied
+</FilesMatch>

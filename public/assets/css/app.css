@@ -404,7 +404,7 @@ svg {
   inset: 0;
   width: calc(100% + 402px);
   height: calc(100% + 260px);
-  background: var(--g) url(../img/Pattern_Se.Noesa.png);
+  background: var(--g) url(../img/patternSeNoesa.png);
   animation: drift 30s linear infinite;
 }
 .splash {
