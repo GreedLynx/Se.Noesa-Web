@@ -27,6 +27,7 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
+/** Memeriksa token CSRF pada permintaan agar aksi terlindungi dari pengiriman lintas situs. */
 function csrf_require(): void
 {
     // Token diterima dari header X-CSRF-Token (JS), field form csrf_token,
@@ -52,6 +53,7 @@ function csrf_require(): void
     }
 }
 
+/** Memuat konfigurasi aplikasi satu kali lalu memakai ulang hasilnya. */
 function cfg()
 {
     static $config;
@@ -59,6 +61,7 @@ function cfg()
     return $config ??= require __DIR__ . '/../config/config.php';
 }
 
+/** Membuat koneksi PostgreSQL bersama dan menggunakannya kembali selama proses berjalan. */
 function db(): PDO
 {
     static $connection;
@@ -87,6 +90,7 @@ function db(): PDO
     );
 }
 
+/** Menjalankan SQL dengan parameter terikat dan mengembalikan hasil pernyataannya. */
 function q(string $sql, array $params = []): PDOStatement
 {
     // Siapkan SQL lalu ikat parameter agar nilai input tidak digabung langsung ke query.
@@ -96,6 +100,7 @@ function q(string $sql, array $params = []): PDOStatement
     return $statement;
 }
 
+/** Mengirim respons JSON dengan kode HTTP yang diminta lalu mengakhiri permintaan. */
 function json($data, int $code = 200): void
 {
     http_response_code($code);
@@ -104,16 +109,19 @@ function json($data, int $code = 200): void
     exit;
 }
 
+/** Membaca isi permintaan JSON, dengan data form sebagai pilihan cadangan. */
 function body(): array
 {
     return json_decode(file_get_contents('php://input'), true) ?: $_POST;
 }
 
+/** Mengambil data pengguna yang sedang tersimpan di sesi, atau null jika belum login. */
 function me()
 {
     return $_SESSION['user'] ?? null;
 }
 
+/** Memastikan pengguna memiliki peran yang diminta dan mengembalikan datanya. */
 function require_role(string $role, bool $api = true)
 {
     $user = me();
@@ -129,6 +137,7 @@ function require_role(string $role, bool $api = true)
     return $user;
 }
 
+/** Memastikan pengguna yang masuk adalah Owner dan mengembalikan datanya. */
 function require_owner(bool $api = true)
 {
     $user = me();

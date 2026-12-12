@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../app/bootstrap.php';
 
+/** Menyiapkan kepala HTML dan aset yang sesuai untuk halaman Owner atau autentikasi. */
 function head(string $title, string $page, bool $auth = false)
 {
     if (!$auth) {
@@ -35,6 +36,7 @@ function head(string $title, string $page, bool $auth = false)
 <?php
 }
 
+/** Menggambar bilah judul Owner beserta tombol kembali bila diperlukan. */
 function topbar(string $title, bool $back = false)
 {
     $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -108,6 +110,7 @@ function topbar(string $title, bool $back = false)
 <?php
 }
 
+/** Menggambar navigasi Owner dan menandai halaman yang sedang aktif. */
 function nav(string $on)
 {
     $u = me();
@@ -145,6 +148,7 @@ function nav(string $on)
 <?php
 }
 
+/** Menutup layout Owner dan memuat skrip yang dipakai halaman. */
 function foot()
 {
     $assetPrefix = !empty($GLOBALS['owner_auth']) ? 'assets/' : '../assets/';

@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') {
 ini_set('zend.exception_ignore_args', '1');
 $jobFinished = false;
 // Konfigurasi lama memakai die(string); scheduler tetap harus melihat kegagalan.
+// Mencatat kegagalan tak tertangani jika worker berhenti sebelum menyelesaikan tugas.
 register_shutdown_function(static function () use (&$jobFinished): void {
     if (!$jobFinished) {
         fwrite(STDERR, "Job tidak selesai; periksa konfigurasi dan log PHP.\n");

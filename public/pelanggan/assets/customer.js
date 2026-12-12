@@ -1,8 +1,12 @@
 const MIN_ORDER_QTY = 4;
+// Menghitung seluruh porsi yang saat ini tersimpan di keranjang.
 const cartTotalQty = () => Object.values(cart).reduce((sum, qty) => sum + Number(qty || 0), 0);
+// Membantu memilih satu atau banyak elemen HTML dari dokumen.
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Memformat nilai uang ke bentuk rupiah untuk ditampilkan.
 const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+// Mengubah teks menjadi teks HTML aman agar tidak dibaca sebagai markup.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -15,6 +19,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
 const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.content || "";
 
+// Mengirim permintaan API pelanggan dengan token CSRF dan menangani responsnya.
 async function api(url, options = {}) {
     const headers = {...options.headers};
     if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
@@ -41,6 +46,7 @@ async function api(url, options = {}) {
     return data
 }
 
+// Menampilkan pesan sementara kepada pelanggan.
 function toast(message) {
     const el = $('#customer-toast');
     if (!el) return;
@@ -50,6 +56,7 @@ function toast(message) {
     setTimeout(() => el.classList.remove('show'), 2600)
 }
 
+// Menampilkan dialog konfirmasi dan mengembalikan jawaban pelanggan.
 function confirmDialog(title, message, confirmLabel = 'Ya, Lanjutkan') {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
@@ -59,6 +66,7 @@ function confirmDialog(title, message, confirmLabel = 'Ya, Lanjutkan') {
         dialog.querySelector('#customer-confirm-title').textContent = title;
         dialog.querySelector('.cancel-order-message').textContent = message;
         dialog.querySelector('[data-confirm]').textContent = confirmLabel;
+        // Menutup dialog, membersihkan elemennya, lalu mengembalikan pilihan.
         const done = value => { dialog.close(); dialog.remove(); resolve(value); };
         dialog.querySelector('[data-cancel]').onclick = () => done(false);
         dialog.querySelector('[data-confirm]').onclick = () => done(true);
@@ -69,6 +77,7 @@ function confirmDialog(title, message, confirmLabel = 'Ya, Lanjutkan') {
     });
 }
 
+// Memastikan pelanggan memahami dampak pembatalan sebelum pesanan dibatalkan.
 function confirmCancelOrder(message) {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
@@ -76,6 +85,7 @@ function confirmCancelOrder(message) {
         dialog.setAttribute('aria-labelledby', 'cancel-order-title');
         dialog.innerHTML = '<div class="cancel-order-icon" aria-hidden="true">!</div><h2 id="cancel-order-title">Batalkan Pesanan</h2><p class="cancel-order-message"></p><div class="cancel-order-actions"><button type="button" class="customer-button secondary" data-cancel>Batal</button><button type="button" class="customer-button" data-confirm>Ya, Batalkan</button></div>';
         dialog.querySelector('.cancel-order-message').textContent = message;
+        // Menutup dialog pembatalan dan mengembalikan jawaban pelanggan.
         const done = value => { dialog.close(); dialog.remove(); resolve(value); };
         dialog.querySelector('[data-cancel]').onclick = () => done(false);
         dialog.querySelector('[data-confirm]').onclick = () => done(true);
@@ -86,6 +96,7 @@ function confirmCancelOrder(message) {
     });
 }
 
+// Menghubungkan tombol keluar akun ke konfirmasi dan permintaan logout.
 function wireLogout() {
     $$('[data-logout]').forEach(b => b.onclick = async () => {
         const confirmed = await confirmDialog(
@@ -106,6 +117,7 @@ function wireLogout() {
     })
 }
 
+// Menghasilkan jalur gambar produk yang aman, termasuk gambar bawaan.
 function imagePath(name) {
     const raw = String(name || '');
     if (/^uploads\/(products|payment-methods)\//i.test(raw)) return '../' + raw;
@@ -118,6 +130,7 @@ let catalog = [], productCache = {
 }, category = '', schedule = null, catalogClosed = false, cart = {
 }, activeProduct = null, activeQty = 1, searchTimer, savedAddresses = [];
 let checkoutState = '';
+// Menyiapkan pencarian, filter, kalender, dan keranjang pada halaman katalog.
 function catalogPage() {
     const shortcut = document.querySelector('.catalog-search-shortcut');
     const contactShortcut = document.querySelector('.catalog-contact-shortcut');
@@ -146,6 +159,7 @@ function catalogPage() {
     }
     const search = $('#catalog-search'),
         filters = $$('#catalog-category-tabs [data-category]');
+    // Menyamakan tampilan tombol kategori dengan kategori katalog aktif.
     const syncFilters = () => filters.forEach(x => {
         const active = x.dataset.category === category;
         x.classList.toggle('active', active);
@@ -209,6 +223,7 @@ function catalogPage() {
 
     refreshCatalog();
 }
+// Meminta ulang katalog sesuai tanggal pengiriman yang sedang dipilih.
 async function refreshCatalog() {
     try {
         await loadCatalog();
@@ -218,6 +233,7 @@ async function refreshCatalog() {
         $('[data-retry-catalog]').onclick = refreshCatalog;
     }
 }
+// Mengambil data katalog lalu menggambar kartu menu dan ketersediaannya.
 async function loadCatalog() {
     const grid = $('#menu-grid');
     const day = $('#catalog-delivery-date').value;
@@ -274,6 +290,7 @@ async function loadCatalog() {
     }).join(''): '<div class="empty-state">Menu tidak ditemukan.</div>';
 
     $$('[data-product]').forEach(card => {
+        // Membuka detail produk yang terhubung dengan kartu katalog ini.
         const open = () => showProduct(catalog.find(p => Number(p.id) === Number(card.dataset.product)));
         card.onclick = e => {
             if (!e.target.closest('[data-add]')) open();
@@ -298,10 +315,12 @@ async function loadCatalog() {
     });
     renderCart();
 }
+// Menentukan apakah sisa stok menu sudah berada di bawah setengah kuotanya.
 function showRemainingStock(product, remaining) {
     const quota = Number(product.kuota);
     return Number.isFinite(quota) && quota > 0 && Number.isFinite(remaining) && remaining < quota * 0.5;
 }
+// Membuka detail menu dan mengatur pilihan jumlah porsinya.
 function showProduct(product) {
     if (!product) return;
     activeProduct = product;
@@ -319,6 +338,7 @@ function showProduct(product) {
         + ' / porsi</div><div class="quantity-line"><label for="quantity-value">Atur jumlah porsi</label><div class="quantity-control"><button type="button" data-qty="minus" aria-label="Kurangi"><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><input id="quantity-value" type="number" min="'
         + minimum + '" max="' + maximum + '" step="1" inputmode="numeric" value="' + activeQty + '" aria-label="Jumlah porsi"><button type="button" data-qty="plus" aria-label="Tambah"><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div></div><button class="customer-button primary detail-add" id="add-to-cart">Pesan Sekarang</button></div>';
     const input = $('#quantity-value'), add = $('#add-to-cart'), sisaEl = $('#detail-sisa');
+    // Menjaga jumlah menu sesuai batas minimum, stok, dan nilai yang diminta.
     function setQuantity(value, normalize = false) {
         if (value === '' && !normalize) {
             add.disabled = true;
@@ -370,6 +390,7 @@ function showProduct(product) {
     $('#detail-dialog').showModal()
 }
 
+// Menghitung jumlah item, porsi, dan harga total keranjang saat ini.
 function cartTotals() {
     let count = 0, total = 0;
     for (const [id, qty] of Object.entries(cart)) {
@@ -382,6 +403,7 @@ function cartTotals() {
     return {count, total}
 }
 
+// Menggambar ulang isi keranjang, jumlah porsi, dan total harga.
 function renderCart() {
     const {count, total} = cartTotals(),
         bar = $('#cart-bar');
@@ -394,6 +416,7 @@ function renderCart() {
     $('#cart-dialog-total').textContent = money(total)
 }
 
+// Membuka panel keranjang dan menampilkan isinya yang terbaru.
 function openCart() {
     if (catalogClosed) {
         toast('Tanggal pengiriman ini libur. Silakan pilih tanggal lain.');
@@ -436,21 +459,25 @@ function openCart() {
     if (!dialog.open) dialog.showModal();
 }
 
+// Menampilkan atau menyembunyikan field alamat sesuai pilihan metode pengiriman.
 function toggleAddressFields() {
     const useSaved = !!$('#address-select').value;
     $('#address-fields').hidden = useSaved;
     $('#address-fields').querySelectorAll('input:not([type=checkbox]),textarea')
         .forEach(x => x.required = !useSaved)
 }
+// Memeriksa apakah checkout harus dihentikan karena tanggal atau keranjang kosong.
 function checkoutBlocked() {
     return checkoutState === 'sending' || checkoutState === 'review';
 }
+// Mengambil alamat tersimpan milik pelanggan untuk pilihan saat checkout.
 async function loadCheckoutAddresses() {
     const d = await api('api/orders.php?addresses=1');
     if (!Array.isArray(d?.addresses)) throw Error('Daftar alamat belum dapat dimuat.');
     savedAddresses = d.addresses;
 }
 
+// Menampilkan pilihan alamat tersimpan dan mengisi alamat yang dipilih.
 function renderCheckoutAddresses(addressId) {
     const select = $('#address-select');
     select.innerHTML = '<option value="">+ Tambah alamat baru</option>' + savedAddresses.map(a =>
@@ -462,6 +489,7 @@ function renderCheckoutAddresses(addressId) {
     toggleAddressFields();
 }
 
+// Membuka formulir checkout setelah memeriksa keranjang dan data alamat.
 async function openCheckout() {
     if (!Object.keys(cart).length) {
         toast('Keranjang masih kosong');
@@ -509,6 +537,7 @@ async function openCheckout() {
     }
 }
 
+// Menampilkan langkah pemulihan ketika checkout mendeteksi pesanan serupa.
 function showCheckoutRecovery(addressToCheck) {
     checkoutState = 'review';
     const error = $('#checkout-error');
@@ -541,6 +570,7 @@ function showCheckoutRecovery(addressToCheck) {
     };
 }
 
+// Memvalidasi lalu mengirim data pesanan dan bukti pembayaran ke server.
 async function submitOrder(e) {
     e.preventDefault();
     const form = e.currentTarget,
@@ -611,6 +641,7 @@ const statusLabels = {
     ditolak: 'Ditolak',
     dibatalkan: 'Dibatalkan'
 };
+// Menentukan tahap progres yang perlu ditampilkan untuk status pesanan pelanggan.
 function statusProgress(status) {
     const steps = ['Pesanan', 'Pembayaran', 'Verifikasi', 'Diproses', 'Selesai'];
     if (status === 'dibatalkan' || status === 'ditolak') {
@@ -626,6 +657,7 @@ function statusProgress(status) {
 
 let historyStatus = '', historyTimer, paymentExpiryTimer = null, paymentCountdownInterval = null;
 const pendingReceiptOrders = new Set();
+// Menyiapkan filter status dan interaksi halaman riwayat pesanan.
 function historyPage() {
     const dialog = $('#history-dialog');
     $$('[data-close-history]').forEach(b => b.onclick = () => {
@@ -650,6 +682,7 @@ function historyPage() {
     if (id) setTimeout(() => openHistoryDetail(Number(id)), 350)
 }
 
+// Mengambil riwayat pesanan pelanggan dan menggambar daftar hasilnya.
 async function loadHistory() {
     let d;
     try {
@@ -676,6 +709,7 @@ async function loadHistory() {
     $$('[data-order]').forEach(card => card.onclick = () => openHistoryDetail(Number(card.dataset.order)))
 }
 
+// Memformat tanggal atau waktu pesanan untuk zona waktu Jakarta.
 function dateLabel(value, withTime = false) {
     if (value === null || value === undefined) return '-';
     const d = new Date(value);
@@ -686,6 +720,7 @@ function dateLabel(value, withTime = false) {
     })
 }
 
+// Membuka detail pesanan, termasuk status pembayaran, revisi, dan tindakan yang tersedia.
 async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum dapat dimuat. Periksa koneksi lalu coba lagi.') {
     let d;
     try {
@@ -875,6 +910,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         + '</div>';
         
     if (!$('#history-dialog').open) $('#history-dialog').showModal();
+    // Menampilkan pesan pembayaran dan mengatur apakah tombol coba lagi terlihat.
     const paymentNotice = (message, retry = false) => {
         const notice = $('#payment-status');
         notice.textContent = message;
@@ -888,6 +924,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         retryPaymentButton.onclick = () => openHistoryDetail(id);
     }
     const paymentMethods = $('#payment-methods');
+    // Menyembunyikan pilihan metode pembayaran saat pesanan tidak lagi bisa dibayar.
     const hidePaymentMethods = () => {
         paymentMethods?.remove();
         if (paymentError && retryPaymentButton) retryPaymentButton.hidden = true;
@@ -895,6 +932,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
 
     const receiptButton = $('#confirm-received');
     if (receiptButton) {
+        // Mengambil ulang tombol konfirmasi yang masih berada di dialog terbuka.
         const currentReceiptButton = () => $('#history-dialog').open
             ? $(`[data-receipt-order="${Number(d.id)}"]`)
             : null;
@@ -941,11 +979,13 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
     let uploadingProof = false;
     if (hasPaymentWindow) {
         const countdown = $('#payment-countdown');
+        // Mengubah panel pembayaran saat batas waktu pembayaran sudah lewat.
         const showExpired = () => {
             countdown.textContent = 'Waktu pembayaran telah habis';
             hidePaymentMethods();
             if (form) form.hidden = true;
         };
+        // Memperbarui hitung mundur pembayaran dan menutupnya saat waktunya habis.
         const renderCountdown = () => {
             const remainingMs = expiresAt - Date.now();
             if (remainingMs <= 0) {
@@ -1085,6 +1125,7 @@ const page = document.body.dataset.page;
     const backdrop = document.querySelector('.customer-sidebar-backdrop');
     if (!sidebar || !toggle || !close || !backdrop) return;
     const mobile = window.matchMedia('(max-width: 700px)');
+    // Membuka atau menutup menu samping pelanggan dan mengatur fokusnya.
     function setOpen(open, restoreFocus = false) {
         const visible = open && mobile.matches;
         sidebar.classList.toggle('is-open', visible);
@@ -1117,6 +1158,7 @@ if (page === 'history') historyPage();
 /* ==========================================================================
    FITUR CEK KETERSEDIAAN MENU DI CHECKOUT
    ========================================================================== */
+// Menginisialisasi fitur halaman setelah elemen HTML siap digunakan.
 document.addEventListener("DOMContentLoaded", function () {
     const checkoutForm = $('#checkout-form');
     const checkoutDateInput = checkoutForm?.elements?.tgl_kirim || document.getElementById('checkout-date');
@@ -1134,6 +1176,7 @@ document.addEventListener("DOMContentLoaded", function () {
         dateLabel.parentNode.insertBefore(alertBox, dateLabel.nextSibling);
     }
 
+    // Mengambil status kuota tanggal pilihan untuk memberi tahu pelanggan lebih awal.
     async function cekKetersediaanMenu(selectedDate) {
         const cartIds = Object.keys(cart).filter(id => Number(cart[id]) > 0);
         if (!selectedDate) return;

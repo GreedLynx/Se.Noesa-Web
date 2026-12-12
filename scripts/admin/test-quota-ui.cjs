@@ -147,6 +147,7 @@ const fs = require("node:fs"),
   );
   const elements = {};
   let testCard;
+  // Membuat elemen DOM tiruan dengan properti yang dibutuhkan uji UI kuota.
   function element() {
     return {
       value: "",

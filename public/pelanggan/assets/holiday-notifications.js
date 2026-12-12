@@ -8,11 +8,14 @@
     const list = document.getElementById("holiday-notice-list");
     const totalLabel = document.getElementById("holiday-notice-total");
     const refresh = document.getElementById("holiday-notice-refresh");
+    // Mengubah nilai menjadi angka valid atau nol untuk ringkasan notifikasi.
     const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+    // Meng-escape teks agar aman dimasukkan ke markup kartu notifikasi.
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[char]);
 
+    // Menyamakan angka badge navigasi dengan jumlah notifikasi yang belum dibaca.
     function syncBadge(count) {
         document.querySelectorAll("[data-notif-count]").forEach((badge) => {
             const unread = Math.max(0, number(count));
@@ -21,6 +24,7 @@
         });
     }
 
+    // Memformat tanggal atau waktu notifikasi dalam zona waktu Jakarta.
     function dateText(value, withTime = false) {
         if (!value) return "-";
         const date = new Date(value);
@@ -32,6 +36,7 @@
         });
     }
 
+    // Menghasilkan tanggal kalender besok menurut waktu Asia/Jakarta.
     function tomorrowValue() {
         const today = new Intl.DateTimeFormat("en-CA", {
             timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit",
@@ -41,6 +46,7 @@
         return date.toISOString().slice(0, 10);
     }
 
+    // Menyusun keterangan status dan tindakan pelanggan untuk satu notifikasi.
     function statusText(item) {
         switch (item.status) {
             case "dijadwalkan_ulang": return `Jadwal pesanan dipindahkan ke ${dateText(item.tanggal_baru)}.`;
@@ -58,6 +64,7 @@
         }
     }
 
+    // Membuat kartu notifikasi libur dan pilihan respons pelanggan.
     function card(item, index) {
         if (item.jenis === "stok_habis") return stockCard(item, index);
         const pending = item.status === "menunggu_respons";
@@ -96,7 +103,9 @@
         </article>`;
     }
 
+    // Memformat total pesanan sebagai nominal rupiah.
     const money = value => `Rp ${number(value).toLocaleString("id-ID")}`;
+    // Membuat kartu pemberitahuan stok habis untuk menu pada pesanan.
     function stockCard(item, index) {
         const pending = item.status === "menunggu_respons";
         const choices = (item.pilihan_menu || []).map(choice => `<option value="${number(choice.id)}" data-total="${number(choice.total_baru)}" data-difference="${number(choice.selisih_total)}">${escapeHtml(choice.nama)} · ${money(choice.total_baru)}</option>`).join("");
@@ -118,6 +127,7 @@
             ${pending ? `<p class="holiday-notice-message">Menu yang kamu pesan tidak tersedia pada tanggal kirim tersebut. Pilih pengganti yang tersedia atau hubungi Admin.</p>` : ""}${state}</article>`;
     }
 
+    // Mengambil notifikasi pelanggan, memperbarui badge, lalu menggambar daftar.
     async function load() {
         list.innerHTML = '<p class="holiday-notice-empty">Memuat pemberitahuan…</p>';
         try {

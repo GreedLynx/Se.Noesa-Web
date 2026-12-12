@@ -2,12 +2,14 @@
 require __DIR__ . '/../../../app/bootstrap.php';
 require_role('admin');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+// Mengubah peringatan PHP yang aktif menjadi exception untuk penanganan terpusat.
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $severity)) {
         return false;
     }
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
+// Mencatat kegagalan jadwal dan mengirim pesan JSON tanpa membocorkan detail teknis.
 set_exception_handler(static function (Throwable $error): void {
     error_log('[se.noesa schedules API] ' . $error);
     if (!headers_sent()) {

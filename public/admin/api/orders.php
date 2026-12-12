@@ -494,6 +494,7 @@ $items = q("SELECT p.id, p.kode, p.nama_pemesan, p.keterangan, p.pax, p.total, p
     LEFT JOIN v_pembatalan_pesanan c ON c.id = p.id
     WHERE p.status IN $statusFilter AND(p.nama_pemesan ILIKE ? OR p.kode ILIKE ?) $reviewFilter
     ORDER BY $orderBy", [$search, $search])->fetchAll();
+// Menormalkan metadata pembatalan dan nilai boolean sebelum daftar dikirim ke UI.
 $items = array_map(static function (array $item): array {
     $item = cancellation_metadata($item);
     $item['reschedule_pending'] = in_array($item['reschedule_pending'] ?? null, [true, 1, '1', 't'], true);

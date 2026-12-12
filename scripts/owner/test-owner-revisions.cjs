@@ -25,6 +25,7 @@ const inlineCssUrls = (files) => files.map((file) =>
 // ---------------------------------------------------------------------------
 // 1. Static PHP / HTML / CSS Contract Assertions
 // ---------------------------------------------------------------------------
+// Memeriksa kontrak markup, CSS, dan isi skrip Owner tanpa membuka browser.
 function runStaticContractTests() {
     const ordersPhp = read('public/owner/orders.php');
     assert.match(
@@ -102,6 +103,7 @@ function runStaticContractTests() {
 // ---------------------------------------------------------------------------
 // 2. VM Unit Tests on public/assets/js/app.js
 // ---------------------------------------------------------------------------
+// Membuat elemen DOM tiruan untuk menjalankan skrip Owner di VM.
 function makeEl(initial = {}) {
     const classes = new Set();
     return Object.assign({
@@ -127,6 +129,7 @@ function makeEl(initial = {}) {
     }, initial);
 }
 
+// Menjalankan skenario interaksi Owner memakai DOM dan API tiruan.
 async function runVmTests() {
     const appSource = read('public/assets/js/app.js');
     // Hapus eksekusi auto-init di baris terakhir agar PAGES bisa dipanggil per skenario uji.
@@ -457,6 +460,7 @@ async function runVmTests() {
 // ---------------------------------------------------------------------------
 // 3. Edge Headless Browser Checks (1280x900 & 390x900)
 // ---------------------------------------------------------------------------
+// Menyiapkan satu halaman HTML sementara lalu membukanya untuk pemeriksaan Edge.
 function runEdgeFixture({ name, page, role, baseHref, markup, styles, bodyAttrs = '', scriptCode = '', width, height = 900, screenshotPath = '', tmpDir }) {
     const frame = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="edge-test"><base href="${baseHref}"><style>${styles}\n.rise{animation:none;opacity:1}</style></head><body data-page="${page}" ${bodyAttrs}>${markup}<script>window.fixtureErrors=[];window.addEventListener('unhandledrejection',e=>fixtureErrors.push(String(e.reason)));window.addEventListener('error',e=>fixtureErrors.push(e.message));</script><script>${scriptCode}</script></body></html>`;
     const htmlFile = path.join(tmpDir, `${name}-${width}.html`);
@@ -485,6 +489,7 @@ function runEdgeFixture({ name, page, role, baseHref, markup, styles, bodyAttrs 
     console.log(`PASS: Edge ${name} ${width}x${height}`);
 }
 
+// Menggabungkan markup halaman Owner dengan layout dan skrip sesuai jenis halaman.
 function buildOwnerMarkup(pageFile, pageName, backButton = false) {
     const layout = read('public/owner/partials/layout.php');
     const headerStart = layout.indexOf('<header class="top rise">');
@@ -515,6 +520,7 @@ function buildOwnerMarkup(pageFile, pageName, backButton = false) {
     return `<main class="app">${headerChunk}${datePanel}${pageBody}${navHtml}${cleanedTail}`.replace('data-id=""', 'data-id="42"');
 }
 
+// Menjalankan seluruh skenario browser Owner pada Edge headless.
 function runBrowserTests() {
     assert.ok(fs.existsSync(edgePath), `Browser Edge tidak ditemukan di ${edgePath}`);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'senoesa-owner-edge-'));

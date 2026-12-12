@@ -7,11 +7,13 @@ require_once __DIR__ . '/../../app/daily-quota.php';
 require_once __DIR__ . '/../../app/proof-storage.php';
 require_once __DIR__ . '/../../app/late-payment.php';
 
+// Memastikan kondisi skenario rekonsiliasi pembayaran memenuhi harapan.
 function check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException('FAIL: ' . $message);
     echo 'PASS: ' . $message . PHP_EOL;
 }
+// Memastikan operasi menghasilkan kesalahan yang berisi pesan yang ditentukan.
 function expect_error(callable $fn, string $needle, string $message): void
 {
     try { $fn(); } catch (Throwable $e) {
@@ -20,6 +22,7 @@ function expect_error(callable $fn, string $needle, string $message): void
     }
     throw new RuntimeException('FAIL: expected error - ' . $message);
 }
+// Membuat file PNG sementara sebagai contoh bukti gambar yang valid.
 function png_file(): array
 {
     $tmp = tempnam(sys_get_temp_dir(), 'snoesa-png-');
@@ -27,6 +30,7 @@ function png_file(): array
     file_put_contents($tmp, $png);
     return ['tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK, 'size' => strlen($png), 'name' => 'bukti.png'];
 }
+// Membuat file teks sementara untuk memastikan file non-gambar ditolak.
 function text_file(): array
 {
     $tmp = tempnam(sys_get_temp_dir(), 'snoesa-txt-');

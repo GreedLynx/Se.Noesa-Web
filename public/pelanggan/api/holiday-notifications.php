@@ -9,6 +9,7 @@ if (me() && me()['role'] !== 'pelanggan') {
 $customer = require_role('pelanggan');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
+/** Mengubah kesalahan API notifikasi libur menjadi respons JSON yang aman. */
 function holiday_notice_api_error(Throwable $error): void
 {
     if (db()->inTransaction()) {

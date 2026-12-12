@@ -8,6 +8,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     json(['error' => 'Metode tidak diizinkan'], 405);
 }
 
+/** Mengirim respons JSON notifikasi Admin dengan kode HTTP yang ditentukan. */
 function admin_notice_json(array $data, int $status = 200): void
 {
     http_response_code($status);
@@ -15,6 +16,7 @@ function admin_notice_json(array $data, int $status = 200): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
 }
+/** Mengubah waktu notifikasi ke format ISO 8601 zona Jakarta untuk respons API. */
 function admin_notice_iso(?string $value): ?string
 {
     if ($value === null || $value === '') {

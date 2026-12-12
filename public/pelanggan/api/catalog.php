@@ -14,11 +14,13 @@ try {
 
 $category = $_GET['kategori'] ?? '';
 $query = trim($_GET['q'] ?? '');
+// Memeriksa apakah produk cocok dengan kategori dan teks pencarian pelanggan.
 $matchesView = static function (array $product) use ($category, $query): bool {
     return (!in_array($category, ['makanan', 'minuman', 'snack'], true) || $product['kategori'] === $category)
         && ($query === '' || stripos($product['nama'], $query) !== false || stripos($product['kode'], $query) !== false);
 };
 $holiday = !empty($snapshot['tanggal_libur']);
+// Menentukan label ketersediaan produk berdasarkan hari libur dan sisa kuota.
 $stockState = static function (array $product) use ($holiday): string {
     if ($holiday) {
         return 'closed';
@@ -33,6 +35,7 @@ $stockState = static function (array $product) use ($holiday): string {
     }
     return 'available';
 };
+// Menambahkan status stok dan minimum pemesanan pada data produk katalog.
 $decorate = static function (array $product) use ($stockState, $holiday): array {
     // $stockState diteruskan eksplisit agar closure tidak bergantung pada scope luar.
     $product['stok_status'] = $stockState($product);
@@ -40,10 +43,12 @@ $decorate = static function (array $product) use ($stockState, $holiday): array 
     $product['available'] = daily_product_available($product, $holiday);
     return $product;
 };
+// Memilih menu yang cocok untuk ditampilkan dan mengubahnya ke format respons katalog.
 $items = array_map($decorate, array_values(array_filter($snapshot['items'], static function ($product) use ($matchesView) {
     return $matchesView($product);
 })));
 // Daftar terpisah ini dipakai untuk peringatan menu yang tidak dapat dipesan.
+// Membentuk ringkasan terpisah berisi menu yang tidak bisa dipesan.
 $habis = array_map(static function (array $product) use ($stockState): array {
     return [
         'id' => (int) $product['id'],
@@ -54,6 +59,7 @@ $habis = array_map(static function (array $product) use ($stockState): array {
         'minimum' => daily_product_min_qty($product),
         'available' => false,
     ];
+// Menyaring menu yang habis atau tutup agar dapat ditampilkan sebagai peringatan.
 }, array_values(array_filter($snapshot['items'], static function ($product) use ($matchesView, $holiday) {
     return !daily_product_available($product, $holiday) && $matchesView($product);
 })));

@@ -1,17 +1,23 @@
 (() => {
+    // Membaca token CSRF yang disisipkan layout Admin.
     const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+    // Mengirim mutasi rekonsiliasi dengan token CSRF dan format payload yang sesuai.
     const post = (body, form = false) => api('api/late-payments.php', {
         method: 'POST',
         headers: { 'X-CSRF-Token': csrf() },
         body: form ? body : { ...body },
     });
+    // Meng-escape teks agar aman ditampilkan sebagai markup.
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
+    // Memformat tanggal dan waktu rekonsiliasi menurut zona Jakarta.
     const fmt = value => value ? new Date(value).toLocaleString('id-ID', {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
     }) : '-';
+    // Memformat nominal rekonsiliasi ke bentuk rupiah.
     const money = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+    // Membuat label visual status verifikasi pembayaran.
     const reconciliationStatus = value => {
         const map = { menunggu_verifikasi: ['pending', 'Menunggu verifikasi'], terverifikasi: ['verified', 'Terverifikasi'], tidak_valid: ['invalid', 'Tidak valid'] };
         const [type, label] = map[value] || ['pending', String(value || '-')];
@@ -19,6 +25,7 @@
     };
 
     let eligibleRequest = 0;
+    // Mencari pesanan lama yang memenuhi syarat untuk dicatat sebagai pembayaran terlambat.
     async function loadEligible() {
         const select = $('#late-order');
         const query = $('#late-order-code')?.value.trim() || '';
@@ -69,6 +76,7 @@
         }
     }
 
+    // Mengambil dan menggambar daftar rekonsiliasi pembayaran terlambat.
     async function loadList() {
         const box = $('#late-list');
         if (!box) return;
@@ -93,6 +101,7 @@
         } catch (e) { box.innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
     }
 
+    // Membuka detail rekonsiliasi dan menghubungkan aksi verifikasi serta tindak lanjut.
     async function openDetail(id) {
         const panel = $('#late-detail-panel'), box = $('#late-detail'), logBox = $('#late-log');
         if (!panel || !box) return;
@@ -168,6 +177,7 @@
             const follow = $('#late-follow-form');
             if (follow) {
                 const typeSelect = $('#late-follow-type');
+                // Menampilkan dan mewajibkan field sesuai jenis tindak lanjut yang dipilih.
                 const updateFollowFields = () => {
                     const type = typeSelect.value;
                     $$('.late-follow-new', follow).forEach(field => {
@@ -220,6 +230,7 @@
         } catch (e) { box.innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
     }
 
+    // Menghubungkan formulir, pencarian, tombol detail, dan penyegaran halaman.
     function init() {
         if (!$('#late-record-form')) return;
         loadList();

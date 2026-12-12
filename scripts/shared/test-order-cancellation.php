@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
 ini_set('zend.exception_ignore_args', '1');
 ini_set('session.save_path', sys_get_temp_dir());
 
+// Memuat konfigurasi database sementara yang khusus untuk pengujian pembatalan.
 function cancellation_test_config(): array
 {
     $port = getenv('SENOESA_TEST_PGPORT');
@@ -27,6 +28,7 @@ require __DIR__ . '/../../app/daily-quota.php';
 require __DIR__ . '/../../app/order-expiration.php';
 require __DIR__ . '/../../app/order-cancellation.php';
 
+// Membekukan fungsi waktu PostgreSQL di SQL agar skenario waktu dapat direproduksi.
 function cancellation_test_sql(string $sql): string
 {
     if ($now = getenv('SENOESA_TEST_NOW')) {
@@ -38,17 +40,21 @@ function cancellation_test_sql(string $sql): string
 
 class CancellationResponse extends RuntimeException
 {
+    // Menyimpan isi dan kode HTTP respons yang ditangkap harness.
     public function __construct(public array $data, public int $status) {}
 }
+// Mengubah respons JSON endpoint menjadi exception agar isinya bisa diuji.
 function cancellation_json($data, int $status = 200): void
 {
     throw new CancellationResponse($data, $status);
 }
+// Memastikan hasil uji pembatalan sesuai harapan dan mencetak status lulus.
 function cancellation_check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException($message);
     echo 'PASS: ' . $message . PHP_EOL;
 }
+// Membaca endpoint dan menyiapkannya untuk dieksekusi oleh harness PHP uji.
 function cancellation_source(string $path): string
 {
     $source = file_get_contents($path);
@@ -64,18 +70,21 @@ function cancellation_source(string $path): string
     }
     return $resolved;
 }
+// Menyiapkan folder sementara untuk bukti pesanan selama pengujian berlangsung.
 function cancellation_upload_dir(): string
 {
     $folder = sys_get_temp_dir() . '/senoesa-cancel-' . getenv('SENOESA_TEST_SCHEMA');
     if (!is_dir($folder)) mkdir($folder, 0700);
     return $folder;
 }
+// Membuat berkas PNG sementara untuk skenario unggah bukti pesanan.
 function cancellation_file(): array
 {
     $path = tempnam(cancellation_upload_dir(), 'proof-');
     file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
     return ['name' => 'proof.png', 'tmp_name' => $path, 'size' => filesize($path), 'error' => UPLOAD_ERR_OK];
 }
+// Menjalankan endpoint pesanan dengan sesi tiruan lalu mengembalikan responsnya.
 function cancellation_api(string $role, string $method, array $payload, array $files = [], ?int $actorId = null): CancellationResponse
 {
     $_SESSION['user'] = ['id' => $actorId ?? ($role === 'other' ? 2 : 1), 'role' => $role === 'other' ? 'pelanggan' : $role];
@@ -110,6 +119,7 @@ function cancellation_api(string $role, string $method, array $payload, array $f
     }
     throw new RuntimeException('Endpoint tidak menghasilkan respons');
 }
+// Menjalankan endpoint dashboard untuk memeriksa metadata pembatalan yang dikirim.
 function cancellation_dashboard(array $query = [], string $role = 'admin'): CancellationResponse
 {
     $_SESSION['user'] = ['id' => 3, 'role' => $role, 'username' => 'Penguji'];
@@ -123,6 +133,7 @@ function cancellation_dashboard(array $query = [], string $role = 'admin'): Canc
     }
     throw new RuntimeException('Dashboard tidak menghasilkan respons');
 }
+// Memulai proses PHP anak untuk menguji worker tanpa memblokir proses utama.
 function cancellation_child(array $args): array
 {
     $process = proc_open([PHP_BINARY, __FILE__, ...$args],
@@ -130,6 +141,7 @@ function cancellation_child(array $args): array
     if (!is_resource($process)) throw new RuntimeException('Gagal menjalankan proses uji');
     return [$process, $pipes];
 }
+// Mengambil keluaran proses anak dan menutup pipe sebelum mengembalikan statusnya.
 function cancellation_finish(array $child): array
 {
     [$process, $pipes] = $child;
@@ -139,14 +151,17 @@ function cancellation_finish(array $child): array
     fclose($pipes[2]);
     return [proc_close($process), $output, $errors];
 }
+// Menjalankan worker kedaluwarsa dalam mode uji yang diminta.
 function cancellation_job(string $mode): array
 {
     return cancellation_finish(cancellation_child(['--job', $mode]));
 }
+// Menghentikan worker dengan kegagalan konfigurasi yang sengaja disimulasikan.
 function cancellation_config_failure(): void
 {
     die('Simulasi konfigurasi tidak tersedia');
 }
+// Meniru kegagalan koneksi database agar penanganan error worker dapat diperiksa.
 function cancellation_failed_db(): PDO
 {
     throw new PDOException('Simulasi database tidak tersedia');
@@ -243,6 +258,7 @@ try {
     } catch (PDOException $e) {
         cancellation_check($e->getCode() === '23514', 'Upgrade menerima enam status sah dan menolak status asing');
     }
+    // Mengatur ulang fixture pesanan ke status yang dipakai skenario berikutnya.
     $reset = function (string $status = 'menunggu_pembayaran'): void {
         q("UPDATE pesanan SET status=?, bukti_bayar=NULL, foto_kiriman=NULL, nama_pembayar=NULL,
             sumber_pembatalan=NULL, status_sebelum_batal=NULL, pembatalan_ditinjau_at=NULL, pembatalan_ditinjau_oleh=NULL,

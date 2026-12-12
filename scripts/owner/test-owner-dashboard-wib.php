@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') {
 ini_set('zend.exception_ignore_args', '1');
 ini_set('session.save_path', sys_get_temp_dir());
 
+// Menyediakan koneksi uji terisolasi untuk dashboard Owner.
 function owner_wib_test_config(): array
 {
     $port = filter_var(getenv('SENOESA_TEST_PGPORT'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
@@ -46,6 +47,7 @@ if (($argv[1] ?? '') === '--request') {
     throw new RuntimeException('Endpoint Owner tidak mengirim respons.');
 }
 
+// Menjalankan API dashboard pada schema dan zona waktu yang ditentukan.
 function owner_wib_request(string $schema, string $timezone, array $query, string $role = 'owner'): array
 {
     $request = base64_encode(json_encode([$schema, $timezone, $query, $role], JSON_THROW_ON_ERROR));
@@ -63,6 +65,7 @@ function owner_wib_request(string $schema, string $timezone, array $query, strin
     return json_decode($output, true, 512, JSON_THROW_ON_ERROR);
 }
 
+// Menyiapkan data pesanan fixture untuk skenario laporan Owner.
 function owner_wib_orders(array $fixtures): void
 {
     q('TRUNCATE detail_pesanan, pesanan');
@@ -72,6 +75,7 @@ function owner_wib_orders(array $fixtures): void
     }
 }
 
+// Memastikan hasil pengujian WIB sesuai harapan dan mencetak status lulus.
 function owner_wib_check(bool $ok, string $message): void
 {
     if (!$ok) {

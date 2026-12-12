@@ -3,12 +3,14 @@ require __DIR__ . '/../../../app/bootstrap.php';
 require_role('admin');
 require_once __DIR__ . '/../../../app/daily-quota.php';
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+// Mengubah peringatan PHP yang aktif menjadi exception agar transaksi dapat dibatalkan.
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $severity)) {
         return false;
     }
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
+// Membatalkan transaksi gagal, mencatat kesalahan, lalu mengirim respons JSON.
 set_exception_handler(static function (Throwable $error): void {
     try {
         if (db()->inTransaction()) {
@@ -211,6 +213,7 @@ try {
 $all = $snapshot['items'];
 $critical = static fn($product) => !$snapshot['tanggal_libur'] && ((int) $product['kuota'] === 0 || (int) $product['sisa'] <= (int) $product['kuota'] * 0.2);
 $query = trim($_GET['q'] ?? '');
+// Menyaring produk yang sesuai kategori, pencarian, dan status kritis.
 $items = array_values(array_filter($all, static function ($product) use ($category, $query, $critical) {
     return (!in_array($category, ['makanan', 'minuman', 'snack'], true) || $product['kategori'] === $category)
         && ($category !== 'kritis' || $critical($product))

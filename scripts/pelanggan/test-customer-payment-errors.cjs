@@ -56,6 +56,7 @@ const reset = async (newMode, overrides = {}) => {
     await context.openHistoryDetail(1);
 };
 const submit = () => node('#proof-form').onsubmit({preventDefault() {}});
+// Menjalankan simulasi sampai batas waktu pembayaran berakhir untuk memeriksa UI-nya.
 function reachPaymentDeadline() {
     now = Date.parse(detail.payment_expires_at);
     const [expire] = timeouts.values();

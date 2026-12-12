@@ -1,5 +1,6 @@
 <?php
 // Seragamkan metadata dari VIEW untuk daftar, detail, dan Dashboard Admin.
+/** Menormalkan tanggal dan nilai penanda pembatalan dari data pesanan. */
 function cancellation_metadata(array $order): array
 {
     foreach (['cancelled_at', 'reviewed_at'] as $field) {

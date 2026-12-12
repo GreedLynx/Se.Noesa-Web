@@ -13,32 +13,45 @@ $connection = new class {
     public bool $active = false;
     public int $commits = 0;
     public int $rollbacks = 0;
+    // Menandai transaksi tiruan mulai untuk memeriksa perilaku endpoint.
     function beginTransaction() { $this->active = true; }
+    // Memberi tahu endpoint apakah transaksi tiruan sedang berlangsung.
     function inTransaction() { return $this->active; }
+    // Mencatat transaksi tiruan yang berhasil diselesaikan.
     function commit() { $this->active = false; $this->commits++; }
+    // Mencatat transaksi tiruan yang dibatalkan setelah kegagalan.
     function rollBack() { $this->active = false; $this->rollbacks++; }
 };
+// Mengambil koneksi tiruan yang dipakai oleh endpoint hari libur.
 function db() { return $GLOBALS['connection']; }
+// Mengambil payload permintaan yang disiapkan oleh harness.
 function body() { return $GLOBALS['payload']; }
 // Stub CSRF: bootstrap tidak di-eval di harness ini, jadi helper tiruan
 // meniru kontrak token terikat sesi dari app/bootstrap.php (D1).
 $_SESSION['csrf_token'] = 'holidays-test-token';
+// Mengembalikan token CSRF tetap untuk skenario uji.
 function csrf_token() { return 'test-token'; }
+// Memastikan permintaan harness membawa token CSRF tiruan yang benar.
 function csrf_require() {
     if (($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '')) !== 'test-token') {
         json(['error' => 'Token CSRF tidak valid'], 419);
     }
 }
+// Memastikan endpoint tiruan hanya dipanggil dengan peran Admin.
 function require_role($role) {
     if ($role !== 'admin') throw new RuntimeException('Unexpected role');
 }
+// Merekam SQL endpoint dan mengembalikan hasil database tiruan.
 function q($sql, $params = []) {
     $GLOBALS['queries'][] = ['sql' => $sql, 'params' => $params];
     return new class {
+        // Mengembalikan jumlah baris tiruan untuk skenario data ada atau hilang.
         function rowCount() { return $GLOBALS['missing'] ? 0 : 1; }
+        // Mengembalikan daftar kosong sebagai hasil query daftar.
         function fetchAll() { return []; }
     };
 }
+// Menangkap respons endpoint bersama query dan status transaksi untuk assertion.
 function json($data, $status = 200) {
     echo json_encode(['data' => $data, 'status' => $status,
         'queries' => $GLOBALS['queries'], 'db' => db()]);
@@ -50,6 +63,7 @@ $source = file_get_contents('public/admin/api/holidays.php');
 $source = preg_replace('/^require __DIR__ .*;\\R/m', '', $source);
 eval('?>' . $source);
 `;
+// Memanggil endpoint hari libur dengan payload, metode, dan hasil database tiruan.
 function callApi(payload, missing = false, method = 'POST') {
     return JSON.parse(execFileSync('php', ['-r', phpHarness, JSON.stringify(payload), missing ? 'missing' : 'found', method], { encoding: 'utf8' }));
 }

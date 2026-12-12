@@ -1,6 +1,9 @@
+// Membantu memilih satu elemen atau kumpulan elemen HTML berdasarkan selector.
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Memformat angka harga ke mata uang rupiah.
 const money = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+// Mengubah teks menjadi teks HTML aman untuk ditampilkan di halaman Admin.
 const esc = (s) =>
     String(s ?? "").replace(
         /[&<>"']/g,
@@ -9,12 +12,14 @@ const esc = (s) =>
                 c
             ],
     );
+// Membuat tautan detail pesanan yang menyimpan halaman asal untuk tombol kembali.
 function orderDetailUrl(id) {
     const origin = new URL(location.href);
     return 'order-detail.php?' + new URLSearchParams({
         id: Number(id), return_to: origin.pathname.split('/').pop() + origin.search,
     });
 }
+// Memperbarui URL browser mengikuti tab dan pencarian daftar pesanan.
 function syncOrderUrl() {
     const url = new URL(location.href);
     url.searchParams.set('tab', orderTab);
@@ -29,6 +34,7 @@ function syncOrderUrl() {
         link.href = orderDetailUrl(id);
     });
 }
+// Mengatur tombol kembali agar kembali ke halaman daftar dan filter sebelumnya.
 function bindOrderBack() {
     document.addEventListener('click', event => {
         const link = event.target.closest('[data-order-back]');
@@ -39,10 +45,12 @@ function bindOrderBack() {
 }
 const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.content || "";
+// Menyusun header CSRF untuk permintaan Admin yang mengubah data.
 const csrfHeaders = (options = {}) =>
     options.method && options.method.toUpperCase() !== "GET"
         ? { "X-CSRF-Token": csrfToken() }
         : {};
+// Mengirim permintaan JSON ke API Admin dan memproses respons atau kesalahannya.
 async function api(url, options = {}) {
     if (!options.method && $('#quota-date') && /^api\/(products|orders|dashboard)\.php/.test(url) && !/[?&]tgl_kirim=/.test(url))
         url += (url.includes('?') ? '&' : '?') + 'tgl_kirim=' + encodeURIComponent($('#quota-date').value);
@@ -63,6 +71,7 @@ async function api(url, options = {}) {
     if (!response.ok || data?.error) throw Error(data?.error || "Terjadi kesalahan");
     return data;
 }
+// Mengunggah satu foto pengiriman untuk pesanan tertentu.
 async function uploadDispatchPhoto(id, photo) {
     const form = new FormData();
     form.append("action", "upload_dispatch");
@@ -98,6 +107,7 @@ async function uploadDispatchPhoto(id, photo) {
     }
     if (!response.ok) throw Error(data.error || "Foto kiriman gagal disimpan");
 }
+// Menampilkan pesan sementara di area notifikasi Admin.
 function toast(message) {
     const el = $("#toast");
     if (!el) return;
@@ -112,6 +122,7 @@ if ($('#quota-date')) $('#quota-date').onchange = () => {
 };
 
 // --- FUNGSI CUSTOM CONFIRM DIALOG (MODERN) ---
+// Menampilkan dialog konfirmasi Admin dan menghasilkan pilihan setuju atau batal.
 function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "primary", messageHtml = null) {
     return new Promise((resolve) => {
         const dialog = $("#app-confirm-dialog");
@@ -137,6 +148,7 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
         let settled = false;
         const closeBtns = $$("[data-close-confirm]", dialog);
 
+        // Melepas handler dialog setelah keputusan dibuat.
         const cleanup = () => {
             closeBtns.forEach(b => b.onclick = null);
             btnYes.onclick = null;
@@ -145,6 +157,7 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
             dialog.removeEventListener?.("close", onDialogClose);
         };
 
+        // Menutup dialog satu kali dan mengembalikan jawaban pengguna.
         const close = (result) => {
             if (settled) return;
             settled = true;
@@ -153,12 +166,15 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
             resolve(result);
         };
 
+        // Menangani pilihan batal atau setuju pada dialog konfirmasi.
         const onCancel = () => close(false);
         const onConfirm = () => close(true);
+        // Mengarahkan pembatalan bawaan elemen dialog ke alur penutupan bersama.
         const onDialogCancel = (e) => {
             e?.preventDefault?.();
             onCancel();
         };
+        // Menangani dialog yang ditutup tanpa melalui tombol konfirmasi.
         const onDialogClose = () => {
             if (!dialog.open) onCancel();
         };
@@ -176,6 +192,7 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 window.confirmDialog = confirmDialog;
 // ------------------------------------
 
+// Membuat label HTML untuk status pesanan.
 function badge(status) {
     const labels = {
         menunggu_pembayaran: "Menunggu pembayaran",
@@ -194,6 +211,7 @@ function badge(status) {
         "</span>"
     );
 }
+// Memformat tanggal atau waktu pesanan untuk ditampilkan dalam zona Jakarta.
 function dateLabel(value, withTime = false) {
     if (!value) return "-";
     const date = new Date(value);
@@ -204,22 +222,26 @@ function dateLabel(value, withTime = false) {
             : { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" },
     );
 }
+// Menerjemahkan sumber pembatalan ke keterangan yang dapat dibaca Admin.
 function cancellationSourceLabel(source) {
     return source === "pelanggan" ? "Dibatalkan oleh pelanggan"
         : source === "otomatis" ? "Otomatis · 1 jam tanpa bukti bayar" : "Sumber belum tercatat (data lama)";
 }
+// Memformat waktu perubahan status pesanan dalam zona waktu Jakarta.
 function orderStatusTime(value) {
     if (!value) return "Belum tercatat";
     return new Date(value).toLocaleString("id-ID", {
         day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
     }) + " WIB";
 }
+// Menampilkan arahan pemeriksaan berdasarkan kondisi pesanan yang dibatalkan.
 function cancellationAttention(order) {
     if (!order.status_before_cancel) return "Riwayat lama belum mencatat status asal. Periksa detail dan bukti sebelum menentukan tindak lanjut.";
     if (order.production_stop_required) return "Prioritas: hentikan persiapan/pengiriman, lalu periksa status pembayaran.";
     if (order.needs_payment_review) return "Periksa mutasi rekening. Bukti unggahan belum memastikan pembayaran benar-benar masuk.";
     return "Periksa detail pesanan untuk memastikan tindak lanjut yang diperlukan.";
 }
+// Membentuk ringkasan waktu dan tindak lanjut pembatalan pada daftar pesanan.
 function cancellationSummary(order) {
     if (order.status !== "dibatalkan") return "";
     return '<div class="cancellation-summary"><small>' + esc(cancellationSourceLabel(order.cancellation_source)) +
@@ -227,9 +249,11 @@ function cancellationSummary(order) {
         esc(orderStatusTime(order.cancelled_at)) + '</small><small>' +
         (order.reviewed_at ? "Sudah ditinjau" : "Belum ditinjau") + '</small></div>';
 }
+// Menganimasikan angka statistik dari nol hingga nilai akhirnya.
 function countUp(el, target) {
     const start = performance.now(),
         duration = 750;
+    // Menghitung dan menggambar satu langkah animasi angka statistik.
     function frame(now) {
         const p = Math.min((now - start) / duration, 1),
             ease = 1 - Math.pow(1 - p, 3);
@@ -238,6 +262,7 @@ function countUp(el, target) {
     }
     requestAnimationFrame(frame);
 }
+// Mengambil daftar tanggal libur dan menggambar tabel pengaturannya.
 async function loadHolidays() {
     const d = await api("api/holidays.php");
     const rows = d.items.map(holiday =>
@@ -263,10 +288,12 @@ async function loadHolidays() {
         };
     });
 }
+// Memformat tanggal YYYY-MM-DD menjadi label tanggal singkat.
 function shortDate(ymd) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd ?? ""));
     return match ? `${match[3]}/${match[2]}/${match[1].slice(2)}` : String(ymd ?? "");
 }
+// Mengisi formulir tanggal libur untuk menambah atau mengubah data yang dipilih.
 function editHoliday(holiday = null) {
     const form = $("#holiday-form");
     form.reset();
@@ -277,6 +304,7 @@ function editHoliday(holiday = null) {
     $("#holiday-error").textContent = "";
     $("#holiday-dialog").showModal();
 }
+// Menyiapkan interaksi dan data halaman jadwal serta tanggal libur Admin.
 async function schedulesPage() {
     const form = $("#holiday-form");
     const holidayDialog = $("#holiday-dialog");
@@ -346,11 +374,13 @@ async function schedulesPage() {
     };
     loadHolidays();
 }
+// Menyiapkan navigasi samping Admin, termasuk buka-tutup pada layar kecil.
 function shell() {
     const toggle = $(".menu-toggle");
     const sidebar = $(".sidebar");
     const backdrop = $(".sidebar-backdrop");
     if (sidebar) sidebar.inert = window.innerWidth <= 720;
+    // Menutup navigasi samping Admin dan mengatur kembali status tombolnya.
     const closeMenu = () => {
         sidebar?.classList.remove("open");
         backdrop?.classList.remove("open");
@@ -359,6 +389,7 @@ function shell() {
         document.body.classList.remove("menu-open");
         if (sidebar) sidebar.inert = window.innerWidth <= 720;
     };
+    // Membuka navigasi samping Admin dan memperbarui status aksesibilitasnya.
     const openMenu = () => {
         if (sidebar) sidebar.inert = false;
         sidebar?.classList.add("open");
@@ -412,6 +443,7 @@ function shell() {
             year: "numeric",
         });
 }
+// Mengambil data dashboard Admin dan menggambar statistik serta pesanan prioritas.
 async function dashboard() {
     const d = await api("api/dashboard.php");
     $("#production-date").textContent = dateLabel(d.production_date || $('#quota-date')?.value);
@@ -511,6 +543,7 @@ let orderTab = "semua",
 
 let offlineProducts = [];
 
+// Mengambil pesanan berdasarkan filter aktif dan memperbarui daftar serta jumlahnya.
 async function loadOrders() {
     const searchTerm = $("#order-search")?.value.trim() || "";
     const query = encodeURIComponent(searchTerm);
@@ -533,6 +566,7 @@ async function loadOrders() {
         const recordedIds = new Set(items.map(item => Number(item.pesanan_id)));
         const unrecorded = (eligible.items || []).filter(item => !recordedIds.has(Number(item.id)));
         $("#late-payment-count").textContent = items.length + unrecorded.length;
+        // Mengubah status rekonsiliasi menjadi label visual pada ringkasan dashboard.
         const status = value => {
             const states = { menunggu_verifikasi: ["pending", "Menunggu verifikasi"], terverifikasi: ["verified", "Terverifikasi"], tidak_valid: ["invalid", "Tidak valid"] };
             const [type, label] = states[value] || ["pending", "-"];
@@ -617,6 +651,7 @@ const rows = d.items
             .join("") || '<div class="empty-state">Tidak ada pesanan.</div>';
 }
 
+// Mengatur tab, pencarian, pemuatan berkala, dan aksi pada halaman pesanan Admin.
 function ordersPage() {
     const params = new URLSearchParams(location.search);
     const tabs = ["semua", "pembayaran", "validasi", "proses", "selesai", "ditolak", "dibatalkan"];
@@ -632,6 +667,7 @@ function ordersPage() {
     const sourceSelect = $("#cancellation-source");
     if (sourceSelect) sourceSelect.value = filterCancellationSource;
 
+    // Menyamakan tab aktif dan visibilitas filter dengan jenis daftar pesanan.
     const syncOrderFilters = () => {
         $$("#order-tabs button").forEach(button => button.classList.toggle("active", button.dataset.tab === orderTab));
         $("#cancellation-review-filter").hidden = orderTab !== "dibatalkan";
@@ -689,6 +725,7 @@ function ordersPage() {
         if (event.target === dialog) dialog.close();
     });
 
+    // Menandai formulir offline ini sebagai pesanan makan di tempat.
     const isDineIn = () => true;
 
     let recipientEdited = false;
@@ -711,6 +748,7 @@ function ordersPage() {
     }, {});
     const todayValue = today.year + "-" + today.month + "-" + today.day;
 
+    // Menggambar pilihan menu offline beserta stok dan jumlah minimumnya.
     const renderOfflineProducts = () => {
         productList.innerHTML = offlineProducts.length
             ? offlineProducts.map((product) => {
@@ -729,6 +767,7 @@ function ordersPage() {
         updateOfflineTotal();
     };
 
+    // Menyesuaikan field formulir dan label tanggal dengan jenis pesanan offline.
     const syncOrderTypeUI = () => {
         if (addressField) addressField.hidden = true;
         if (addressInput) {
@@ -744,6 +783,7 @@ function ordersPage() {
         if (offlineProducts.length) renderOfflineProducts();
     };
 
+    // Menghitung ulang total harga pesanan offline dari jumlah menu yang dipilih.
     const updateOfflineTotal = () => {
         let total = 0;
         $$("[data-offline-qty]", productList).forEach((input) => {
@@ -753,6 +793,7 @@ function ordersPage() {
         $("#offline-order-total").textContent = money(total);
     };
 
+    // Memuat menu dan kuota untuk tanggal pesanan offline yang dipilih.
     const loadOfflineProducts = async () => {
         productList.textContent = "Memuat menu dan kuota...";
         $("#offline-menu-capacity").textContent = "";
@@ -835,6 +876,7 @@ function ordersPage() {
 
 let productCategory = "",
     productTimer;
+// Menghasilkan jalur gambar produk yang aman untuk ditampilkan di halaman Admin.
 function productImagePath(value) {
     const raw = String(value || "");
     if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw))
@@ -844,6 +886,7 @@ function productImagePath(value) {
         ? "../assets/img/produk/" + file
         : "../assets/img/produk/NK-01.png";
 }
+// Mengambil produk untuk tanggal pilihan lalu menggambar daftar dan status stoknya.
 async function loadProducts() {
     const q = encodeURIComponent($("#product-search")?.value || "");
     const d = await api(
@@ -919,6 +962,7 @@ async function loadProducts() {
     );
     return d.items;
 }
+// Menjadwalkan pemuatan ulang produk setelah perubahan filter atau pencarian.
 function refreshProducts() {
     loadProducts().catch((e) => {
         const grid = $("#product-grid");
@@ -930,6 +974,7 @@ function refreshProducts() {
         toast(e.message);
     });
 }
+// Memuat override kuota harian produk yang sedang dipilih.
 async function loadKuotaHarian(produkId) {
     const tbody = $("#kuota-list");
     if (!tbody) return;
@@ -973,6 +1018,7 @@ async function loadKuotaHarian(produkId) {
         tbody.innerHTML = '<tr><td colspan="3">Gagal memuat kuota</td></tr>';
     }
 }
+// Mengisi formulir produk untuk membuat produk baru atau mengubah produk terpilih.
 function editProduct(p) {
     const form = $("#product-form"),
         preview = $("#product-image-preview"),
@@ -1002,6 +1048,7 @@ function editProduct(p) {
     if (p?.id) loadKuotaHarian(p.id);
     $("#product-dialog").showModal();
 }
+// Mengatur pencarian, filter, formulir produk, dan kuota pada halaman produk Admin.
 function productsPage() {
     $$("#product-filters button").forEach(
         (b) =>
@@ -1036,6 +1083,7 @@ function productsPage() {
         $('#kuota-tanggal-selesai').value = $('#kuota-tanggal').value;
     };
     if (kuotaAddBtn) {
+        // Menyimpan override kuota atau mengembalikan rentang tanggal ke nilai default.
         const saveRange = async (action) => {
             const tanggal_mulai = $("#kuota-tanggal").value;
             const tanggal_selesai = $("#kuota-tanggal-selesai").value;
@@ -1172,6 +1220,7 @@ function productsPage() {
     };
     refreshProducts();
 }
+// Memuat detail pesanan Admin dan menghubungkan aksi pembayaran serta pengiriman.
 async function orderDetail() {
     const id = Number(new URLSearchParams(location.search).get("id"));
     if (!id) {
@@ -1222,6 +1271,7 @@ async function orderDetail() {
 
     const menuItems = Array.isArray(o.menu) ? o.menu : [];
     const menuCount = Array.isArray(o.menu) ? menuItems.length + " jenis" : "Tidak tersedia";
+    // Menafsirkan nilai boolean dari respons database untuk checklist pengiriman.
     const isItemChecked = (val) => val === true || val === 1 || val === "1" || val === "t";
     const menu = menuItems.map((m) =>
         '<label class="dispatch-item"><input type="checkbox" data-item-check="' +
@@ -1460,6 +1510,7 @@ async function orderDetail() {
                 rejectionError.textContent = "";
                 rejectionDialog.showModal();
                 const submitted = await new Promise((resolve) => {
+                    // Memvalidasi alasan penolakan pesanan sebelum menyelesaikan dialog.
                     const onSubmit = (event) => {
                         event.preventDefault();
                         const value = rejectionReason.value.trim();
@@ -1473,6 +1524,7 @@ async function orderDetail() {
                         rejectionDialog.close();
                         resolve(value);
                     };
+                    // Menangani dialog penolakan yang ditutup tanpa alasan.
                     const onClose = () => {
                         rejectionForm.removeEventListener("submit", onSubmit);
                         resolve(null);
@@ -1529,6 +1581,7 @@ async function orderDetail() {
     });
     actions.hidden = !actionButtons.some(btn => !btn.hidden);
 
+    // Menyelaraskan tombol penyelesaian dengan status checklist pengiriman.
     function syncCompleteButton() {
         const completeBtn = $$("[data-order-action]").find(b => b.dataset.orderAction === "complete");
         if (!completeBtn) return;

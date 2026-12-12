@@ -207,6 +207,7 @@ topbar('Dashboard');
 </dialog>
 
 <script>
+// Menyiapkan pemilih periode dan interaksi grafik setelah halaman siap.
 document.addEventListener('DOMContentLoaded', function() {
     const filterMonth   = document.getElementById('filter-month');
     const filterYear    = document.getElementById('filter-year');
@@ -260,6 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return fmtShort(new Date(parts[0], parts[1] - 1, parts[2]));
     };
 
+    // Menghitung tanggal awal dan akhir untuk bulan yang dipilih.
     function getMonthBounds(year, month) {
         const firstDay = new Date(year, month - 1, 1);
         const lastDayOfMonth = new Date(year, month, 0);
@@ -268,6 +270,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return { firstDay, maxDay, isCurrentMonth };
     }
 
+    // Menyamakan pilihan bulan dan tahun dengan rentang laporan aktif.
     function syncMonthSelectors() {
         if (selectedYear > todayYear) selectedYear = todayYear;
         if (selectedYear === todayYear && selectedMonth > todayMonth) {
@@ -281,6 +284,7 @@ document.addEventListener('DOMContentLoaded', function() {
         filterMonth.value = String(selectedMonth);
     }
 
+    // Mengisi dan menghubungkan pilihan bulan serta tahun pada dashboard.
     function initMonthSelectors() {
         const minYear = Math.min(2024, todayYear - 2);
         filterYear.innerHTML = '';
@@ -302,11 +306,13 @@ document.addEventListener('DOMContentLoaded', function() {
         syncMonthSelectors();
     }
 
+    // Memperbarui label periode yang tampil pada ringkasan dan grafik.
     function updateLabels() {
         lblStart.textContent = fmtShort(startDate);
         lblEnd.textContent   = fmtShort(endDate);
     }
 
+    // Mengubah rentang laporan saat Owner memilih bulan atau tahun berbeda.
     function handleMonthChange() {
         selectedYear  = Math.min(Number(filterYear.value) || todayYear, todayYear);
         selectedMonth = Math.min(Math.max(Number(filterMonth.value) || todayMonth, 1), 12);
@@ -322,6 +328,7 @@ document.addEventListener('DOMContentLoaded', function() {
     filterMonth.addEventListener('change', handleMonthChange);
     filterYear.addEventListener('change', handleMonthChange);
 
+    // Menyiapkan pemilih rentang tanggal kustom untuk laporan dashboard.
     function initPicker() {
         if (picker) return picker;
         picker = flatpickr(calendarMount, {
@@ -330,6 +337,7 @@ document.addEventListener('DOMContentLoaded', function() {
             disableMobile: true,
             monthSelectorType: 'static',
             dateFormat: 'Y-m-d',
+            // Memperbarui tanggal pilihan dan memuat laporan setelah rentang berubah.
             onChange: function(selectedDates) {
                 if (ignoreChange || !selectedDates[0]) return;
                 const { firstDay, maxDay } = getMonthBounds(selectedYear, selectedMonth);
@@ -352,6 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return picker;
     }
 
+    // Membuka dialog rincian yang terkait dengan elemen grafik terpilih.
     function openModal(target) {
         activeTarget = target;
         modalTitle.textContent = target === 'start' ? 'Pilih Tanggal Mulai' : 'Pilih Tanggal Selesai';
@@ -412,6 +421,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnResetSelection = document.getElementById('btn-reset-selection');
     let activeCol = null;
 
+    // Menandai kolom grafik yang dipilih dan memperbarui keterangan tanggalnya.
     function syncSelectionUI(activeDate) {
         if (activeDate) {
             const formatted = formatYmdShort(activeDate);
@@ -434,12 +444,14 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Menyembunyikan tooltip grafik dan membatalkan penanda kolom aktif.
     function hideTip() {
         chartTip.classList.remove('show');
         if (activeCol) activeCol.classList.remove('active');
         activeCol = null;
     }
 
+    // Menampilkan tooltip nilai laporan untuk kolom grafik yang ditunjuk.
     function showTip(col) {
         if (activeCol) activeCol.classList.remove('active');
         activeCol = col;
@@ -458,6 +470,7 @@ document.addEventListener('DOMContentLoaded', function() {
         chartTip.classList.add('show');
     }
 
+    // Memilih atau melepas pilihan kolom grafik berdasarkan tanggalnya.
     function toggleBarSelection(date) {
         if (!date) return;
         selectedBarDate = (selectedBarDate === date) ? null : date;
@@ -465,6 +478,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fetchDashboardData();
     }
 
+    // Menghubungkan interaksi mouse dan keyboard ke tooltip serta pilihan grafik.
     function bindChartTooltip() {
         hideTip();
         barsEl.querySelectorAll('.chart-col').forEach(col => {
@@ -499,6 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
     barsEl.addEventListener('scroll', hideTip, { passive: true });
     document.addEventListener('click', hideTip);
 
+    // Mengambil laporan sesuai rentang tanggal lalu memperbarui isi dashboard Owner.
     async function fetchDashboardData() {
         const start = ymd(startDate);
         const end   = ymd(endDate);

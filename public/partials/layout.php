@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../app/bootstrap.php';
 
+/** Menyiapkan kepala HTML, aset bersama, dan navigasi halaman publik. */
 function head(string $title, string $page, bool $auth = false)
 {
     if (!$auth) {
@@ -24,6 +25,7 @@ function head(string $title, string $page, bool $auth = false)
   <body data-page="<?= $page ?>">
     <main class="app<?= $auth ? ' auth' : '' ?>">
     <?php }
+/** Menggambar bilah judul halaman beserta tombol kembali bila diperlukan. */
 function topbar(string $title, bool $back = false)
 {
     $u = me(); ?>
@@ -41,6 +43,7 @@ function topbar(string $title, bool $back = false)
         </div>
       </header>
     <?php }
+/** Menggambar navigasi utama dengan penanda halaman yang sedang dibuka. */
 function nav(string $on)
 {
     $i = [
@@ -52,6 +55,7 @@ function nav(string $on)
         <?php foreach ($i as $k => [$l, $p]): ?><a href="/<?= $k ?>.php" class="<?= $on === $k ? 'on' : '' ?>"><svg
               viewBox="0 0 24 24"><?= $p ?></svg><span><?= $l ?></span></a><?php endforeach; ?></nav>
     <?php }
+/** Menutup layout halaman publik dan memuat skrip frontend bersama. */
 function foot()
 { ?>
     </main>

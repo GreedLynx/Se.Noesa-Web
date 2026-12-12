@@ -3,6 +3,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/../../app/proof-storage.php';
 
+// Memastikan jalur bukti pembayaran lulus atau ditolak sesuai skenario uji.
 function check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException('FAIL: ' . $message);

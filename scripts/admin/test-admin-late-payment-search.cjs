@@ -6,11 +6,15 @@ const { execFileSync } = require('node:child_process');
 const php = String.raw`
 $_GET = json_decode($argv[1], true);
 $queries = [];
+// Menandai tabel rekonsiliasi tersedia agar query pencarian dapat diuji.
 function late_payment_table_available() { return true; }
+// Merekam query pencarian dan mengembalikan hasil database kosong.
 function q($sql, $params = []) {
     $GLOBALS['queries'][] = ['sql' => $sql, 'params' => $params];
+    // Mengembalikan daftar kosong dari helper fetchAll pada database tiruan.
     return new class { function fetchAll() { return []; } };
 }
+// Menangkap respons API dan query yang dihasilkan untuk diperiksa Node.js.
 function json($data, $status = 200) {
     echo json_encode(['status' => $status, 'data' => $data, 'queries' => $GLOBALS['queries']]);
     exit;
@@ -23,6 +27,7 @@ $_SERVER['REQUEST_METHOD'] = 'GET';
 $endpoint = file_get_contents('public/admin/api/late-payments.php');
 eval(substr($endpoint, strpos($endpoint, '$search = $_GET')));
 `;
+// Menjalankan harness PHP untuk query pencarian dan mengurai respons JSON-nya.
 function request(query) {
     return JSON.parse(execFileSync('php', ['-r', php, JSON.stringify(query)], { encoding: 'utf8' }));
 }
