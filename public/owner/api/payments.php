@@ -2,6 +2,7 @@
 require __DIR__ . '/../../../app/bootstrap.php';
 require_owner();
 
+/** Memvalidasi file bukti pembayaran Owner dan menentukan ekstensi gambar yang diterima. */
 function payment_upload_extension(array $file): string
 {
     if (!isset($file['error'], $file['tmp_name'], $file['size'])) {
@@ -22,6 +23,7 @@ function payment_upload_extension(array $file): string
     return $types[$mime];
 }
 
+/** Menghapus gambar metode pembayaran lama setelah jalurnya lolos pemeriksaan. */
 function payment_delete_image(string $relative): void
 {
     if (preg_match('#^uploads/payment-methods/method-[a-f0-9]+\.(?:jpg|png|webp)$#iD', $relative)) {

@@ -73,6 +73,7 @@ const content = (file) =>
   );
 const fail = `const check=(v,m)=>{if(!v)throw Error(m)}; const box=e=>e.getBoundingClientRect();`;
 
+// Menjalankan satu skenario browser pelanggan dan memeriksa hasil halamannya.
 function run(
   name,
   page,

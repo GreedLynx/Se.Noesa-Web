@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') {
 
 ini_set('session.save_path', sys_get_temp_dir());
 
+// Menyediakan konfigurasi database terisolasi untuk uji pesanan offline.
 function offline_test_config(): array
 {
     $port = getenv('SENOESA_TEST_PGPORT');
@@ -21,6 +22,7 @@ function offline_test_config(): array
 
 class OfflineTestResponse extends RuntimeException
 {
+    // Menyimpan isi dan kode HTTP respons yang ditangkap oleh harness.
     public function __construct(public array $data, public int $status) {}
 }
 
@@ -31,6 +33,7 @@ $bootstrap = preg_replace('/function json\(\$data, int \$code = 200\): void\s*\{
     'function json($data, int $code = 200): void { throw new OfflineTestResponse($data, $code); }', $bootstrap);
 eval('?>' . $bootstrap);
 
+// Menjalankan API pesanan offline dengan payload dan peran tiruan.
 function offline_request(array $payload, int $status, string $role = 'admin'): array
 {
     $_SESSION = ['user' => ['id' => 1, 'role' => $role], 'csrf_token' => 'offline-test'];
@@ -53,6 +56,7 @@ function offline_request(array $payload, int $status, string $role = 'admin'): a
     throw new RuntimeException('Endpoint offline tidak menghasilkan respons.');
 }
 
+// Memastikan skenario pesanan offline lulus dan menampilkan keterangannya.
 function offline_check(bool $condition, string $message): void
 {
     if (!$condition) throw new RuntimeException($message);

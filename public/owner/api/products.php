@@ -18,6 +18,7 @@ try {
 }
 
 $critical = static fn($product) => !$snapshot['tanggal_libur'] && ((int) $product['kuota'] === 0 || (int) $product['sisa'] <= (int) $product['kuota'] * 0.2);
+// Menyaring produk Owner menurut teks pencarian, kategori, dan status kritis.
 $items = array_values(array_filter($snapshot['items'], static function ($product) use ($query, $category, $critical) {
     return (!in_array($category, ['makanan', 'minuman', 'snack'], true) || $product['kategori'] === $category)
         && ($category !== 'kritis' || $critical($product))

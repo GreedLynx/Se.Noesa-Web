@@ -2,6 +2,7 @@
 
 const HOLIDAY_NOTICE_ACTIVE_STATUSES = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses'];
 
+/** Memeriksa apakah tabel notifikasi libur tersedia dan menyimpan hasil ceknya. */
 function holiday_notice_table_available(): bool
 {
     static $available = null;
@@ -15,6 +16,7 @@ function holiday_notice_table_available(): bool
     return $available;
 }
 
+/** Menghitung notifikasi libur yang belum dibaca oleh seorang pelanggan. */
 function holiday_notice_customer_unread_count(int $userId): int
 {
     if ($userId < 1 || !holiday_notice_table_available()) return 0;
@@ -22,6 +24,7 @@ function holiday_notice_customer_unread_count(int $userId): int
         WHERE user_id = ? AND status = 'menunggu_respons' AND dibaca_at IS NULL", [$userId])->fetchColumn();
 }
 
+/** Membuat notifikasi untuk pesanan aktif yang tanggal kirimnya masuk rentang libur. */
 function holiday_notice_create_for_range(int $holidayId, string $start, string $end): array
 {
     if (!holiday_notice_table_available()) {
@@ -55,6 +58,7 @@ function holiday_notice_create_for_range(int $holidayId, string $start, string $
     return ['notified' => $inserted, 'manual' => $manual];
 }
 
+/** Menarik notifikasi yang sudah tidak berlaku karena pesanan atau tanggalnya berubah. */
 function holiday_notice_withdraw_stale(int $holidayId): int
 {
     return q("UPDATE pemberitahuan_libur_pesanan n
@@ -74,6 +78,7 @@ function holiday_notice_withdraw_stale(int $holidayId): int
           )", [$holidayId])->rowCount();
 }
 
+/** Menutup semua notifikasi yang masih menunggu respons untuk satu pesanan. */
 function holiday_notice_close_for_order(int $orderId): int
 {
     if ($orderId < 1 || !holiday_notice_table_available()) return 0;

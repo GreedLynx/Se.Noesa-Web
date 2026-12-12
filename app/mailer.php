@@ -7,6 +7,7 @@ if (is_file(__DIR__ . '/../vendor/autoload.php')) {
     require_once __DIR__ . '/../vendor/autoload.php';
 }
 
+/** Memeriksa apakah konfigurasi SMTP lengkap dan aman untuk mengirim email OTP. */
 function password_reset_mail_configured(): bool
 {
     $mail = cfg()['mail'];
@@ -30,6 +31,7 @@ function password_reset_mail_configured(): bool
         && trim($mail['from_name']) !== '';
 }
 
+/** Mengirim kode OTP reset kata sandi melalui server SMTP yang dikonfigurasi. */
 function send_password_reset_otp(string $recipient, string $otp): void
 {
     $mailConfig = cfg()['mail'];
@@ -65,6 +67,7 @@ function send_password_reset_otp(string $recipient, string $otp): void
     }
 }
 
+/** Membuat isi HTML email reset kata sandi dengan OTP yang sudah di-escape. */
 function password_reset_otp_email_html(string $otp): string
 {
     $safeOtp = htmlspecialchars($otp, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

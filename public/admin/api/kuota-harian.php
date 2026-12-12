@@ -3,12 +3,14 @@ require __DIR__ . '/../../../app/bootstrap.php';
 require_role('admin');
 require_once __DIR__ . '/../../../app/daily-quota.php';
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+// Mengubah peringatan PHP yang aktif menjadi exception agar transaksi dapat dibatalkan.
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $severity)) {
         return false;
     }
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
+// Membatalkan transaksi yang gagal dan mengirim respons JSON generik ke pemanggil.
 set_exception_handler(static function (Throwable $error): void {
     if (db()->inTransaction()) {
         db()->rollBack();

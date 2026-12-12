@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS pembayaran_terlambat_log (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- QUERY: Membuat fungsi database pembayaran_terlambat_log_immutable.
+-- Fungsi trigger ini menolak perubahan dan penghapusan agar audit rekonsiliasi tetap append-only.
 CREATE OR REPLACE FUNCTION pembayaran_terlambat_log_immutable()
 RETURNS trigger AS $$
 BEGIN

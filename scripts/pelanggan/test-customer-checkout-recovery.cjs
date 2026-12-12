@@ -6,6 +6,7 @@ const source = fs.readFileSync('public/pelanggan/assets/customer.js', 'utf8');
 const checkout = source.slice(source.indexOf('function toggleAddressFields()'), source.indexOf('const statusLabels ='));
 assert.match(source, /\$\('#continue-checkout'\)\.onclick = openCheckout/);
 
+// Membuat lingkungan DOM tiruan untuk menguji pemulihan alur checkout.
 function fixture(api) {
     const dialog = open => ({open, close() { this.open = false; }, showModal() { this.open = true; }});
     const address = {id: 7, label: 'Rumah', nama_penerima: 'Dewi', telepon: '081234567890', alamat: 'Jalan Uji', is_default: true};

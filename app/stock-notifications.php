@@ -2,6 +2,7 @@
 
 const STOCK_NOTICE_ACTIVE_ORDER_STATUSES = ['menunggu_pembayaran', 'menunggu_validasi', 'diproses'];
 
+/** Memeriksa apakah tabel notifikasi kekurangan stok tersedia di database. */
 function stock_notice_table_available(): bool
 {
     static $available = null;
@@ -15,6 +16,7 @@ function stock_notice_table_available(): bool
     return $available;
 }
 
+/** Menghitung notifikasi stok yang belum dibaca oleh pelanggan tertentu. */
 function stock_notice_customer_unread_count(int $userId): int
 {
     if ($userId < 1 || !stock_notice_table_available()) return 0;
@@ -22,6 +24,7 @@ function stock_notice_customer_unread_count(int $userId): int
         WHERE user_id = ? AND status = 'menunggu_respons' AND dibaca_at IS NULL", [$userId])->fetchColumn();
 }
 
+/** Menutup notifikasi stok yang masih terbuka saat pesanan berubah atau dibatalkan. */
 function stock_notice_close_for_order(int $orderId): int
 {
     if ($orderId < 1 || !stock_notice_table_available()) return 0;
@@ -30,6 +33,7 @@ function stock_notice_close_for_order(int $orderId): int
 }
 
 /** Expire stock incident notices and cancel impacted orders after their 24h response window. */
+/** Membatalkan pesanan yang tidak merespons pemberitahuan stok sampai batas waktunya. */
 function expire_stock_order_notifications(?int $userId = null): int
 {
     if (!stock_notice_table_available()) return 0;

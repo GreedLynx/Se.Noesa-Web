@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/daily-quota.php';
 
+/** Memvalidasi dan menyimpan pesanan yang dibuat Admin, termasuk pemeriksaan kuota. */
 function create_offline_order(array $request): array
 {
     $jenisPesanan = ($request['jenis_pesanan'] ?? 'delivery') === 'dine_in' ? 'dine_in' : 'delivery';

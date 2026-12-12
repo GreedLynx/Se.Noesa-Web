@@ -2,6 +2,7 @@
 // Shared helpers for payment-proof upload, storage, access, and cleanup.
 // File proof tetap menjadi catatan terpisah; fungsi di sini tidak mengubah status pesanan.
 
+/** Memeriksa unggahan bukti pembayaran dan menentukan ekstensi dari tipe gambar aslinya. */
 function proof_upload_extension(array $file, bool $fromUpload = true): string
 {
     if (!isset($file['error'], $file['tmp_name'], $file['size'])) {
@@ -28,6 +29,7 @@ function proof_upload_extension(array $file, bool $fromUpload = true): string
     return $types[$mime];
 }
 
+/** Menyimpan bukti pembayaran di luar folder publik dengan nama acak yang aman. */
 function proof_store(array $file, string $prefix, bool $fromUpload = true): string
 {
     $extension = proof_upload_extension($file, $fromUpload);
@@ -48,6 +50,7 @@ function proof_store(array $file, string $prefix, bool $fromUpload = true): stri
     return 'storage/payments/' . $filename;
 }
 
+/** Mengubah jalur bukti relatif yang diizinkan menjadi jalur file lokal jika ada. */
 function proof_resolve(string $relative): ?string
 {
     $relative = str_replace('\\', '/', trim($relative));
@@ -66,6 +69,7 @@ function proof_resolve(string $relative): ?string
     return is_file($path) ? $path : null;
 }
 
+/** Menentukan MIME gambar bukti memakai fileinfo atau getimagesize sebagai cadangan. */
 function proof_mime(string $path): string
 {
     // fileinfo tidak selalu tersedia; gunakan getimagesize sebagai fallback.
@@ -80,6 +84,7 @@ function proof_mime(string $path): string
     return '';
 }
 
+/** Mengirim file bukti yang valid ke pemanggil tanpa menyimpannya di cache publik. */
 function proof_stream(string $relative): void
 {
     $path = proof_resolve($relative);
@@ -99,6 +104,7 @@ function proof_stream(string $relative): void
     exit;
 }
 
+/** Memeriksa apakah jalur bukti masih dipakai oleh pesanan atau catatan rekonsiliasi. */
 function proof_referenced(string $relative): bool
 {
     if ($relative === '') return false;
@@ -115,6 +121,7 @@ function proof_referenced(string $relative): bool
     return false;
 }
 
+/** Menghapus file bukti hanya jika tidak ada catatan database yang masih merujuknya. */
 function proof_delete_if_unreferenced(string $relative): void
 {
     if ($relative === '' || proof_referenced($relative)) return;

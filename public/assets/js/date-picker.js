@@ -5,16 +5,19 @@
         timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
     }).format(new Date());
 
+    // Mengubah teks YYYY-MM-DD menjadi tanggal lokal tanpa pergeseran zona waktu.
     function dateFromValue(value) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
         const date = new Date(value + 'T12:00:00');
         return Number.isNaN(date.getTime()) || dateValue(date) !== value ? null : date;
     }
 
+    // Mengubah objek tanggal menjadi teks YYYY-MM-DD untuk field dan API.
     function dateValue(date) {
         return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     }
 
+    // Menghasilkan posisi hari pertama dan seluruh tanggal untuk kisi satu bulan.
     function monthDays(year, month) {
         const first = new Date(year, month, 1, 12);
         return {
@@ -24,6 +27,7 @@
         };
     }
 
+    // Memeriksa apakah tanggal berada di antara batas minimum dan maksimum input.
     function isAvailable(value, min, max) {
         return (!min || value >= min) && (!max || value <= max);
     }
@@ -65,6 +69,7 @@
         label.htmlFor = trigger.id;
         let visibleMonth;
 
+        // Menghitung rentang tanggal bulan yang perlu diminta ke API ketersediaan.
         function monthRange(date = visibleMonth) {
             const year = date.getFullYear();
             const month = date.getMonth();
@@ -76,6 +81,7 @@
             };
         }
 
+        // Menentukan apakah tanggal boleh dipilih menurut batas dan status kuota.
         function selectable(value) {
             if (!isAvailable(value, input.min, input.max)) return false;
             if (!availabilityUrl) return true;
@@ -83,6 +89,7 @@
             return !state || !['full', 'menu_empty', 'closed'].includes(state.status);
         }
 
+        // Mengambil status kuota sebulan sekali dan memakai ulang permintaan yang sama.
         function ensureAvailability(month = visibleMonth) {
             if (!availabilityUrl) return Promise.resolve(true);
             const { start, end } = monthRange(month);
@@ -103,6 +110,7 @@
             return loadedMonths.get(key);
         }
 
+        // Menampilkan status kuota dan menonaktifkan tanggal yang tidak bisa dipesan.
         function paintAvailability() {
             if (!availabilityUrl) return;
             dialog.querySelectorAll('[data-day]').forEach(button => {
@@ -127,12 +135,14 @@
             });
         }
 
+        // Menyamakan teks tombol kalender dengan nilai tanggal pada input tersembunyi.
         function sync() {
             const date = dateFromValue(input.value);
             trigger.querySelector('.date-trigger-value').textContent = date ? dayFormat.format(date) : 'Pilih tanggal';
             trigger.setAttribute('aria-label', `${label.textContent}: ${date ? dayFormat.format(date) : 'belum dipilih'}`);
         }
 
+        // Menyimpan tanggal pilihan, menutup kalender, lalu memicu event input terkait.
         function select(value) {
             if (!selectable(value)) return;
             const changed = input.value !== value;
@@ -145,6 +155,7 @@
             }
         }
 
+        // Menggambar ulang kisi kalender, navigasi bulan, dan tombol tanggal tersedia.
         function render() {
             dialog.querySelector('.date-month-nav strong').textContent = monthFormat.format(visibleMonth);
             const { offset, days } = monthDays(visibleMonth.getFullYear(), visibleMonth.getMonth());

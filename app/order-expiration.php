@@ -2,6 +2,7 @@
 require_once __DIR__ . '/holiday-notifications.php';
 require_once __DIR__ . '/stock-notifications.php';
 
+/** Membatalkan pesanan tanpa bukti bayar yang telah melewati tenggat satu jam. */
 function expire_unpaid_orders(): int
 {
     $db = db();
@@ -64,6 +65,7 @@ function expire_unpaid_orders(): int
  * Sinkronkan status pesanan pelanggan yang sedang dilihat tanpa menunggu worker.
  * Scope user_id mencegah endpoint pelanggan memutasi pesanan milik akun lain.
  */
+/** Menjalankan pembatalan pesanan kedaluwarsa milik satu pelanggan saja. */
 function expire_unpaid_orders_for_user(int $userId): int
 {
     if ($userId < 1) return 0;

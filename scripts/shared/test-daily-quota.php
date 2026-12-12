@@ -8,6 +8,7 @@ ini_set('zend.exception_ignore_args', '1');
 require __DIR__ . '/../../app/bootstrap.php';
 require __DIR__ . '/../../app/daily-quota.php';
 
+// Memastikan hasil pemeriksaan kuota sesuai harapan dan mencatat skenario yang lulus.
 function check_quota(bool $ok, string $message): void
 {
     if (!$ok) {
@@ -16,6 +17,7 @@ function check_quota(bool $ok, string $message): void
     echo 'PASS: ' . $message . PHP_EOL;
 }
 
+// Memastikan kombinasi kuota dan jumlah pesanan yang diberikan ditolak.
 function rejects_quota(array $snapshot, array $quantities, string $message): void
 {
     try {

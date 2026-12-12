@@ -23,6 +23,7 @@ function daily_product_available(array $product, bool $holiday = false): bool
     return (int) ($product['sisa'] ?? 0) >= daily_product_min_qty($product);
 }
 
+/** Menentukan status kapasitas harian: libur, penuh, hampir penuh, atau tersedia. */
 function daily_capacity_status(int $remaining, int $capacity, bool $holiday = false): string
 {
     if ($holiday) return 'closed';
@@ -30,11 +31,13 @@ function daily_capacity_status(int $remaining, int $capacity, bool $holiday = fa
     return $remaining * 5 <= $capacity * 2 ? 'nearly_full' : 'available';
 }
 
+/** Mengubah total kuota menu menjadi kapasitas porsi dapur sesuai rasio proyek. */
 function daily_kitchen_capacity(array $items): int
 {
     return intdiv((int) array_sum(array_column($items, 'kuota')) * 4, 5);
 }
 
+/** Menentukan status kalender dengan mempertimbangkan libur dan ketersediaan menu. */
 function daily_calendar_status(array $snapshot, int $availableItems): string
 {
     $status = daily_capacity_status((int) $snapshot['dailyRemaining'], (int) $snapshot['dailyCapacity'], !empty($snapshot['tanggal_libur']));
@@ -56,6 +59,7 @@ function daily_reserved_clause(string $alias = 'p'): string
         . "AND $alias.created_at + interval '1 hour' > now()))";
 }
 
+/** Mengambil kuota, stok terpakai, kapasitas dapur, dan status untuk satu tanggal. */
 function daily_quota_snapshot($date, bool $report = false): array
 {
     if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) || substr($date, 0, 4) === '0000') {
@@ -150,6 +154,7 @@ function daily_quota_snapshot($date, bool $report = false): array
     ];
 }
 
+/** Memvalidasi tanggal libur, kapasitas, stok, dan jumlah minimum semua item pesanan. */
 function daily_quota_validate(array $snapshot, array $quantities): array
 {
     if (!empty($snapshot['tanggal_libur'])) {
@@ -188,6 +193,7 @@ function daily_quota_validate(array $snapshot, array $quantities): array
     return $lines;
 }
 
+/** Memvalidasi dan menormalkan batas tanggal kuota, maksimal 366 tanggal inklusif. */
 function daily_quota_range($startDate, $endDate): array
 {
     $dates = [];
@@ -226,6 +232,7 @@ function daily_quota_lock_tables(): void
 }
 
 // Pemanggil memegang transaksi dan lock kuota sampai seluruh rentang tersimpan.
+/** Menyimpan atau menghapus override kuota produk untuk seluruh rentang tanggal. */
 function daily_quota_write_range(int $productId, string $start, string $end, ?int $quota): int
 {
     if ($quota === null) {

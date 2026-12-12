@@ -1,9 +1,13 @@
+// Membantu memilih satu elemen atau kumpulan elemen HTML berdasarkan selector.
 const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Memformat angka harga ke mata uang rupiah.
 const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+// Mengubah teks menjadi teks HTML aman untuk mencegah markup tak tepercaya.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
 );
+// Menentukan jalur gambar produk atau gambar bawaan yang aman untuk ditampilkan.
 const productImage = (value) => {
     const raw = String(value || "");
     if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw)) return appPrefix + raw;
@@ -17,6 +21,7 @@ if (document.body.dataset.role === "owner") {
     const navigation = $("#owner-navigation");
     const backdrop = $(".owner-sidebar-backdrop");
     if (navigation) navigation.inert = window.innerWidth < 900;
+    // Menutup navigasi samping Owner dan memulihkan status aksesibilitasnya.
     const closeOwnerMenu = () => {
         navigation?.classList.remove("open");
         backdrop?.classList.remove("open");
@@ -25,6 +30,7 @@ if (document.body.dataset.role === "owner") {
         document.body.classList.remove("owner-menu-open");
         if (navigation) navigation.inert = window.innerWidth < 900;
     };
+    // Membuka navigasi samping Owner dan mengumumkan status terbukanya.
     const openOwnerMenu = () => {
         if (navigation) navigation.inert = false;
         navigation?.classList.add("open");
@@ -51,10 +57,12 @@ if (document.body.dataset.role === "owner") {
 // Token CSRF dari meta tag layout; hanya dilampirkan pada permintaan mutasi (D1).
 const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.content || "";
+// Menyusun header keamanan hanya untuk permintaan yang mengubah data.
 const csrfHeaders = (opt = {}) =>
     opt.method && opt.method.toUpperCase() !== "GET"
         ? { "X-CSRF-Token": csrfToken() }
         : {};
+// Mengirim permintaan API, menambahkan token keamanan, dan menangani respons server.
 async function api(url, opt = {}) {
     if (!opt.method && $('#quota-date') && /^api\/(products|orders)\.php/.test(url))
         url += (url.includes('?') ? '&' : '?') + 'tgl_kirim=' + encodeURIComponent($('#quota-date').value);
@@ -78,6 +86,7 @@ async function api(url, opt = {}) {
     if (!r.ok) throw Object.assign(new Error(d.error || "Terjadi kesalahan"), d);
     return d;
 }
+// Menampilkan pesan singkat di notifikasi layar.
 function toast(m) {
     const t = $("#toast");
     t.textContent = m;
@@ -90,6 +99,7 @@ if ($('#quota-date')) $('#quota-date').onchange = () => {
     location.href = url.href
 };
 
+// Memperbarui ringkasan kapasitas, pemakaian, dan sisa kuota pada halaman Owner.
 function updateOwnerQuotaSummary(capacity, used, remaining) {
     const summary = $('#quota-summary');
     if (!summary) return;
@@ -104,6 +114,7 @@ function updateOwnerQuotaSummary(capacity, used, remaining) {
 }
 
 // --- FUNGSI CUSTOM CONFIRM DIALOG ---
+// Menampilkan dialog konfirmasi bersama dan mengembalikan pilihan pengguna.
 function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "primary") {
     return new Promise((resolve) => {
         const dialog = $("#app-confirm-dialog");
@@ -134,16 +145,19 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 
         dialog.showModal();
 
+        // Menutup dialog dan menyelesaikan Promise dengan jawaban pengguna.
         const close = (result) => {
             dialog.close();
             cleanup();
             resolve(result);
         };
 
+        // Menutup dialog sebagai pilihan batal atau setuju.
         const onCancel = () => close(false);
         const onConfirm = () => close(true);
         const closeBtns = $$("[data-close-confirm]", dialog);
 
+        // Melepas handler dialog setelah dialog selesai agar tidak tertinggal.
         const cleanup = () => {
             closeBtns.forEach(b => b.onclick = null);
             btnYes.onclick = null;
@@ -157,6 +171,7 @@ function confirmDialog(title, message, confirmLabel = "Ya, Lanjutkan", type = "p
 }
 // ------------------------------------
 
+// Memberi indeks animasi berurutan pada elemen yang muncul bertahap.
 const stagger = (r) =>
     $$(".rise", r).forEach((e, i) => e.style.setProperty("--i", i));
 stagger();
@@ -171,6 +186,7 @@ document.addEventListener("click", (e) => {
 /* pill navigasi */
 const on = $(".nav a.on");
 if (on) {
+    // Memposisikan penanda navigasi di bawah tautan yang sedang aktif.
     const mv = () => {
         const pill = $("#pill");
         if (matchMedia("(min-width: 900px)").matches) {
@@ -220,6 +236,7 @@ $$("[data-logout]").forEach(
             }
         }),
 );
+// Mengubah kode sumber pembatalan menjadi keterangan yang mudah dibaca Owner.
 function ownerCancellationSourceLabel(source) {
     return source === "pelanggan"
         ? "Dibatalkan oleh pelanggan"
@@ -227,6 +244,7 @@ function ownerCancellationSourceLabel(source) {
             ? "Otomatis · 1 jam tanpa bukti bayar"
             : "Sumber belum tercatat (data lama)";
 }
+// Membuat label visual untuk status pesanan Owner.
 function ownerOrderStatusBadge(status) {
     const labels = {
         menunggu_pembayaran: "Menunggu pembayaran",
@@ -240,12 +258,14 @@ function ownerOrderStatusBadge(status) {
     const completedStyle = status === "diterima" ? " selesai" : "";
     return `<span class="owner-status ${esc(status)}${completedStyle}">${labels[status] || esc(status)}</span>`;
 }
+// Memformat waktu perubahan status pesanan ke waktu Jakarta.
 function ownerOrderStatusTime(value) {
     if (!value) return "Belum tercatat";
     return new Date(value).toLocaleString("id-ID", {
         day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
     }) + " WIB";
 }
+// Menjelaskan hal yang perlu diperiksa Owner untuk pesanan yang dibatalkan.
 function ownerCancellationAttention(order) {
     if (!order.status_before_cancel) return "Riwayat lama belum mencatat status asal. Periksa detail dan bukti sebelum menentukan tindak lanjut.";
     if (order.production_stop_required) return "Prioritas: hentikan persiapan/pengiriman, lalu periksa status pembayaran.";
@@ -308,14 +328,17 @@ const PAGES = {
         const otpInput = resetForm.elements.otp;
         let cooldownTimer;
 
+        // Menampilkan pesan kesalahan pada area formulir yang dimaksud.
         const showError = (element, message) => {
             element.textContent = message;
             element.classList.add("on");
         };
+        // Menghapus pesan kesalahan dari area formulir.
         const clearError = (element) => {
             element.textContent = "";
             element.classList.remove("on");
         };
+        // Memulai hitung mundur sebelum tombol kirim ulang OTP bisa dipakai.
         const startCooldown = () => {
             clearInterval(cooldownTimer);
             let remaining = 60;
@@ -332,6 +355,7 @@ const PAGES = {
                 }
             }, 1000);
         };
+        // Meminta kode OTP reset kata sandi dan mengatur tampilan formulir berikutnya.
         const requestOtp = async () => {
             clearError(requestError);
             requestButton.disabled = true;
@@ -412,7 +436,9 @@ const PAGES = {
             offlineProducts = [];
         const search = $("#order-search");
         const list = $("#order-list");
+        // Memformat nilai pesanan menjadi rupiah.
         const money = (value) => rp(Number(value) || 0);
+        // Memformat tanggal pesanan dengan opsi untuk menyertakan waktu.
         const dateLabel = (value, withTime = false) => {
             if (!value) return "-";
             const date = new Date(value);
@@ -420,10 +446,12 @@ const PAGES = {
                 ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }
                 : { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
         };
+        // Membuat ringkasan sumber dan waktu pembatalan untuk kartu pesanan.
         const cancellationSummary = (order) => {
             if (order.status !== "dibatalkan") return "";
             return `<div class="owner-cancellation-summary"><small>${esc(ownerCancellationSourceLabel(order.cancellation_source))}</small><small>${order.cancellation_source ? "Dibatalkan: " : "Waktu status tercatat: "}${esc(ownerOrderStatusTime(order.cancelled_at))}</small><small>${order.reviewed_at ? "Sudah ditinjau" : "Belum ditinjau"}</small></div>`;
         };
+        // Mengambil ulang pesanan dan menggambar daftar sesuai tab serta pencarian.
         async function load() {
             try {
                 const d = await api(`api/orders.php?tab=${tab}&q=${encodeURIComponent(search.value)}`);
@@ -470,11 +498,13 @@ const PAGES = {
         const menuList = $("#offline-menu-list");
         const hasOfflineControls = Boolean(dialog && form && $("#new-offline-order") && dateInput && menuList);
         if (hasOfflineControls) {
+            // Menghitung ulang total harga dari jumlah menu offline yang dipilih.
             const updateTotal = () => {
                 const total = $$("[data-offline-qty]", menuList).reduce((sum, input) =>
                     sum + (Number(input.value) || 0) * Number(input.dataset.price), 0);
                 $("#offline-order-total").textContent = money(total);
             };
+            // Memuat daftar menu dan kuota tanggal untuk formulir pesanan offline Owner.
             const loadOfflineProducts = async () => {
                 menuList.textContent = "Memuat menu dan kuota...";
                 $("#offline-menu-capacity").textContent = "";
@@ -536,7 +566,9 @@ const PAGES = {
         const id = Number(container.dataset.id);
         const readOnly = document.body.dataset.role === "owner";
         const actions = $("#detail-actions");
+        // Memformat harga pada detail pesanan menjadi rupiah.
         const money = (value) => rp(Number(value) || 0);
+        // Memformat tanggal detail pesanan dengan atau tanpa jam.
         const dateLabel = (value, withTime = false) => {
             if (!value) return "-";
             return new Date(value).toLocaleString("id-ID", withTime
@@ -547,7 +579,9 @@ const PAGES = {
             container.innerHTML = '<p class="owner-error">Kode pesanan tidak valid.</p>';
             return;
         }
+        // Menentukan URL gambar yang aman untuk tampilan detail pesanan.
         const imageUrl = (value) => /^(https?:\/\/|\/)/i.test(value) ? value : "../" + String(value).replace(/^\.\//, "");
+        // Membuat URL endpoint privat untuk menampilkan bukti pembayaran pesanan.
         const proofUrl = (path) => path ? `../admin/api/proof.php?order=${id}` : "";
         try {
             const order = await api("api/orders.php?id=" + id);
@@ -595,6 +629,7 @@ const PAGES = {
             kedaluwarsa: "Kedaluwarsa",
             dibatalkan: "Dibatalkan",
         };
+        // Memformat tanggal asal dan usulan pada kartu tawaran jadwal ulang.
         const formatOfferDate = (value) => {
             if (!value) return "-";
             const parsed = new Date(value);
@@ -671,6 +706,7 @@ const PAGES = {
                         rejectionError.textContent = "";
                         rejectionDialog.showModal();
                         const submitted = await new Promise((resolve) => {
+                            // Memvalidasi alasan penolakan lalu menyelesaikan dialog dengan alasannya.
                             const onSubmit = (event) => {
                                 event.preventDefault();
                                 const value = rejectionReason.value.trim();
@@ -684,6 +720,7 @@ const PAGES = {
                                 rejectionDialog.close();
                                 resolve(value);
                             };
+                            // Menyelesaikan dialog penolakan tanpa alasan jika ditutup pengguna.
                             const onClose = () => {
                                 rejectionForm.removeEventListener("submit", onSubmit);
                                 resolve(null);
@@ -757,6 +794,7 @@ const PAGES = {
     async products() {
         let k = "",
             t;
+        // Mengambil ulang daftar produk dan memperbarui ringkasan kuota halaman.
         async function load() {
             const d = await api(
                 `api/products.php?kategori=${k}&q=${encodeURIComponent($("#q").value)}`,

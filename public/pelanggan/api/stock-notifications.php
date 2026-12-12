@@ -12,6 +12,7 @@ if (!stock_notice_table_available()) {
     json(['error' => 'Notifikasi stok belum aktif. Hubungi Admin.'], 503);
 }
 
+/** Mengubah kesalahan API notifikasi stok menjadi respons JSON yang aman. */
 function stock_api_error(Throwable $error): void
 {
     if (db()->inTransaction()) {

@@ -9,6 +9,7 @@ if (!stock_notice_table_available()) {
     json(['error' => 'Notifikasi stok belum aktif. Jalankan migrasi 032.'], 503);
 }
 
+/** Mengambil pelanggan yang perlu diberi kabar ketika menu tersedia kembali. */
 function stock_notice_targets(int $productId, string $date): array
 {
     return q("SELECT p.id AS pesanan_id, p.kode, p.nama_pemesan, p.telepon_penerima, p.sumber,

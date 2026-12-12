@@ -5,8 +5,10 @@ if (paymentForm) {
     const error = document.querySelector("#payment-form-error");
     const cancel = document.querySelector("#payment-cancel");
     let currentImage = "";
+    // Memastikan gambar metode pembayaran memakai format dan jalur yang diizinkan.
     const safeImage = (path) => /^uploads\/payment-methods\/method-[a-f0-9]+\.(?:jpg|png|webp)$/i.test(String(path || "")) ? "../" + path : "";
 
+    // Mengambil metode pembayaran lalu menggambar daftar dan aksi pengelolaannya.
     const loadMethods = async () => {
         try {
             const data = await api("api/payments.php");
@@ -83,6 +85,7 @@ if (paymentForm) {
         preview.innerHTML = `<img src="${url}" alt="Pratinjau gambar pembayaran">`;
 
     };
+    // Mengosongkan formulir dan pratinjau agar siap dipakai menambah metode baru.
     const resetForm = () => { paymentForm.reset();
     paymentForm.elements.id.value = "";
     paymentForm.elements.gambar.required = true;

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../app/bootstrap.php';
 
+/** Mengirim metadata, aset, navigasi atas, dan pembuka HTML halaman Admin. */
 function admin_head(string $title, string $page): void
 {
     $GLOBALS['__admin_current_page'] = $page;
@@ -90,6 +91,7 @@ function admin_head(string $title, string $page): void
 <?php
 }
 
+/** Menutup layout Admin dan memuat skrip yang sesuai dengan halaman aktif. */
 function admin_foot(?string $page = null): void
 {
     $page = $GLOBALS['__admin_current_page'] ?? '';

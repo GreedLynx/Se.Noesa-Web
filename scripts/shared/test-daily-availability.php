@@ -6,11 +6,13 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/../../app/bootstrap.php';
 require_once __DIR__ . '/../../app/daily-quota.php';
 
+// Memastikan kondisi ketersediaan memenuhi harapan skenario uji.
 function check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException('FAIL: ' . $message);
     echo 'PASS: ' . $message . PHP_EOL;
 }
+// Memastikan validasi menolak pesanan dan menghasilkan pesan yang diharapkan.
 function rejects(array $snapshot, array $qty, string $needle, string $message): void
 {
     try {

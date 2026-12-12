@@ -4,6 +4,7 @@
 require __DIR__ . '/../../../app/bootstrap.php';
 require_owner();
 
+/** Memvalidasi rentang tanggal laporan kustom dan membatasi panjang rentangnya. */
 function owner_dashboard_validate_custom_range($startParam, $endParam, ?DateTimeZone $timezone = null): array
 {
     if (!is_string($startParam) || !is_string($endParam)
@@ -35,6 +36,7 @@ function owner_dashboard_validate_custom_range($startParam, $endParam, ?DateTime
     ];
 }
 
+/** Memastikan tanggal pilihan dashboard memiliki format dan nilai kalender yang benar. */
 function owner_dashboard_validate_selected_date(
     $selectedParam,
     DateTimeInterface $startDate,

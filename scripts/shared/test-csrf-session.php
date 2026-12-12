@@ -8,6 +8,7 @@ if (PHP_SAPI !== 'cli') {
 ini_set('zend.exception_ignore_args', '1');
 ini_set('session.save_path', sys_get_temp_dir());
 
+// Menyediakan konfigurasi PostgreSQL uji yang terpisah dari konfigurasi aplikasi.
 function csrf_test_config(): array
 {
     $port = getenv('SENOESA_TEST_PGPORT');
@@ -31,19 +32,22 @@ ob_start();
 
 class CsrfResponse extends RuntimeException
 {
+    // Menyimpan isi dan kode HTTP respons yang ditangkap oleh harness uji.
     public function __construct(public array $data, public int $status) {}
 }
+// Mengganti exit JSON aplikasi dengan exception agar respons bisa diperiksa pengujian.
 function csrf_json($data, int $code = 200): void
 {
     throw new CsrfResponse($data, $code);
 }
+// Memeriksa hasil satu skenario CSRF dan melaporkan jika skenario lulus.
 function csrf_check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException('GAGAL: ' . $message);
     echo 'PASS: ' . $message . PHP_EOL;
 }
 
-// Jalankan endpoint asli dengan sesi/request tiruan; validasi CSRF, role, dan SQL tetap asli.
+// Menjalankan endpoint asli dengan sesi, metode, dan payload tiruan; CSRF, role, dan SQL tetap asli.
 function csrf_api(string $path, string $method, array $payload = [], array $server = [], array $get = []): CsrfResponse
 {
     $_SESSION['csrf_token'] = 'csrf-test-session-token';

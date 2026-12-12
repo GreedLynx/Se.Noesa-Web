@@ -8,6 +8,7 @@ ini_set('zend.exception_ignore_args', '1');
 ini_set('session.save_path', sys_get_temp_dir());
 ob_start();
 if (getenv('SENOESA_TEST_PGPORT') && !function_exists('db')) {
+    // Menyediakan konfigurasi PostgreSQL sementara untuk uji API kuota.
     function quota_test_config(): array
     {
         $port = getenv('SENOESA_TEST_PGPORT');
@@ -47,14 +48,17 @@ if (($argv[1] ?? '') === '--role-check') {
 
 class QuotaApiResponse extends RuntimeException
 {
+    // Menyimpan isi respons dan status HTTP yang dihasilkan endpoint tiruan.
     public function __construct(public array $data, public int $status) {}
 }
 
+// Mengubah respons JSON menjadi exception agar kode status dan isinya bisa diuji.
 function quota_test_json($data, int $status = 200): void
 {
     throw new QuotaApiResponse($data, $status);
 }
 
+// Menjalankan endpoint Admin dengan sesi dan payload uji lalu menangkap responsnya.
 function quota_api(string $endpoint, array $payload, array $files = [], ?string $uploadDir = null): QuotaApiResponse
 {
     $_SESSION['user'] = ['id' => 1, 'role' => 'admin'];
@@ -91,6 +95,7 @@ function quota_api(string $endpoint, array $payload, array $files = [], ?string 
     throw new RuntimeException('Endpoint tidak menghasilkan respons');
 }
 
+// Memastikan hasil skenario API kuota sesuai harapan dan mencetak status lulus.
 function quota_api_check(bool $ok, string $message): void
 {
     if (!$ok) {

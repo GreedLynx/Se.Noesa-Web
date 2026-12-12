@@ -14,9 +14,11 @@
     let total = 0;
     let searchTimer;
 
+    // Meng-escape teks sebelum dimasukkan ke markup notifikasi.
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[char]);
+    // Memformat tanggal notifikasi dengan atau tanpa jam dalam zona Jakarta.
     const formatDate = (value, withTime = false) => {
         if (!value) return "—";
         const date = new Date(value);
@@ -25,7 +27,9 @@
             day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
         } : { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
     };
+    // Memformat nominal pesanan ke bentuk rupiah.
     const money = (value) => `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
+    // Mengubah status notifikasi menjadi kelas CSS dan teks yang dapat dibaca.
     const statusInfo = (status) => ({
         menunggu_respons: ["pending", "Perlu respons"],
         dijadwalkan_ulang: ["success", "Jadwal dipindahkan"],
@@ -35,6 +39,7 @@
         pesanan_dibatalkan: ["muted", "Pesanan dibatalkan"],
         ditarik: ["muted", "Pemberitahuan ditarik"],
     })[status] || ["muted", "Status tidak diketahui"];
+    // Mengubah kode status pesanan menjadi label untuk kartu notifikasi.
     const orderStatus = (status) => ({
         menunggu_pembayaran: "Menunggu pembayaran",
         menunggu_validasi: "Menunggu verifikasi",
@@ -45,6 +50,7 @@
         dibatalkan: "Dibatalkan",
     })[status] || "—";
 
+    // Memperbarui angka ringkasan notifikasi pada kartu statistik.
     function renderStats(summary = {}) {
         for (const key of ["total", "pending", "rescheduled", "recent"]) {
             const value = document.querySelector(`[data-stat="${key}"]`);
@@ -52,6 +58,7 @@
         }
     }
 
+    // Membuat markup satu notifikasi beserta status dan detail pesanan terkait.
     function renderItem(item) {
         const [statusClass, statusLabel] = statusInfo(item.status);
         const pending = item.status === "menunggu_respons";
@@ -75,6 +82,7 @@
         </article>`;
     }
 
+    // Mengambil notifikasi sesuai filter dan halaman, lalu memperbarui daftar.
     async function load() {
         list.innerHTML = '<p class="notification-empty">Memuat riwayat notifikasi…</p>';
         const params = new URLSearchParams({

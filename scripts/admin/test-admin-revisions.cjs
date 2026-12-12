@@ -15,6 +15,7 @@ const adminSource = fs.readFileSync('public/admin/assets/admin.js', 'utf8');
 const lateSource = fs.readFileSync('public/admin/assets/late-payments.js', 'utf8');
 
 // --- 1. VM test: confirmDialog() ---
+// Memeriksa dialog konfirmasi Admin di lingkungan DOM tiruan.
 async function testConfirmDialogVm() {
     const fnStart = adminSource.indexOf('function confirmDialog(');
     const fnEnd = adminSource.indexOf('\nfunction badge(', fnStart);
@@ -122,6 +123,7 @@ async function testConfirmDialogVm() {
 }
 
 // --- 2. VM test: ordersPage() Pesanan Offline #offline-menu-capacity ---
+// Memeriksa validasi kapasitas pesanan offline dan pembaruan label kuotanya.
 async function testOfflineCapacityVm() {
     const start = adminSource.indexOf('function ordersPage() {');
     const end = adminSource.indexOf('\nfunction productsPage()', start);
@@ -213,6 +215,7 @@ async function testOfflineCapacityVm() {
 }
 
 // --- 3. VM test: orderDetail() reject confirmation ---
+// Memeriksa alur penolakan pesanan dan alasan penolakan pada halaman detail.
 async function testOrderDetailRejectVm() {
     const start = adminSource.indexOf('async function orderDetail() {');
     const end = adminSource.indexOf('\nshell();', start);
@@ -302,6 +305,7 @@ async function testOrderDetailRejectVm() {
 }
 
 // --- 4. VM test: late-payments.js ---
+// Memeriksa tampilan dan tindakan verifikasi rekonsiliasi pembayaran terlambat.
 async function testLatePaymentsVm() {
     const confirmCalls = [];
     let confirmResult = false;
@@ -489,6 +493,7 @@ async function testLatePaymentsVm() {
 }
 
 // --- 5. Edge headless browser checks (when Edge path is provided) ---
+// Menjalankan pemeriksaan halaman Admin di Edge headless dan menyimpan bukti layar.
 function runEdgeBrowserChecks(edgePath, screenshotDir) {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'senoesa-admin-rev-'));
     const read = file => fs.readFileSync(file, 'utf8');

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../app/bootstrap.php';
 require_once __DIR__ . '/../../../app/holiday-notifications.php';
 
+/** Menyiapkan kepala HTML, aset, dan navigasi bersama halaman pelanggan. */
 function customer_head(string $title, string$page): array
 {
     $customer = require_role('pelanggan', false);
@@ -73,6 +74,7 @@ function customer_head(string $title, string$page): array
     return $customer;
 }
 
+/** Menutup layout pelanggan dan memuat skrip interaksi pelanggan. */
 function customer_foot(): void
 {
     $unreadNotifications = (int) ($GLOBALS['customer_unread'] ?? 0);

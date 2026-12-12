@@ -11,6 +11,7 @@ require_once __DIR__ . '/../../../app/proof-storage.php';
 // Fitur reschedule ditambahkan oleh migrasi 022. Jika tabel belum terpasang
 // pada database target, endpoint tetap harus menyajikan daftar/detail pesanan
 // daripada mengembalikan 500 yang membuat riwayat tampak kosong.
+/** Memeriksa apakah tabel tawaran jadwal ulang tersedia pada database ini. */
 function reschedule_table_available(): bool
 {
     static $available = null;

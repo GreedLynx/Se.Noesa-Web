@@ -5,6 +5,7 @@ require_once __DIR__ . '/daily-quota.php';
 
 require_once __DIR__ . '/proof-storage.php';
 
+/** Memastikan tabel rekonsiliasi pembayaran terlambat tersedia di database. */
 function late_payment_table_available(): bool
 {
     static $available = null;
@@ -19,11 +20,13 @@ function late_payment_table_available(): bool
     return $available;
 }
 
+/** Mengembalikan daftar status yang diizinkan untuk rekonsiliasi pembayaran. */
 function late_payment_statuses(): array
 {
     return ['menunggu_verifikasi', 'terverifikasi', 'tidak_valid'];
 }
 
+/** Memvalidasi waktu transaksi dan mengubahnya ke format waktu Jakarta untuk database. */
 function late_payment_parse_datetime($value): string
 {
     $value = trim((string) $value);
@@ -39,6 +42,7 @@ function late_payment_parse_datetime($value): string
     throw new DomainException('Format waktu transaksi tidak valid.');
 }
 
+/** Menyimpan satu kejadian perubahan status rekonsiliasi ke tabel riwayat. */
 function late_payment_log(int $id, string $action, ?string $before, ?string $after, ?string $reason, int $actorId): void
 {
     // QUERY: Menambahkan data pembayaran_terlambat_log (INSERT INTO).
@@ -48,6 +52,7 @@ function late_payment_log(int $id, string $action, ?string $before, ?string $aft
         [$id, $action, $before, $after, $reason !== null && $reason !== '' ? $reason : null, $actorId]);
 }
 
+/** Mengambil detail rekonsiliasi beserta informasi pesanan dan Admin terkait. */
 function late_payment_get(int $id): ?array
 {
     if (!late_payment_table_available()) return null;
@@ -63,6 +68,7 @@ function late_payment_get(int $id): ?array
     return $row ?: null;
 }
 
+/** Mengambil daftar rekonsiliasi dengan pencarian nama pelanggan atau kode pesanan. */
 function late_payment_list(string $search = ''): array
 {
     if (!late_payment_table_available()) return [];
@@ -78,6 +84,7 @@ function late_payment_list(string $search = ''): array
         ORDER BY r.dicatat_at DESC, r.id DESC', [$term, $term])->fetchAll();
 }
 
+/** Mengambil riwayat perubahan dan nama pengguna yang melakukan tiap tindakan. */
 function late_payment_logs(int $id): array
 {
     if (!late_payment_table_available()) return [];
@@ -88,6 +95,7 @@ function late_payment_logs(int $id): array
         WHERE l.rekonsiliasi_id = ? ORDER BY l.created_at, l.id', [$id])->fetchAll();
 }
 
+/** Mencatat bukti pembayaran terlambat untuk pesanan yang sudah ditolak atau dibatalkan. */
 function late_payment_record(int $orderId, array $post, array $file, int $adminId, bool $fromUpload = true): array
 {
     if (!late_payment_table_available()) throw new DomainException('Fitur rekonsiliasi belum tersedia pada database ini.');
@@ -135,6 +143,7 @@ function late_payment_record(int $orderId, array $post, array $file, int $adminI
     }
 }
 
+/** Menyetujui atau menolak catatan pembayaran terlambat dan menyimpan alasannya. */
 function late_payment_verify(int $id, string $status, string $note, int $adminId): array
 {
     if (!late_payment_table_available()) throw new DomainException('Fitur rekonsiliasi belum tersedia pada database ini.');
@@ -172,6 +181,7 @@ function late_payment_verify(int $id, string $status, string $note, int $adminId
     }
 }
 
+/** Mencatat tindak lanjut pembayaran terverifikasi: lanjutkan, pesanan baru, atau refund. */
 function late_payment_follow_up(int $id, array $post, int $adminId): array
 {
     if (!late_payment_table_available()) throw new DomainException('Fitur rekonsiliasi belum tersedia pada database ini.');

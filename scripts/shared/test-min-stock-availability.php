@@ -4,6 +4,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/../../app/daily-quota.php';
 
+// Menghentikan uji jika hasil ketersediaan menu tidak sesuai harapan.
 function check(bool $ok, string $message): void
 {
     if (!$ok) throw new RuntimeException('FAIL: ' . $message);
