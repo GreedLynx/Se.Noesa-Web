@@ -1,5 +1,12 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan routing beranda dan deploy cPanel (13 Desember 2026)
+
+- `index.php` root sekarang memetakan beranda/folder ke `index.php` di dalam `public/` dan clean URL ke file `.php`; pemeriksaan batas direktori setelah `realpath()` tetap berlaku.
+- `.cpanel.yml` menambahkan copy `.htaccess` root dan `public/.htaccess` ke lokasi deploy masing-masing. Peta kode diperbarui.
+- Lint PHP dan 12 kasus `node scripts/shared/test-root-router.cjs` lulus: beranda, query string, folder, clean URL, PHP langsung, aset, 404, dan traversal keluar `public/`. Fixture sementara tidak memuat bootstrap, konfigurasi, atau database aplikasi. `git diff --check` lulus.
+- Belum deploy atau menguji Apache/cPanel langsung. Langkah berikutnya: deploy lalu cek beranda, login, aset, dan endpoint API pada hosting; pastikan server mengizinkan aturan `.htaccess`.
+
 ## Pertukaran panel detail pesanan ditolak Admin (11 Desember 2026)
 
 - Pada `public/admin/assets/admin.js`, panel Daftar menu dipindahkan sebelum Alasan penolakan: ringkasan di kiri dan daftar menu di kanan pada desktop, alasan penolakan di baris berikutnya. Mobile mengikuti urutan ringkasan, daftar menu, lalu alasan penolakan.

@@ -1,5 +1,7 @@
 # Peta Kode
 
+Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Uji terisolasi: `node scripts/shared/test-root-router.cjs`.
+
 Pemuatan konfigurasi `.env` berada di `config/config.php`: root proyek diperiksa lebih dahulu, lalu folder induk proyek sebagai fallback.
 
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
