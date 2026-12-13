@@ -7,7 +7,13 @@ $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
 
 $publicDir = realpath(__DIR__ . '/public');
-$publicPath = realpath(__DIR__ . '/public' . $requestPath);
+$publicPath = __DIR__ . '/public' . $requestPath;
+if (is_dir($publicPath)) {
+    $publicPath = rtrim($publicPath, '/\\') . '/index.php';
+} elseif (!is_file($publicPath) && pathinfo($publicPath, PATHINFO_EXTENSION) === '') {
+    $publicPath = rtrim($publicPath, '/\\') . '.php';
+}
+$publicPath = realpath($publicPath);
 
 if ($publicDir !== false && $publicPath !== false
     && str_starts_with($publicPath, $publicDir . DIRECTORY_SEPARATOR)
