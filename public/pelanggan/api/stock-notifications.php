@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q("UPDATE pemberitahuan_stok_pesanan SET status = 'diganti', produk_pengganti_id = ?, nama_pengganti = ?,
                     harga_pengganti = ?, selisih_total = ?, perlu_penyesuaian_pembayaran = ?,
                     direspons_at = clock_timestamp(), dibaca_at = COALESCE(dibaca_at, clock_timestamp()) WHERE id = ?",
-                [(int)$replacementId, (string)$replacement['nama'], (int)$replacement['harga'], $delta, $needsSettlement, (int)$noticeId]);
+                [(int)$replacementId, (string)$replacement['nama'], (int)$replacement['harga'], $delta, $needsSettlement ? 'true' : 'false', (int)$noticeId]);
             $unread = stock_notice_customer_unread_count((int)$customer['id']);
             $db->commit();
             $response = ['ok' => true, 'status' => 'diganti', 'menu' => (string)$replacement['nama'], 'total_baru' => $totalAfter,

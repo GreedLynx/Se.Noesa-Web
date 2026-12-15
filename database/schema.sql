@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS
   tanggal_libur_operasional,
   pesanan_foto_kiriman,
   detail_pesanan,
+  kuota_harian,
   penawaran_jadwal_ulang,
   pesanan,
   jadwal_po,
@@ -70,6 +71,18 @@ CREATE TABLE produk (
   terpakai INT NOT NULL DEFAULT 0,
   gambar VARCHAR(120)
 );
+
+-- DDL: kuota override per produk dan tanggal pengiriman.
+CREATE TABLE kuota_harian (
+  id SERIAL PRIMARY KEY,
+  produk_id INT NOT NULL REFERENCES produk(id) ON DELETE CASCADE,
+  tanggal DATE NOT NULL,
+  kuota INT NOT NULL DEFAULT 0
+    CONSTRAINT kuota_harian_kuota_nonnegative_check CHECK (kuota >= 0),
+  UNIQUE (produk_id, tanggal)
+);
+CREATE INDEX idx_kuota_harian_tanggal ON kuota_harian(tanggal);
+CREATE INDEX idx_kuota_harian_produk ON kuota_harian(produk_id);
 
 -- DDL: tabel jadwal pre-order dan kapasitasnya.
 -- QUERY: Membuat tabel jadwal_po beserta kolom dan constraint.
