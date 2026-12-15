@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## QA Dots: label tambah menu ke keranjang (15 Desember 2026)
+
+- Tombol detail menu pada `showProduct()` di `public/pelanggan/assets/customer.js` memakai label `Tambah ke Keranjang`, sesuai aksinya. Label saat render awal dan setelah jumlah porsi berubah disamakan; alur checkout tetap melalui keranjang.
+- Pemeriksaan sintaks JavaScript dan regresi persistensi tanggal lulus. Belum diuji visual di hosting.
+
 ## QA Dots: alasan penolakan pada detail Pelanggan (15 Desember 2026)
 
 - Query detail `public/pelanggan/api/orders.php?id=...` kini memilih `alasan_penolakan`, sehingga detail konsisten dengan daftar Riwayat dan UI dapat menampilkan alasan dari Admin. Filter ID/pemilik dan pemeriksaan role tetap berlaku.

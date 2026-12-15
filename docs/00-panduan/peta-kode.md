@@ -1,5 +1,7 @@
 # Peta Kode
 
+Tombol `Tambah ke Keranjang` pada detail menu dirender dan diperbarui oleh `showProduct()` di `public/pelanggan/assets/customer.js`; tombol tersebut menambahkan item ke keranjang sebelum alur checkout.
+
 Alasan penolakan pada daftar/detail Pelanggan berasal dari `public/pelanggan/api/orders.php` dan ditampilkan oleh `openHistoryDetail()` di `public/pelanggan/assets/customer.js`. Uji field dan pembatasan akses detail: `php scripts/pelanggan/test-customer-rejection-detail.php`.
 
 Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Uji terisolasi: `node scripts/shared/test-root-router.cjs`.
