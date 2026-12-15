@@ -6,6 +6,7 @@ Options -Indexes -MultiViews
     RewriteRule ^index\.php$ - [L]
 
     # Redirect page requests to clean URLs. Keep API endpoints unchanged.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]
     RewriteCond %{THE_REQUEST} \s/+((?!api/|admin/api/|owner/api/|pelanggan/api/)[^\s?]+)\.php(?:[\s?]) [NC]
     RewriteRule ^(.+)\.php$ /$1 [R=302,L,NE]
 
