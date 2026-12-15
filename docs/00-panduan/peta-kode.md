@@ -1,10 +1,22 @@
 # Peta Kode
 
+Setup database kosong memakai `php scripts/migrate.php --init`: `database/baseline.sql` membuat tabel inti tanpa DROP/seed, lalu runner menjalankan seluruh migrasi lewat ledger. Database yang sudah digunakan memakai runner tanpa `--init`. Pengujian terisolasi: `scripts/shared/test-database-bootstrap.php`; harness CSRF dan pembatalan juga memakai baseline sebelum migrasi. `database/schema.sql` adalah snapshot lama, bukan jalur setup baru. Ringkasan tindak lanjut QA: `docs/02-revisi-tugas/tindak-lanjut-qa-dots.md`.
+
+Tombol `Tambah ke Keranjang` pada detail menu dirender dan diperbarui oleh `showProduct()` di `public/pelanggan/assets/customer.js`; tombol tersebut menambahkan item ke keranjang sebelum alur checkout.
+
+Alasan penolakan pada daftar/detail Pelanggan berasal dari `public/pelanggan/api/orders.php` dan ditampilkan oleh `openHistoryDetail()` di `public/pelanggan/assets/customer.js`. Uji field dan pembatasan akses detail: `php scripts/pelanggan/test-customer-rejection-detail.php`.
+
 Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Uji terisolasi: `node scripts/shared/test-root-router.cjs`.
 
 Pemuatan konfigurasi `.env` berada di `config/config.php`: folder induk proyek diperiksa lebih dahulu (hosting), lalu root proyek sebagai fallback (lokal). Jika keduanya ada, file di folder induk dipakai. Uji terisolasi tanpa `.env`: `node scripts/shared/test-config-path.cjs`.
 
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
+
+## Validasi telepon dan pilihan tanggal Pelanggan
+
+- Form pendaftaran: `public/register.php`. Validasi telepon sebelum INSERT dan penyimpanan nomor tanpa pemisah berada di `public/api/auth.php`; uji endpoint tanpa database: `php scripts/shared/test-registration-phone.php`.
+- `wireCatalogDate()` di `public/pelanggan/assets/customer.js` memulihkan dan menyimpan tanggal Menu ke `sessionStorage` (`senoesa.catalogDeliveryDate`) sebelum pemuatan katalog. Minimum H+7 diberikan oleh `public/pelanggan/index.php`; perubahan tanggal checkout meneruskan event `input` ke tanggal katalog.
+- Uji persistensi tanggal, batas H+7, nilai rusak, dan penyimpanan browser diblokir: `node scripts/pelanggan/test-customer-date-persistence.cjs`.
 
 ## Konfirmasi penerimaan pesanan
 

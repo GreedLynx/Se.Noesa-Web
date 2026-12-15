@@ -1,5 +1,10 @@
 # Aturan Bisnis: Kuota Produk
 
+## Pendaftaran pelanggan
+
+- Nomor telepon pendaftaran harus berisi 8-15 digit, boleh diawali `+`. Pemisah spasi, kurung, titik, dan tanda hubung boleh diisi tetapi dibuang saat penyimpanan.
+- Nomor dengan seluruh digit sama, termasuk semua nol, serta karakter/panjang/tipe input yang tidak sesuai ditolak sebelum akun dibuat. Validasi ini tidak membuktikan kepemilikan atau keaktifan nomor dan tidak membatasi login akun lama.
+
 ## Aturan aktif: default dan override
 
 - Admin menetapkan kuota default per hari pengiriman saat membuat/mengedit produk,
@@ -19,6 +24,7 @@
 
 - Satuan pesanan porsi; minimal 4 porsi per varian atau nilai `min_pesan` lebih tinggi. Default produk 4 porsi.
 - Tanggal kirim minimal H+7 dalam Asia/Jakarta.
+- Pilihan tanggal Menu dipertahankan selama navigasi dalam tab yang sama, termasuk perubahan dari checkout. Saat kembali ke Menu, tanggal tidak valid atau lebih awal dari minimum H+7 terbaru diganti default. Jika penyimpanan browser tidak tersedia, halaman tetap dapat memakai tanggal default; server tetap memeriksa tanggal dan kuota ketika checkout.
 - Pemakaian aktif penahan kuota adalah jumlah `detail_pesanan.qty` pada tanggal kirim Asia/Jakarta untuk pesanan yang memenuhi `daily_reserved_clause()` (`menunggu_validasi`, `diproses`, `selesai`, `diterima`, serta `menunggu_pembayaran` tanpa `bukti_bayar` yang tenggat 1 jam dari `created_at` belum habis). Pesanan `ditolak`, `dibatalkan`, dan `menunggu_pembayaran` yang kedaluwarsa tidak dihitung sebagai pemakaian aktif.
 - Hanya pelanggan pemilik pesanan online yang dapat mengonfirmasi penerimaan setelah Admin menandai pesanan selesai. Status `diterima` tetap masuk kelompok Selesai untuk daftar, kuota, produksi, dan pendapatan. Waktu konfirmasi ditampilkan dalam WIB.
 - Sisa produk `max(0, kuota efektif - pemakaian)`.

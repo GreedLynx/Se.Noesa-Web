@@ -130,8 +130,38 @@ let catalog = [], productCache = {
 }, category = '', schedule = null, catalogClosed = false, cart = {
 }, activeProduct = null, activeQty = 1, searchTimer, savedAddresses = [];
 let checkoutState = '';
+// Mempertahankan tanggal katalog selama navigasi dalam tab yang sama.
+function wireCatalogDate() {
+    const input = $('#catalog-delivery-date');
+    const storageKey = 'senoesa.catalogDeliveryDate';
+    try {
+        const saved = sessionStorage.getItem(storageKey);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(saved) && saved >= input.min) {
+            const date = new Date(saved + 'T00:00:00Z');
+            if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === saved) {
+                input.value = saved;
+            }
+        }
+    } catch {
+        // Tanggal tetap bisa dipilih saat penyimpanan browser diblokir.
+    }
+    const saveDate = () => {
+        try {
+            if (input.value && input.value >= input.min) {
+                sessionStorage.setItem(storageKey, input.value);
+            } else {
+                sessionStorage.removeItem(storageKey);
+            }
+        } catch {
+            // Penyimpanan bersifat opsional; jangan menghalangi pemuatan katalog.
+        }
+    };
+    saveDate();
+    input.addEventListener('input', saveDate);
+}
 // Menyiapkan pencarian, filter, kalender, dan keranjang pada halaman katalog.
 function catalogPage() {
+    wireCatalogDate();
     const shortcut = document.querySelector('.catalog-search-shortcut');
     const contactShortcut = document.querySelector('.catalog-contact-shortcut');
     const searchField = document.querySelector('.customer-search');
@@ -336,7 +366,7 @@ function showProduct(product) {
         + esc(product.kategori) + '</span><h2>' + esc(product.nama) + '</h2><b>Deskripsi</b><p>Menu pilihan se.noesa, dibuat segar untuk menemani acara dan waktu makan Anda.</p></div><div class="product-facts"><span>Min. Pesan<b>'
         + productMinimum + ' porsi</b></span><span id="detail-stock"' + (showRemainingStock(product, sisaAfter) ? '' : ' hidden') + '>Sisa kuota<b id="detail-sisa">' + sisaAfter + ' porsi</b></span></div></div><div class="detail-compact-price">' + money(product.harga)
         + ' / porsi</div><div class="quantity-line"><label for="quantity-value">Atur jumlah porsi</label><div class="quantity-control"><button type="button" data-qty="minus" aria-label="Kurangi"><span class="ui-icon icon-kurang" aria-hidden="true"></span></button><input id="quantity-value" type="number" min="'
-        + minimum + '" max="' + maximum + '" step="1" inputmode="numeric" value="' + activeQty + '" aria-label="Jumlah porsi"><button type="button" data-qty="plus" aria-label="Tambah"><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div></div><button class="customer-button primary detail-add" id="add-to-cart">Pesan Sekarang</button></div>';
+        + minimum + '" max="' + maximum + '" step="1" inputmode="numeric" value="' + activeQty + '" aria-label="Jumlah porsi"><button type="button" data-qty="plus" aria-label="Tambah"><span class="ui-icon icon-tambah" aria-hidden="true"></span></button></div></div><button class="customer-button primary detail-add" id="add-to-cart">Tambah ke Keranjang</button></div>';
     const input = $('#quantity-value'), add = $('#add-to-cart'), sisaEl = $('#detail-sisa');
     // Menjaga jumlah menu sesuai batas minimum, stok, dan nilai yang diminta.
     function setQuantity(value, normalize = false) {
@@ -361,7 +391,7 @@ function showProduct(product) {
         const remaining = available - quantity;
         sisaEl.textContent = remaining + ' porsi';
         $('#detail-stock').hidden = !showRemainingStock(product, remaining);
-        add.textContent = 'Pesan Sekarang';
+        add.textContent = 'Tambah ke Keranjang';
         add.disabled = false
     }
     input.addEventListener('input', () => setQuantity(input.value));

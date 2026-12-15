@@ -1,5 +1,35 @@
 # Handoff Se.Noesa-Web
 
+## QA Dots: jalur setup database kosong (15 Desember 2026)
+
+- QA mengonfirmasi `schema.sql` lalu seluruh migrasi berbenturan di 019; snapshot juga mencakup ALTER lain sehingga hanya menambah `IF NOT EXISTS` pada satu tabel tidak cukup.
+- `scripts/migrate.php --init` kini membangun lima tabel inti dari `database/baseline.sql` tanpa DROP/seed, lalu menerapkan seluruh migrasi lewat ledger asli. Flag menolak schema berisi relasi, fungsi, atau tipe; database yang sudah digunakan tetap memakai runner tanpa flag. Jika proses berhenti setelah baseline dibuat, lanjutkan tanpa `--init`. Tidak ada migrasi lama atau bentuk tabel bisnis yang diubah.
+- README, spesifikasi database, panduan skrip, peta kode, dan catatan `docs/02-revisi-tugas/tindak-lanjut-qa-dots.md` diperbarui. Dua harness yang menerapkan seluruh migrasi kini memakai baseline, bukan snapshot. Lint dan review lulus.
+- Pada PostgreSQL 15 terisolasi localhost, uji bootstrap lulus 14 pemeriksaan: 34 migrasi, 18 tabel, tiga VIEW, default minimum 4/kuota 50, rerun tanpa perubahan, serta penolakan schema berisi tabel/fungsi/domain tanpa mengubah data. Uji CSRF/sesi lulus 13 pemeriksaan dan penerimaan pesanan (`--receipt-only`) lulus 20 pemeriksaan. Tidak membaca `.env` atau mengakses database aplikasi/hosting.
+- Uji awal sandbox gagal membuat restricted token Windows. Retry berhasil menyalakan PostgreSQL, tetapi wrapper `pg_ctl` menahan pipe output; uji dilanjutkan lewat proses terpisah dan semuanya lulus. Wrapper stop timeout 20 detik karena checkpoint shutdown memerlukan 26 detik; server telah dipastikan berhenti melalui hilangnya `postmaster.pid` dan log `database system is shut down`.
+- Cluster dan helper sementara telah dibersihkan. Audit akhir menemukan harness lama `scripts/admin/test-offline-order.php` masih memakai snapshot dan subset migrasi 005/008/019; harness tersebut belum disesuaikan atau dijalankan dalam tugas ini. Jangan menghitung seluruh suite regresi sebagai lulus; jalur setup baru dan tiga suite PostgreSQL yang disebut di atas sudah terverifikasi.
+
+## QA Dots: label tambah menu ke keranjang (15 Desember 2026)
+
+- Tombol detail menu pada `showProduct()` di `public/pelanggan/assets/customer.js` memakai label `Tambah ke Keranjang`, sesuai aksinya. Label saat render awal dan setelah jumlah porsi berubah disamakan; alur checkout tetap melalui keranjang.
+- Pemeriksaan sintaks JavaScript dan regresi persistensi tanggal lulus. Belum diuji visual di hosting.
+
+## QA Dots: alasan penolakan pada detail Pelanggan (15 Desember 2026)
+
+- Query detail `public/pelanggan/api/orders.php?id=...` kini memilih `alasan_penolakan`, sehingga detail konsisten dengan daftar Riwayat dan UI dapat menampilkan alasan dari Admin. Filter ID/pemilik dan pemeriksaan role tetap berlaku.
+- Lint PHP dan enam kasus `php scripts/pelanggan/test-customer-rejection-detail.php` lulus dengan query mock tanpa `.env`/database: alasan pesanan ditolak, nilai NULL, pesanan akun lain/tidak ada, role salah, dan tanpa sesi. Belum diuji di hosting.
+
+## QA tanggal pilihan Menu (15 Desember 2026)
+
+- `wireCatalogDate()` di `public/pelanggan/assets/customer.js` menyimpan tanggal pada `sessionStorage` (`senoesa.catalogDeliveryDate`) dan memulihkannya sebelum request katalog setelah navigasi Riwayat/Notifikasi. Perubahan tanggal checkout ikut disimpan; tanggal rusak/kedaluwarsa mengikuti default H+7 terbaru dari server. Penyimpanan diblokir tidak menghalangi katalog.
+- Uji VM persistensi tanggal, regresi pemulihan checkout, dan review lulus. Uji browser Edge `--customer` mengalami timeout pada kasus pertama di sandbox; belum ada hasil browser yang terverifikasi. Spesifikasi API, aturan bisnis, dan peta kode diperbarui. Belum diuji pada hosting.
+- Uji keranjang `scripts/pelanggan/test-customer-cart-quantity.cjs` juga gagal pada baseline HEAD: fixture belum menyediakan `checkoutState`; setelah itu ada asumsi batas total 50 yang sudah tidak sesuai perilaku baseline. Perbaikan fixture ini tidak dimasukkan karena tidak terkait dua temuan QA.
+
+## QA nomor telepon pendaftaran (15 Desember 2026)
+
+- `public/api/auth.php` menolak nomor pendaftaran dengan seluruh digit sama (termasuk semua nol), panjang di luar 8-15 digit, karakter yang tidak sesuai, atau tipe bukan string sebelum INSERT. Awalan `+` dan pemisah spasi/kurung/titik/tanda hubung diterima; nomor disimpan tanpa pemisah. Validasi hanya pola, tidak memverifikasi kepemilikan nomor atau mengubah login akun lama. Form `public/register.php` mengikuti pengetatan ini.
+- Lint PHP, 19 kasus validasi telepon tanpa database, dan review lulus. Temuan batas panjang `users.phone` ditangani dengan menyimpan nomor kanonik; uji mencakup nomor berformat yang melebihi panjang kolom sebelum dinormalisasi. Spesifikasi API, aturan bisnis, dan peta kode diperbarui. Belum diuji pada hosting.
+
 ## Teks loading simpan password baru (15 Desember 2026)
 
 - Pada handler lupa password di `public/assets/js/app.js`, label tombol saat menyimpan password baru diganti dari teks dengan elipsis rusak (`Menyimpanâ€¦`) menjadi `Menyimpan` tanpa simbol tambahan.

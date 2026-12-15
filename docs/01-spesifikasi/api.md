@@ -1,5 +1,21 @@
 # API
 
+## Alasan penolakan detail Pelanggan
+
+- `GET pelanggan/api/orders.php?id=...` mengirim `alasan_penolakan` seperti respons daftar Riwayat. Nilai dapat NULL bila tidak ada alasan. Akses detail tetap dibatasi role Pelanggan dan `user_id` pemilik pesanan; pesanan akun lain tidak dikirim.
+
+## Validasi telepon pendaftaran
+
+- `POST api/auth.php?a=register` memeriksa `phone` sebelum INSERT: harus berupa string berisi 8-15 digit, boleh diawali `+` dan memakai pemisah spasi, kurung, titik, atau tanda hubung.
+- Pemisah dibuang sebelum nomor disimpan. Nomor dengan seluruh digit sama (termasuk semua nol), karakter lain, panjang tidak sesuai, atau tipe bukan string ditolak HTTP 422 tanpa membuat akun.
+- Pemeriksaan ini hanya memvalidasi pola, bukan kepemilikan atau keaktifan nomor. Akun lama dan alur login tidak diubah; CSRF tetap wajib untuk pendaftaran.
+
+## Tanggal pilihan Menu
+
+- Tanggal Menu disimpan pada `sessionStorage` dengan kunci `senoesa.catalogDeliveryDate` selama tab yang sama terbuka. Pilihan dipulihkan sebelum request katalog, termasuk setelah navigasi ke Riwayat/Notifikasi dan kembali ke Menu.
+- Perubahan tanggal checkout ikut disimpan. Tanggal rusak atau lebih awal dari minimum H+7 yang diberikan server diganti dengan default terbaru.
+- Jika penyimpanan browser diblokir, katalog tetap berjalan dengan tanggal default. Kontrak endpoint dan pemeriksaan kuota/tanggal di server tetap berlaku.
+
 ## Konfirmasi penerimaan pesanan
 
 - `POST pelanggan/api/orders.php` dengan `{action: 'confirm_received', id}` dan CSRF mengubah pesanan online milik pelanggan dari `selesai` menjadi `diterima` serta menyimpan waktu melalui `status_updated_at`. Respons berhasil `{ok: true, status: 'diterima'}`. ID tidak valid menerima HTTP 422. Pesanan milik akun lain, offline, belum selesai, atau sudah diterima menerima HTTP 409. Percobaan ulang tidak mengubah catatan pertama.

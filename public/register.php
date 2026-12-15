@@ -44,7 +44,7 @@ head('Sign Up', 'register', true);
             <svg viewBox="0 0 24 24">
                 <rect x="7" y="3" width="10" height="18" rx="2" />
             </svg>
-            <input name="phone" type="tel" placeholder="Nomor Telpon" required>
+            <input name="phone" type="tel" autocomplete="tel" minlength="8" placeholder="Nomor Telepon" required>
         </label>
         <p class="err" id="err"></p>
         <button class="btn-main">Sign Up</button>

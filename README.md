@@ -55,9 +55,11 @@ Perubahan skema dilakukan melalui file baru di `database/migrations/` dan
 dicatat oleh `scripts/migrate.php`. Nama file migrasi memiliki beberapa nomor
 seri yang sama dari pengembangan paralel; jangan menyimpulkan bahwa nomor
 tertinggi saja berarti seluruh migrasi sebelumnya sudah diterapkan. Gunakan
-ledger migrasi dan periksa urutan/prasyarat sebelum deploy. `database/schema.sql`
-adalah initializer untuk database kosong dan melakukan `DROP TABLE`; jangan
-jalankan pada database berisi data.
+ledger migrasi dan periksa urutan/prasyarat sebelum deploy. Setup database kosong
+memakai `php scripts/migrate.php --init`, yang membuat baseline inti lalu
+menerapkan seluruh migrasi. `database/schema.sql` adalah snapshot lama yang
+melakukan `DROP TABLE`; jangan gunakan sebagai langkah setup baru atau jalankan
+pada database berisi data.
 
 ## Aturan Git dan Branching Strategy
 
@@ -95,8 +97,9 @@ Aplikasi menggunakan PHP native dan PostgreSQL, dengan area terpisah untuk owner
 ```text
 app/                         Helper database, session, dan hak akses bersama
 config/config.php            Konfigurasi koneksi PostgreSQL
-database/schema.sql          Skema awal dan data contoh
-database/migrations/         Perubahan aman untuk database yang sudah berisi data
+database/baseline.sql        Tabel inti untuk setup kosong melalui migrate.php --init
+database/schema.sql          Snapshot lama destruktif, bukan jalur setup baru
+database/migrations/         Perubahan skema yang dicatat per nama file
 scripts/README.md             Panduan isi dan pengelompokan skrip
 scripts/admin/                Skrip akun dan pengujian area Admin
 scripts/owner/                Pengujian area Owner
@@ -115,7 +118,7 @@ public/
 ## Setup Teknis
 
 1. Salin `.env.example` menjadi `.env`, isi konfigurasi PostgreSQL, lalu aktifkan ekstensi PHP `pdo_pgsql`.
-2. Untuk database baru yang kosong, jalankan `psql senoesa -f database/schema.sql`. File ini menghapus dan membuat ulang tabel, jadi jangan digunakan pada database yang telah berisi data. Untuk database yang sudah ada, jalankan `php scripts/migrate.php`.
+2. Untuk setup baru, siapkan database PostgreSQL `senoesa` kosong sesuai konfigurasi, lalu jalankan `php scripts/migrate.php --init`. Runner membuat tabel inti dari `database/baseline.sql`, menjalankan seluruh migrasi, dan mencatat setiap nama file pada ledger. Flag `--init` menolak schema tujuan yang sudah berisi objek pengguna. Untuk database yang sudah digunakan, jalankan `php scripts/migrate.php` tanpa `--init`; jangan jalankan `database/schema.sql` sebelumnya.
 3. Buat akun admin melalui CLI:
 
    ```powershell
@@ -131,8 +134,8 @@ public/
    dan dry-run. Job yang sama membatalkan pesanan terdampak hari libur setelah
    pelanggan tidak merespons selama 24 jam. Rincian aktivasi, argumen Task
    Scheduler, dan cron ada di bawah.
-7. cara migrasi ke supabase dengan ketik di terminal: `php scripts/migrate.php`.
-8. untuk menjalankan di localhost dan akses database nya ganti bagian file: 'config/config.php' pada bagian lokasi envnya yang sebelumnya $envPath = dirname(dirname(__DIR__)) . '/.env'; menjadi $envPath = dirname(__DIR__) . '/.env';
+7. Untuk menerapkan migrasi pada database hosting yang sudah digunakan, termasuk Supabase, gunakan `php scripts/migrate.php`. Jika setup baru berhenti setelah baseline dibuat, perbaiki penyebab kegagalan lalu lanjutkan dengan perintah ini tanpa `--init`.
+8. Lokal dan hosting memakai pencarian konfigurasi yang sama: `config/config.php` memprioritaskan `.env` di folder induk proyek, lalu root proyek sebagai fallback. Tidak perlu mengubah path di kode saat berpindah lingkungan.
 
 ## Alur Fitur Utama
 

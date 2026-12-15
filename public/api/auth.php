@@ -46,6 +46,12 @@ if ($action === 'register') {
     if (!filter_var($request['email'], FILTER_VALIDATE_EMAIL)) {
         json(['error' => 'Format email tidak valid'], 422);
     }
+    $phone = is_string($request['phone']) ? trim($request['phone']) : '';
+    $phoneDigits = str_replace([' ', '(', ')', '.', '-'], '', $phone);
+    if (!preg_match('/^\+?[0-9]{8,15}$/D', $phoneDigits)
+        || preg_match('/^([0-9])\1+$/D', ltrim($phoneDigits, '+'))) {
+        json(['error' => 'Nomor telepon harus berisi 8-15 digit dan bukan angka yang sama berulang.'], 422);
+    }
     if (strlen($request['password']) < 6) {
         json(['error' => 'Password minimal 6 karakter'], 422);
     }
@@ -58,7 +64,7 @@ if ($action === 'register') {
         q(
             "INSERT INTO users (username, email, password_hash, phone, role)
                 VALUES (?, ?, ?, ?, 'pelanggan')",
-            [$request['username'], $request['email'], password_hash($request['password'], PASSWORD_DEFAULT), $request['phone']]
+            [$request['username'], $request['email'], password_hash($request['password'], PASSWORD_DEFAULT), $phoneDigits]
         );
     } catch (PDOException $e) {
         json(['error' => 'Username atau email sudah dipakai'], 409);
