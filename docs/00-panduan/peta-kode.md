@@ -6,7 +6,7 @@ Tombol `Tambah ke Keranjang` pada detail menu dirender dan diperbarui oleh `show
 
 Alasan penolakan pada daftar/detail Pelanggan berasal dari `public/pelanggan/api/orders.php` dan ditampilkan oleh `openHistoryDetail()` di `public/pelanggan/assets/customer.js`. Uji field dan pembatasan akses detail: `php scripts/pelanggan/test-customer-rejection-detail.php`.
 
-Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Uji terisolasi: `node scripts/shared/test-root-router.cjs`.
+Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Aturan redirect clean URL di `.htaccess` dan `public/.htaccess` dibatasi pada `GET|HEAD` dan mengecualikan `admin/api/` langsung di pola rule agar tidak terpengaruh rewrite internal `/public/`. Uji terisolasi: `node scripts/shared/test-root-router.cjs` dan `node scripts/shared/test-htaccess-rules.cjs`.
 
 Pemuatan konfigurasi `.env` berada di `config/config.php`: folder induk proyek diperiksa lebih dahulu (hosting), lalu root proyek sebagai fallback (lokal). Jika keduanya ada, file di folder induk dipakai. Uji terisolasi tanpa `.env`: `node scripts/shared/test-config-path.cjs`.
 
@@ -92,6 +92,7 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 - `public/pelanggan/assets/customer.js`: `api()` meneruskan status HTTP dan hasil respons tidak valid; `openHistoryDetail(id)` menangani kegagalan detail/metode/QRIS, aksi muat ulang, dan submit bukti. Pesan tampil lokal dalam dialog pembayaran, tidak masuk halaman Notifikasi. POST yang berhasil dipisahkan dari refresh yang gagal; hasil belum pasti harus diperiksa melalui muat ulang tanpa auto-retry upload.
 - `public/pelanggan/assets/customer.css`: `.payment-load-error` memberi ruang untuk tombol tutup dialog.
 - `scripts/pelanggan/test-customer-payment-errors.cjs`: regresi pemuatan detail/metode/QRIS, validasi/konflik/sesi/server/jaringan/respons upload, submit ganda, dan upload sukses dengan refresh gagal.
+- Batas ukuran bukti: validasi browser dan HTTP 413 di `public/pelanggan/assets/customer.js`; validasi file/HTTP 422 serta multipart terpotong di `public/pelanggan/api/orders.php`, menggunakan `proof_upload_extension()` yang tetap menjaga pemanggil penyimpanan lain. Uji endpoint mock: `php scripts/pelanggan/test-customer-proof-validation.php`; regresi browser VM juga mencakup ukuran di atas/tepat 2 MB dan pemilihan ulang file.
 - `scripts/pelanggan/test-order-cancellation-ui.cjs`: izin upload/pembatalan, tenggat, dan detail foto/tawaran jadwal tetap diuji.
 
 ## Navigasi kembali Admin

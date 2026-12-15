@@ -1,10 +1,10 @@
 Options -MultiViews
 RewriteEngine On
 
-# Redirect browser requests for admin pages to their clean URL.
-RewriteCond %{THE_REQUEST} \s/+admin/([^\s?]+)\.php(?:[\s?]) [NC]
-RewriteCond %{REQUEST_URI} !^/admin/api/ [NC]
-RewriteRule ^admin/(.+)\.php$ /admin/$1 [R=302,L,NE]
+# Redirect browser requests for admin pages to their clean URL. Keep API endpoints unchanged.
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/+admin/(?!api/)([^\s?]+)\.php(?:[\s?]) [NC]
+RewriteRule ^admin/(?!api/)(.+)\.php$ /admin/$1 [R=302,L,NE,NC]
 
 # Serve existing PHP pages without exposing the .php extension.
 RewriteCond %{REQUEST_FILENAME} !-d

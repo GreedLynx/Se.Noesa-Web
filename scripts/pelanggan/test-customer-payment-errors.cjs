@@ -24,9 +24,9 @@ const context = {
             postCount++;
             if (mode === 'pending') return new Promise((resolve, reject) => { pending = resolve; failPending = reject; });
             if (mode === 'network') throw new TypeError('Failed to fetch');
-            if ([422, 409, 401, 500].includes(mode)) {
+            if ([422, 413, 409, 401, 500].includes(mode)) {
                 if (mode === 409) detail.can_upload_proof = false;
-                throw Object.assign(Error('Pesan validasi server'), {status: mode});
+                throw Object.assign(Error(mode === 413 ? 'Ukuran bukti pembayaran maksimal 2 MB' : 'Pesan validasi server'), {status: mode});
             }
             if (mode === 'invalid') throw Object.assign(Error('Respons tidak valid'), {status: 200, uncertain: true});
             return {ok: true};
@@ -114,10 +114,21 @@ function reachPaymentDeadline() {
     await new Promise(resolve => setImmediate(resolve));
     assert.match(node('#history-detail').innerHTML, /Detail pesanan belum dapat dimuat/);
     assert.doesNotMatch(node('#history-detail').innerHTML, /id="payment-methods"/);
-    for (const status of [422, 500]) {
+    await reset('qr');
+    node('#proof-file').files = [{size: 2 * 1024 * 1024 + 1}];
+    await submit();
+    assert.equal(postCount, 0, 'Bukti terlalu besar tidak dikirim ke server');
+    assert.match(node('#proof-error').textContent, /maksimal 2 MB/);
+    assert.equal(node('#submit-proof').disabled, false);
+    assert.equal(node('#retry-payment').hidden, true, 'Validasi ukuran tidak meminta muat ulang status');
+    node('#proof-file').files = [{size: 2 * 1024 * 1024}];
+    await submit();
+    assert.equal(postCount, 1, 'Batas tepat 2 MB diterima setelah memilih ulang file');
+    for (const status of [422, 413, 500]) {
         await reset(status); await submit();
         assert.equal(node('#submit-proof').disabled, false);
-        assert.match(node('#proof-error').textContent, status === 422 ? /Pesan validasi/ : /Server belum dapat/);
+        assert.match(node('#proof-error').textContent, status === 413 ? /maksimal 2 MB/ : status === 422 ? /Pesan validasi/ : /Server belum dapat/);
+        assert.equal(node('#retry-payment').hidden, true);
     }
     for (const failure of ['network', 'invalid']) {
         await reset(failure); await submit();
@@ -154,6 +165,9 @@ function reachPaymentDeadline() {
     vm.createContext(apiContext);
     vm.runInContext(source.slice(source.indexOf('async function api('), source.indexOf('\nfunction toast(')), apiContext);
     await assert.rejects(apiContext.api('test'), err => err.uncertain === true);
+    apiContext.fetch = async () => ({status: 413, ok: false, json: async () => {throw Error('HTML response');}});
+    await assert.rejects(apiContext.api('test', {method: 'POST', body: new apiContext.FormData()}),
+        err => err.status === 413 && !err.uncertain && /maksimal 2 MB/.test(err.message));
     apiContext.fetch = async () => ({status: 401, ok: false});
     await assert.rejects(apiContext.api('test'), err => err.status === 401);
     assert.equal(apiContext.location.href, '../login.php');

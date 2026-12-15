@@ -44,6 +44,8 @@ atau respons tidak valid, pelanggan harus memuat ulang status sebelum mengirim
 lagi. Sesi berakhir tetap menuju login; konflik status/tenggat memuat ulang izin
 upload dari server.
 
+Sebelum POST bukti, browser menolak file di atas 2 MB dengan pesan ukuran dan tetap mengizinkan pemilihan file lain. API mengembalikan 422 untuk validasi file (termasuk batas PHP `UPLOAD_ERR_INI_SIZE`/`UPLOAD_ERR_FORM_SIZE`), sementara konflik status/tenggat tetap 409. Multipart dengan POST/FILES kosong dan body di atas 2 MB ditolak 413 setelah role/CSRF. Respons HTTP 413 multipart, termasuk HTML dari server, ditampilkan sebagai kesalahan ukuran tanpa meminta muat ulang status. Batas tepat 2 MB tetap diterima oleh validasi aplikasi; batas konfigurasi hosting tidak diubah.
+
 Detail Riwayat mengambil metode pembayaran dan menampilkan QRIS selama pesanan `menunggu_pembayaran`, izin unggah aktif, dan tenggat masih berlaku. Saat tenggat habis, detail menutup bagian QRIS sebelum memuat ulang status. Bukti tersimpan dan izin penggantian pada `menunggu_validasi` mengikuti respons server.
 
 Kartu katalog menampilkan angka sisa hanya saat `sisa < kuota * 0.5` dengan kuota

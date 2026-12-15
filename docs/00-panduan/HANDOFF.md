@@ -1,5 +1,18 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan HTTP 302 pada endpoint API Admin (16 Desember 2026)
+
+- **Akar masalah:** Pada deployment dengan `DocumentRoot` di root proyek, `.htaccess` root me-rewrite `/admin/api/*.php` ke `public/admin/api/*.php` sehingga `%{REQUEST_URI}` berubah menjadi `/public/admin/api/...`. Pengecualian lama `RewriteCond %{REQUEST_URI} !^/admin/api/ [NC]` di `public/.htaccess` lolos dan memicu `302 Found` ke `/admin/api/<nama>`. Pada `POST /admin/api/orders.php` (`action=reject`), `fetch()` mengikuti 302 dengan mengubah method menjadi `GET` dan membuang payload JSON, lalu mendapat `200` daftar pesanan tanpa field `error` sehingga `admin.js` menganggap penolakan berhasil (*silent failure*).
+- **Perbaikan:** `public/.htaccess` membatasi redirect clean-URL Admin ke `GET|HEAD` dan mengecualikan `admin/api/` langsung pada pola `THE_REQUEST` serta `RewriteRule` (`^admin/(?!api/)(.+)\.php$`). `.htaccess` root juga membatasi redirect clean-URL ke `GET|HEAD`. `public/admin/assets/admin.js` menolak respons `response.redirected` pada request non-GET di `api()` agar redirect server tidak pernah dianggap sukses diam-diam.
+- **Verifikasi:** `node --check public/admin/assets/admin.js`, `node --check scripts/shared/test-htaccess-rules.cjs`, `node scripts/shared/test-htaccess-rules.cjs`, `node scripts/shared/test-root-router.cjs`, `node scripts/admin/test-admin-revisions.cjs`, dan `git diff --check` lulus (tanpa `.env`, database, atau deploy langsung ke hosting).
+- **Langkah berikutnya:** Deploy ke hosting lalu verifikasi di DevTools Network bahwa `GET /admin/api/proof.php?order=156` dan `POST /admin/api/orders.php` (`action=reject`) langsung mengembalikan `200` tanpa `302`.
+
+## Ukuran bukti pembayaran terlalu besar (15 Desember 2026)
+
+- `public/pelanggan/assets/customer.js` menolak file di atas 2 MB sebelum POST dengan pesan ukuran yang jelas, tanpa mengunci tombol atau meminta muat ulang status. HTTP 413 untuk multipart ditangani sebelum parsing JSON sehingga respons HTML dari server tidak dianggap hasil upload yang belum pasti.
+- `public/pelanggan/api/orders.php` memvalidasi file lewat helper bersama sebelum penyimpanan; kesalahan file menjadi HTTP 422, sedangkan konflik status/tenggat tetap 409. Multipart dengan POST/FILES kosong dan body di atas 2 MB mendapat 413 setelah pemeriksaan role/CSRF.
+- Sintaks PHP/JS, 15 kasus validasi endpoint mock, regresi error pembayaran, regresi UI pembatalan, dan review lulus. Batas tepat 2 MB serta pemilihan ulang file setelah penolakan diuji. Tidak mengubah konfigurasi PHP atau menguji hosting; pembuangan POST oleh PHP disimulasikan dalam harness.
+
 ## QA Dots: jalur setup database kosong (15 Desember 2026)
 
 - QA mengonfirmasi `schema.sql` lalu seluruh migrasi berbenturan di 019; snapshot juga mencakup ALTER lain sehingga hanya menambah `IF NOT EXISTS` pada satu tabel tidak cukup.

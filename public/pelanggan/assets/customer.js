@@ -38,6 +38,9 @@ async function api(url, options = {}) {
         location.href = '../login.php';
         throw Object.assign(Error('Sesi berakhir. Silakan masuk kembali.'), {status: 401})
     }
+    if (response.status === 413 && options.body instanceof FormData) {
+        throw Object.assign(Error('Ukuran bukti pembayaran maksimal 2 MB. Pilih gambar yang lebih kecil.'), {status: 413});
+    }
     const data = await response.json().catch(() => {
         throw Object.assign(Error('Respons server tidak valid. Silakan muat ulang.'), {status: response.status, uncertain: true})
     });
@@ -1101,6 +1104,13 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         e.preventDefault();
         const button = form.querySelector('button');
         if (button.disabled || (hasPaymentWindow && expiresAt <= Date.now())) return;
+        const file = $('#proof-file')?.files?.[0];
+        if (file && file.size > 2 * 1024 * 1024) {
+            const message = 'Ukuran bukti pembayaran maksimal 2 MB. Pilih gambar yang lebih kecil.';
+            $('#proof-error').textContent = message;
+            paymentNotice(message);
+            return;
+        }
         button.disabled = true;
         uploadingProof = true;
         $('#proof-error').textContent = '';

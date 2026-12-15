@@ -55,12 +55,16 @@ async function api(url, options = {}) {
     if (!options.method && $('#quota-date') && /^api\/(products|orders|dashboard)\.php/.test(url) && !/[?&]tgl_kirim=/.test(url))
         url += (url.includes('?') ? '&' : '?') + 'tgl_kirim=' + encodeURIComponent($('#quota-date').value);
     const multipart = typeof FormData !== "undefined" && options.body instanceof FormData;
+    const method = String(options.method || "GET").toUpperCase();
     const response = await fetch(url, {
         cache: "no-store",
         headers: { ...(multipart ? {} : { "Content-Type": "application/json" }), ...csrfHeaders(options) },
         ...options,
         body: multipart ? options.body : options.body ? JSON.stringify(options.body) : undefined,
     });
+    if (method !== "GET" && response.redirected) {
+        throw Error("Permintaan dialihkan server sehingga tidak diproses");
+    }
     const data = await response
         .json()
         .catch(() => ({ error: "Respons server tidak valid" }));
