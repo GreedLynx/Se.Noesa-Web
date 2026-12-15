@@ -1,5 +1,18 @@
 # Handoff Se.Noesa-Web
 
+## Kompatibilitas path konfigurasi lokal dan hosting (15 Desember 2026)
+
+- Pengguna mengonfirmasi kelambatan hosting sudah diperbaiki rekan tim; versi terbaru `config/config.php` dari commit `673abce` hanya mencari `.env` di folder induk sehingga konfigurasi lokal di root proyek tidak terbaca.
+- Pencarian kini tetap memprioritaskan folder induk (mempertahankan pilihan hosting), lalu fallback ke root proyek bila file di folder induk tidak ada. Jika kedua file ada, folder induk menang. Tidak membaca, membuat, atau mengubah `.env`.
+- Lint PHP dan empat kasus `node scripts/shared/test-config-path.cjs` lulus: hanya parent, hanya root, keduanya, dan tidak tersedia. Fixture memakai `config-fixture.ini` dengan penanda nonrahasia, tanpa database. Peta kode diperbarui; `git diff --check` lulus. Belum diuji langsung pada koneksi database lokal/hosting atau di-commit.
+
+## Diagnosis kelambatan hosting setelah perubahan konfigurasi (15 Desember 2026)
+
+- Audit baca-saja melalui subagent: beranda splash dan halaman login sebelum submit hanya memuat sesi/HTML/aset, tanpa memanggil `cfg()`/`db()`/`q()`. Perubahan prioritas path konfigurasi belum terbukti sebagai penyebab. `.env` tidak dibaca atau diubah.
+- Screenshot katalog menunjukkan document 589 ms, Load 2,39 detik, Finish 47,70 detik dengan Keep log aktif. Load tidak mengukur selesainya Fetch/XHR; Finish juga bukan durasi satu request. Request lambat belum teridentifikasi.
+- Katalog memuat satu request awal, tanpa polling periodik. Jalur kalender `public/pelanggan/api/availability.php` memanggil `daily_quota_snapshot()` per tanggal; rentang maksimum 63 tanggal dapat menghasilkan 189 SELECT. Ini kandidat hambatan saat kalender dibuka, belum bukti penyebab lambat awal. Sesi belum ditutup lebih awal sehingga request dengan sesi sama berpotensi antre.
+- Pengukuran login publik dari lingkungan agent gagal tersambung; belum ada timing server/DB. Belum mengubah kode aplikasi. Langkah berikutnya: ambil nama dan durasi Fetch/XHR terlama pada Network, lalu bedakan katalog/availability/aset sebelum menerapkan perbaikan.
+
 ## Perbaikan routing beranda dan deploy cPanel (13 Desember 2026)
 
 - `index.php` root sekarang memetakan beranda/folder ke `index.php` di dalam `public/` dan clean URL ke file `.php`; pemeriksaan batas direktori setelah `realpath()` tetap berlaku.

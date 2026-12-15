@@ -1,7 +1,10 @@
 <?php
 
 // Lokasi file .env
-$envPath = dirname(dirname(__DIR__)) . '/.env';
+$parentEnvPath = dirname(__DIR__, 2) . '/.env';
+$envPath = file_exists($parentEnvPath)
+    ? $parentEnvPath
+    : dirname(__DIR__) . '/.env';
 
 // Periksa apakah file .env tersedia
 if (!file_exists($envPath)) {
