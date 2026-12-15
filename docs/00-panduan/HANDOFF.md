@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## Teks loading simpan password baru (15 Desember 2026)
+
+- Pada handler lupa password di `public/assets/js/app.js`, label tombol saat menyimpan password baru diganti dari teks dengan elipsis rusak (`Menyimpanâ€¦`) menjadi `Menyimpan` tanpa simbol tambahan.
+- Perubahan hanya teks UI; alur OTP, validasi, dan penanganan kegagalan tetap mengikuti kode yang ada. Pemeriksaan sintaks JavaScript dan `git diff --check` lulus. Belum diuji langsung di browser/hosting atau di-commit.
+
 ## Kompatibilitas path konfigurasi lokal dan hosting (15 Desember 2026)
 
 - Pengguna mengonfirmasi kelambatan hosting sudah diperbaiki rekan tim; versi terbaru `config/config.php` dari commit `673abce` hanya mencari `.env` di folder induk sehingga konfigurasi lokal di root proyek tidak terbaca.

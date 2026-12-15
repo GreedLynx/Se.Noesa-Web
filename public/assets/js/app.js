@@ -408,7 +408,7 @@ const PAGES = {
             clearError(resetError);
             const saveButton = resetForm.querySelector('button[type="submit"]');
             saveButton.disabled = true;
-            saveButton.textContent = "Menyimpanâ€¦";
+            saveButton.textContent = "Menyimpan";
             try {
                 const result = await api("api/password-reset.php", {
                     method: "POST",
