@@ -61,6 +61,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $aktif = ($_POST['aktif'] ?? '0') === '1';
             $existing = null;
+            if (empty($_POST['id']) && ($id === false || $id === null)) {
+                // Unggahan QRIS mengganti QRIS terbaru, tanpa menimpa metode pembayaran lain.
+                $latest = q("SELECT id FROM metode_pembayaran WHERE nama ILIKE '%qris%' ORDER BY id DESC LIMIT 1")->fetch();
+                if ($latest) {
+                    $id = (int) $latest['id'];
+                }
+            }
             if ($id !== false && $id !== null) {
                 // QUERY: Membaca/memeriksa data metode_pembayaran (SELECT).
                 $existing = q('SELECT id, gambar FROM metode_pembayaran WHERE id = ?', [$id])->fetch();
@@ -88,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPath = 'uploads/payment-methods/' . $filename;
             }
 
-            if (!$existing && $newPath === null) {
+            if ($newPath === null) {
                 throw new DomainException('Unggah gambar QRIS terlebih dahulu.');
             }
             if ($existing) {

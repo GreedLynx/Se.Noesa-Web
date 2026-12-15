@@ -6,14 +6,14 @@ topbar('Metode Pembayaran');
 <section class="payment-admin-intro rise">
     <div>
         <p class="eyebrow">PENGATURAN PEMBAYARAN</p>
-        <h2>Metode pembayaran pelanggan</h2>
-        <p>Unggah QRIS atau metode lain yang ingin ditampilkan pada detail pesanan. Hanya owner yang dapat mengelolanya.
+        <h2>QRIS pembayaran pelanggan</h2>
+        <p>Unggah QRIS baru untuk mengganti QRIS yang tersimpan. Foto sebelumnya otomatis dihapus setelah foto baru berhasil disimpan.
         </p>
     </div>
 </section>
 <section class="payment-admin-grid rise">
     <form class="card payment-method-form" id="payment-method-form" enctype="multipart/form-data">
-        <h3 id="payment-form-title">Tambah metode pembayaran</h3>
+        <h3 id="payment-form-title">Tambah QRIS</h3>
         <input type="hidden" name="id">
         <label>
             Nama metode
@@ -24,16 +24,12 @@ topbar('Metode Pembayaran');
             <input name="gambar" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
             <small>JPG, PNG, atau WebP · maksimal 2 MB</small>
         </label>
-        <label class="payment-active">
-            <input name="aktif" type="checkbox" checked> Tampilkan kepada pelanggan
-        </label>
         <div class="payment-preview" id="payment-preview">
             <span>Pratinjau QR / instruksi pembayaran</span>
         </div>
         <p class="payment-form-error" id="payment-form-error"></p>
         <div class="payment-form-actions">
-            <button class="btn-main" type="submit">Simpan metode</button>
-            <button class="payment-cancel" id="payment-cancel" type="button" hidden>Batal ubah</button>
+            <button class="btn-main" type="submit">Simpan QRIS</button>
         </div>
     </form>
     <section class="payment-method-list" id="payment-method-list" aria-live="polite">
