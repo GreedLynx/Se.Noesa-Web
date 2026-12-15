@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## QA Dots: alasan penolakan pada detail Pelanggan (15 Desember 2026)
+
+- Query detail `public/pelanggan/api/orders.php?id=...` kini memilih `alasan_penolakan`, sehingga detail konsisten dengan daftar Riwayat dan UI dapat menampilkan alasan dari Admin. Filter ID/pemilik dan pemeriksaan role tetap berlaku.
+- Lint PHP dan enam kasus `php scripts/pelanggan/test-customer-rejection-detail.php` lulus dengan query mock tanpa `.env`/database: alasan pesanan ditolak, nilai NULL, pesanan akun lain/tidak ada, role salah, dan tanpa sesi. Belum diuji di hosting.
+
 ## QA tanggal pilihan Menu (15 Desember 2026)
 
 - `wireCatalogDate()` di `public/pelanggan/assets/customer.js` menyimpan tanggal pada `sessionStorage` (`senoesa.catalogDeliveryDate`) dan memulihkannya sebelum request katalog setelah navigasi Riwayat/Notifikasi. Perubahan tanggal checkout ikut disimpan; tanggal rusak/kedaluwarsa mengikuti default H+7 terbaru dari server. Penyimpanan diblokir tidak menghalangi katalog.

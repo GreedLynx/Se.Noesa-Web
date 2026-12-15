@@ -484,7 +484,7 @@ if (isset($_GET['addresses'])) {
 if (isset($_GET['id'])) {
     // QUERY: Membaca/memeriksa data pesanan (SELECT).
     $order = q(
-        "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, sumber, status_updated_at, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
+        "SELECT id, kode, nama_pemesan, nama_pembayar, telepon_penerima, alamat_pengiriman, keterangan, pax, total, status, sumber, status_updated_at, alasan_penolakan, bukti_bayar, foto_kiriman, tgl_kirim, created_at,
             CASE WHEN status = 'dibatalkan' THEN sumber_pembatalan END AS cancellation_source,
             CASE WHEN status = 'dibatalkan' THEN status_sebelum_batal END AS status_before_cancel,
             CASE WHEN status = 'menunggu_pembayaran' THEN created_at + interval '1 hour' END AS payment_expires_at,

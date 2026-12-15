@@ -1,5 +1,9 @@
 # API
 
+## Alasan penolakan detail Pelanggan
+
+- `GET pelanggan/api/orders.php?id=...` mengirim `alasan_penolakan` seperti respons daftar Riwayat. Nilai dapat NULL bila tidak ada alasan. Akses detail tetap dibatasi role Pelanggan dan `user_id` pemilik pesanan; pesanan akun lain tidak dikirim.
+
 ## Validasi telepon pendaftaran
 
 - `POST api/auth.php?a=register` memeriksa `phone` sebelum INSERT: harus berupa string berisi 8-15 digit, boleh diawali `+` dan memakai pemisah spasi, kurung, titik, atau tanda hubung.
