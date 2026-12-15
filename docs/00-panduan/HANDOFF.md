@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Ukuran bukti pembayaran terlalu besar (15 Desember 2026)
+
+- `public/pelanggan/assets/customer.js` menolak file di atas 2 MB sebelum POST dengan pesan ukuran yang jelas, tanpa mengunci tombol atau meminta muat ulang status. HTTP 413 untuk multipart ditangani sebelum parsing JSON sehingga respons HTML dari server tidak dianggap hasil upload yang belum pasti.
+- `public/pelanggan/api/orders.php` memvalidasi file lewat helper bersama sebelum penyimpanan; kesalahan file menjadi HTTP 422, sedangkan konflik status/tenggat tetap 409. Multipart dengan POST/FILES kosong dan body di atas 2 MB mendapat 413 setelah pemeriksaan role/CSRF.
+- Sintaks PHP/JS, 15 kasus validasi endpoint mock, regresi error pembayaran, regresi UI pembatalan, dan review lulus. Batas tepat 2 MB serta pemilihan ulang file setelah penolakan diuji. Tidak mengubah konfigurasi PHP atau menguji hosting; pembuangan POST oleh PHP disimulasikan dalam harness.
+
 ## QA Dots: jalur setup database kosong (15 Desember 2026)
 
 - QA mengonfirmasi `schema.sql` lalu seluruh migrasi berbenturan di 019; snapshot juga mencakup ALTER lain sehingga hanya menambah `IF NOT EXISTS` pada satu tabel tidak cukup.

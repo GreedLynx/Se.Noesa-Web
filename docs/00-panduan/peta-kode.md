@@ -92,6 +92,7 @@ Uji jarak kartu, label stok habis, tombol nonaktif, dan overflow pada beberapa l
 - `public/pelanggan/assets/customer.js`: `api()` meneruskan status HTTP dan hasil respons tidak valid; `openHistoryDetail(id)` menangani kegagalan detail/metode/QRIS, aksi muat ulang, dan submit bukti. Pesan tampil lokal dalam dialog pembayaran, tidak masuk halaman Notifikasi. POST yang berhasil dipisahkan dari refresh yang gagal; hasil belum pasti harus diperiksa melalui muat ulang tanpa auto-retry upload.
 - `public/pelanggan/assets/customer.css`: `.payment-load-error` memberi ruang untuk tombol tutup dialog.
 - `scripts/pelanggan/test-customer-payment-errors.cjs`: regresi pemuatan detail/metode/QRIS, validasi/konflik/sesi/server/jaringan/respons upload, submit ganda, dan upload sukses dengan refresh gagal.
+- Batas ukuran bukti: validasi browser dan HTTP 413 di `public/pelanggan/assets/customer.js`; validasi file/HTTP 422 serta multipart terpotong di `public/pelanggan/api/orders.php`, menggunakan `proof_upload_extension()` yang tetap menjaga pemanggil penyimpanan lain. Uji endpoint mock: `php scripts/pelanggan/test-customer-proof-validation.php`; regresi browser VM juga mencakup ukuran di atas/tepat 2 MB dan pemilihan ulang file.
 - `scripts/pelanggan/test-order-cancellation-ui.cjs`: izin upload/pembatalan, tenggat, dan detail foto/tawaran jadwal tetap diuji.
 
 ## Navigasi kembali Admin

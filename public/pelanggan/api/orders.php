@@ -28,6 +28,11 @@ function reschedule_table_available(): bool
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_require();
+    if (str_starts_with(strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? '')), 'multipart/form-data')
+        && $_POST === [] && $_FILES === []
+        && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 2 * 1024 * 1024) {
+        json(['error' => 'Ukuran unggahan terlalu besar. Maksimal bukti pembayaran 2 MB.'], 413);
+    }
     $request = body();
 
     if (($request['action'] ?? '') === 'confirm_received') {
@@ -303,6 +308,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payerName = trim($_POST['nama_pembayar'] ?? '');
         if ($payerName === '' || strlen($payerName) > 100) {
             json(['error' => 'Nama pembayar wajib diisi (maksimal 100 karakter)'], 422);
+        }
+
+        try {
+            proof_upload_extension($file);
+        } catch (DomainException $e) {
+            json(['error' => $e->getMessage()], 422);
         }
 
         $storedPath = null;
