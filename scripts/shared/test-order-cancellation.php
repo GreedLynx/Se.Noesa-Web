@@ -221,8 +221,7 @@ try {
     putenv('SENOESA_TEST_NOW=2030-11-18T23:59:59.999999+07:00');
     q('CREATE SCHEMA ' . $schema);
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
-    $schemaSql = file_get_contents(__DIR__ . '/../../database/schema.sql');
-    $schemaSql = substr($schemaSql, 0, strpos($schemaSql, '-- SEED'));
+    $schemaSql = file_get_contents(__DIR__ . '/../../database/baseline.sql');
     db()->exec($schemaSql);
     foreach (glob(__DIR__ . '/../../database/migrations/*.sql') as $file) {
         if (basename($file) === '021_cancellation_admin_review.sql') {

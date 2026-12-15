@@ -45,11 +45,15 @@ data sesi/database dan tidak mengubah perhitungan kuota maupun pembayaran.
 Foto bukti pesanan tersimpan melalui path `pesanan.foto_kiriman`. Penyelesaian
 pesanan mempertahankan path dan file foto; perbaikan tampilannya tidak mengubah skema.
 
-## Sumber kuota aktif
+## Inisialisasi dan migrasi
 
-Skema awal `database/schema.sql` dilanjutkan seluruh migrasi melalui
-`php scripts/migrate.php`. Runner memakai advisory lock prepared dan transaksi
-per file; nama file tercatat di schema_migrations.
+- Setup database kosong memakai `php scripts/migrate.php --init`. Di bawah advisory lock migrasi, runner memeriksa schema tujuan kosong, membuat lima tabel inti dari `database/baseline.sql` dalam transaksi, lalu menjalankan seluruh file di `database/migrations/` melalui ledger yang sama.
+- `--init` menolak schema tujuan yang sudah berisi objek pengguna. Baseline tidak menghapus objek atau memasukkan data contoh. Akun Admin dibuat melalui skrip CLI yang dijelaskan di README.
+- Untuk database yang sudah digunakan, jalankan `php scripts/migrate.php` tanpa `--init`. Runner memakai transaksi per file dan mencatat nama file lengkap pada `schema_migrations`; nomor awalan yang sama tidak berarti migrasi yang sama. Jika setup berhenti setelah baseline dibuat, lanjutkan dengan perintah tanpa `--init` setelah penyebab kegagalan diperbaiki.
+- `database/schema.sql` tetap disimpan sebagai snapshot lama yang menjalankan `DROP TABLE`, bukan jalur setup baru. Jangan menggabungkan snapshot ini dengan menjalankan seluruh migrasi: beberapa objek sudah tercakup sehingga dapat berbenturan, termasuk `019_operational_holidays.sql`. Database yang pernah dibuat dari snapshot memerlukan pencocokan skema dan ledger sebelum migrasi berikutnya; jangan menandai migrasi sebagai diterapkan hanya berdasarkan nomor.
+- Pengujian setup terisolasi: `php scripts/shared/test-database-bootstrap.php`, dengan `SENOESA_TEST_PGPORT` dan database uji `senoesa_bootstrap_test`. Pengujian tidak memuat konfigurasi database aplikasi.
+
+## Sumber kuota aktif
 
 - `produk.kuota_harian`: default per hari, integer tidak negatif, default 50
   porsi setelah migrasi 017.

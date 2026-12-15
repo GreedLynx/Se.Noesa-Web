@@ -84,10 +84,9 @@ try {
     $schema = 'csrf_test_' . bin2hex(random_bytes(6));
     q('CREATE SCHEMA ' . $schema);
     q('SELECT set_config(?, ?, false)', ['search_path', $schema]);
-    $schemaSql = file_get_contents(__DIR__ . '/../../database/schema.sql');
-    $schemaSql = substr($schemaSql, 0, strpos($schemaSql, '-- SEED'));
+    $schemaSql = file_get_contents(__DIR__ . '/../../database/baseline.sql');
     db()->exec($schemaSql);
-    // database/schema.sql hanya baseline parsial; tabel lengkap hadir dari migrasi.
+    // Gunakan struktur pra-migrasi agar DDL tidak bertabrakan dengan snapshot lama.
     foreach (glob(__DIR__ . '/../../database/migrations/*.sql') as $file) {
         db()->exec(file_get_contents($file));
     }

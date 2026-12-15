@@ -49,6 +49,7 @@ test-calendar-status.php
 test-csrf-session.php
 test-daily-availability.php
 test-daily-quota.php
+test-database-bootstrap.php
 test-date-picker.cjs
 test-icons.cjs
 test-late-payment-reconciliation.php
@@ -65,7 +66,7 @@ Entry point yang dipakai dokumentasi deploy, migrasi, dan scheduler tetap langsu
 
 | File | Kegunaan |
 |---|---|
-| `migrate.php` | Menjalankan migrasi SQL yang belum tercatat. |
+| `migrate.php` | Menjalankan migrasi SQL yang belum tercatat; `--init` membuat baseline dan menjalankan migrasi hanya pada schema kosong. |
 | `apply-product-migration.php` | Skrip migrasi produk lama; utamakan `migrate.php`. |
 | `check-db-target.php` | Memeriksa koneksi dan target database sebelum tindakan. |
 | `check-product-schema.php` | Diagnostik skema produk (skrip lama; periksa kecocokan query dengan skema aktif). |
@@ -86,3 +87,5 @@ php scripts/migrate.php
 ```
 
 `test-*` adalah skrip QA. Baca fixture-nya sebelum menjalankan tes yang memerlukan database. `reset-demo-customer-password.php` hanya untuk lokal/demo. Skrip kedaluwarsa mengubah data hanya dengan `--apply`; `--inventory` dan `--dry-run` bersifat baca-saja.
+
+`php scripts/shared/test-database-bootstrap.php` menguji setup dan migrasi dengan PostgreSQL terisolasi melalui `SENOESA_TEST_PGPORT` dan database `senoesa_bootstrap_test`. Panduan setup kosong dan migrasi database yang sudah digunakan ada di [README proyek](../README.md#setup-teknis).

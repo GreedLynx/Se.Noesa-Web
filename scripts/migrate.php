@@ -23,6 +23,40 @@ $acquireLock = $pdo->prepare('SELECT pg_advisory_lock(hashtext(?))');
 $acquireLock->execute([$lockKey]);
 
 try {
+    if (in_array('--init', $argv, true)) {
+        // Inisialisasi tidak boleh menimpa objek yang sudah ada pada schema tujuan.
+        $existing = $pdo->query("SELECT EXISTS (
+            SELECT 1 FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = current_schema()
+            UNION ALL
+            SELECT 1 FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = current_schema()
+            UNION ALL
+            SELECT 1 FROM pg_type t
+            JOIN pg_namespace n ON n.oid = t.typnamespace
+            WHERE n.nspname = current_schema()
+        )")->fetchColumn();
+        if ($existing) {
+            throw new RuntimeException('Initialization requires an empty schema; use migrate.php without --init for an existing database.');
+        }
+        $baseline = file_get_contents(__DIR__ . '/../database/baseline.sql');
+        if ($baseline === false || trim($baseline) === '') {
+            throw new RuntimeException('Could not read database baseline.');
+        }
+        $pdo->beginTransaction();
+        try {
+            $pdo->exec($baseline);
+            $pdo->commit();
+            fwrite(STDOUT, "Initialized database baseline.\n");
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
     // Buat tabel pencatat versi migrasi jika belum tersedia.
     // QUERY: Membuat tabel ledger yang mencatat migrasi yang sudah diterapkan.
     $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (

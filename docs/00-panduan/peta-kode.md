@@ -1,5 +1,7 @@
 # Peta Kode
 
+Setup database kosong memakai `php scripts/migrate.php --init`: `database/baseline.sql` membuat tabel inti tanpa DROP/seed, lalu runner menjalankan seluruh migrasi lewat ledger. Database yang sudah digunakan memakai runner tanpa `--init`. Pengujian terisolasi: `scripts/shared/test-database-bootstrap.php`; harness CSRF dan pembatalan juga memakai baseline sebelum migrasi. `database/schema.sql` adalah snapshot lama, bukan jalur setup baru. Ringkasan tindak lanjut QA: `docs/02-revisi-tugas/tindak-lanjut-qa-dots.md`.
+
 Tombol `Tambah ke Keranjang` pada detail menu dirender dan diperbarui oleh `showProduct()` di `public/pelanggan/assets/customer.js`; tombol tersebut menambahkan item ke keranjang sebelum alur checkout.
 
 Alasan penolakan pada daftar/detail Pelanggan berasal dari `public/pelanggan/api/orders.php` dan ditampilkan oleh `openHistoryDetail()` di `public/pelanggan/assets/customer.js`. Uji field dan pembatasan akses detail: `php scripts/pelanggan/test-customer-rejection-detail.php`.

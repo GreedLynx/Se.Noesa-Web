@@ -1,5 +1,14 @@
 # Handoff Se.Noesa-Web
 
+## QA Dots: jalur setup database kosong (15 Desember 2026)
+
+- QA mengonfirmasi `schema.sql` lalu seluruh migrasi berbenturan di 019; snapshot juga mencakup ALTER lain sehingga hanya menambah `IF NOT EXISTS` pada satu tabel tidak cukup.
+- `scripts/migrate.php --init` kini membangun lima tabel inti dari `database/baseline.sql` tanpa DROP/seed, lalu menerapkan seluruh migrasi lewat ledger asli. Flag menolak schema berisi relasi, fungsi, atau tipe; database yang sudah digunakan tetap memakai runner tanpa flag. Jika proses berhenti setelah baseline dibuat, lanjutkan tanpa `--init`. Tidak ada migrasi lama atau bentuk tabel bisnis yang diubah.
+- README, spesifikasi database, panduan skrip, peta kode, dan catatan `docs/02-revisi-tugas/tindak-lanjut-qa-dots.md` diperbarui. Dua harness yang menerapkan seluruh migrasi kini memakai baseline, bukan snapshot. Lint dan review lulus.
+- Pada PostgreSQL 15 terisolasi localhost, uji bootstrap lulus 14 pemeriksaan: 34 migrasi, 18 tabel, tiga VIEW, default minimum 4/kuota 50, rerun tanpa perubahan, serta penolakan schema berisi tabel/fungsi/domain tanpa mengubah data. Uji CSRF/sesi lulus 13 pemeriksaan dan penerimaan pesanan (`--receipt-only`) lulus 20 pemeriksaan. Tidak membaca `.env` atau mengakses database aplikasi/hosting.
+- Uji awal sandbox gagal membuat restricted token Windows. Retry berhasil menyalakan PostgreSQL, tetapi wrapper `pg_ctl` menahan pipe output; uji dilanjutkan lewat proses terpisah dan semuanya lulus. Wrapper stop timeout 20 detik karena checkpoint shutdown memerlukan 26 detik; server telah dipastikan berhenti melalui hilangnya `postmaster.pid` dan log `database system is shut down`.
+- Cluster dan helper sementara telah dibersihkan. Audit akhir menemukan harness lama `scripts/admin/test-offline-order.php` masih memakai snapshot dan subset migrasi 005/008/019; harness tersebut belum disesuaikan atau dijalankan dalam tugas ini. Jangan menghitung seluruh suite regresi sebagai lulus; jalur setup baru dan tiga suite PostgreSQL yang disebut di atas sudah terverifikasi.
+
 ## QA Dots: label tambah menu ke keranjang (15 Desember 2026)
 
 - Tombol detail menu pada `showProduct()` di `public/pelanggan/assets/customer.js` memakai label `Tambah ke Keranjang`, sesuai aksinya. Label saat render awal dan setelah jumlah porsi berubah disamakan; alur checkout tetap melalui keranjang.
