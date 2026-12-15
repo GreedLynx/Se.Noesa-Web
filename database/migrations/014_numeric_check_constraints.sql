@@ -11,9 +11,20 @@ ALTER TABLE produk
   ADD CONSTRAINT produk_min_pesan_check CHECK (min_pesan >= 4),
   ADD CONSTRAINT produk_harga_nonnegative_check CHECK (harga >= 0);
 
--- QUERY: Mengubah struktur tabel kuota_harian.
-ALTER TABLE kuota_harian
-  ADD CONSTRAINT kuota_harian_kuota_nonnegative_check CHECK (kuota >= 0);
+-- QUERY: Menambahkan batas kuota hanya jika belum dibuat oleh schema.sql.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'kuota_harian_kuota_nonnegative_check'
+      AND conrelid = 'kuota_harian'::regclass
+  ) THEN
+    ALTER TABLE kuota_harian
+      ADD CONSTRAINT kuota_harian_kuota_nonnegative_check CHECK (kuota >= 0);
+  END IF;
+END
+$$;
 
 -- QUERY: Mengubah struktur tabel detail_pesanan.
 ALTER TABLE detail_pesanan

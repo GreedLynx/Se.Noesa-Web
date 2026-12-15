@@ -11,6 +11,6 @@ CREATE TABLE IF NOT EXISTS kuota_harian (
 
 -- INDEX: dukung pencarian konfigurasi kuota menurut tanggal atau produk.
 -- QUERY: Membuat indeks idx_kuota_harian_tanggal pada tabel kuota_harian agar pencarian lebih cepat.
-CREATE INDEX idx_kuota_harian_tanggal ON kuota_harian(tanggal);
+CREATE INDEX IF NOT EXISTS idx_kuota_harian_tanggal ON kuota_harian(tanggal);
 -- QUERY: Membuat indeks idx_kuota_harian_produk pada tabel kuota_harian agar pencarian lebih cepat.
-CREATE INDEX idx_kuota_harian_produk ON kuota_harian(produk_id);
+CREATE INDEX IF NOT EXISTS idx_kuota_harian_produk ON kuota_harian(produk_id);
