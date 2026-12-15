@@ -24,6 +24,7 @@
 
 - Satuan pesanan porsi; minimal 4 porsi per varian atau nilai `min_pesan` lebih tinggi. Default produk 4 porsi.
 - Tanggal kirim minimal H+7 dalam Asia/Jakarta.
+- Pilihan tanggal Menu dipertahankan selama navigasi dalam tab yang sama, termasuk perubahan dari checkout. Saat kembali ke Menu, tanggal tidak valid atau lebih awal dari minimum H+7 terbaru diganti default. Jika penyimpanan browser tidak tersedia, halaman tetap dapat memakai tanggal default; server tetap memeriksa tanggal dan kuota ketika checkout.
 - Pemakaian aktif penahan kuota adalah jumlah `detail_pesanan.qty` pada tanggal kirim Asia/Jakarta untuk pesanan yang memenuhi `daily_reserved_clause()` (`menunggu_validasi`, `diproses`, `selesai`, `diterima`, serta `menunggu_pembayaran` tanpa `bukti_bayar` yang tenggat 1 jam dari `created_at` belum habis). Pesanan `ditolak`, `dibatalkan`, dan `menunggu_pembayaran` yang kedaluwarsa tidak dihitung sebagai pemakaian aktif.
 - Hanya pelanggan pemilik pesanan online yang dapat mengonfirmasi penerimaan setelah Admin menandai pesanan selesai. Status `diterima` tetap masuk kelompok Selesai untuk daftar, kuota, produksi, dan pendapatan. Waktu konfirmasi ditampilkan dalam WIB.
 - Sisa produk `max(0, kuota efektif - pemakaian)`.

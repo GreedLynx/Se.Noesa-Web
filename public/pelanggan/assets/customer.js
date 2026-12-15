@@ -130,8 +130,38 @@ let catalog = [], productCache = {
 }, category = '', schedule = null, catalogClosed = false, cart = {
 }, activeProduct = null, activeQty = 1, searchTimer, savedAddresses = [];
 let checkoutState = '';
+// Mempertahankan tanggal katalog selama navigasi dalam tab yang sama.
+function wireCatalogDate() {
+    const input = $('#catalog-delivery-date');
+    const storageKey = 'senoesa.catalogDeliveryDate';
+    try {
+        const saved = sessionStorage.getItem(storageKey);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(saved) && saved >= input.min) {
+            const date = new Date(saved + 'T00:00:00Z');
+            if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === saved) {
+                input.value = saved;
+            }
+        }
+    } catch {
+        // Tanggal tetap bisa dipilih saat penyimpanan browser diblokir.
+    }
+    const saveDate = () => {
+        try {
+            if (input.value && input.value >= input.min) {
+                sessionStorage.setItem(storageKey, input.value);
+            } else {
+                sessionStorage.removeItem(storageKey);
+            }
+        } catch {
+            // Penyimpanan bersifat opsional; jangan menghalangi pemuatan katalog.
+        }
+    };
+    saveDate();
+    input.addEventListener('input', saveDate);
+}
 // Menyiapkan pencarian, filter, kalender, dan keranjang pada halaman katalog.
 function catalogPage() {
+    wireCatalogDate();
     const shortcut = document.querySelector('.catalog-search-shortcut');
     const contactShortcut = document.querySelector('.catalog-contact-shortcut');
     const searchField = document.querySelector('.customer-search');

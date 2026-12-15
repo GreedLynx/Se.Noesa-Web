@@ -6,9 +6,11 @@ Pemuatan konfigurasi `.env` berada di `config/config.php`: folder induk proyek d
 
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
 
-## Validasi telepon pendaftaran
+## Validasi telepon dan pilihan tanggal Pelanggan
 
 - Form pendaftaran: `public/register.php`. Validasi telepon sebelum INSERT dan penyimpanan nomor tanpa pemisah berada di `public/api/auth.php`; uji endpoint tanpa database: `php scripts/shared/test-registration-phone.php`.
+- `wireCatalogDate()` di `public/pelanggan/assets/customer.js` memulihkan dan menyimpan tanggal Menu ke `sessionStorage` (`senoesa.catalogDeliveryDate`) sebelum pemuatan katalog. Minimum H+7 diberikan oleh `public/pelanggan/index.php`; perubahan tanggal checkout meneruskan event `input` ke tanggal katalog.
+- Uji persistensi tanggal, batas H+7, nilai rusak, dan penyimpanan browser diblokir: `node scripts/pelanggan/test-customer-date-persistence.cjs`.
 
 ## Konfirmasi penerimaan pesanan
 

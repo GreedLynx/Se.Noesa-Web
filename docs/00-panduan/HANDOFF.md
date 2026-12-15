@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## QA tanggal pilihan Menu (15 Desember 2026)
+
+- `wireCatalogDate()` di `public/pelanggan/assets/customer.js` menyimpan tanggal pada `sessionStorage` (`senoesa.catalogDeliveryDate`) dan memulihkannya sebelum request katalog setelah navigasi Riwayat/Notifikasi. Perubahan tanggal checkout ikut disimpan; tanggal rusak/kedaluwarsa mengikuti default H+7 terbaru dari server. Penyimpanan diblokir tidak menghalangi katalog.
+- Uji VM persistensi tanggal, regresi pemulihan checkout, dan review lulus. Uji browser Edge `--customer` mengalami timeout pada kasus pertama di sandbox; belum ada hasil browser yang terverifikasi. Spesifikasi API, aturan bisnis, dan peta kode diperbarui. Belum diuji pada hosting.
+- Uji keranjang `scripts/pelanggan/test-customer-cart-quantity.cjs` juga gagal pada baseline HEAD: fixture belum menyediakan `checkoutState`; setelah itu ada asumsi batas total 50 yang sudah tidak sesuai perilaku baseline. Perbaikan fixture ini tidak dimasukkan karena tidak terkait dua temuan QA.
+
 ## QA nomor telepon pendaftaran (15 Desember 2026)
 
 - `public/api/auth.php` menolak nomor pendaftaran dengan seluruh digit sama (termasuk semua nol), panjang di luar 8-15 digit, karakter yang tidak sesuai, atau tipe bukan string sebelum INSERT. Awalan `+` dan pemisah spasi/kurung/titik/tanda hubung diterima; nomor disimpan tanpa pemisah. Validasi hanya pola, tidak memverifikasi kepemilikan nomor atau mengubah login akun lama. Form `public/register.php` mengikuti pengetatan ini.
