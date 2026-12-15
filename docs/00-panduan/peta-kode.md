@@ -6,6 +6,10 @@ Pemuatan konfigurasi `.env` berada di `config/config.php`: folder induk proyek d
 
 Gaya halaman Owner berada di `public/owner/assets/owner.css`, dimuat sesudah `public/assets/css/app.css` oleh `public/owner/partials/layout.php` hanya saat `$auth` bernilai false. Gaya autentikasi dan splash tetap di `app.css`; kalender bersama tetap di `public/assets/css/date-picker.css`.
 
+## Validasi telepon pendaftaran
+
+- Form pendaftaran: `public/register.php`. Validasi telepon sebelum INSERT dan penyimpanan nomor tanpa pemisah berada di `public/api/auth.php`; uji endpoint tanpa database: `php scripts/shared/test-registration-phone.php`.
+
 ## Konfirmasi penerimaan pesanan
 
 - Alur Pelanggan: `public/pelanggan/riwayat.php`, `public/pelanggan/assets/customer.js` (`openHistoryDetail()`), dan `public/pelanggan/api/orders.php` (`confirm_received`, `can_confirm_received`).

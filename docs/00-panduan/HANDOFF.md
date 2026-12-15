@@ -1,5 +1,10 @@
 # Handoff Se.Noesa-Web
 
+## QA nomor telepon pendaftaran (15 Desember 2026)
+
+- `public/api/auth.php` menolak nomor pendaftaran dengan seluruh digit sama (termasuk semua nol), panjang di luar 8-15 digit, karakter yang tidak sesuai, atau tipe bukan string sebelum INSERT. Awalan `+` dan pemisah spasi/kurung/titik/tanda hubung diterima; nomor disimpan tanpa pemisah. Validasi hanya pola, tidak memverifikasi kepemilikan nomor atau mengubah login akun lama. Form `public/register.php` mengikuti pengetatan ini.
+- Lint PHP, 19 kasus validasi telepon tanpa database, dan review lulus. Temuan batas panjang `users.phone` ditangani dengan menyimpan nomor kanonik; uji mencakup nomor berformat yang melebihi panjang kolom sebelum dinormalisasi. Spesifikasi API, aturan bisnis, dan peta kode diperbarui. Belum diuji pada hosting.
+
 ## Teks loading simpan password baru (15 Desember 2026)
 
 - Pada handler lupa password di `public/assets/js/app.js`, label tombol saat menyimpan password baru diganti dari teks dengan elipsis rusak (`Menyimpanâ€¦`) menjadi `Menyimpan` tanpa simbol tambahan.

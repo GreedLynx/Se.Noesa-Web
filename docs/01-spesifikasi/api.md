@@ -1,5 +1,11 @@
 # API
 
+## Validasi telepon pendaftaran
+
+- `POST api/auth.php?a=register` memeriksa `phone` sebelum INSERT: harus berupa string berisi 8-15 digit, boleh diawali `+` dan memakai pemisah spasi, kurung, titik, atau tanda hubung.
+- Pemisah dibuang sebelum nomor disimpan. Nomor dengan seluruh digit sama (termasuk semua nol), karakter lain, panjang tidak sesuai, atau tipe bukan string ditolak HTTP 422 tanpa membuat akun.
+- Pemeriksaan ini hanya memvalidasi pola, bukan kepemilikan atau keaktifan nomor. Akun lama dan alur login tidak diubah; CSRF tetap wajib untuk pendaftaran.
+
 ## Konfirmasi penerimaan pesanan
 
 - `POST pelanggan/api/orders.php` dengan `{action: 'confirm_received', id}` dan CSRF mengubah pesanan online milik pelanggan dari `selesai` menjadi `diterima` serta menyimpan waktu melalui `status_updated_at`. Respons berhasil `{ok: true, status: 'diterima'}`. ID tidak valid menerima HTTP 422. Pesanan milik akun lain, offline, belum selesai, atau sudah diterima menerima HTTP 409. Percobaan ulang tidak mengubah catatan pertama.

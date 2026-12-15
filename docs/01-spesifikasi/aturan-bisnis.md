@@ -1,5 +1,10 @@
 # Aturan Bisnis: Kuota Produk
 
+## Pendaftaran pelanggan
+
+- Nomor telepon pendaftaran harus berisi 8-15 digit, boleh diawali `+`. Pemisah spasi, kurung, titik, dan tanda hubung boleh diisi tetapi dibuang saat penyimpanan.
+- Nomor dengan seluruh digit sama, termasuk semua nol, serta karakter/panjang/tipe input yang tidak sesuai ditolak sebelum akun dibuat. Validasi ini tidak membuktikan kepemilikan atau keaktifan nomor dan tidak membatasi login akun lama.
+
 ## Aturan aktif: default dan override
 
 - Admin menetapkan kuota default per hari pengiriman saat membuat/mengedit produk,
