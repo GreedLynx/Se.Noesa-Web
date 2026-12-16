@@ -1,5 +1,24 @@
 # Handoff Se.Noesa-Web
 
+## Commit dokumentasi kode per bagian (16 Desember 2026)
+
+- Pengguna meminta perubahan komentar di-commit per bagian pada branch `fix/ringkasan-kuota-owner`: backend/konfigurasi, API PHP, JavaScript, CSS, deployment, dan handoff.
+- Seluruh perubahan pada tugas ini hanya komentar serta dokumentasi; tidak mengubah perilaku aplikasi. `git diff --check` lulus. Tidak menjalankan tes runtime atau melakukan push.
+- Catatan belum commit pada entri audit sebelumnya menggambarkan kondisi sebelum permintaan commit ini. Masalah HTTP 403 hosting tetap memerlukan pemeriksaan log Zenhosta.
+
+## Pemeriksaan komentar di luar perubahan gambar (16 Desember 2026)
+
+- Pemeriksaan dibagi ke tiga subagent: 11 file PHP `app/` dan `config/`, inventaris 65 file PHP `public/` dengan pembacaan rinci pada API terkait, serta 17 file JS/CSS produksi selain dua JS utama yang diperiksa agent utama.
+- Komentar ditambahkan pada alur konfigurasi, validasi isi gambar, transaksi, penguncian kuota/notifikasi, autentikasi, reset sandi, upload, kalender, rekonsiliasi, navigasi kembali, dan peran beberapa stylesheet. Router root serta worker kedaluwarsa mendapat penjelasan tambahan.
+- Sebagian besar fungsi utama sudah memiliki komentar tujuan. Template deklaratif dan aturan CSS sederhana tidak diberi komentar per baris. Pemeriksaan ini tidak menjamin setiap blok di seluruh repositori sudah terdokumentasi; vendor, SQL, dan skrip pengujian tidak diaudit.
+- Perubahan hanya komentar dan handoff, tanpa perubahan perilaku. Diff ditinjau dan `git diff --check` lulus; tes runtime tidak dijalankan dan belum dibuat commit.
+
+## Dokumentasi path gambar produk dan deploy cPanel (16 Desember 2026)
+
+- Komentar ditambahkan pada helper gambar di `public/admin/assets/admin.js` dan `public/assets/js/app.js`: path upload `uploads/products/` diterima hanya untuk nama file dengan karakter dan ekstensi yang diizinkan; path lama dibatasi menjadi nama file agar pemisah direktori tidak ikut menjadi traversal.
+- `.cpanel.yml` menjelaskan bahwa gambar produk contoh disalin ke folder upload publik dan `cp -n` dipakai agar file di hosting tidak ditimpa. Perilaku ini mencakup file dummy yang tersedia di repositori.
+- Tidak ada perubahan perilaku aplikasi. Pemeriksaan tes tidak dijalankan; perubahan dokumentasi kode ditinjau lewat diff.
+
 ## Perbaikan path foto produk dari data dummy (16 Desember 2026)
 
 - Produk dummy menyimpan path seperti `uploads/products/boba.png`, sedangkan helper gambar Admin dan Owner sebelumnya hanya menerima nama file acak heksadesimal. Path bernama ditolak lalu sanitasi menghapus `/`; helper kini menerima nama file aman pada `uploads/products/`.
