@@ -1,4 +1,5 @@
 /* Tampilan notifikasi operasional tanggal libur untuk pelanggan. */
+
 /* Ini untuk tampilan badge jumlah notifikasi: mengatur posisi, lebar dan tinggi. */
 .customer-notif-count {
     position: absolute;
@@ -28,11 +29,21 @@
 }
 
 /* Ini untuk tampilan badge jumlah notifikasi saat disembunyikan: mengatur susunan layout. */
-.customer-notif-count[hidden] { display: none; }
+.customer-notif-count[hidden] {
+    display: none;
+}
+
 /* Ini untuk tampilan php: mengatur posisi. */
-.customer-mobile-nav a[href="notifikasi.php"] { position: relative; }
+.customer-mobile-nav a[href="notifikasi.php"] {
+    position: relative;
+}
+
 /* Ini untuk tampilan badge jumlah notifikasi: mengatur posisi. */
-.customer-notif-count.mobile { top: -3px; right: 10px; left: auto; }
+.customer-notif-count.mobile {
+    top: -3px;
+    right: 10px;
+    left: auto;
+}
 
 /* Ini untuk tampilan customer-notification-intro: mengatur susunan layout, perataan item dan jarak antaritem. */
 .customer-notification-intro {
@@ -43,10 +54,22 @@
     margin: 12px auto 20px;
     max-width: 880px;
 }
+
 /* Ini untuk tampilan customer-notification-intro: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.customer-notification-intro h2 { margin: 0 0 5px; color: var(--brown); font-size: clamp(24px, 4vw, 34px); }
+.customer-notification-intro h2 {
+    margin: 0 0 5px;
+    color: var(--brown);
+    font-size: clamp(24px, 4vw, 34px);
+}
+
 /* Ini untuk tampilan eyebrow: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.customer-notification-intro p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.customer-notification-intro p:not(.eyebrow) {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
 /* Ini untuk tampilan panel notifikasi libur: mengatur lebar, jarak luar dan bentuk dan garis tepi. */
 .holiday-notification-panel {
     max-width: 880px;
@@ -57,6 +80,7 @@
     padding: clamp(15px, 3vw, 24px);
     box-shadow: var(--shadow);
 }
+
 /* Ini untuk tampilan holiday-notification-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
 .holiday-notification-heading,
 .holiday-notification-tools {
@@ -65,17 +89,20 @@
     justify-content: space-between;
     gap: 14px;
 }
+
 /* Ini untuk tampilan holiday-notification-heading: mengatur perataan item dan jarak luar. */
 .holiday-notification-heading {
     align-items: flex-start;
     margin-bottom: 16px;
 }
+
 /* Ini untuk tampilan holiday-notification-heading: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .holiday-notification-heading h2 {
     margin: 0 0 4px;
     color: var(--brown);
     font-size: 20px;
 }
+
 /* Ini untuk tampilan eyebrow: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .holiday-notification-heading p:not(.eyebrow) {
     margin: 0;
@@ -83,18 +110,21 @@
     font-size: 12px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan holiday-notice-total: mengatur warna teks, teks panjang dan jenis dan ukuran huruf. */
 .holiday-notice-total {
     color: var(--muted);
     white-space: nowrap;
     font-size: 11px;
 }
+
 /* Ini untuk tampilan holiday-notice-list: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .holiday-notice-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
+
 /* Ini untuk tampilan holiday-notice-card: mengatur lebar, bentuk dan garis tepi dan latar. */
 .holiday-notice-card {
     min-width: 0;
@@ -104,11 +134,13 @@
     padding: 17px;
     box-shadow: var(--shadow);
 }
+
 /* Ini untuk tampilan unread: mengatur bentuk dan garis tepi dan bayangan. */
 .holiday-notice-card.unread {
     border-color: #b9cfbb;
     box-shadow: 0 0 0 2px #e7f0e7;
 }
+
 /* Ini untuk tampilan holiday-notice-card-head: mengatur susunan layout, perataan item dan jarak antaritem. */
 .holiday-notice-card-head {
     display: flex;
@@ -116,16 +148,19 @@
     justify-content: space-between;
     gap: 12px;
 }
+
 /* Ini untuk tampilan holiday-notice-card-head: mengatur susunan layout dan jarak antaritem. */
 .holiday-notice-card-head > div {
     display: grid;
     gap: 4px;
 }
+
 /* Ini untuk tampilan holiday-notice-card-head: mengatur warna teks dan jenis dan ukuran huruf. */
 .holiday-notice-card-head > div > b {
     color: var(--brown);
     font-size: 15px;
 }
+
 /* Ini untuk tampilan holiday-notice-card-head: mengatur warna teks dan jenis dan ukuran huruf. */
 .holiday-notice-card-head small,
 .holiday-refund-action p,
@@ -134,6 +169,7 @@
     font-size: 11px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan holiday-notice-state: mengatur susunan layout, bentuk dan garis tepi dan jarak dalam. */
 .holiday-notice-state {
     flex: none;
@@ -142,16 +178,19 @@
     font-size: 10px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan pending: mengatur latar dan warna teks. */
 .holiday-notice-state.pending {
     background: #f7edda;
     color: #85692f;
 }
+
 /* Ini untuk tampilan complete: mengatur latar dan warna teks. */
 .holiday-notice-state.complete {
     background: #e3efe3;
     color: #3f5f43;
 }
+
 /* Ini untuk tampilan holiday-notice-message: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .holiday-notice-message {
     margin: 12px 0;
@@ -159,6 +198,7 @@
     font-size: 12px;
     line-height: 1.55;
 }
+
 /* Ini untuk tampilan holiday-notice-deadline: mengatur jarak luar, bentuk dan garis tepi dan latar. */
 .holiday-notice-deadline {
     margin: 0 0 12px;
@@ -168,6 +208,7 @@
     color: #735a28;
     font-size: 11px;
 }
+
 /* Ini untuk tampilan holiday-reschedule-form: mengatur susunan layout, jarak antaritem dan bentuk dan garis tepi. */
 .holiday-reschedule-form {
     display: grid;
@@ -175,18 +216,21 @@
     border-top: 1px solid var(--line);
     padding-top: 12px;
 }
+
 /* Ini untuk tampilan holiday-reschedule-form: mengatur warna teks dan jenis dan ukuran huruf. */
 .holiday-reschedule-form > label {
     color: var(--brown);
     font-size: 12px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan holiday-reschedule-controls: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .holiday-reschedule-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
 }
+
 /* Ini untuk tampilan holiday-reschedule-controls: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .holiday-reschedule-controls input {
     min-width: 0;
@@ -198,25 +242,30 @@
     color: var(--ink);
     font: inherit;
 }
+
 /* Ini untuk tampilan field-hint: mengatur jenis dan ukuran huruf. */
 .holiday-reschedule-form .field-hint {
     font-size: 10px;
 }
+
 /* Ini untuk tampilan form-error: mengatur jarak luar dan jenis dan ukuran huruf. */
 .holiday-reschedule-form .form-error {
     margin: 0;
     font-size: 11px;
 }
+
 /* Ini untuk tampilan holiday-refund-action: mengatur jarak luar, bentuk dan garis tepi dan jarak dalam. */
 .holiday-refund-action {
     margin-top: 13px;
     border-top: 1px solid var(--line);
     padding-top: 12px;
 }
+
 /* Ini untuk tampilan holiday-refund-action: mengatur jarak luar. */
 .holiday-refund-action p {
     margin: 0 0 8px;
 }
+
 /* Ini untuk tampilan holiday-notice-result: mengatur jarak luar, bentuk dan garis tepi dan latar. */
 .holiday-notice-result {
     margin: 0;
@@ -224,12 +273,14 @@
     background: var(--soft);
     padding: 10px;
 }
+
 /* Ini untuk tampilan stock-replace-form: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .stock-replace-form {
     display: grid;
     gap: 8px;
     margin-top: 12px;
 }
+
 /* Ini untuk tampilan stock-replace-form: mengatur lebar, tinggi dan jarak dalam. */
 .stock-replace-form select {
     width: 100%;
@@ -241,6 +292,7 @@
     background: #fff;
     font: inherit;
 }
+
 /* Ini untuk tampilan stock-total-preview: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .stock-total-preview {
     margin: 0;
@@ -249,14 +301,17 @@
     background: #f5f8f3;
     color: var(--muted);
 }
+
 /* Ini untuk tampilan stock-total-preview: mengatur warna teks. */
 .stock-total-preview b {
     color: var(--ink);
 }
+
 /* Ini untuk tampilan stock-notice-card: mengatur bentuk dan garis tepi. */
 .stock-notice-card {
     border-left: 3px solid #c68648;
 }
+
 /* Ini untuk tampilan holiday-notice-empty: mengatur jarak luar, bentuk dan garis tepi dan latar. */
 .holiday-notice-empty {
     margin: 0;
@@ -274,14 +329,17 @@
         align-items: flex-start;
         margin-top: 4px;
     }
+
     /* Ini untuk tampilan holiday-notification-heading di layar hingga 700px: mengatur susunan layout. */
     .holiday-notification-heading {
         flex-direction: column;
     }
+
     /* Ini untuk tampilan holiday-notification-tools di layar hingga 700px: mengatur lebar. */
     .holiday-notification-tools {
         width: 100%;
     }
+
     /* Ini untuk tampilan holiday-reschedule-controls di layar hingga 700px: mengatur jumlah dan ukuran kolom. */
     .holiday-reschedule-controls {
         grid-template-columns: 1fr;
