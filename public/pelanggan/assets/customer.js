@@ -654,7 +654,7 @@ async function submitOrder(e) {
         const d = await api('api/orders.php', {method: 'POST', body: values});
         if (!Number.isInteger(d?.id) || d.id < 1) throw Error('Respons checkout tidak valid.');
         cart = {};
-        location.href = 'riwayat.php?order=' + d.id
+        location.href = 'riwayat.php?order=' + d.id + '&success=1'
     } catch (err) {
         if (err.uncertain || !err.status || err.status >= 500) {
             showCheckoutRecovery(addressToCheck);
@@ -764,6 +764,18 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         $('#retry-payment').onclick = () => openHistoryDetail(id);
         if (!$('#history-dialog').open) $('#history-dialog').showModal();
         return false;
+    }
+    const pageParams = new URLSearchParams(location.search);
+    const justSubmitted = pageParams.get('success') === '1'
+        && Number(pageParams.get('order')) === Number(d.id);
+    const orderSuccessNotice = justSubmitted
+        ? '<section class="order-success-notice" role="status" aria-live="polite"><strong>Pesanan berhasil dikirim!</strong><p>Pesanan dengan kode '
+            + esc(d.kode) + ' sudah tercatat. Silakan cek instruksi pembayaran dan unggah bukti sebelum batas waktunya.</p></section>'
+        : '';
+    if (justSubmitted) {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('success');
+        window.history.replaceState(window.history.state, '', cleanUrl);
     }
     const itemsArray = Array.isArray(d.items) ? d.items : [];
     const items = itemsArray.map(i => '<div class="detail-menu-line"><span><b>' + esc(i.nama !== undefined && i.nama !== null ? i.nama : 'Menu') + '</b><small>' + Number(i.qty)
@@ -929,7 +941,7 @@ async function openHistoryDetail(id, loadErrorMessage = 'Detail pesanan belum da
         </section>`
         : '';
     $('#history-detail').innerHTML = '<div class="detail-product"><p class="eyebrow">DETAIL PESANAN</p><h2>' + esc(d.kode)
-        + '</h2><div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
+        + '</h2>' + orderSuccessNotice + '<div class="status-meta-row"><span class="status-label ' + esc(d.status) + '">' + esc(statusLabels[d.status] || d.status) + '</span><p class="history-date status-changed-at">'
         + (d.status_updated_at ? 'Status sejak ' + dateLabel(d.status_updated_at, true): 'Waktu perubahan status belum tercatat')
         + '</p></div>' + statusProgress(d.status) + rejectionNotice + offerPanel + paymentTimerBox + '<section class="detail-section"><h3>Pesanan</h3>' + items + '</section><section class="detail-section"><h3>Alamat pengiriman</h3><div class="detail-schedule"><span>'
         + esc(d.nama_pemesan) + ' · ' + esc(d.telepon_penerima || '') + '<b>' + esc(d.alamat_pengiriman || 'Alamat belum tercatat')

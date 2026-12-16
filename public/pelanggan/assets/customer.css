@@ -1291,6 +1291,25 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   flex-wrap: wrap;
   margin-top: 8px;
 }
+/* Menonjolkan konfirmasi bahwa pesanan baru berhasil dicatat. */
+.order-success-notice {
+  margin: 12px 0 16px;
+  padding: 13px 15px;
+  border: 1px solid #b8d9bd;
+  border-radius: 14px;
+  background: #eef8f0;
+  color: #244d2c;
+}
+.order-success-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.order-success-notice p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
 /* Ini untuk tampilan history-date: mengatur jarak luar dan gaya dan perataan teks. */
 .status-meta-row .history-date {
   margin: 0;
