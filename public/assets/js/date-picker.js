@@ -32,6 +32,7 @@
         return (!min || value >= min) && (!max || value <= max);
     }
 
+    // Setiap input mendapat dialog sendiri; input asli tetap menyimpan nilai untuk formulir dan API.
     document.querySelectorAll('[data-date-picker]').forEach(input => {
         if (typeof HTMLDialogElement === 'undefined') return;
         const availabilityUrl = input.getAttribute('data-availability-url');
@@ -103,6 +104,7 @@
                         (data.dates || []).forEach(day => availability.set(day.tanggal, day));
                         return true;
                     }).catch(() => {
+                        // Hapus cache permintaan gagal agar pembukaan bulan berikutnya bisa mencoba lagi.
                         loadedMonths.delete(key);
                         return false;
                     }).finally(paintAvailability)

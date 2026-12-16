@@ -112,6 +112,7 @@
         }
     }
 
+    // Tunda pencarian sampai pengguna berhenti mengetik dan mulai lagi dari halaman pertama.
     search.addEventListener("input", () => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => { offset = 0; load(); }, 250);

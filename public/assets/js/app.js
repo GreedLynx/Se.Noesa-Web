@@ -10,7 +10,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 // Menentukan jalur gambar produk atau gambar bawaan yang aman untuk ditampilkan.
 const productImage = (value) => {
     const raw = String(value || "");
+    // Foto upload memakai path uploads/products; nama file dibatasi agar path tidak bisa keluar dari folder upload.
     if (/^uploads\/products\/[a-z0-9][a-z0-9._-]*\.(jpg|png|webp)$/i.test(raw)) return appPrefix + raw;
+    // Path lama hanya boleh menyumbang nama file; karakter pemisah direktori dibuang.
     const file = raw.replace(/[^a-zA-Z0-9_.-]/g, "");
     return appPrefix + "assets/img/produk/" + (file || "NK-01.png");
 };
@@ -66,6 +68,7 @@ const csrfHeaders = (opt = {}) =>
 async function api(url, opt = {}) {
     if (!opt.method && $('#quota-date') && /^api\/(products|orders)\.php/.test(url))
         url += (url.includes('?') ? '&' : '?') + 'tgl_kirim=' + encodeURIComponent($('#quota-date').value);
+    // Browser menetapkan boundary multipart sendiri; body lain dikirim sebagai JSON.
     const multipart = opt.body instanceof FormData;
     const r = await fetch(url, {
         headers: {
