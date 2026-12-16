@@ -9,7 +9,7 @@ head('Sign Up', 'register', true);
 <section class="sheet">
     <a class="back rise" href="login.php">← Back to Login</a>
     <h2 class="title rise">Sign Up</h2>
-    <form id="f" class="rise" data-api="api/auth.php?a=register">
+    <form id="f" class="rise" method="post" data-api="api/auth.php?a=register">
         <label class="field">
             <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="4" />

@@ -883,7 +883,7 @@ let productCategory = "",
 // Menghasilkan jalur gambar produk yang aman untuk ditampilkan di halaman Admin.
 function productImagePath(value) {
     const raw = String(value || "");
-    if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw))
+    if (/^uploads\/products\/[a-z0-9][a-z0-9._-]*\.(jpg|png|webp)$/i.test(raw))
         return "../" + raw;
     const file = raw.replace(/[^a-zA-Z0-9_.-]/g, "");
     return file

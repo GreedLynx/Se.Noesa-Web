@@ -17,7 +17,7 @@ head('Login', 'login', true);
 </section>
 <section class="sheet">
     <h2 class="title rise">Login</h2>
-    <form id="f" class="rise" data-api="api/auth.php?a=login" autocomplete="on">
+    <form id="f" class="rise" method="post" data-api="api/auth.php?a=login" autocomplete="on">
         <label class="field">
             <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="8" r="4" />
