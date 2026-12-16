@@ -81,21 +81,48 @@
     cursor: pointer;
 }
 /* Ini untuk tampilan SVG pada tombol pembuka kalender: mengatur lebar, tinggi dan susunan layout. */
-.date-trigger svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--date-sage); }
+.date-trigger svg { 
+    width: 24px; 
+    height: 24px; 
+    flex-shrink: 0; 
+    color: var(--date-sage); }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf dan warna teks. */
-.date-trigger > .ui-icon { font-size:24px; color:var(--date-sage); }
+.date-trigger > .ui-icon { 
+    font-size:24px; 
+    color:var(--date-sage); }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf dan jarak luar. */
-.date-trigger-action .ui-icon { font-size:12px; margin-left:6px; }
+.date-trigger-action .ui-icon { 
+    font-size:12px; 
+    margin-left:6px; }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
-.date-icon-button .ui-icon { font-size:20px; }
+.date-icon-button .ui-icon { 
+    font-size:20px; }
+
 /* Ini untuk tampilan date-trigger-value: mengatur susunan layout dan jenis dan ukuran huruf. */
-.date-trigger-value { flex: 1; font-size: 15px; font-weight: 600; }
+.date-trigger-value { 
+    flex: 1; 
+    font-size: 15px; 
+    font-weight: 600; }
+    
 /* Ini untuk tampilan date-trigger-action: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.date-trigger-action { margin-left: auto; color: var(--date-sage); font-size: 12px; white-space: nowrap; }
+.date-trigger-action { 
+    margin-left: auto; 
+    color: var(--date-sage); 
+    font-size: 12px; 
+    white-space: nowrap; }
+
 /* Ini untuk tampilan date-trigger-action: mengatur jarak luar. */
-.date-trigger-action span { margin-left: 6px; }
+.date-trigger-action span { 
+    margin-left: 6px; }
+
 /* Ini untuk tampilan tombol pembuka kalender saat disorot: mengatur bentuk dan garis tepi dan latar. */
-.date-panel .date-trigger:hover { border-color: var(--date-sage); background: #fafcf9; }
+.date-panel .date-trigger:hover { 
+    border-color: var(--date-sage); 
+    background: #fafcf9; }
+    
 /* Ini untuk tampilan dialog kalender: mengatur posisi, lebar dan tinggi. */
 .date-calendar {
     position: fixed;
@@ -112,18 +139,40 @@
     box-shadow: 0 24px 80px #1f382b33;
 }
 /* Ini untuk tampilan dialog kalender: mengatur latar dan efek visual. */
-.date-calendar::backdrop { background: #1e302a66; backdrop-filter: blur(4px); }
+.date-calendar::backdrop { 
+    background: #1e302a66; backdrop-filter: blur(4px); }
+
 /* Ini untuk tampilan dialog kalender saat terbuka: mengatur animasi dan waktunya. */
-.date-calendar[open] { animation: date-open .2s ease-out; }
+.date-calendar[open] { 
+    animation: date-open .2s ease-out; }
+
 /* Ini untuk tampilan dialog kalender saat terbuka: mengatur animasi dan waktunya. */
-.date-calendar[open]::backdrop { animation: date-backdrop .2s ease-out; }
-@keyframes date-open { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
-@keyframes date-backdrop { from { opacity:0; } to { opacity:1; } }
-@media (prefers-reduced-motion: reduce) { /* Ini untuk tampilan dialog kalender saat terbuka: mengatur animasi dan waktunya. */ .date-calendar[open], .date-calendar[open]::backdrop { animation:none; } }
+.date-calendar[open]::backdrop { 
+    animation: date-backdrop .2s ease-out; }
+@keyframes date-open { 
+    from { opacity:0; 
+        transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes date-backdrop { 
+    from { opacity:0; } to { opacity:1; } }
+
+@media (prefers-reduced-motion: reduce) { 
+    /* Ini untuk tampilan dialog kalender saat terbuka: mengatur animasi dan waktunya. */ 
+    .date-calendar[open], .date-calendar[open]::backdrop { animation:none; } }
+
 /* Ini untuk tampilan date-calendar-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
-.date-calendar-heading, .date-month-nav, .date-calendar-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.date-calendar-heading, .date-month-nav, .date-calendar-footer { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 8px; }
+
 /* Ini untuk tampilan date-calendar-heading: mengatur jarak luar, jenis dan ukuran huruf dan warna teks. */
-.date-calendar-heading h2 { margin: 5px 0 0; font-size: 18px; line-height: 1.4; color: var(--date-wood); }
+.date-calendar-heading h2 { 
+    margin: 5px 0 0; 
+    font-size: 18px; 
+    line-height: 1.4; 
+    color: var(--date-wood); }
+
 /* Ini untuk tampilan dialog kalender: mengatur lebar, tinggi dan susunan layout. */
 .date-calendar .date-icon-button {
     width: 44px;
@@ -139,13 +188,29 @@
     cursor: pointer;
 }
 /* Ini untuk tampilan date-month-nav: mengatur jarak luar. */
-.date-month-nav { margin: 22px 0 14px; }
+.date-month-nav { 
+    margin: 22px 0 14px; }
+
 /* Ini untuk tampilan date-month-nav: mengatur jenis dan ukuran huruf dan gaya dan perataan teks. */
-.date-month-nav strong { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+.date-month-nav strong { 
+    font-size: 16px; 
+    font-weight: 600; 
+    text-transform: capitalize; }
+
 /* Ini untuk tampilan date-weekdays: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
-.date-weekdays, .date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+.date-weekdays, .date-days { 
+    display: grid; 
+    grid-template-columns: repeat(7, minmax(0, 1fr)); 
+    gap: 3px; 
+    text-align: center; }
+
 /* Ini untuk tampilan date-weekdays: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.date-weekdays { margin-bottom: 8px; color: var(--date-muted); font-size: 11px; font-weight: 600; }
+.date-weekdays { 
+    margin-bottom: 8px; 
+    color: var(--date-muted); 
+    font-size: 11px; 
+    font-weight: 600; }
+
 /* Ini untuk tampilan tombol pada kumpulan tombol tanggal: mengatur posisi, lebar dan tinggi. */
 .date-calendar .date-days button {
     position: relative;
