@@ -1,7 +1,13 @@
 /* Ini untuk tampilan notifications-intro: mengatur perataan item. */
-.notifications-intro { align-items: center; }
+.notifications-intro {
+    align-items: center;
+}
+
 /* Ini untuk tampilan button: mengatur susunan layout. */
-.notifications-intro .button { flex: none; }
+.notifications-intro .button {
+    flex: none;
+}
+
 /* Ini untuk tampilan notification-stats: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .notification-stats {
     display: grid;
@@ -9,6 +15,7 @@
     gap: 12px;
     margin: 0 0 16px;
 }
+
 /* Ini untuk tampilan notification-stats: mengatur susunan layout, jarak antaritem dan bentuk dan garis tepi. */
 .notification-stats article {
     display: grid;
@@ -18,6 +25,7 @@
     background: #fff;
     padding: 15px 17px;
 }
+
 /* Ini untuk tampilan notification-stats: mengatur warna teks dan jenis dan ukuran huruf. */
 .notification-stats article span,
 .notification-entry-details small,
@@ -25,10 +33,18 @@
     color: var(--muted);
     font-size: 11px;
 }
+
 /* Ini untuk tampilan notification-stats: mengatur warna teks dan jenis dan ukuran huruf. */
-.notification-stats article b { color: var(--brown); font-size: 25px; }
+.notification-stats article b {
+    color: var(--brown);
+    font-size: 25px;
+}
+
 /* Ini untuk tampilan notification-panel: mengatur jarak dalam. */
-.notification-panel { padding: 20px; }
+.notification-panel {
+    padding: 20px;
+}
+
 /* Ini untuk tampilan notification-panel-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
 .notification-panel-heading,
 .notification-entry-top,
@@ -39,14 +55,35 @@
     justify-content: space-between;
     gap: 12px;
 }
+
 /* Ini untuk tampilan notification-panel-heading: mengatur perataan item dan jarak luar. */
-.notification-panel-heading { align-items: flex-start; margin-bottom: 18px; }
+.notification-panel-heading {
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
 /* Ini untuk tampilan notification-panel-heading: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.notification-panel-heading h2 { margin: 0; color: var(--brown); font-size: 20px; }
+.notification-panel-heading h2 {
+    margin: 0;
+    color: var(--brown);
+    font-size: 20px;
+}
+
 /* Ini untuk tampilan muted: mengatur jarak luar dan jenis dan ukuran huruf. */
-.notification-panel-heading p.muted { margin: 6px 0 0; font-size: 12px; }
+.notification-panel-heading p.muted {
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+
 /* Ini untuk tampilan notification-kicker: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
-.notification-kicker { margin: 0 0 6px; color: var(--green-dark); font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.notification-kicker {
+    margin: 0 0 6px;
+    color: var(--green-dark);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
 /* Ini untuk tampilan notification-filters: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .notification-filters {
     display: grid;
@@ -55,8 +92,14 @@
     align-items: center;
     margin-bottom: 15px;
 }
+
 /* Ini untuk tampilan notification-filters: mengatur warna teks dan jenis dan ukuran huruf. */
-.notification-filters label { color: var(--muted); font-size: 11px; font-weight: 600; }
+.notification-filters label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
 /* Ini untuk tampilan notification-filters: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .notification-filters input,
 .notification-filters select {
@@ -68,8 +111,13 @@
     padding: 0 11px;
     color: var(--ink);
 }
+
 /* Ini untuk tampilan daftar notifikasi: mengatur susunan layout dan jarak antaritem. */
-.notification-list { display: grid; gap: 10px; }
+.notification-list {
+    display: grid;
+    gap: 10px;
+}
+
 /* Ini untuk tampilan notification-entry: mengatur bentuk dan garis tepi, latar dan jarak dalam. */
 .notification-entry {
     border: 1px solid var(--line);
@@ -77,28 +125,33 @@
     background: #fff;
     padding: 15px 16px;
 }
+
 /* Ini untuk tampilan notification-entry-top: mengatur jarak dalam dan bentuk dan garis tepi. */
 .notification-entry-top {
     padding-bottom: 12px;
     border-bottom: 1px solid #edf1ec;
 }
+
 /* Ini untuk tampilan notification-order: mengatur susunan layout, perataan item dan jarak antaritem. */
 .notification-order {
     display: flex;
     align-items: center;
     gap: 8px;
 }
+
 /* Ini untuk tampilan notification-order: mengatur warna teks dan jenis dan ukuran huruf. */
 .notification-order a {
     color: var(--brown);
     font-size: 14px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan notification-order saat disorot: mengatur warna teks dan gaya dan perataan teks. */
 .notification-order a:hover {
     color: var(--green-dark);
     text-decoration: underline;
 }
+
 /* Ini untuk tampilan notification-new: mengatur susunan layout, perataan item dan bentuk dan garis tepi. */
 .notification-new,
 .notification-status {
@@ -109,31 +162,37 @@
     font-size: 10px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan notification-new: mengatur latar dan warna teks. */
 .notification-new {
     background: #eef3ff;
     color: #4b5c93;
 }
+
 /* Ini untuk tampilan label status notifikasi: mengatur latar dan warna teks. */
 .notification-status.pending {
     background: #fbf1d9;
     color: #806320;
 }
+
 /* Ini untuk tampilan label status notifikasi: mengatur latar dan warna teks. */
 .notification-status.success {
     background: #e4f1e5;
     color: #3f6545;
 }
+
 /* Ini untuk tampilan label status notifikasi: mengatur latar dan warna teks. */
 .notification-status.info {
     background: #e8f1f3;
     color: #416a72;
 }
+
 /* Ini untuk tampilan label status notifikasi: mengatur latar dan warna teks. */
 .notification-status.muted {
     background: #f0f1ef;
     color: #676e67;
 }
+
 /* Ini untuk tampilan notification-entry-details: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .notification-entry-details {
     display: grid;
@@ -141,35 +200,42 @@
     gap: 14px;
     padding-top: 12px;
 }
+
 /* Ini untuk tampilan notification-entry-details: mengatur lebar, susunan layout dan jarak antaritem. */
 .notification-entry-details > div {
     min-width: 0;
     display: grid;
     gap: 4px;
 }
+
 /* Ini untuk tampilan notification-entry-details: mengatur teks panjang, warna teks dan jenis dan ukuran huruf. */
 .notification-entry-details b {
     overflow-wrap: anywhere;
     color: var(--ink);
     font-size: 12px;
 }
+
 /* Ini untuk tampilan notification-entry-details: mengatur jenis dan ukuran huruf dan teks panjang. */
 .notification-entry-details > div > span {
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
+
 /* Ini untuk tampilan notification-pagination: mengatur jarak dalam. */
 .notification-pagination {
     padding-top: 15px;
 }
+
 /* Ini untuk tampilan notification-pagination: mengatur perataan item. */
 .notification-pagination > div {
     justify-content: flex-end;
 }
+
 /* Ini untuk tampilan muted: mengatur jenis dan ukuran huruf. */
 .notification-pagination .muted {
     font-size: 11px;
 }
+
 /* Ini untuk tampilan notification-empty: mengatur jarak luar, bentuk dan garis tepi dan jarak dalam. */
 .notification-empty {
     margin: 0;
@@ -180,48 +246,99 @@
     font-size: 12px;
     text-align: center;
 }
+
 /* Ini untuk tampilan notification-empty: mengatur susunan layout. */
 .notification-empty b,
-.notification-empty span { display: block; }
+.notification-empty span {
+    display: block;
+}
+
 /* Ini untuk tampilan notification-empty: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .notification-empty b {
     margin-bottom: 5px;
     color: var(--brown);
     font-size: 14px;
 }
+
 /* Ini untuk tampilan notification-error: mengatur warna teks. */
 .notification-error {
     color: var(--red);
 }
 @media (max-width: 1000px) {
     /* Ini untuk tampilan notification-stats di layar hingga 1000px: mengatur jumlah dan ukuran kolom. */
-    .notification-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notification-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     /* Ini untuk tampilan notification-entry-details di layar hingga 1000px: mengatur jumlah dan ukuran kolom. */
-    .notification-entry-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notification-entry-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     /* Ini untuk tampilan notification-filters di layar hingga 1000px: mengatur jumlah dan ukuran kolom. */
-    .notification-filters { grid-template-columns: auto minmax(160px, 1fr) auto minmax(130px, 180px); }
+    .notification-filters {
+        grid-template-columns: auto minmax(160px, 1fr) auto minmax(130px, 180px);
+    }
 }
 @media (max-width: 650px) {
     /* Ini untuk tampilan notifications-intro di layar hingga 650px: mengatur perataan item dan susunan layout. */
-    .notifications-intro { align-items: flex-start; flex-direction: column; }
+    .notifications-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
     /* Ini untuk tampilan notification-panel di layar hingga 650px: mengatur jarak dalam. */
-    .notification-panel { padding: 14px; }
+    .notification-panel {
+        padding: 14px;
+    }
+
     /* Ini untuk tampilan notification-panel-heading di layar hingga 650px: mengatur perataan item. */
-    .notification-panel-heading { align-items: flex-start; }
+    .notification-panel-heading {
+        align-items: flex-start;
+    }
+
     /* Ini untuk tampilan notification-panel-heading di layar hingga 650px: mengatur jenis dan ukuran huruf. */
-    .notification-panel-heading h2 { font-size: 18px; }
+    .notification-panel-heading h2 {
+        font-size: 18px;
+    }
+
     /* Ini untuk tampilan notification-filters di layar hingga 650px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
-    .notification-filters { grid-template-columns: 1fr; gap: 6px; }
+    .notification-filters {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
     /* Ini untuk tampilan notification-filters di layar hingga 650px: mengatur jarak luar. */
-    .notification-filters label:not(:first-child) { margin-top: 5px; }
+    .notification-filters label:not(:first-child) {
+        margin-top: 5px;
+    }
+
     /* Ini untuk tampilan notification-entry di layar hingga 650px: mengatur jarak dalam. */
-    .notification-entry { padding: 12px; }
+    .notification-entry {
+        padding: 12px;
+    }
+
     /* Ini untuk tampilan notification-entry-top di layar hingga 650px: mengatur perataan item dan susunan layout. */
-    .notification-entry-top { align-items: flex-start; flex-direction: column; }
+    .notification-entry-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
     /* Ini untuk tampilan notification-entry-details di layar hingga 650px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
-    .notification-entry-details { grid-template-columns: 1fr; gap: 10px; }
+    .notification-entry-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
     /* Ini untuk tampilan notification-pagination di layar hingga 650px: mengatur perataan item dan susunan layout. */
-    .notification-pagination { align-items: flex-start; flex-direction: column; }
+    .notification-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
     /* Ini untuk tampilan notification-pagination di layar hingga 650px: mengatur lebar dan perataan item. */
-    .notification-pagination > div { width: 100%; justify-content: space-between; }
+    .notification-pagination > div {
+        width: 100%;
+        justify-content: space-between;
+    }
 }

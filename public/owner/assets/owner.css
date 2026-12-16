@@ -1,4 +1,5 @@
 /* top & nav */
+
 /* Ini untuk tampilan header Owner: mengatur susunan layout, perataan item dan jarak luar. */
 .top {
     display: flex;
@@ -13,22 +14,26 @@
     align-items: center;
     gap: 10px;
 }
+
 /* Ini untuk tampilan between: mengatur perataan item. */
 .between {
     justify-content: space-between;
 }
+
 /* Ini untuk tampilan teks kecil pada header Owner: mengatur jenis dan ukuran huruf dan susunan layout. */
 .top small {
     font-size: 11px;
     font-weight: 500;
     display: block;
 }
+
 /* Ini untuk tampilan judul pada header Owner: mengatur jenis dan ukuran huruf dan warna teks. */
 .top h1 {
     font-size: 26px;
     color: var(--g);
     line-height: 1;
 }
+
 /* Ini untuk tampilan btn-ic: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .btn-ic,
 .avatar {
@@ -40,16 +45,19 @@
     place-items: center;
     font-size: 24px;
 }
+
 /* Ini untuk tampilan avatar: mengatur latar, warna teks dan jenis dan ukuran huruf. */
 .avatar {
     background: var(--br);
     color: #fff;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan bell saat disorot: mengatur animasi dan waktunya. */
 .bell:hover svg {
     animation: shake 0.5s;
 }
+
 /* Ini untuk tampilan menu navigasi: mengatur posisi, gerakan atau skala dan lebar. */
 .nav {
     position: fixed;
@@ -67,6 +75,7 @@
     padding: 12px 10px 16px;
     z-index: 5;
 }
+
 /* Ini untuk tampilan tautan pada menu navigasi: mengatur susunan layout, perataan item dan jarak antaritem. */
 .nav a {
     display: flex;
@@ -81,10 +90,12 @@
     z-index: 1;
     color: var(--br);
 }
+
 /* Ini untuk tampilan menu navigasi: mengatur jenis dan ukuran huruf. */
 .nav a.on {
     font-weight: 700;
 }
+
 /* Ini untuk tampilan pill: mengatur posisi, tinggi dan lebar. */
 .pill {
     position: absolute;
@@ -95,48 +106,59 @@
     border-radius: 999px;
     transition: left 0.45s var(--ease);
 }
+
 /* Ini untuk tampilan SVG pada menu navigasi: mengatur gerakan atau skala. */
 .nav a.on svg {
     transform: translateY(-1px);
 }
+
 /* Ini untuk tampilan tautan pada ikon bersama: mengatur jenis dan ukuran huruf. */
 .nav a .ui-icon {
     font-size: 22px;
 }
+
 /* Ini untuk tampilan ikon bersama: mengatur gerakan atau skala. */
 .nav a.on .ui-icon {
     transform: translateY(-1px);
 }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .top .btn-ic .ui-icon {
     font-size: 20px;
 }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .owner-signout .ui-icon {
     font-size: 18px;
 }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .search .ui-icon {
     font-size: 20px;
 }
+
 /* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf dan warna teks. */
 .date-pill-btn .ui-icon,
 .modal-close-btn .ui-icon {
     font-size: 16px;
     color: var(--green-dark);
 }
+
 /* cards */
+
 /* Ini untuk tampilan greet: mengatur jenis dan ukuran huruf dan jarak luar. */
 .greet {
     font-size: 23px;
     margin-top: 6px;
 }
+
 /* Ini untuk tampilan sub: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .sub {
     font-size: 12px;
     color: #888;
     margin-bottom: 14px;
 }
+
 /* Ini untuk tampilan card: mengatur bentuk dan garis tepi, jarak dalam dan jarak luar. */
 .card {
     border: 2px solid var(--gl);
@@ -147,18 +169,22 @@
     background: #fff;
     transition: transform 0.2s;
 }
+
 /* Ini untuk tampilan card saat disorot: mengatur gerakan atau skala. */
 .card:hover {
     transform: translateY(-2px);
 }
+
 /* Ini untuk tampilan card: mengatur jenis dan ukuran huruf. */
 .card h3 {
     font-size: 17px;
 }
+
 /* Ini untuk tampilan center: mengatur gaya dan perataan teks. */
 .card.center {
     text-align: center;
 }
+
 /* Ini untuk tampilan hero-card: mengatur latar, warna teks dan bentuk dan garis tepi. */
 .hero-card {
     background: linear-gradient(135deg, #2d3a33, #3f5246);
@@ -168,22 +194,26 @@
     margin-bottom: 14px;
     box-shadow: 0 10px 24px #2d3a3355;
 }
+
 /* Ini untuk tampilan hero-card: mengatur jenis dan ukuran huruf dan visibilitas. */
 .hero-card small {
     font-size: 10px;
     letter-spacing: 0.8px;
     opacity: 0.8;
 }
+
 /* Ini untuk tampilan big: mengatur jenis dan ukuran huruf dan jarak luar. */
 .big {
     font-size: 26px;
     margin: 10px 0 4px;
 }
+
 /* Ini untuk tampilan big: mengatur jenis dan ukuran huruf. */
 .big b {
     font-size: 34px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan ok: mengatur jenis dan ukuran huruf, visibilitas dan jarak dalam. */
 .ok {
     font-size: 12px;
@@ -191,6 +221,7 @@
     padding-bottom: 12px;
     border-bottom: 1px solid #fff3;
 }
+
 /* Ini untuk tampilan stats: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .stats {
     display: grid;
@@ -198,12 +229,14 @@
     gap: 8px;
     margin-top: 12px;
 }
+
 /* Ini untuk tampilan stats: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .stats b {
     display: block;
     font-size: 15px;
     margin-top: 2px;
 }
+
 /* Ini untuk tampilan chip-d: mengatur latar, bentuk dan garis tepi dan jarak dalam. */
 .chip-d {
     background: #fff2;
@@ -211,6 +244,7 @@
     padding: 4px 10px;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan seg: mengatur susunan layout, latar dan bentuk dan garis tepi. */
 .seg {
     display: flex;
@@ -221,6 +255,7 @@
     font-weight: 600;
     position: relative;
 }
+
 /* Ini untuk tampilan seg: mengatur jarak dalam, bentuk dan garis tepi dan warna teks. */
 .seg button {
     padding: 6px 12px;
@@ -228,21 +263,25 @@
     color: var(--br);
     transition: 0.3s;
 }
+
 /* Ini untuk tampilan seg: mengatur latar dan bayangan. */
 .seg button.on {
     background: #fff;
     box-shadow: 0 1px 4px #0002;
 }
+
 /* Ini untuk tampilan wide: mengatur jarak luar. */
 .seg.wide {
     margin-bottom: 12px;
 }
+
 /* Ini untuk tampilan wide: mengatur susunan layout, jarak dalam dan jenis dan ukuran huruf. */
 .seg.wide button {
     flex: 1;
     padding: 10px 4px;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan bars: mengatur susunan layout, perataan item dan tinggi. */
 .bars {
     display: flex;
@@ -252,6 +291,7 @@
     margin-top: 14px;
     gap: 6px;
 }
+
 /* Ini untuk tampilan bar: mengatur susunan layout, gaya dan perataan teks dan jenis dan ukuran huruf. */
 .bar {
     flex: 1;
@@ -270,6 +310,7 @@
         background 0.2s,
         transform 0.2s;
 }
+
 /* Ini untuk tampilan bar saat disorot: mengatur warna teks, latar dan gerakan atau skala. */
 .bar:hover,
 .bar:focus-visible {
@@ -278,10 +319,12 @@
     transform: translateY(-2px);
     outline: none;
 }
+
 /* Ini untuk tampilan bar saat fokus: mengatur bayangan. */
 .bar:focus-visible {
     box-shadow: 0 0 0 2px var(--gl);
 }
+
 /* Ini untuk tampilan bar: mengatur susunan layout, lebar dan bentuk dan garis tepi. */
 .bar i {
     display: block;
@@ -293,14 +336,17 @@
     transition: height 0.9s var(--ease);
     transition-delay: calc(var(--n) * 60ms);
 }
+
 /* Ini untuk tampilan hi: mengatur latar. */
 .bar.hi i {
     background: var(--g);
 }
+
 /* Ini untuk tampilan hi: mengatur jenis dan ukuran huruf. */
 .bar.hi {
     font-weight: 700;
 }
+
 /* Ini untuk tampilan num: mengatur jenis dan ukuran huruf, jarak luar dan jarak dalam. */
 .num {
     font-size: 24px;
@@ -309,14 +355,17 @@
     padding-bottom: 8px;
     border-bottom: 1px solid #e8f0e9;
 }
+
 /* Ini untuk tampilan meta: mengatur jenis dan ukuran huruf. */
 .meta {
     font-size: 12px;
 }
+
 /* Ini untuk tampilan meta: mengatur warna teks. */
 .meta b {
     color: var(--g);
 }
+
 /* Ini untuk tampilan ic: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .ic {
     width: 32px;
@@ -327,6 +376,7 @@
     place-items: center;
     color: var(--g);
 }
+
 /* Ini untuk tampilan krow: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .krow {
     display: flex;
@@ -334,10 +384,12 @@
     font-size: 12px;
     padding: 4px 0;
 }
+
 /* Ini untuk tampilan sec: mengatur jarak luar. */
 .sec {
     margin: 6px 0 10px;
 }
+
 /* Ini untuk tampilan prod: mengatur susunan layout, jarak antaritem dan perataan item. */
 .prod {
     display: flex;
@@ -350,6 +402,7 @@
     box-shadow: 3px 3px 0 var(--gl);
     position: relative;
 }
+
 /* Ini untuk tampilan prod: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .prod img {
     width: 64px;
@@ -358,6 +411,7 @@
     object-fit: cover;
     background: var(--gl);
 }
+
 /* Ini untuk tampilan rk: mengatur posisi, latar dan warna teks. */
 .prod .rk {
     position: absolute;
@@ -372,29 +426,34 @@
     display: grid;
     place-items: center;
 }
+
 /* Ini untuk tampilan prod: mengatur susunan layout dan jenis dan ukuran huruf. */
 .prod div {
     flex: 1;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan prod: mengatur jenis dan ukuran huruf, susunan layout dan jarak luar. */
 .prod b {
     font-size: 15px;
     display: block;
     margin-bottom: 2px;
 }
+
 /* Ini untuk tampilan om: mengatur susunan layout, perataan item dan jarak luar. */
 .prod .om {
     display: flex;
     justify-content: space-between;
     margin-top: 6px;
 }
+
 /* Ini untuk tampilan om: mengatur warna teks dan jenis dan ukuran huruf. */
 .prod .om strong {
     color: var(--g);
     font-size: 15px;
 }
 /* orders */
+
 /* Ini untuk tampilan grafik indikator: mengatur lebar, tinggi dan jarak luar. */
 .gauge {
     width: 230px;
@@ -403,10 +462,12 @@
     stroke-width: 16;
     stroke-linecap: round;
 }
+
 /* Ini untuk tampilan garis latar SVG pada indikator kapasitas Owner. stroke mengambil warna hijau muda dari --gl. */
 .g-bg {
     stroke: var(--gl);
 }
+
 /* Ini untuk tampilan g-fg: mengatur garis SVG dan perubahan halus. */
 .g-fg {
     stroke: var(--g);
@@ -414,18 +475,21 @@
     stroke-dashoffset: 100;
     transition: stroke-dashoffset 1.4s var(--ease) 0.2s;
 }
+
 /* Ini untuk tampilan gnum: mengatur jenis dan ukuran huruf dan jarak luar. */
 .gnum {
     font-size: 34px;
     font-weight: 700;
     margin-top: -62px;
 }
+
 /* Ini untuk tampilan center: mengatur susunan layout, jarak luar dan jenis dan ukuran huruf. */
 .card.center small {
     display: block;
     margin-top: 22px;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan search: mengatur susunan layout, perataan item dan jarak antaritem. */
 .search {
     display: flex;
@@ -437,6 +501,7 @@
     margin-bottom: 12px;
     box-shadow: 3px 3px 0 var(--gl);
 }
+
 /* Ini untuk tampilan search: mengatur susunan layout, bentuk dan garis tepi dan garis fokus. */
 .search input {
     flex: 1;
@@ -445,6 +510,7 @@
     font: inherit;
     font-size: 14px;
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, bentuk dan garis tepi dan jarak dalam. */
 .ord {
     display: block;
@@ -456,6 +522,7 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 70ms);
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .ord .h {
     display: flex;
@@ -463,6 +530,7 @@
     font-weight: 700;
     font-size: 14px;
 }
+
 /* Ini untuk tampilan tag: mengatur latar, jenis dan ukuran huruf dan jarak dalam. */
 .tag {
     background: var(--gl);
@@ -471,6 +539,7 @@
     border-radius: 99px;
     font-weight: 500;
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, perataan item dan jarak antaritem. */
 .ord .b {
     display: flex;
@@ -478,20 +547,24 @@
     gap: 12px;
     margin: 10px 0;
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout dan jenis dan ukuran huruf. */
 .ord .b > div {
     flex: 1;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan teks tebal pada kartu pesanan: mengatur jenis dan ukuran huruf dan susunan layout. */
 .ord .b b {
     font-size: 15px;
     display: block;
 }
+
 /* Ini untuk tampilan teks tebal pada kartu pesanan: mengatur warna teks. */
 .ord .b strong {
     color: var(--br);
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, gaya dan perataan teks dan latar. */
 .ord .go {
     display: block;
@@ -503,10 +576,12 @@
     font-weight: 600;
     transition: 0.2s;
 }
+
 /* Ini untuk tampilan kartu pesanan saat disorot: mengatur efek visual. */
 .ord .go:hover {
     filter: brightness(1.1);
 }
+
 /* Ini untuk tampilan empty: mengatur gaya dan perataan teks, warna teks dan jarak dalam. */
 .empty {
     text-align: center;
@@ -514,6 +589,7 @@
     padding: 30px;
 }
 /* detail */
+
 /* Ini untuk tampilan dbox: mengatur bentuk dan garis tepi, jarak dalam dan jarak luar. */
 .dbox {
     border: 2px solid var(--gl);
@@ -524,16 +600,19 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 90ms);
 }
+
 /* Ini untuk tampilan dbox: mengatur jenis dan ukuran huruf. */
 .dbox small {
     font-size: 11px;
 }
+
 /* Ini untuk tampilan dbox: mengatur bentuk dan garis tepi dan jarak luar. */
 .dbox hr {
     border: 0;
     border-top: 1px solid #dde6de;
     margin: 10px 0;
 }
+
 /* Ini untuk tampilan bukti pembayaran: mengatur latar, bentuk dan garis tepi dan tinggi. */
 .proof {
     background: var(--gl);
@@ -548,6 +627,7 @@
     font-size: 12px;
     overflow: auto;
 }
+
 /* Ini untuk tampilan gambar pada bukti pembayaran: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .proof img {
     width: 100%;
@@ -555,6 +635,7 @@
     max-height: 380px;
     object-fit: contain;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout, perataan item dan jarak antaritem. */
 .mi {
     display: flex;
@@ -563,6 +644,7 @@
     padding: 8px 0;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan mi: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .mi i {
     width: 34px;
@@ -573,10 +655,12 @@
     position: relative;
     transition: 0.25s;
 }
+
 /* Ini untuk tampilan ck: mengatur latar. */
 .mi i.ck {
     background: var(--g);
 }
+
 /* Ini untuk tampilan penanda tambahan pada ck: mengatur isi elemen semu, warna teks dan posisi. */
 .mi i.ck::after {
     content: "✓";
@@ -586,18 +670,22 @@
     display: grid;
     place-items: center;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout. */
 .mi span {
     flex: 1;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout. */
 .mi b {
     display: block;
 }
+
 /* Ini untuk tampilan mi: mengatur warna teks. */
 .mi small {
     color: #666;
 }
+
 /* Ini untuk tampilan jd: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .jd {
     display: flex;
@@ -605,6 +693,7 @@
     font-size: 12px;
     margin-top: 8px;
 }
+
 /* Ini untuk tampilan cta: mengatur posisi, gerakan atau skala dan lebar. */
 .cta {
     position: fixed;
@@ -619,6 +708,7 @@
     border: 2px solid var(--gl);
     border-bottom: 0;
 }
+
 /* Ini untuk tampilan skel: mengatur tinggi, bentuk dan garis tepi dan jarak luar. */
 .skel {
     height: 90px;
@@ -629,6 +719,7 @@
     animation: shimmer 1.2s infinite;
 }
 /* produk */
+
 /* Ini untuk tampilan chips: mengatur susunan layout, jarak antaritem dan area scroll atau isi yang meluap. */
 .chips {
     display: flex;
@@ -637,6 +728,7 @@
     margin-bottom: 12px;
     padding-bottom: 4px;
 }
+
 /* Ini untuk tampilan chips: mengatur latar, warna teks dan jenis dan ukuran huruf. */
 .chips button {
     background: var(--gl);
@@ -648,16 +740,19 @@
     white-space: nowrap;
     transition: 0.25s;
 }
+
 /* Ini untuk tampilan chips: mengatur latar dan warna teks. */
 .chips button.on {
     background: var(--g);
     color: #fff;
 }
+
 /* Ini untuk tampilan crit: mengatur latar dan warna teks. */
 .chips .crit {
     background: var(--br);
     color: #fff;
 }
+
 /* Ini untuk tampilan baris produk: mengatur susunan layout, jarak antaritem dan perataan item. */
 .pr {
     display: flex;
@@ -669,6 +764,7 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 60ms);
 }
+
 /* Ini untuk tampilan baris produk: mengatur bentuk dan garis tepi. */
 .pr:last-child {
     border: 0;
@@ -683,21 +779,25 @@
     background: var(--gl);
     flex: none;
 }
+
 /* Ini untuk tampilan baris produk: mengatur susunan layout dan lebar. */
 .pr div {
     flex: 1;
     min-width: 0;
 }
+
 /* Ini untuk tampilan teks tebal pada baris produk: mengatur jenis dan ukuran huruf. */
 .pr b {
     font-size: 15px;
 }
+
 /* Ini untuk tampilan teks kecil pada baris produk: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .pr small {
     display: block;
     font-size: 12px;
     margin: 1px 0 6px;
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur tinggi, bentuk dan garis tepi dan latar. */
 .meter {
     height: 5px;
@@ -705,6 +805,7 @@
     background: var(--gl);
     overflow: hidden;
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur susunan layout, tinggi dan lebar. */
 .meter i {
     display: block;
@@ -714,10 +815,12 @@
     border-radius: 9px;
     transition: width 1s var(--ease);
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur latar. */
 .meter.low i {
     background: var(--br);
 }
+
 /* Ini untuk tampilan pesan singkat: mengatur posisi, gerakan atau skala dan latar. */
 .toast {
     position: fixed;
@@ -734,11 +837,13 @@
     transition: 0.35s var(--ease);
     z-index: 20;
 }
+
 /* Ini untuk tampilan pesan singkat: mengatur visibilitas dan gerakan atau skala. */
 .toast.on {
     opacity: 1;
     transform: translate(-50%, 0);
 }
+
 /* Ini untuk tampilan btn-logout: mengatur susunan layout, perataan item dan jarak antaritem. */
 .btn-logout {
     display: flex;
@@ -752,16 +857,19 @@
     font-weight: 700;
     white-space: nowrap;
 }
+
 /* Ini untuk tampilan btn-logout: mengatur lebar dan tinggi. */
 .btn-logout svg {
     width: 17px;
     height: 17px;
 }
+
 /* Ini untuk tampilan btn-logout saat disorot: mengatur latar dan warna teks. */
 .btn-logout:hover {
     background: var(--g);
     color: #fff;
 }
+
 /* Ini untuk tampilan header Owner: mengatur susunan layout, perataan item dan jarak luar. */
 .top {
     display: flex;
@@ -769,28 +877,33 @@
     align-items: center;
     margin-bottom: 12px;
 }
+
 /* Ini untuk tampilan row: mengatur susunan layout, perataan item dan jarak antaritem. */
 .row {
     display: flex;
     align-items: center;
     gap: 10px;
 }
+
 /* Ini untuk tampilan between: mengatur perataan item. */
 .between {
     justify-content: space-between;
 }
+
 /* Ini untuk tampilan teks kecil pada header Owner: mengatur jenis dan ukuran huruf dan susunan layout. */
 .top small {
     font-size: 11px;
     font-weight: 500;
     display: block;
 }
+
 /* Ini untuk tampilan judul pada header Owner: mengatur jenis dan ukuran huruf dan warna teks. */
 .top h1 {
     font-size: 26px;
     color: var(--g);
     line-height: 1;
 }
+
 /* Ini untuk tampilan btn-ic: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .btn-ic,
 .avatar {
@@ -802,12 +915,14 @@
     place-items: center;
     font-size: 24px;
 }
+
 /* Ini untuk tampilan avatar: mengatur latar, warna teks dan jenis dan ukuran huruf. */
 .avatar {
     background: var(--br);
     color: #fff;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan bell saat disorot: mengatur animasi dan waktunya. */
 .bell:hover svg {
     animation: shake 0.5s;
@@ -830,6 +945,7 @@
     padding: 12px 10px 16px;
     z-index: 5;
 }
+
 /* Ini untuk tampilan tautan pada menu navigasi: mengatur susunan layout, perataan item dan jarak antaritem. */
 .nav a {
     display: flex;
@@ -844,10 +960,12 @@
     z-index: 1;
     color: var(--br);
 }
+
 /* Ini untuk tampilan menu navigasi: mengatur jenis dan ukuran huruf. */
 .nav a.on {
     font-weight: 700;
 }
+
 /* Ini untuk tampilan pill: mengatur posisi, tinggi dan lebar. */
 .pill {
     position: absolute;
@@ -858,6 +976,7 @@
     border-radius: 999px;
     transition: left 0.45s var(--ease);
 }
+
 /* Ini untuk tampilan SVG pada menu navigasi: mengatur gerakan atau skala. */
 .nav a.on svg {
     transform: translateY(-1px);
@@ -868,12 +987,14 @@
     font-size: 23px;
     margin-top: 6px;
 }
+
 /* Ini untuk tampilan sub: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .sub {
     font-size: 12px;
     color: #888;
     margin-bottom: 14px;
 }
+
 /* Ini untuk tampilan card: mengatur bentuk dan garis tepi, jarak dalam dan jarak luar. */
 .card {
     border: 2px solid var(--gl);
@@ -884,14 +1005,17 @@
     background: #fff;
     transition: transform 0.2s;
 }
+
 /* Ini untuk tampilan card saat disorot: mengatur gerakan atau skala. */
 .card:hover {
     transform: translateY(-2px);
 }
+
 /* Ini untuk tampilan card: mengatur jenis dan ukuran huruf. */
 .card h3 {
     font-size: 17px;
 }
+
 /* Ini untuk tampilan center: mengatur gaya dan perataan teks. */
 .card.center {
     text-align: center;
@@ -906,22 +1030,26 @@
     margin-bottom: 14px;
     box-shadow: 0 10px 24px #2d3a3355;
 }
+
 /* Ini untuk tampilan hero-card: mengatur jenis dan ukuran huruf dan visibilitas. */
 .hero-card small {
     font-size: 10px;
     letter-spacing: 0.8px;
     opacity: 0.8;
 }
+
 /* Ini untuk tampilan big: mengatur jenis dan ukuran huruf dan jarak luar. */
 .big {
     font-size: 26px;
     margin: 10px 0 4px;
 }
+
 /* Ini untuk tampilan big: mengatur jenis dan ukuran huruf. */
 .big b {
     font-size: 34px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan ok: mengatur jenis dan ukuran huruf, visibilitas dan jarak dalam. */
 .ok {
     font-size: 12px;
@@ -929,6 +1057,7 @@
     padding-bottom: 12px;
     border-bottom: 1px solid #fff3;
 }
+
 /* Ini untuk tampilan stats: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .stats {
     display: grid;
@@ -936,12 +1065,14 @@
     gap: 8px;
     margin-top: 12px;
 }
+
 /* Ini untuk tampilan stats: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .stats b {
     display: block;
     font-size: 15px;
     margin-top: 2px;
 }
+
 /* Ini untuk tampilan chip-d: mengatur latar, bentuk dan garis tepi dan jarak dalam. */
 .chip-d {
     background: #fff2;
@@ -960,6 +1091,7 @@
     font-weight: 600;
     position: relative;
 }
+
 /* Ini untuk tampilan seg: mengatur jarak dalam, bentuk dan garis tepi dan warna teks. */
 .seg button {
     padding: 6px 12px;
@@ -967,15 +1099,18 @@
     color: var(--br);
     transition: 0.3s;
 }
+
 /* Ini untuk tampilan seg: mengatur latar dan bayangan. */
 .seg button.on {
     background: #fff;
     box-shadow: 0 1px 4px #0002;
 }
+
 /* Ini untuk tampilan wide: mengatur jarak luar. */
 .seg.wide {
     margin-bottom: 12px;
 }
+
 /* Ini untuk tampilan wide: mengatur susunan layout, jarak dalam dan jenis dan ukuran huruf. */
 .seg.wide button {
     flex: 1;
@@ -992,6 +1127,7 @@
     margin-top: 14px;
     gap: 6px;
 }
+
 /* Ini untuk tampilan bar: mengatur susunan layout, gaya dan perataan teks dan jenis dan ukuran huruf. */
 .bar {
     flex: 1;
@@ -1010,6 +1146,7 @@
         background 0.2s,
         transform 0.2s;
 }
+
 /* Ini untuk tampilan bar saat disorot: mengatur warna teks, latar dan gerakan atau skala. */
 .bar:hover,
 .bar:focus-visible {
@@ -1018,10 +1155,12 @@
     transform: translateY(-2px);
     outline: none;
 }
+
 /* Ini untuk tampilan bar saat fokus: mengatur bayangan. */
 .bar:focus-visible {
     box-shadow: 0 0 0 2px var(--gl);
 }
+
 /* Ini untuk tampilan bar: mengatur susunan layout, lebar dan bentuk dan garis tepi. */
 .bar i {
     display: block;
@@ -1033,10 +1172,12 @@
     transition: height 0.9s var(--ease);
     transition-delay: calc(var(--n) * 60ms);
 }
+
 /* Ini untuk tampilan hi: mengatur latar. */
 .bar.hi i {
     background: var(--g);
 }
+
 /* Ini untuk tampilan hi: mengatur jenis dan ukuran huruf. */
 .bar.hi {
     font-weight: 700;
@@ -1050,14 +1191,17 @@
     padding-bottom: 8px;
     border-bottom: 1px solid #e8f0e9;
 }
+
 /* Ini untuk tampilan meta: mengatur jenis dan ukuran huruf. */
 .meta {
     font-size: 12px;
 }
+
 /* Ini untuk tampilan meta: mengatur warna teks. */
 .meta b {
     color: var(--g);
 }
+
 /* Ini untuk tampilan ic: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .ic {
     width: 32px;
@@ -1068,6 +1212,7 @@
     place-items: center;
     color: var(--g);
 }
+
 /* Ini untuk tampilan krow: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .krow {
     display: flex;
@@ -1075,6 +1220,7 @@
     font-size: 12px;
     padding: 4px 0;
 }
+
 /* Ini untuk tampilan sec: mengatur jarak luar. */
 .sec {
     margin: 6px 0 10px;
@@ -1092,6 +1238,7 @@
     box-shadow: 3px 3px 0 var(--gl);
     position: relative;
 }
+
 /* Ini untuk tampilan prod: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .prod img {
     width: 64px;
@@ -1100,6 +1247,7 @@
     object-fit: cover;
     background: var(--gl);
 }
+
 /* Ini untuk tampilan rk: mengatur posisi, latar dan warna teks. */
 .prod .rk {
     position: absolute;
@@ -1114,23 +1262,27 @@
     display: grid;
     place-items: center;
 }
+
 /* Ini untuk tampilan prod: mengatur susunan layout dan jenis dan ukuran huruf. */
 .prod div {
     flex: 1;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan prod: mengatur jenis dan ukuran huruf, susunan layout dan jarak luar. */
 .prod b {
     font-size: 15px;
     display: block;
     margin-bottom: 2px;
 }
+
 /* Ini untuk tampilan om: mengatur susunan layout, perataan item dan jarak luar. */
 .prod .om {
     display: flex;
     justify-content: space-between;
     margin-top: 6px;
 }
+
 /* Ini untuk tampilan om: mengatur warna teks dan jenis dan ukuran huruf. */
 .prod .om strong {
     color: var(--g);
@@ -1145,10 +1297,12 @@
     stroke-width: 16;
     stroke-linecap: round;
 }
+
 /* Ini untuk tampilan garis latar SVG pada indikator kapasitas Owner. stroke mengambil warna hijau muda dari --gl. */
 .g-bg {
     stroke: var(--gl);
 }
+
 /* Ini untuk tampilan g-fg: mengatur garis SVG dan perubahan halus. */
 .g-fg {
     stroke: var(--g);
@@ -1156,12 +1310,14 @@
     stroke-dashoffset: 100;
     transition: stroke-dashoffset 1.4s var(--ease) 0.2s;
 }
+
 /* Ini untuk tampilan gnum: mengatur jenis dan ukuran huruf dan jarak luar. */
 .gnum {
     font-size: 34px;
     font-weight: 700;
     margin-top: -62px;
 }
+
 /* Ini untuk tampilan center: mengatur susunan layout, jarak luar dan jenis dan ukuran huruf. */
 .card.center small {
     display: block;
@@ -1180,6 +1336,7 @@
     margin-bottom: 12px;
     box-shadow: 3px 3px 0 var(--gl);
 }
+
 /* Ini untuk tampilan search: mengatur susunan layout, bentuk dan garis tepi dan garis fokus. */
 .search input {
     flex: 1;
@@ -1200,6 +1357,7 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 70ms);
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .ord .h {
     display: flex;
@@ -1207,6 +1365,7 @@
     font-weight: 700;
     font-size: 14px;
 }
+
 /* Ini untuk tampilan tag: mengatur latar, jenis dan ukuran huruf dan jarak dalam. */
 .tag {
     background: var(--gl);
@@ -1215,6 +1374,7 @@
     border-radius: 99px;
     font-weight: 500;
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, perataan item dan jarak antaritem. */
 .ord .b {
     display: flex;
@@ -1222,20 +1382,24 @@
     gap: 12px;
     margin: 10px 0;
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout dan jenis dan ukuran huruf. */
 .ord .b > div {
     flex: 1;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan teks tebal pada kartu pesanan: mengatur jenis dan ukuran huruf dan susunan layout. */
 .ord .b b {
     font-size: 15px;
     display: block;
 }
+
 /* Ini untuk tampilan teks tebal pada kartu pesanan: mengatur warna teks. */
 .ord .b strong {
     color: var(--br);
 }
+
 /* Ini untuk tampilan kartu pesanan: mengatur susunan layout, gaya dan perataan teks dan latar. */
 .ord .go {
     display: block;
@@ -1247,10 +1411,12 @@
     font-weight: 600;
     transition: 0.2s;
 }
+
 /* Ini untuk tampilan kartu pesanan saat disorot: mengatur efek visual. */
 .ord .go:hover {
     filter: brightness(1.1);
 }
+
 /* Ini untuk tampilan empty: mengatur gaya dan perataan teks, warna teks dan jarak dalam. */
 .empty {
     text-align: center;
@@ -1268,16 +1434,19 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 90ms);
 }
+
 /* Ini untuk tampilan dbox: mengatur jenis dan ukuran huruf. */
 .dbox small {
     font-size: 11px;
 }
+
 /* Ini untuk tampilan dbox: mengatur bentuk dan garis tepi dan jarak luar. */
 .dbox hr {
     border: 0;
     border-top: 1px solid #dde6de;
     margin: 10px 0;
 }
+
 /* Ini untuk tampilan bukti pembayaran: mengatur latar, bentuk dan garis tepi dan tinggi. */
 .proof {
     background: var(--gl);
@@ -1291,12 +1460,14 @@
     font-size: 12px;
     overflow: hidden;
 }
+
 /* Ini untuk tampilan gambar pada bukti pembayaran: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .proof img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout, perataan item dan jarak antaritem. */
 .mi {
     display: flex;
@@ -1305,6 +1476,7 @@
     padding: 8px 0;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan mi: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .mi i {
     width: 34px;
@@ -1315,10 +1487,12 @@
     position: relative;
     transition: 0.25s;
 }
+
 /* Ini untuk tampilan ck: mengatur latar. */
 .mi i.ck {
     background: var(--g);
 }
+
 /* Ini untuk tampilan penanda tambahan pada ck: mengatur isi elemen semu, warna teks dan posisi. */
 .mi i.ck::after {
     content: "✓";
@@ -1328,18 +1502,22 @@
     display: grid;
     place-items: center;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout. */
 .mi span {
     flex: 1;
 }
+
 /* Ini untuk tampilan mi: mengatur susunan layout. */
 .mi b {
     display: block;
 }
+
 /* Ini untuk tampilan mi: mengatur warna teks. */
 .mi small {
     color: #666;
 }
+
 /* Ini untuk tampilan jd: mengatur susunan layout, perataan item dan jenis dan ukuran huruf. */
 .jd {
     display: flex;
@@ -1347,6 +1525,7 @@
     font-size: 12px;
     margin-top: 8px;
 }
+
 /* Ini untuk tampilan cta: mengatur posisi, gerakan atau skala dan lebar. */
 .cta {
     position: fixed;
@@ -1361,6 +1540,7 @@
     border: 2px solid var(--gl);
     border-bottom: 0;
 }
+
 /* Ini untuk tampilan skel: mengatur tinggi, bentuk dan garis tepi dan jarak luar. */
 .skel {
     height: 90px;
@@ -1379,6 +1559,7 @@
     margin-bottom: 12px;
     padding-bottom: 4px;
 }
+
 /* Ini untuk tampilan chips: mengatur latar, warna teks dan jenis dan ukuran huruf. */
 .chips button {
     background: var(--gl);
@@ -1390,16 +1571,19 @@
     white-space: nowrap;
     transition: 0.25s;
 }
+
 /* Ini untuk tampilan chips: mengatur latar dan warna teks. */
 .chips button.on {
     background: var(--g);
     color: #fff;
 }
+
 /* Ini untuk tampilan crit: mengatur latar dan warna teks. */
 .chips .crit {
     background: var(--br);
     color: #fff;
 }
+
 /* Ini untuk tampilan baris produk: mengatur susunan layout, jarak antaritem dan perataan item. */
 .pr {
     display: flex;
@@ -1411,10 +1595,12 @@
     animation: rise 0.5s var(--ease) both;
     animation-delay: calc(var(--i) * 60ms);
 }
+
 /* Ini untuk tampilan baris produk: mengatur bentuk dan garis tepi. */
 .pr:last-child {
     border: 0;
 }
+
 /* Ini untuk tampilan gambar pada baris produk: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .pr img {
     width: 50px;
@@ -1424,21 +1610,25 @@
     background: var(--gl);
     flex: none;
 }
+
 /* Ini untuk tampilan baris produk: mengatur susunan layout dan lebar. */
 .pr div {
     flex: 1;
     min-width: 0;
 }
+
 /* Ini untuk tampilan teks tebal pada baris produk: mengatur jenis dan ukuran huruf. */
 .pr b {
     font-size: 15px;
 }
+
 /* Ini untuk tampilan teks kecil pada baris produk: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .pr small {
     display: block;
     font-size: 12px;
     margin: 1px 0 6px;
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur tinggi, bentuk dan garis tepi dan latar. */
 .meter {
     height: 5px;
@@ -1446,6 +1636,7 @@
     background: var(--gl);
     overflow: hidden;
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur susunan layout, tinggi dan lebar. */
 .meter i {
     display: block;
@@ -1455,6 +1646,7 @@
     border-radius: 9px;
     transition: width 1s var(--ease);
 }
+
 /* Ini untuk tampilan indikator kapasitas: mengatur latar. */
 .meter.low i {
     background: var(--br);
@@ -1476,6 +1668,7 @@
     transition: 0.35s var(--ease);
     z-index: 20;
 }
+
 /* Ini untuk tampilan pesan singkat: mengatur visibilitas dan gerakan atau skala. */
 .toast.on {
     opacity: 1;
@@ -1495,11 +1688,13 @@
     font-weight: 700;
     white-space: nowrap;
 }
+
 /* Ini untuk tampilan btn-logout: mengatur lebar dan tinggi. */
 .btn-logout svg {
     width: 17px;
     height: 17px;
 }
+
 /* Ini untuk tampilan btn-logout saat disorot: mengatur latar dan warna teks. */
 .btn-logout:hover {
     background: var(--g);
@@ -1511,6 +1706,7 @@
     body {
         justify-content: stretch;
     }
+
     /* Ini untuk tampilan tampilan autentikasi di layar hingga 480px: mengatur lebar, tinggi dan jarak dalam. */
     .app:not(.auth):not(.splash) {
         width: 100%;
@@ -1519,24 +1715,29 @@
         padding: max(12px, env(safe-area-inset-top)) 14px
             calc(96px + env(safe-area-inset-bottom));
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 480px: mengatur jarak antaritem dan jarak dalam. */
     .top {
         gap: 8px;
         padding: 5px 0 12px;
     }
+
     /* Ini untuk tampilan judul pada header Owner di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .top h1 {
         font-size: clamp(21px, 6vw, 26px);
     }
+
     /* Ini untuk tampilan teks kecil pada header Owner di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .top small {
         font-size: 10px;
     }
+
     /* Ini untuk tampilan btn-logout di layar hingga 480px: mengatur tinggi dan jarak dalam. */
     .btn-logout {
         min-height: 40px;
         padding: 8px 10px;
     }
+
     /* Ini untuk tampilan menu navigasi di layar hingga 480px: mengatur posisi, gerakan atau skala dan lebar. */
     .nav {
         left: 0;
@@ -1547,6 +1748,7 @@
         padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
         box-shadow: 0 -5px 22px #23332612;
     }
+
     /* Ini untuk tampilan tautan pada menu navigasi di layar hingga 480px: mengatur lebar, susunan layout dan jarak dalam. */
     .nav a {
         min-width: 0;
@@ -1554,52 +1756,64 @@
         padding: 8px 5px;
         font-size: 10px;
     }
+
     /* Ini untuk tampilan pill di layar hingga 480px: mengatur posisi. */
     .pill {
         top: 8px;
     }
+
     /* Ini untuk tampilan hero-card di layar hingga 480px: mengatur bentuk dan garis tepi. */
     .hero-card,
     .card {
         border-radius: 19px;
     }
+
     /* Ini untuk tampilan hero-card di layar hingga 480px: mengatur jarak dalam. */
     .hero-card {
         padding: 17px;
     }
+
     /* Ini untuk tampilan stats di layar hingga 480px: mengatur jarak antaritem. */
     .stats {
         gap: 6px;
     }
+
     /* Ini untuk tampilan stats di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .stats small {
         font-size: 8px;
     }
+
     /* Ini untuk tampilan stats di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .stats b {
         font-size: 13px;
     }
+
     /* Ini untuk tampilan seg di layar hingga 480px: mengatur lebar. */
     .seg {
         max-width: 68%;
     }
+
     /* Ini untuk tampilan seg di layar hingga 480px: mengatur jarak dalam dan jenis dan ukuran huruf. */
     .seg button {
         padding: 6px 8px;
         font-size: 10px;
     }
+
     /* Ini untuk tampilan wide di layar hingga 480px: mengatur lebar. */
     .seg.wide {
         max-width: none;
     }
+
     /* Ini untuk tampilan wide di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .seg.wide button {
         font-size: 11px;
     }
+
     /* Ini untuk tampilan grafik indikator di layar hingga 480px: mengatur lebar. */
     .gauge {
         width: min(230px, 75vw);
     }
+
     /* Ini untuk tampilan cta di layar hingga 480px: mengatur posisi dan jarak dalam. */
     .cta {
         bottom: env(safe-area-inset-bottom);
@@ -1616,6 +1830,7 @@
     body[data-page="detail"] .app {
         max-width: 840px;
     }
+
     /* Ini untuk tampilan menu navigasi di layar mulai 481px: mengatur lebar. */
     body[data-page="dashboard"] .nav,
     body[data-page="orders"] .nav,
@@ -1635,6 +1850,7 @@
         justify-content: flex-start;
         background: #f2f5f0;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur lebar, tinggi dan jarak luar. */
     body[data-page="dashboard"] .app,
     body[data-page="orders"] .app,
@@ -1650,6 +1866,7 @@
         background: #f7f9f6;
         box-shadow: 0 0 40px #28382b0b;
     }
+
     /* Ini untuk tampilan menu navigasi di layar mulai 900px: mengatur posisi, gerakan atau skala dan lebar. */
     body[data-page="dashboard"] .nav,
     body[data-page="orders"] .nav,
@@ -1671,6 +1888,7 @@
         border-radius: 0 22px 22px 0;
         box-shadow: 5px 0 28px #28382b0b;
     }
+
     /* Ini untuk tampilan tautan pada menu navigasi di layar mulai 900px: mengatur susunan layout, perataan item dan jarak antaritem. */
     body[data-page="dashboard"] .nav a,
     body[data-page="orders"] .nav a,
@@ -1684,6 +1902,7 @@
         padding: 10px 16px;
         font-size: 14px;
     }
+
     /* Ini untuk tampilan pill di layar mulai 900px: mengatur posisi, tinggi dan bentuk dan garis tepi. */
     body[data-page="dashboard"] .pill,
     body[data-page="orders"] .pill,
@@ -1695,30 +1914,36 @@
         height: 52px;
         border-radius: 14px;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
     .top {
         margin-bottom: 0;
         padding-bottom: 22px;
         border-bottom: 1px solid #e4ece5;
     }
+
     /* Ini untuk tampilan judul pada header Owner di layar mulai 900px: mengatur jenis dan ukuran huruf. */
     .top h1 {
         font-size: 30px;
     }
+
     /* Ini untuk tampilan greet di layar mulai 900px: mengatur jenis dan ukuran huruf. */
     .greet {
         font-size: 30px;
     }
+
     /* Ini untuk tampilan sub di layar mulai 900px: mengatur jenis dan ukuran huruf. */
     .sub {
         font-size: 14px;
     }
+
     /* Ini untuk tampilan hero-card di layar mulai 900px: mengatur jarak dalam dan bentuk dan garis tepi. */
     .hero-card,
     .card {
         padding: 22px;
         border-radius: 22px;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
     body[data-page="dashboard"] .app {
         display: grid;
@@ -1726,28 +1951,33 @@
         align-content: start;
         gap: 18px;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur letak di grid. */
     body[data-page="dashboard"] .top,
     body[data-page="dashboard"] .app > section:nth-of-type(1),
     body[data-page="dashboard"] .sec {
         grid-column: 1 / -1;
     }
+
     /* Ini untuk tampilan hero-card di layar mulai 900px: mengatur letak di grid dan jarak luar. */
     body[data-page="dashboard"] .hero-card {
         grid-column: span 5;
         margin: 0;
     }
+
     /* Ini untuk tampilan card di layar mulai 900px: mengatur letak di grid dan jarak luar. */
     body[data-page="dashboard"] .hero-card + .card {
         grid-column: span 7;
         margin: 0;
     }
+
     /* Ini untuk tampilan card di layar mulai 900px: mengatur letak di grid dan jarak luar. */
     body[data-page="dashboard"] .hero-card + .card + .card,
     body[data-page="dashboard"] .hero-card + .card + .card + .card {
         grid-column: span 6;
         margin: 0;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur letak di grid, susunan layout dan jumlah dan ukuran kolom. */
     body[data-page="dashboard"] #top {
         grid-column: 1 / -1;
@@ -1755,6 +1985,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
     body[data-page="orders"] .app {
         display: grid;
@@ -1762,24 +1993,28 @@
         align-content: start;
         gap: 18px;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur letak di grid. */
     body[data-page="orders"] .top,
     body[data-page="orders"] #tabs,
     body[data-page="orders"] #list {
         grid-column: 1 / -1;
     }
+
     /* Ini untuk tampilan center di layar mulai 900px: mengatur perataan item dan jarak luar. */
     body[data-page="orders"] .card.center,
     body[data-page="orders"] .search {
         align-self: center;
         margin: 0;
     }
+
     /* Ini untuk tampilan list di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
     body[data-page="orders"] #list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
     body[data-page="products"] .app {
         display: grid;
@@ -1787,6 +2022,7 @@
         align-content: start;
         gap: 16px;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur letak di grid dan jarak luar. */
     body[data-page="products"] .top,
     body[data-page="products"] .search,
@@ -1796,12 +2032,14 @@
         grid-column: 1 / -1;
         margin: 0;
     }
+
     /* Ini untuk tampilan plist di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
     body[data-page="products"] #plist {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 36px;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
     body[data-page="detail"] .app {
         display: grid;
@@ -1809,21 +2047,25 @@
         align-content: start;
         gap: 18px;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur letak di grid. */
     body[data-page="detail"] .top,
     body[data-page="detail"] #detail {
         grid-column: 1 / -1;
     }
+
     /* Ini untuk tampilan detail di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
     body[data-page="detail"] #detail {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px;
     }
+
     /* Ini untuk tampilan dbox di layar mulai 900px: mengatur jarak luar. */
     body[data-page="detail"] .dbox {
         margin: 0;
     }
+
     /* Ini untuk tampilan cta di layar mulai 900px: mengatur posisi, lebar dan jarak dalam. */
     body[data-page="detail"] .cta {
         left: calc(224px + (100vw - 224px) / 2);
@@ -1834,6 +2076,7 @@
         border-radius: 18px;
         box-shadow: 0 8px 30px #10241422;
     }
+
     /* Ini untuk tampilan grafik indikator di layar mulai 900px: mengatur lebar. */
     .gauge {
         width: min(230px, 100%);
@@ -1843,28 +2086,33 @@
 /* =========================================
       OWNER PAYMENTS
       ========================================= */
+
 /* Ini untuk tampilan payment-admin-intro: mengatur jarak luar. */
 .payment-admin-intro {
     margin: 12px 0 20px;
 }
+
 /* Ini untuk tampilan payment-admin-intro: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .payment-admin-intro h2 {
     color: var(--gd);
     font-size: 22px;
     margin: 5px 0;
 }
+
 /* Ini untuk tampilan payment-admin-intro: mengatur warna teks, jenis dan ukuran huruf dan lebar. */
 .payment-admin-intro p:last-child {
     color: #7d867e;
     font-size: 14px;
     max-width: 650px;
 }
+
 /* Ini untuk tampilan payment-admin-grid: mengatur susunan layout, jarak antaritem dan perataan item. */
 .payment-admin-grid {
     display: grid;
     gap: 18px;
     align-items: start;
 }
+
 /* Ini untuk tampilan payment-active: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .payment-method-form label:not(.payment-active) {
     display: grid;
@@ -1874,6 +2122,7 @@
     font-size: 13px;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan payment-method-form: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .payment-method-form input:not([type="checkbox"]) {
     width: 100%;
@@ -1884,11 +2133,13 @@
     font: inherit;
     background: #fff;
 }
+
 /* Ini untuk tampilan payment-method-form: mengatur jarak dalam dan jenis dan ukuran huruf. */
 .payment-method-form input[type="file"] {
     padding: 9px;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan payment-method-form: mengatur tinggi, jarak luar dan jarak dalam. */
 .payment-method-form input[type="file"]::file-selector-button {
     min-height: 38px;
@@ -1902,11 +2153,13 @@
     font-weight: 600;
     cursor: pointer;
 }
+
 /* Ini untuk tampilan payment-method-form: mengatur warna teks dan jenis dan ukuran huruf. */
 .payment-method-form label small {
     color: #7d867e;
     font-weight: 400;
 }
+
 /* Ini untuk tampilan payment-active: mengatur susunan layout, perataan item dan jarak antaritem. */
 .payment-active {
     display: flex;
@@ -1915,6 +2168,7 @@
     font-size: 13px;
     color: var(--gd);
 }
+
 /* Ini untuk tampilan payment-preview: mengatur susunan layout, perataan item dan tinggi. */
 .payment-preview {
     display: grid;
@@ -1930,22 +2184,26 @@
     color: #7d867e;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan payment-preview: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .payment-preview img {
     max-width: 100%;
     max-height: 280px;
     object-fit: contain;
 }
+
 /* Ini untuk tampilan payment-form-actions: mengatur susunan layout, jarak antaritem dan perataan item. */
 .payment-form-actions {
     display: flex;
     gap: 10px;
     align-items: center;
 }
+
 /* Ini untuk tampilan tombol utama: mengatur jenis dan ukuran huruf. */
 .payment-form-actions .btn-main {
     font-size: 15px;
 }
+
 /* Ini untuk tampilan payment-cancel: mengatur tinggi, jarak dalam dan bentuk dan garis tepi. */
 .payment-cancel,
 .payment-item-actions button {
@@ -1957,10 +2215,12 @@
     font-size: 12px;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan payment-cancel saat disembunyikan: mengatur susunan layout. */
 .payment-cancel[hidden] {
     display: none;
 }
+
 /* Ini untuk tampilan payment-form-error: mengatur tinggi, jarak luar dan warna teks. */
 .payment-form-error {
     min-height: 18px;
@@ -1968,11 +2228,13 @@
     color: #b3261e;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan payment-method-list: mengatur susunan layout dan jarak antaritem. */
 .payment-method-list {
     display: grid;
     gap: 12px;
 }
+
 /* Ini untuk tampilan payment-method-item: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .payment-method-item {
     display: grid;
@@ -1980,6 +2242,7 @@
     gap: 14px;
     align-items: center;
 }
+
 /* Ini untuk tampilan payment-method-image: mengatur susunan layout, perataan item dan tinggi. */
 .payment-method-image {
     display: grid;
@@ -1989,21 +2252,25 @@
     border-radius: 12px;
     background: #f2f6f1;
 }
+
 /* Ini untuk tampilan payment-method-image: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .payment-method-image img {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
+
 /* Ini untuk tampilan payment-method-copy: mengatur jarak luar dan warna teks. */
 .payment-method-copy h3 {
     margin: 6px 0 2px;
     color: var(--br);
 }
+
 /* Ini untuk tampilan payment-method-copy: mengatur warna teks. */
 .payment-method-copy small {
     color: #7d867e;
 }
+
 /* Ini untuk tampilan payment-state: mengatur susunan layout, jarak dalam dan bentuk dan garis tepi. */
 .payment-state {
     display: inline-block;
@@ -2012,16 +2279,19 @@
     font-size: 10px;
     font-weight: 700;
 }
+
 /* Ini untuk tampilan payment-state saat aktif atau terpilih: mengatur latar dan warna teks. */
 .payment-state.active {
     background: #e8f2e8;
     color: #52755c;
 }
+
 /* Ini untuk tampilan inactive: mengatur latar dan warna teks. */
 .payment-state.inactive {
     background: #f2eee6;
     color: #8d6b38;
 }
+
 /* Ini untuk tampilan payment-item-actions: mengatur letak di grid, susunan layout dan jarak antaritem. */
 .payment-item-actions {
     grid-column: 1 / -1;
@@ -2029,26 +2299,31 @@
     flex-wrap: wrap;
     gap: 7px;
 }
+
 /* Ini untuk tampilan payment-item-actions: mengatur tinggi dan jarak dalam. */
 .payment-item-actions button {
     min-height: 36px;
     padding: 7px 11px;
 }
+
 /* Ini untuk tampilan danger: mengatur bentuk dan garis tepi dan warna teks. */
 .payment-item-actions .danger {
     border-color: #efc8c2;
     color: #a53d30;
 }
+
 /* Ini untuk tampilan body: mengatur perataan item dan latar. */
 body[data-page="payments"] {
     justify-content: flex-start;
     background: #f2f5f0;
 }
+
 /* Ini untuk tampilan wadah aplikasi: mengatur lebar. */
 body[data-page="payments"] .app {
     width: 100%;
     max-width: 430px;
 }
+
 /* Ini untuk tampilan menu navigasi: mengatur lebar. */
 body[data-page="payments"] .nav {
     max-width: 430px;
@@ -2065,6 +2340,7 @@ body[data-page="payments"] .nav {
         background: #f7f9f6;
         box-shadow: 0 0 40px #28382b0b;
     }
+
     /* Ini untuk tampilan menu navigasi di layar mulai 900px: mengatur posisi, gerakan atau skala dan lebar. */
     body[data-page="payments"] .nav {
         inset: 0 auto 0 0;
@@ -2082,6 +2358,7 @@ body[data-page="payments"] .nav {
         border-radius: 0 22px 22px 0;
         box-shadow: 5px 0 28px #28382b0b;
     }
+
     /* Ini untuk tampilan tautan pada menu navigasi di layar mulai 900px: mengatur susunan layout, perataan item dan jarak antaritem. */
     body[data-page="payments"] .nav a {
         flex-direction: row;
@@ -2091,6 +2368,7 @@ body[data-page="payments"] .nav {
         padding: 10px 16px;
         font-size: 14px;
     }
+
     /* Ini untuk tampilan pill di layar mulai 900px: mengatur posisi, tinggi dan bentuk dan garis tepi. */
     body[data-page="payments"] .pill {
         top: 38px;
@@ -2098,11 +2376,13 @@ body[data-page="payments"] .nav {
         height: 52px;
         border-radius: 14px;
     }
+
     /* Ini untuk tampilan payment-admin-grid di layar mulai 900px: mengatur jumlah dan ukuran kolom. */
     .payment-admin-grid {
         grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
     }
 }
+
 /* Ini untuk tampilan eyebrow: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .payment-admin-intro .eyebrow {
     color: var(--g);
@@ -2115,6 +2395,7 @@ body[data-page="payments"] .nav {
 /* =========================================
       CONFIRM DIALOG (CENTERED)
       ========================================= */
+
 /* Ini untuk tampilan confirm-dialog: mengatur lebar, bentuk dan garis tepi dan jarak dalam. */
 .confirm-dialog {
     width: min(400px, calc(100% - 28px));
@@ -2131,17 +2412,20 @@ body[data-page="payments"] .nav {
     max-height: 90vh;
     z-index: 9999;
 }
+
 /* Ini untuk tampilan confirm-dialog: mengatur latar dan efek visual. */
 .confirm-dialog::backdrop {
     background: rgba(21, 32, 24, 0.5);
     backdrop-filter: blur(4px);
 }
+
 /* Ini untuk tampilan confirm-content: mengatur susunan layout dan perataan item. */
 .confirm-content {
     display: flex;
     flex-direction: column;
     align-items: center;
 }
+
 /* Ini untuk tampilan confirm-icon: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .confirm-icon {
     width: 65px;
@@ -2167,6 +2451,7 @@ body[data-page="payments"] .nav {
 /* =========================================
       DASHBOARD — TOMBOL RENTANG & CHART
       ========================================= */
+
 /* Ini untuk tampilan dashboard-header: mengatur susunan layout. */
 .dashboard-header {
     flex-wrap: wrap;
@@ -2196,11 +2481,13 @@ body[data-page="payments"] .nav {
     transition: all 0.2s;
     white-space: nowrap;
 }
+
 /* Ini untuk tampilan date-pill-btn saat disorot: mengatur bentuk dan garis tepi dan bayangan. */
 .date-pill-btn:hover {
     border-color: var(--green);
     box-shadow: 0 4px 12px rgba(81, 107, 85, 0.08);
 }
+
 /* Ini untuk tampilan date-pill-btn: mengatur lebar, tinggi dan warna isi SVG. */
 .date-pill-btn svg {
     width: 16px;
@@ -2212,6 +2499,7 @@ body[data-page="payments"] .nav {
 }
 
 /* Grafik Batang Default (Kotak Rounded) */
+
 /* Ini untuk tampilan chart-container: mengatur susunan layout, perataan item dan jarak antaritem. */
 .chart-container {
     display: flex;
@@ -2224,10 +2512,12 @@ body[data-page="payments"] .nav {
     overflow-x: auto;
     scrollbar-width: thin;
 }
+
 /* Ini untuk tampilan chart-container: mengatur tinggi. */
 .chart-container::-webkit-scrollbar {
     height: 4px;
 }
+
 /* Ini untuk tampilan chart-container: mengatur latar dan bentuk dan garis tepi. */
 .chart-container::-webkit-scrollbar-thumb {
     background: var(--gl);
@@ -2240,10 +2530,12 @@ body[data-page="payments"] .nav {
     flex-direction: column;
     justify-content: flex-end;
     flex: 1;
-    min-width: 36px; /* Mencegah batang terlalu kurus saat discroll */
+    min-width: 36px;
+    /* Mencegah batang terlalu kurus saat discroll */
     height: 100%;
     position: relative;
 }
+
 /* Ini untuk tampilan bar-wrapper: mengatur susunan layout, perataan item dan lebar. */
 .bar-wrapper {
     flex: 1;
@@ -2259,23 +2551,28 @@ body[data-page="payments"] .nav {
     width: 80%;
     max-width: 36px;
     background: linear-gradient(180deg, var(--green) 0%, #6a856e 100%);
-    border-radius: 8px 8px 4px 4px; /* Ujung atas tumpul, bawah agak kotak */
+    border-radius: 8px 8px 4px 4px;
+    /* Ujung atas tumpul, bawah agak kotak */
     transition: all 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
     position: relative;
     cursor: pointer;
     box-shadow: 0 4px 10px #516b5520;
 }
+
 /* Ini untuk tampilan batang grafik saat disorot: mengatur latar dan gerakan atau skala. */
 .chart-bar:hover {
     background: var(--green-dark);
     transform: scaleX(1.05);
 }
+
 /* Ini untuk tampilan batang grafik: mengatur latar, bayangan dan bentuk dan garis tepi. */
 .chart-bar.zero {
     background: #e5eae5;
     box-shadow: none;
-    border-radius: 99px; /* Ujung melengkung jadi pil untuk nilai 0 */
+    border-radius: 99px;
+    /* Ujung melengkung jadi pil untuk nilai 0 */
 }
+
 /* Ini untuk tampilan batang grafik saat disorot: mengatur latar. */
 .chart-bar.zero:hover {
     background: #d1d8d2;
@@ -2300,6 +2597,7 @@ body[data-page="payments"] .nav {
     z-index: 10;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
+
 /* Ini untuk tampilan penanda tambahan pada chart-tooltip: mengatur isi elemen semu, posisi dan gerakan atau skala. */
 .chart-tooltip::after {
     content: "";
@@ -2311,6 +2609,7 @@ body[data-page="payments"] .nav {
     border-style: solid;
     border-color: var(--ink) transparent transparent transparent;
 }
+
 /* Ini untuk tampilan batang grafik saat disorot: mengatur visibilitas dan gerakan atau skala. */
 .chart-bar:hover .chart-tooltip {
     opacity: 1;
@@ -2333,11 +2632,13 @@ body[data-page="payments"] .nav {
         align-items: flex-start !important;
         gap: 12px;
     }
+
     /* Ini untuk tampilan date-filter-pills di layar hingga 700px: mengatur lebar dan perataan item. */
     .date-filter-pills {
         width: 100%;
         justify-content: space-between;
     }
+
     /* Ini untuk tampilan date-pill-btn di layar hingga 700px: mengatur susunan layout dan perataan item. */
     .date-pill-btn {
         flex: 1;
@@ -2348,6 +2649,7 @@ body[data-page="payments"] .nav {
 /* =========================================
       DIALOG KALENDER CUSTOM
       ========================================= */
+
 /* Ini untuk tampilan custom-date-dialog: mengatur posisi, jarak luar dan tinggi. */
 .custom-date-dialog {
     position: fixed;
@@ -2363,6 +2665,7 @@ body[data-page="payments"] .nav {
     background: transparent;
     overflow: visible;
 }
+
 /* Ini untuk tampilan custom-date-dialog: mengatur latar dan efek visual. */
 .custom-date-dialog::backdrop {
     background: rgba(21, 32, 24, 0.55);
@@ -2379,6 +2682,7 @@ body[data-page="payments"] .nav {
 }
 
 /* Header Dialog */
+
 /* Ini untuk tampilan date-modal-header: mengatur susunan layout, perataan item dan jarak luar. */
 .date-modal-header {
     display: flex;
@@ -2386,6 +2690,7 @@ body[data-page="payments"] .nav {
     align-items: flex-start;
     margin-bottom: 24px;
 }
+
 /* Ini untuk tampilan eyebrow: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .date-modal-header .eyebrow {
     font-size: 10px;
@@ -2394,6 +2699,7 @@ body[data-page="payments"] .nav {
     letter-spacing: 1px;
     margin-bottom: 6px;
 }
+
 /* Ini untuk tampilan date-modal-header: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .date-modal-header h2 {
     font-size: 18px;
@@ -2402,6 +2708,7 @@ body[data-page="payments"] .nav {
     margin: 0;
     line-height: 1.3;
 }
+
 /* Ini untuk tampilan modal-close-btn: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .modal-close-btn {
     width: 36px;
@@ -2415,11 +2722,13 @@ body[data-page="payments"] .nav {
     transition: 0.2s;
     flex-shrink: 0;
 }
+
 /* Ini untuk tampilan modal-close-btn saat disorot: mengatur latar dan bentuk dan garis tepi. */
 .modal-close-btn:hover {
     background: var(--soft);
     border-color: var(--gl);
 }
+
 /* Ini untuk tampilan modal-close-btn: mengatur lebar, tinggi dan garis SVG. */
 .modal-close-btn svg {
     width: 16px;
@@ -2429,6 +2738,7 @@ body[data-page="payments"] .nav {
 }
 
 /* Footer Dialog */
+
 /* Ini untuk tampilan date-modal-footer: mengatur susunan layout, perataan item dan bentuk dan garis tepi. */
 .date-modal-footer {
     display: flex;
@@ -2438,6 +2748,7 @@ body[data-page="payments"] .nav {
     padding-top: 18px;
     margin-top: 10px;
 }
+
 /* Ini untuk tampilan today-indicator: mengatur susunan layout, perataan item dan jarak antaritem. */
 .today-indicator {
     display: flex;
@@ -2447,6 +2758,7 @@ body[data-page="payments"] .nav {
     color: var(--muted);
     font-weight: 500;
 }
+
 /* Ini untuk tampilan today-indicator: mengatur lebar, tinggi dan latar. */
 .today-indicator i {
     width: 8px;
@@ -2455,6 +2767,7 @@ body[data-page="payments"] .nav {
     border-radius: 50%;
     display: block;
 }
+
 /* Ini untuk tampilan btn-today: mengatur latar, warna teks dan jarak dalam. */
 .btn-today {
     background: var(--soft);
@@ -2466,6 +2779,7 @@ body[data-page="payments"] .nav {
     cursor: pointer;
     transition: 0.2s;
 }
+
 /* Ini untuk tampilan btn-today saat disorot: mengatur latar. */
 .btn-today:hover {
     background: #e2e8e1;
@@ -2474,6 +2788,7 @@ body[data-page="payments"] .nav {
 /* =========================================
       FLATPICKR INLINE OVERRIDE
       ========================================= */
+
 /* Ini untuk tampilan calendar-mount: mengatur lebar. */
 #calendar-mount {
     width: 100%;
@@ -2488,12 +2803,14 @@ body[data-page="payments"] .nav {
     border: 0 !important;
     font-family: inherit !important;
 }
+
 /* Ini untuk tampilan flatpickr-calendar: mengatur jenis dan ukuran huruf. */
 #calendar-mount .flatpickr-calendar * {
     font-family: inherit !important;
 }
 
 /* Header Bulan ( < November 2026 > ) */
+
 /* Ini untuk tampilan flatpickr-months: mengatur lebar, jarak dalam dan posisi. */
 #calendar-mount .flatpickr-months {
     width: 100%;
@@ -2519,6 +2836,7 @@ body[data-page="payments"] .nav {
 }
 
 /* Owner order workflow */
+
 /* Ini untuk tampilan owner-orders-intro: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-orders-intro {
     display: flex;
@@ -2527,11 +2845,13 @@ body[data-page="payments"] .nav {
     gap: 12px;
     margin: 18px 0 12px;
 }
+
 /* Ini untuk tampilan owner-orders-intro: mengatur warna teks dan jenis dan ukuran huruf. */
 .owner-orders-intro h2 {
     color: var(--gd);
     font-size: 20px;
 }
+
 /* Ini untuk tampilan owner-orders-intro: mengatur warna teks dan jenis dan ukuran huruf. */
 .owner-orders-intro p,
 .owner-muted {
@@ -2539,6 +2859,7 @@ body[data-page="payments"] .nav {
     font-size: 12px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan offline-trigger: mengatur lebar, susunan layout dan jarak dalam. */
 .offline-trigger {
     width: auto;
@@ -2547,6 +2868,7 @@ body[data-page="payments"] .nav {
     border-radius: 999px;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan order-tabs: mengatur lebar, area scroll atau isi yang meluap dan perataan item. */
 .order-tabs {
     max-width: 100%;
@@ -2558,6 +2880,7 @@ body[data-page="payments"] .nav {
     border-radius: 16px;
     scrollbar-width: thin;
 }
+
 /* Ini untuk tampilan order-tabs: mengatur susunan layout, teks panjang dan jarak dalam. */
 .order-tabs button {
     flex: none;
@@ -2565,35 +2888,42 @@ body[data-page="payments"] .nav {
     padding: 9px 12px;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan order-tabs: mengatur jarak luar. */
 .order-tabs button b {
     margin-left: 3px;
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur warna teks. */
 .owner-order {
     color: var(--tx);
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur perataan item dan jarak antaritem. */
 .owner-order .h {
     align-items: center;
     gap: 8px;
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-order .h > span:first-child {
     display: flex;
     align-items: center;
     gap: 6px;
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur perataan item. */
 .owner-order .b {
     align-items: flex-start;
 }
+
 /* Ini untuk tampilan teks kecil pada kartu pesanan Owner: mengatur susunan layout, jarak luar dan warna teks. */
 .owner-order .b > div small {
     display: block;
     margin-top: 4px;
     color: #777;
 }
+
 /* Ini untuk tampilan owner-status: mengatur susunan layout, perataan item dan lebar. */
 .owner-status {
     display: inline-flex;
@@ -2609,32 +2939,38 @@ body[data-page="payments"] .nav {
     font-weight: 600;
     line-height: 1.3;
 }
+
 /* Ini untuk tampilan menunggu_pembayaran: mengatur latar dan warna teks. */
 .owner-status.menunggu_pembayaran {
     background: #fff1d2;
     color: #805a11;
 }
+
 /* Ini untuk tampilan menunggu_validasi: mengatur latar dan warna teks. */
 .owner-status.menunggu_validasi {
     background: #fff1d2;
     color: #805a11;
 }
+
 /* Ini untuk tampilan diproses: mengatur latar dan warna teks. */
 .owner-status.diproses {
     background: #e6efff;
     color: #365991;
 }
+
 /* Ini untuk tampilan selesai: mengatur latar dan warna teks. */
 .owner-status.selesai {
     background: #e3f2e7;
     color: #316844;
 }
+
 /* Ini untuk tampilan ditolak: mengatur latar dan warna teks. */
 .owner-status.ditolak,
 .owner-status.dibatalkan {
     background: #f9e6e3;
     color: #9a4037;
 }
+
 /* Ini untuk tampilan owner-source: mengatur susunan layout, jarak dalam dan bentuk dan garis tepi. */
 .owner-source {
     display: inline-block;
@@ -2645,6 +2981,7 @@ body[data-page="payments"] .nav {
     font-size: 10px;
     font-style: normal;
 }
+
 /* Ini untuk tampilan owner-order-meta: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-order-meta {
     display: flex;
@@ -2655,6 +2992,7 @@ body[data-page="payments"] .nav {
     color: #777;
     font-size: 10px;
 }
+
 /* Ini untuk tampilan owner-detail-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-detail-heading {
     display: flex;
@@ -2663,34 +3001,40 @@ body[data-page="payments"] .nav {
     gap: 10px;
     margin: 14px 0;
 }
+
 /* Ini untuk tampilan SVG pada header Owner: mengatur lebar, tinggi dan garis SVG. */
 .top .btn-ic svg {
     width: 20px;
     height: 20px;
     stroke-width: 2.2;
 }
+
 /* Ini untuk tampilan owner-back-link: mengatur warna teks dan jenis dan ukuran huruf. */
 .owner-back-link {
     color: var(--br);
     font-size: 13px;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan owner-order-code: mengatur susunan layout, jarak luar dan jenis dan ukuran huruf. */
 .owner-order-code {
     display: block;
     margin-top: 4px;
     font-size: 19px;
 }
+
 /* Ini untuk tampilan owner-total: mengatur jarak dalam, bentuk dan garis tepi dan jenis dan ukuran huruf. */
 .owner-total {
     padding-top: 9px;
     border-top: 1px solid #dde6de;
     font-size: 14px;
 }
+
 /* Ini untuk tampilan owner-total: mengatur warna teks. */
 .owner-total b {
     color: var(--gd);
 }
+
 /* Ini untuk tampilan owner-proof-empty: mengatur susunan layout, perataan item dan tinggi. */
 .owner-proof-empty {
     display: grid;
@@ -2703,16 +3047,19 @@ body[data-page="payments"] .nav {
     color: #777;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan bukti pembayaran: mengatur susunan layout. */
 .proof {
     display: block;
 }
+
 /* Ini untuk tampilan bukti pembayaran: mengatur tinggi dan area scroll atau isi yang meluap. */
 body[data-page="detail"] .proof {
     max-height: min(70vh, 620px);
     overflow: auto;
     overscroll-behavior: contain;
 }
+
 /* Ini untuk tampilan gambar pada bukti pembayaran: mengatur susunan layout, lebar dan tinggi. */
 body[data-page="detail"] .proof img {
     display: block;
@@ -2721,17 +3068,20 @@ body[data-page="detail"] .proof img {
     max-height: none;
     object-fit: contain;
 }
+
 /* Ini untuk tampilan owner-rejection: mengatur bentuk dan garis tepi dan latar. */
 .owner-rejection {
     border-color: #efcfca;
     background: #fff8f7;
 }
+
 /* Ini untuk tampilan owner-rejection: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .owner-rejection p {
     margin-top: 6px;
     color: #76413a;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-menu-row {
     display: flex;
@@ -2741,31 +3091,37 @@ body[data-page="detail"] .proof img {
     border-bottom: 1px solid #e8eee7;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur susunan layout. */
 .owner-menu-row > span {
     flex: 1;
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur susunan layout. */
 .owner-menu-row b,
 .owner-menu-row small {
     display: block;
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .owner-menu-row small {
     margin-top: 3px;
     color: #777;
     font-size: 11px;
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur lebar, tinggi dan tampilan kontrol bawaan. */
 .owner-menu-row input[type="checkbox"] {
     width: 21px;
     height: 21px;
     accent-color: var(--g);
 }
+
 /* Ini untuk tampilan owner-menu-row: mengatur jenis dan ukuran huruf. */
 .owner-menu-row strong {
     font-size: 12px;
 }
+
 /* Ini untuk tampilan owner-dispatch-photos: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .owner-dispatch-photos {
     display: grid;
@@ -2773,6 +3129,7 @@ body[data-page="detail"] .proof img {
     gap: 8px;
     margin-top: 10px;
 }
+
 /* Ini untuk tampilan owner-dispatch-photos: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .owner-dispatch-photos img {
     width: 100%;
@@ -2780,21 +3137,25 @@ body[data-page="detail"] .proof img {
     object-fit: cover;
     border-radius: 12px;
 }
+
 /* Ini untuk tampilan owner-upload: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .owner-upload {
     display: grid;
     gap: 8px;
     margin-top: 14px;
 }
+
 /* Ini untuk tampilan owner-upload: mengatur jenis dan ukuran huruf. */
 .owner-upload label,
 .owner-upload small {
     font-size: 12px;
 }
+
 /* Ini untuk tampilan owner-upload: mengatur warna teks. */
 .owner-upload small {
     color: #777;
 }
+
 /* Ini untuk tampilan owner-detail-actions: mengatur posisi, urutan lapisan dan susunan layout. */
 .owner-detail-actions {
     position: sticky;
@@ -2810,10 +3171,12 @@ body[data-page="detail"] .proof img {
     background: #ffffffed;
     box-shadow: 0 8px 26px #10241418;
 }
+
 /* Ini untuk tampilan owner-detail-actions saat disembunyikan: mengatur susunan layout. */
 .owner-detail-actions[hidden] {
     display: none;
 }
+
 /* Ini untuk tampilan owner-detail-actions: mengatur lebar, jarak dalam dan bentuk dan garis tepi. */
 .owner-detail-actions button,
 .owner-dialog-actions button {
@@ -2822,6 +3185,7 @@ body[data-page="detail"] .proof img {
     border-radius: 999px;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan owner-danger: mengatur latar, bentuk dan garis tepi dan warna teks. */
 .owner-danger {
     background: #fff;
@@ -2829,16 +3193,19 @@ body[data-page="detail"] .proof img {
     color: #a5463b;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan owner-detail-actions saat disembunyikan: mengatur susunan layout. */
 .owner-detail-actions button[hidden] {
     display: none;
 }
+
 /* Ini untuk tampilan owner-error: mengatur tinggi, warna teks dan jenis dan ukuran huruf. */
 .owner-error {
     min-height: 18px;
     color: #a5463b;
     font-size: 12px;
 }
+
 /* Ini untuk tampilan owner-dialog: mengatur lebar, tinggi dan jarak luar. */
 .owner-dialog {
     width: min(460px, calc(100% - 28px));
@@ -2851,16 +3218,19 @@ body[data-page="detail"] .proof img {
     background: #fff;
     box-shadow: 0 24px 90px #15201855;
 }
+
 /* Ini untuk tampilan owner-dialog: mengatur latar dan efek visual. */
 .owner-dialog::backdrop {
     background: #15201888;
     backdrop-filter: blur(3px);
 }
+
 /* Ini untuk tampilan owner-dialog: mengatur susunan layout dan jarak antaritem. */
 .owner-dialog form {
     display: grid;
     gap: 12px;
 }
+
 /* Ini untuk tampilan owner-dialog-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-dialog-heading,
 .owner-row-between {
@@ -2869,6 +3239,7 @@ body[data-page="detail"] .proof img {
     align-items: center;
     gap: 10px;
 }
+
 /* Ini untuk tampilan owner-dialog-heading: mengatur warna teks dan jenis dan ukuran huruf. */
 .owner-dialog-heading small {
     color: var(--g);
@@ -2876,11 +3247,13 @@ body[data-page="detail"] .proof img {
     font-weight: 700;
     letter-spacing: 0.06em;
 }
+
 /* Ini untuk tampilan owner-dialog-heading: mengatur warna teks dan jenis dan ukuran huruf. */
 .owner-dialog-heading h2 {
     color: var(--gd);
     font-size: 20px;
 }
+
 /* Ini untuk tampilan owner-close: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .owner-close {
     width: 32px;
@@ -2889,6 +3262,7 @@ body[data-page="detail"] .proof img {
     background: #edf2eb;
     font-size: 23px;
 }
+
 /* Ini untuk tampilan owner-dialog: mengatur susunan layout, jarak antaritem dan warna teks. */
 .owner-dialog label {
     display: grid;
@@ -2897,6 +3271,7 @@ body[data-page="detail"] .proof img {
     font-size: 12px;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan owner-dialog: mengatur lebar, jarak dalam dan bentuk dan garis tepi. */
 .owner-dialog input:not([type="number"]):not([type="checkbox"]),
 .owner-dialog textarea {
@@ -2908,24 +3283,28 @@ body[data-page="detail"] .proof img {
     font: inherit;
     font-size: 13px;
 }
+
 /* Ini untuk tampilan owner-form-row: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .owner-form-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
+
 /* Ini untuk tampilan owner-menu-section: mengatur jarak dalam, bentuk dan garis tepi dan latar. */
 .owner-menu-section {
     padding: 12px;
     border-radius: 14px;
     background: #f5f8f3;
 }
+
 /* Ini untuk tampilan owner-menu-list: mengatur tinggi, area scroll atau isi yang meluap dan jarak luar. */
 .owner-menu-list {
     max-height: 210px;
     overflow-y: auto;
     margin-top: 8px;
 }
+
 /* Ini untuk tampilan owner-menu-item: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-menu-item {
     display: flex !important;
@@ -2934,10 +3313,12 @@ body[data-page="detail"] .proof img {
     padding: 8px 0;
     border-bottom: 1px solid #e2e9df;
 }
+
 /* Ini untuk tampilan owner-menu-item: mengatur susunan layout. */
 .owner-menu-item span {
     flex: 1;
 }
+
 /* Ini untuk tampilan owner-menu-item: mengatur susunan layout, jarak luar dan warna teks. */
 .owner-menu-item small {
     display: block;
@@ -2946,21 +3327,25 @@ body[data-page="detail"] .proof img {
     font-size: 10px;
     font-weight: 400;
 }
+
 /* Ini untuk tampilan owner-menu-item: mengatur lebar. */
 .owner-menu-item input[type="number"] {
     width: 68px;
 }
+
 /* Ini untuk tampilan owner-order-total: mengatur jarak dalam dan bentuk dan garis tepi. */
 .owner-order-total {
     padding-top: 10px;
     border-top: 1px solid #e2e9df;
 }
+
 /* Ini untuk tampilan owner-dialog-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .owner-dialog-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
 }
+
 /* Ini untuk tampilan owner-secondary: mengatur jarak dalam, bentuk dan garis tepi dan latar. */
 .owner-secondary {
     padding: 9px 13px;
@@ -2970,15 +3355,18 @@ body[data-page="detail"] .proof img {
     color: var(--gd);
     font-weight: 600;
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur susunan layout. */
 body[data-page="orders"] .owner-order .h {
     flex-wrap: wrap;
 }
+
 /* Ini untuk tampilan kartu pesanan Owner: mengatur susunan layout dan lebar. */
 body[data-page="orders"] .owner-order .h > span:first-child {
     flex-wrap: wrap;
     min-width: 0;
 }
+
 /* Ini untuk tampilan owner-order-badges: mengatur susunan layout, perataan item dan jarak antaritem. */
 body[data-page="orders"] .owner-order-badges {
     display: inline-flex;
@@ -2987,6 +3375,7 @@ body[data-page="orders"] .owner-order-badges {
     align-items: center;
     gap: 6px;
 }
+
 /* Ini untuk tampilan owner-reschedule-tag: mengatur susunan layout, perataan item dan lebar. */
 body[data-page="orders"] .owner-reschedule-tag {
     display: inline-flex;
@@ -3002,6 +3391,7 @@ body[data-page="orders"] .owner-reschedule-tag {
     font-weight: 600;
     line-height: 1.3;
 }
+
 /* Ini untuk tampilan owner-cancellation-summary: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="orders"] .owner-cancellation-summary {
     margin: 0 0 10px;
@@ -3013,12 +3403,14 @@ body[data-page="orders"] .owner-cancellation-summary {
     font-size: 11px;
     line-height: 1.45;
 }
+
 /* Ini untuk tampilan owner-cancellation-summary: mengatur susunan layout dan warna teks. */
 body[data-page="orders"] .owner-cancellation-summary b,
 body[data-page="orders"] .owner-cancellation-summary strong {
     display: block;
     color: #5c302b;
 }
+
 /* Ini untuk tampilan owner-cancellation-summary: mengatur susunan layout, jarak luar dan warna teks. */
 body[data-page="orders"] .owner-cancellation-summary small,
 body[data-page="orders"] .owner-cancellation-summary span {
@@ -3027,27 +3419,32 @@ body[data-page="orders"] .owner-cancellation-summary span {
     color: #7d544f;
     font-size: 11px;
 }
+
 /* Ini untuk tampilan jd: mengatur jarak antaritem dan perataan item. */
 body[data-page="detail"] #order-detail .jd {
     gap: 12px;
     align-items: baseline;
 }
+
 /* Ini untuk tampilan jd: mengatur gaya dan perataan teks dan teks panjang. */
 body[data-page="detail"] #order-detail .jd b {
     text-align: right;
     overflow-wrap: anywhere;
 }
+
 /* Ini untuk tampilan jd-schedule: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="detail"] #order-detail .jd.jd-schedule {
     margin-top: 14px;
     padding-top: 10px;
     border-top: 1px dashed #dde6de;
 }
+
 /* Ini untuk tampilan owner-reschedule: mengatur bentuk dan garis tepi dan latar. */
 body[data-page="detail"] #order-detail .owner-reschedule {
     border-color: #d5dfd2;
     background: #fbfdf9;
 }
+
 /* Ini untuk tampilan owner-reschedule-reason: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="detail"] #order-detail .owner-reschedule-reason {
     margin-top: 10px;
@@ -3057,6 +3454,7 @@ body[data-page="detail"] #order-detail .owner-reschedule-reason {
     font-size: 12px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan owner-reschedule-reason: mengatur susunan layout, jarak luar dan warna teks. */
 body[data-page="detail"] #order-detail .owner-reschedule-reason small {
     display: block;
@@ -3064,12 +3462,14 @@ body[data-page="detail"] #order-detail .owner-reschedule-reason small {
     color: #516b55;
     font-weight: 600;
 }
+
 /* Ini untuk tampilan owner-reschedule-reason: mengatur jarak luar dan teks panjang. */
 body[data-page="detail"] #order-detail .owner-reschedule-reason p {
     margin: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
 /* Ini untuk tampilan owner-reschedule-note: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="detail"] #order-detail .owner-reschedule-note {
     margin-top: 10px;
@@ -3081,12 +3481,14 @@ body[data-page="detail"] #order-detail .owner-reschedule-note {
     font-size: 12px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan owner-cancellation: mengatur bentuk dan garis tepi dan latar. */
 body[data-page="detail"] #order-detail .owner-cancellation {
     border-color: #edd5ce;
     border-top: 3px solid #8a6b2a;
     background: #fffbfa;
 }
+
 /* Ini untuk tampilan owner-cancellation-eyebrow: mengatur susunan layout, jarak luar dan warna teks. */
 body[data-page="detail"] #order-detail .owner-cancellation-eyebrow {
     display: block;
@@ -3097,6 +3499,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-eyebrow {
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
+
 /* Ini untuk tampilan owner-cancellation-note: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="detail"] #order-detail .owner-cancellation-note {
     margin-top: 10px;
@@ -3108,6 +3511,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-note {
     font-size: 12px;
     line-height: 1.5;
 }
+
 /* Ini untuk tampilan owner-cancellation-review: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 body[data-page="detail"] #order-detail .owner-cancellation-review {
     margin-top: 10px;
@@ -3117,12 +3521,14 @@ body[data-page="detail"] #order-detail .owner-cancellation-review {
     font-weight: 600;
     line-height: 1.45;
 }
+
 /* Ini untuk tampilan is-reviewed: mengatur bentuk dan garis tepi, latar dan warna teks. */
 body[data-page="detail"] #order-detail .owner-cancellation-review.is-reviewed {
     border: 1px solid #cde0cf;
     background: #edf6ee;
     color: #316844;
 }
+
 /* Ini untuk tampilan is-unreviewed: mengatur bentuk dan garis tepi, latar dan warna teks. */
 body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed {
     border: 1px solid #f0d7d3;
@@ -3135,10 +3541,12 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     body[data-page="orders"] .app {
         display: block;
     }
+
     /* Ini untuk tampilan header Owner di layar mulai 900px: mengatur jarak luar. */
     body[data-page="orders"] .top {
         margin-bottom: 0;
     }
+
     /* Ini untuk tampilan owner-orders-intro di layar mulai 900px: mengatur jarak luar. */
     body[data-page="orders"] .owner-orders-intro,
     body[data-page="orders"] .order-tabs,
@@ -3146,20 +3554,24 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         margin-right: 0;
         margin-left: 0;
     }
+
     /* Ini untuk tampilan order-list di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
     body[data-page="orders"] #order-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
     }
+
     /* Ini untuk tampilan kartu pesanan di layar mulai 900px: mengatur jarak luar. */
     body[data-page="orders"] #order-list .ord {
         margin: 0;
     }
+
     /* Ini untuk tampilan wadah aplikasi di layar mulai 900px: mengatur susunan layout. */
     body[data-page="detail"] .app {
         display: block;
     }
+
     /* Ini untuk tampilan order-detail di layar mulai 900px: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
     body[data-page="detail"] #order-detail {
         display: grid;
@@ -3167,6 +3579,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         gap: 14px;
         align-items: start;
     }
+
     /* Ini untuk tampilan detail-col di layar mulai 900px: mengatur susunan layout, jarak antaritem dan lebar. */
     body[data-page="detail"] #order-detail .detail-col {
         display: flex;
@@ -3174,11 +3587,13 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         gap: 14px;
         min-width: 0;
     }
+
     /* Ini untuk tampilan detail-col di layar mulai 900px: mengatur letak di grid. */
     body[data-page="detail"] #order-detail .detail-col:only-child,
     body[data-page="detail"] #order-detail > .owner-error {
         grid-column: 1 / -1;
     }
+
     /* Ini untuk tampilan dbox di layar mulai 900px: mengatur jarak luar. */
     body[data-page="detail"] #order-detail .dbox {
         margin: 0;
@@ -3189,15 +3604,18 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     .owner-orders-intro {
         align-items: flex-start;
     }
+
     /* Ini untuk tampilan owner-orders-intro di layar hingga 480px: mengatur jenis dan ukuran huruf. */
     .owner-orders-intro h2 {
         font-size: 17px;
     }
+
     /* Ini untuk tampilan offline-trigger di layar hingga 480px: mengatur jarak dalam dan jenis dan ukuran huruf. */
     .offline-trigger {
         padding: 8px 10px;
         font-size: 10px;
     }
+
     /* Ini untuk tampilan owner-detail-actions di layar hingga 480px: mengatur posisi, perataan item dan lebar. */
     .owner-detail-actions {
         position: fixed;
@@ -3211,6 +3629,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         border-radius: 24px 24px 0 0;
         border-bottom: 0;
     }
+
     /* Ini untuk tampilan owner-detail-actions di layar hingga 480px: mengatur susunan layout, jarak dalam dan jenis dan ukuran huruf. */
     .owner-detail-actions button {
         flex: 1;
@@ -3220,6 +3639,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 }
 
 /* 1. Wadah grafik menjadi acuan tooltip & menyembunyikan scrollbar */
+
 /* Ini untuk tampilan chart-wrap: mengatur posisi dan lebar. */
 .chart-wrap {
     position: relative;
@@ -3236,11 +3656,14 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
     overflow-x: auto;
-    scrollbar-width: none; /* Sembunyikan scrollbar di Firefox */
-    -ms-overflow-style: none; /* Sembunyikan scrollbar di IE/Edge */
+    scrollbar-width: none;
+    /* Sembunyikan scrollbar di Firefox */
+    -ms-overflow-style: none;
+    /* Sembunyikan scrollbar di IE/Edge */
 }
 
 /* Sembunyikan scrollbar di Chrome/Safari/Opera */
+
 /* Ini untuk tampilan chart-container: mengatur susunan layout. */
 .chart-container::-webkit-scrollbar {
     display: none;
@@ -3269,17 +3692,21 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 }
 
 /* 2. Diagram Batang (Default Abu-abu, Bentuk Kapsul) */
+
 /* Ini untuk tampilan batang grafik: mengatur lebar, latar dan bentuk dan garis tepi. */
 .chart-bar {
     width: 80%;
     max-width: 32px;
-    background: #e5eae5; /* Warna default sebelum di-hover */
-    border-radius: 99px; /* Membuat ujung sepenuhnya membulat */
+    background: #e5eae5;
+    /* Warna default sebelum di-hover */
+    border-radius: 99px;
+    /* Membuat ujung sepenuhnya membulat */
     transition: all 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
     position: relative;
 }
 
 /* 3. Warna saat di-hover / di-klik (Hijau) - Berlaku untuk SEMUA bar, termasuk yang 0 */
+
 /* Ini untuk tampilan batang grafik saat disorot: mengatur latar, bayangan dan gerakan atau skala. */
 .chart-col:hover .chart-bar,
 .chart-col.active .chart-bar {
@@ -3289,6 +3716,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 }
 
 /* 4. Tooltip Melayang (Tanggal & Pemasukan) */
+
 /* Ini untuk tampilan balon informasi grafik: mengatur posisi, urutan lapisan dan latar. */
 .chart-tip {
     position: absolute;
@@ -3300,7 +3728,8 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    pointer-events: none; /* Agar kursor tembus dan tidak mengganggu hover */
+    pointer-events: none;
+    /* Agar kursor tembus dan tidak mengganggu hover */
     opacity: 0;
     transform: translateY(6px);
     transition:
@@ -3321,13 +3750,15 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 
 /* Ini untuk tampilan teks kecil pada balon informasi grafik: mengatur warna teks dan jenis dan ukuran huruf. */
 .chart-tip small {
-    color: #b8cbb9; /* Warna teks tanggal lebih redup */
+    color: #b8cbb9;
+    /* Warna teks tanggal lebih redup */
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.5px;
 }
 
 /* Panah penunjuk di bawah tooltip */
+
 /* Ini untuk tampilan penanda tambahan pada balon informasi grafik: mengatur isi elemen semu, posisi dan bentuk dan garis tepi. */
 .chart-tip::after {
     content: "";
@@ -3340,6 +3771,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 }
 
 /* Label Tanggal di bawah batang */
+
 /* Ini untuk tampilan chart-label: mengatur gaya dan perataan teks, jenis dan ukuran huruf dan warna teks. */
 .chart-label {
     text-align: center;
@@ -3352,6 +3784,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 /* =========================================
       GRAFIK TREN PESANAN (TAMPILAN KAPSUL BERSIH)
       ========================================= */
+
 /* Ini untuk tampilan chart-wrap: mengatur posisi dan lebar. */
 .chart-wrap {
     position: relative;
@@ -3543,6 +3976,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 /* =========================================
       PENYELARASAN HEADER & SIDEBAR OWNER = ADMIN
       ========================================= */
+
 /* Ini untuk tampilan owner-brand: mengatur susunan layout. */
 .owner-brand,
 .owner-sidebar-bottom,
@@ -3620,6 +4054,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
             serif;
         flex: none;
     }
+
     /* Ini untuk tampilan owner-brand-mark di layar mulai 900px: mengatur susunan layout, lebar dan tinggi. */
     .owner-brand-mark img {
         display: block;
@@ -3795,25 +4230,30 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         padding: 14px 16px 32px;
         overflow: visible;
     }
+
     /* Ini untuk tampilan body di layar hingga 899px: mengatur area scroll atau isi yang meluap. */
     body[data-role="owner"] {
         overflow-x: hidden;
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur posisi, jarak antaritem dan jarak dalam. */
     body[data-role="owner"] .top {
         position: relative;
         gap: 13px;
         padding: 14px 17px;
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur lebar dan jarak antaritem. */
     body[data-role="owner"] .top > .row:first-child {
         min-width: 0;
         gap: 13px;
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur lebar. */
     body[data-role="owner"] .top > .row:first-child > div {
         min-width: 0;
     }
+
     /* Ini untuk tampilan owner-menu-toggle di layar hingga 899px: mengatur susunan layout, perataan item dan lebar. */
     body[data-role="owner"] .owner-menu-toggle {
         display: grid;
@@ -3828,15 +4268,18 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         font-size: 20px;
         box-shadow: 0 3px 10px rgba(40, 62, 43, 0.06);
     }
+
     /* Ini untuk tampilan owner-menu-toggle saat fokus di layar hingga 899px: mengatur garis fokus. */
     body[data-role="owner"] .owner-menu-toggle:focus-visible {
         outline: 3px solid rgba(80, 107, 85, 0.3);
         outline-offset: 2px;
     }
+
     /* Ini untuk tampilan owner-top-copy di layar hingga 899px: mengatur lebar. */
     body[data-role="owner"] .owner-top-copy {
         min-width: 0;
     }
+
     /* Ini untuk tampilan owner-top-copy di layar hingga 899px: mengatur susunan layout, warna teks dan jenis dan ukuran huruf. */
     body[data-role="owner"] .owner-top-copy small {
         display: block;
@@ -3844,6 +4287,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         font-size: 11px;
         line-height: 1.2;
     }
+
     /* Ini untuk tampilan judul pada header Owner di layar hingga 899px: mengatur area scroll atau isi yang meluap, jarak luar dan jenis dan ukuran huruf. */
     body[data-role="owner"] .top h1 {
         overflow: hidden;
@@ -3853,10 +4297,12 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+
     /* Ini untuk tampilan owner-header-notifications di layar hingga 899px: mengatur susunan layout. */
     body[data-role="owner"] .owner-header-notifications {
         display: none;
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur posisi dan gerakan atau skala. */
     body[data-role="owner"] .top > .row:last-child {
         position: absolute;
@@ -3864,10 +4310,12 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         right: 0;
         transform: translateY(-50%);
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur susunan layout. */
     body[data-role="owner"] .top .today-label {
         display: none;
     }
+
     /* Ini untuk tampilan owner-brand di layar hingga 899px: mengatur susunan layout, jarak antaritem dan perataan item. */
     body[data-role="owner"] .owner-brand {
         display: flex !important;
@@ -3882,6 +4330,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         font-size: 18px;
         font-weight: 700;
     }
+
     /* Ini untuk tampilan owner-brand di layar hingga 899px: mengatur susunan layout, jarak luar dan warna teks. */
     body[data-role="owner"] .owner-brand small {
         display: block;
@@ -3890,6 +4339,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         font-size: 9px;
         letter-spacing: 1.5px;
     }
+
     /* Ini untuk tampilan owner-brand-mark di layar hingga 899px: mengatur susunan layout, perataan item dan lebar. */
     body[data-role="owner"] .owner-brand-mark {
         display: grid;
@@ -3900,6 +4350,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         border-radius: 13px;
         background: #758d76;
     }
+
     /* Ini untuk tampilan owner-brand-mark di layar hingga 899px: mengatur susunan layout, lebar dan tinggi. */
     body[data-role="owner"] .owner-brand-mark img {
         display: block;
@@ -3907,6 +4358,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         height: 34px;
         object-fit: contain;
     }
+
     /* Ini untuk tampilan menu navigasi di layar hingga 899px: mengatur posisi, urutan lapisan dan susunan layout. */
     body[data-role="owner"] .nav {
         position: fixed;
@@ -3935,15 +4387,18 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
             visibility 0.25s;
         visibility: hidden;
     }
+
     /* Ini untuk tampilan menu navigasi saat terbuka di layar hingga 899px: mengatur gerakan atau skala dan visibilitas. */
     body[data-role="owner"] .nav.open {
         transform: translateX(0);
         visibility: visible;
     }
+
     /* Ini untuk tampilan menu navigasi di layar hingga 899px: mengatur susunan layout. */
     body[data-role="owner"] .nav .pill {
         display: none !important;
     }
+
     /* Ini untuk tampilan tautan pada menu navigasi di layar hingga 899px: mengatur susunan layout, perataan item dan jarak antaritem. */
     body[data-role="owner"] .nav a:not(.owner-brand) {
         display: flex;
@@ -3963,17 +4418,20 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         line-height: 1.2;
         text-align: left;
     }
+
     /* Ini untuk tampilan tautan pada ikon bersama di layar hingga 899px: mengatur susunan layout dan jenis dan ukuran huruf. */
     body[data-role="owner"] .nav a:not(.owner-brand) .ui-icon {
         flex: 0 0 22px;
         font-size: 20px;
     }
+
     /* Ini untuk tampilan tautan pada menu navigasi di layar hingga 899px: mengatur latar, warna teks dan jenis dan ukuran huruf. */
     body[data-role="owner"] .nav a:not(.owner-brand).on {
         background: #e5eee5;
         color: #506b55;
         font-weight: 600;
     }
+
     /* Ini untuk tampilan owner-sidebar-bottom di layar hingga 899px: mengatur posisi, susunan layout dan perataan item. */
     body[data-role="owner"] .owner-sidebar-bottom {
         position: sticky;
@@ -3987,6 +4445,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         padding: 14px 0 8px;
         background: #fff;
     }
+
     /* Ini untuk tampilan owner-profile di layar hingga 899px: mengatur susunan layout, lebar dan jarak antaritem. */
     body[data-role="owner"] .owner-profile {
         display: flex;
@@ -3996,26 +4455,31 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         align-items: center;
         padding: 7px 5px;
     }
+
     /* Ini untuk tampilan owner-profile di layar hingga 899px: mengatur lebar dan teks panjang. */
     body[data-role="owner"] .owner-profile > span:last-child {
         min-width: 0;
         overflow-wrap: anywhere;
     }
+
     /* Ini untuk tampilan owner-profile di layar hingga 899px: mengatur susunan layout. */
     body[data-role="owner"] .owner-profile b,
     body[data-role="owner"] .owner-profile small {
         display: block;
     }
+
     /* Ini untuk tampilan owner-profile di layar hingga 899px: mengatur jenis dan ukuran huruf. */
     body[data-role="owner"] .owner-profile b {
         font-size: 13px;
     }
+
     /* Ini untuk tampilan owner-profile di layar hingga 899px: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
     body[data-role="owner"] .owner-profile small {
         margin-top: 2px;
         color: var(--muted);
         font-size: 11px;
     }
+
     /* Ini untuk tampilan owner-signout di layar hingga 899px: mengatur susunan layout, perataan item dan jarak antaritem. */
     body[data-role="owner"] .owner-signout {
         display: flex;
@@ -4035,10 +4499,12 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         text-align: left;
         white-space: nowrap;
     }
+
     /* Ini untuk tampilan owner-mobile-logout di layar hingga 899px: mengatur susunan layout. */
     body[data-role="owner"] .owner-mobile-logout {
         display: none !important;
     }
+
     /* Ini untuk tampilan owner-sidebar-backdrop di layar hingga 899px: mengatur posisi, urutan lapisan dan susunan layout. */
     body[data-role="owner"] .owner-sidebar-backdrop {
         position: fixed;
@@ -4055,19 +4521,23 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
             visibility 0.22s ease;
         -webkit-tap-highlight-color: transparent;
     }
+
     /* Ini untuk tampilan owner-sidebar-backdrop saat terbuka di layar hingga 899px: mengatur visibilitas. */
     body[data-role="owner"] .owner-sidebar-backdrop.open {
         opacity: 1;
         visibility: visible;
     }
+
     /* Ini untuk tampilan owner-menu-open di layar hingga 899px: mengatur area scroll atau isi yang meluap. */
     body[data-role="owner"].owner-menu-open {
         overflow: hidden;
     }
+
     /* Ini untuk tampilan today-label di layar hingga 899px: mengatur susunan layout. */
     .today-label {
         display: none;
     }
+
     /* Ini untuk tampilan header Owner di layar hingga 899px: mengatur latar, bentuk dan garis tepi dan jarak dalam. */
     .top {
         background: #fff;
@@ -4075,10 +4545,12 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
         padding: 14px 0;
         margin: -14px -16px 14px;
     }
+
     /* Ini untuk tampilan teks kecil pada header Owner di layar hingga 899px: mengatur warna teks. */
     .top small {
         color: var(--muted);
     }
+
     /* Ini untuk tampilan judul pada header Owner di layar hingga 899px: mengatur jenis dan ukuran huruf dan warna teks. */
     .top h1 {
         font-size: 19px;
@@ -4087,6 +4559,7 @@ body[data-page="detail"] #order-detail .owner-cancellation-review.is-unreviewed 
 }
 
 /* Ringkasan kuota pada halaman Produk dan Pesanan Owner. */
+
 /* Ini untuk tampilan owner-quota-summary: mengatur letak di grid, jarak dalam dan bentuk dan garis tepi. */
 .owner-quota-summary {
     grid-column: 1 / -1;
