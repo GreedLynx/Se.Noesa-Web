@@ -1,3 +1,4 @@
+/* Ini untuk tampilan input pada kontrol jumlah: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .quantity-control input {
     width: 58px;
     height: 34px;
@@ -12,10 +13,12 @@
     outline-color: var(--green);
 }
 
+/* Ini untuk tampilan tombol pada kontrol jumlah: mengatur susunan layout. */
 .quantity-control button {
     flex: none;
 }
 
+/* Ini untuk tampilan input pada kontrol jumlah: mengatur visibilitas. */
 .quantity-control input::-webkit-inner-spin-button, .quantity-control input::-webkit-outer-spin-button {
     opacity: 1;
 }
