@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Perbaikan path foto produk dari data dummy (16 Desember 2026)
+
+- Produk dummy menyimpan path seperti `uploads/products/boba.png`, sedangkan helper gambar Admin dan Owner hanya menerima nama file acak heksadesimal. Path bernama ditolak lalu sanitasi menghapus `/`, membentuk URL rusak seperti `/assets/img/produk/uploadsproductsboba.png` dan menghasilkan GET 404.
+- `public/admin/assets/admin.js` dan `public/assets/js/app.js` kini menerima nama file produk yang aman pada `uploads/products/`, termasuk nama dummy. Perubahan ini mengatasi GET foto 404; tidak membuktikan atau memperbaiki POST 403 upload yang dilaporkan sebelumnya.
+- Pengguna mengirim header `PHPSESSID` dalam detail Network; sarankan logout Admin untuk membatalkan sesi yang terekspos. Belum menjalankan tes atau commit.
+
 ## Metode POST eksplisit pada form autentikasi (16 Desember 2026)
 
 - Form login dan registrasi di `public/login.php` dan `public/register.php` kini menetapkan `method="post"`. Jika JavaScript belum memasang handler, browser tidak lagi menaruh nilai field sensitif ke URL melalui GET.

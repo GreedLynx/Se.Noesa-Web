@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 // Menentukan jalur gambar produk atau gambar bawaan yang aman untuk ditampilkan.
 const productImage = (value) => {
     const raw = String(value || "");
-    if (/^uploads\/products\/[a-f0-9]+\.(jpg|png|webp)$/i.test(raw)) return appPrefix + raw;
+    if (/^uploads\/products\/[a-z0-9][a-z0-9._-]*\.(jpg|png|webp)$/i.test(raw)) return appPrefix + raw;
     const file = raw.replace(/[^a-zA-Z0-9_.-]/g, "");
     return appPrefix + "assets/img/produk/" + (file || "NK-01.png");
 };

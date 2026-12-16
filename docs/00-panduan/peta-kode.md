@@ -4,6 +4,8 @@ Setup database kosong memakai `php scripts/migrate.php --init`: `database/baseli
 
 Tombol `Tambah ke Keranjang` pada detail menu dirender dan diperbarui oleh `showProduct()` di `public/pelanggan/assets/customer.js`; tombol tersebut menambahkan item ke keranjang sebelum alur checkout.
 
+Path foto produk dari `uploads/products/<nama-file>` divalidasi dan dibentuk oleh `productImagePath()` di `public/admin/assets/admin.js` (Admin) serta `productImage()` di `public/assets/js/app.js` (Owner). Nama file upload acak dan nama file dari data dummy sama-sama didukung.
+
 Alasan penolakan pada daftar/detail Pelanggan berasal dari `public/pelanggan/api/orders.php` dan ditampilkan oleh `openHistoryDetail()` di `public/pelanggan/assets/customer.js`. Uji field dan pembatasan akses detail: `php scripts/pelanggan/test-customer-rejection-detail.php`.
 
 Routing hosting dengan document root di root proyek memakai `.htaccess` dan fallback `index.php`. Router meneruskan beranda/folder ke `public/<folder>/index.php`, clean URL ke file `.php`, dan hanya melayani file yang hasil resolusinya berada di dalam `public/`. `.cpanel.yml` menyalin `.htaccess` root serta `public/.htaccess`. Aturan redirect clean URL di `.htaccess` dan `public/.htaccess` dibatasi pada `GET|HEAD` dan mengecualikan `admin/api/` langsung di pola rule agar tidak terpengaruh rewrite internal `/public/`. Uji terisolasi: `node scripts/shared/test-root-router.cjs` dan `node scripts/shared/test-htaccess-rules.cjs`.
