@@ -2,8 +2,9 @@
 
 ## Perbaikan path foto produk dari data dummy (16 Desember 2026)
 
-- Produk dummy menyimpan path seperti `uploads/products/boba.png`, sedangkan helper gambar Admin dan Owner hanya menerima nama file acak heksadesimal. Path bernama ditolak lalu sanitasi menghapus `/`, membentuk URL rusak seperti `/assets/img/produk/uploadsproductsboba.png` dan menghasilkan GET 404.
-- `public/admin/assets/admin.js` dan `public/assets/js/app.js` kini menerima nama file produk yang aman pada `uploads/products/`, termasuk nama dummy. Perubahan ini mengatasi GET foto 404; tidak membuktikan atau memperbaiki POST 403 upload yang dilaporkan sebelumnya.
+- Produk dummy menyimpan path seperti `uploads/products/boba.png`, sedangkan helper gambar Admin dan Owner sebelumnya hanya menerima nama file acak heksadesimal. Path bernama ditolak lalu sanitasi menghapus `/`; helper kini menerima nama file aman pada `uploads/products/`.
+- Screenshot terbaru menunjukkan browser meminta URL yang sudah benar (`/uploads/products/ayam-sambel-ijo.png`) tetapi mendapat GET 404. `.cpanel.yml` sebelumnya tidak menyalin aset di `public/uploads/products/`; deployment kini menyalin enam gambar dummy dengan `cp -n` agar tidak menimpa file yang sudah ada.
+- Respons POST yang diberikan pengguna adalah halaman HTML generik LiteSpeed `403 Forbidden` (“Access to this resource on the server is denied!”), bukan JSON aplikasi. Ini memastikan penolakan berasal dari lapisan webserver/hosting; aturan spesifik (mis. ModSecurity/WAF, kebijakan direktori, atau batas request) masih perlu dikonfirmasi dari log Zenhosta. `.htaccess` proyek tidak memiliki larangan POST khusus untuk endpoint tersebut. Minta Zenhosta memeriksa log pada waktu request dan memberi rule ID; jangan menonaktifkan WAF global. Belum dites atau di-commit.
 - Pengguna mengirim header `PHPSESSID` dalam detail Network; sarankan logout Admin untuk membatalkan sesi yang terekspos. Belum menjalankan tes atau commit.
 
 ## Metode POST eksplisit pada form autentikasi (16 Desember 2026)
