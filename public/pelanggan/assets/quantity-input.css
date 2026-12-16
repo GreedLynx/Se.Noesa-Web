@@ -1,3 +1,4 @@
+/* Input angka tetap bisa diketik; tombol +/- memakai aturan batas porsi dari JavaScript. */
 .quantity-control input {
     width: 58px;
     height: 34px;

@@ -1,3 +1,4 @@
+/* SVG menjadi mask; currentColor membuat ikon mengikuti warna teks komponen pemakainya. */
 .ui-icon {
   display: inline-block;
   width: 1em;

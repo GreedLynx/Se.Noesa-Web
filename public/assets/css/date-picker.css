@@ -1,3 +1,4 @@
+/* Token kalender dipakai panel dan dialog agar status tanggal konsisten di semua role. */
 .date-panel, .date-calendar {
     --date-sage: #506b55;
     --date-soft: #edf3ed;

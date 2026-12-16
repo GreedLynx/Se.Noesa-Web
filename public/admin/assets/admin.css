@@ -2515,3 +2515,4 @@ input:checked + .slider:before {
   opacity: 1;
   transform: scale(1.1);
 }
+/* Gaya dasar panel Admin; stylesheet fitur menambahkan tampilan khusus pada halaman terkait. */
