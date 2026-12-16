@@ -157,6 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->rollBack();
                 json(['error' => 'Folder public/uploads/products tidak dapat ditulis oleh PHP. Periksa izin folder.'], 500);
             }
+            // Nama acak menghindari benturan serta memisahkan nama file tersimpan dari nama kiriman pengguna.
             $filename = bin2hex(random_bytes(16)) . '.' . $newImageExtension;
             $targetPath = $uploadDirectory . DIRECTORY_SEPARATOR . $filename;
             if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
@@ -187,6 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($db->inTransaction()) {
             $db->rollBack();
         }
+        // Rollback database tidak menghapus file; bersihkan upload baru agar tidak menjadi file tanpa produk.
         if ($uploadedPath !== null && is_file($uploadedPath)) {
             @unlink($uploadedPath);
         }
@@ -195,6 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($db->inTransaction()) {
             $db->rollBack();
         }
+        // Bersihkan juga upload baru untuk kegagalan selain PDO sebelum meneruskan exception.
         if ($uploadedPath !== null && is_file($uploadedPath)) {
             @unlink($uploadedPath);
         }

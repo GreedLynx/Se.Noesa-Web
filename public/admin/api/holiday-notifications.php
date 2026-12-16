@@ -46,6 +46,7 @@ $limit = $limit === false || $limit < 1 ? 20 : min($limit, 100);
 $offset = filter_var($_GET['offset'] ?? 0, FILTER_VALIDATE_INT);
 $offset = $offset === false || $offset < 0 ? 0 : $offset;
 
+// Satukan notifikasi libur dan stok dalam bentuk kolom yang sama; stok hanya disertakan bila tabelnya tersedia.
 $stockUnion = stock_notice_table_available() ? "UNION ALL
     SELECT n.id, 'stok_habis'::text AS jenis, n.status, n.tanggal_kirim AS tanggal_asal, NULL::date AS tanggal_baru,
         n.dibuat_at, n.berlaku_sampai, n.dibaca_at, n.direspons_at, p.id AS pesanan_id, p.kode, p.nama_pemesan,
@@ -76,6 +77,7 @@ if ($query !== '') {
     array_push($params, $pattern, $pattern, $pattern, $pattern, $pattern);
 }
 $where = $filters ? 'WHERE ' . implode(' AND ', $filters) : '';
+// Ringkasan mencakup semua notifikasi; total dan daftar di bawah mengikuti filter pencarian serta paginasi.
 $summary = q("$cte SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status='menunggu_respons') AS pending,
         COUNT(*) FILTER (WHERE status IN ('dijadwalkan_ulang','diganti')) AS rescheduled,
         COUNT(*) FILTER (WHERE status='refund_via_whatsapp') AS refund,

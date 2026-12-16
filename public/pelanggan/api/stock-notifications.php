@@ -63,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = db();
     $db->beginTransaction();
     try {
+        // Kunci kuota sebelum notifikasi/pesanan agar penggantian menu tidak berlomba dengan checkout.
         daily_quota_lock_tables();
         $notice = q("SELECT n.*, p.kode, p.status AS status_pesanan, p.total, p.tgl_kirim, p.bukti_bayar,
                 p.user_id AS owner_id, p.sumber
@@ -100,6 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
                 }
             }
+            // Sisa snapshot sudah mengurangi reservasi pesanan ini; tambahkan reservasi menu pengganti saat memeriksa kapasitasnya.
             $alreadyInOrder = (int)q('SELECT COALESCE(SUM(qty), 0) FROM detail_pesanan WHERE pesanan_id = ? AND produk_id = ?', [$orderId, (int)$replacementId])->fetchColumn();
             if (!$available || (int)$available['kuota_harian'] <= 0 || (int)$available['sisa'] + $alreadyInOrder < (int)$notice['qty']) {
                 throw new DomainException('Stok menu pengganti tidak mencukupi untuk tanggal kirim ini.');

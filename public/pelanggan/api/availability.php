@@ -23,6 +23,7 @@ if ($span > 62) {
 }
 
 $dates = [];
+// Ringkas snapshot kuota tiap tanggal menjadi status kalender, kapasitas dapur, dan jumlah menu tersedia.
 for ($day = new DateTimeImmutable($start, $zone), $last = new DateTimeImmutable($end, $zone);
      $day <= $last;
      $day = $day->modify('+1 day')) {

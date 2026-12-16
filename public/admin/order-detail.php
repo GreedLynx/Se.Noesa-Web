@@ -12,6 +12,7 @@ if (is_string($returnTo) && !preg_match('/[\x00-\x20\x7f\\\\#]/', $returnTo)) {
         $valid = true;
         $allowed = $parts['path'] === 'orders.php' ? ['tgl_kirim', 'tab', 'review', 'source', 'q']
             : ($parts['path'] === 'dashboard.php' ? ['tgl_kirim'] : []);
+        // Validasi tiap pasangan secara langsung agar parameter ganda atau filter asing tidak lolos ke tautan kembali.
         foreach (explode('&', $parts['query'] ?? '') as $pair) {
             if ($pair === '') continue;
             [$key, $value] = array_pad(explode('=', $pair, 2), 2, '');
