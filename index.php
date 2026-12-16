@@ -8,6 +8,7 @@ $requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
 
 $publicDir = realpath(__DIR__ . '/public');
 $publicPath = __DIR__ . '/public' . $requestPath;
+// Folder memakai index.php, sedangkan URL tanpa ekstensi dicoba sebagai halaman PHP.
 if (is_dir($publicPath)) {
     $publicPath = rtrim($publicPath, '/\\') . '/index.php';
 } elseif (!is_file($publicPath) && pathinfo($publicPath, PATHINFO_EXTENSION) === '') {
@@ -15,6 +16,7 @@ if (is_dir($publicPath)) {
 }
 $publicPath = realpath($publicPath);
 
+// Periksa hasil resolusi agar URL dengan traversal atau symlink tidak keluar dari public.
 if ($publicDir !== false && $publicPath !== false
     && str_starts_with($publicPath, $publicDir . DIRECTORY_SEPARATOR)
     && is_file($publicPath)) {
