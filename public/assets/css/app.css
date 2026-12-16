@@ -1,3 +1,4 @@
+/* Ini menyimpan nilai tema bersama seperti warna, bayangan, dan pengaturan gerakan. */
 :root {
   --g: #7a8f6f;
   --gl: #cddfcf;
@@ -17,12 +18,14 @@
   --brown: #5a3b24;
 }
 
+/* Ini menyamakan perhitungan ukuran dan mengatur jarak bawaan elemen. */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* Ini untuk tampilan body: mengatur jenis dan ukuran huruf, latar dan warna teks. */
 body {
   font-family: Outfit, system-ui, sans-serif;
   background: #e4ebe2;
@@ -34,15 +37,18 @@ body {
     opacity 0.25s,
     transform 0.25s;
 }
+/* Ini untuk tampilan leave: mengatur visibilitas dan gerakan atau skala. */
 body.leave {
   opacity: 0;
   transform: translateY(-8px);
 }
 
+/* Ini untuk tampilan tautan: mengatur warna teks dan gaya dan perataan teks. */
 a {
   color: inherit;
   text-decoration: none;
 }
+/* Ini untuk tampilan tombol: mengatur jenis dan ukuran huruf, respons klik atau sentuhan dan bentuk dan garis tepi. */
 button {
   font: inherit;
   cursor: pointer;
@@ -51,6 +57,7 @@ button {
   color: inherit;
 }
 
+/* Ini untuk tampilan wadah aplikasi: mengatur lebar, tinggi dan latar. */
 .app {
   width: 100%;
   max-width: 430px;
@@ -60,10 +67,12 @@ button {
   position: relative;
   overflow-x: hidden;
 }
+/* Ini untuk tampilan tampilan autentikasi: mengatur jarak dalam. */
 .app.auth,
 .app.splash {
   padding: 0;
 }
+/* Ini untuk tampilan SVG: mengatur lebar, tinggi dan warna isi SVG. */
 svg {
   width: 22px;
   height: 22px;
@@ -115,11 +124,13 @@ svg {
     transform: translateX(6px);
   }
 }
+/* Ini untuk tampilan rise: mengatur visibilitas dan animasi dan waktunya. */
 .rise {
   opacity: 0;
   animation: rise 0.6s var(--ease) forwards;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
+/* Ini untuk tampilan drift: mengatur posisi, lebar dan tinggi. */
 .drift {
   position: absolute;
   inset: 0;
@@ -128,11 +139,13 @@ svg {
   background: var(--g) url(../img/pattern.png);
   animation: drift 30s linear infinite;
 }
+/* Ini untuk tampilan splash: mengatur latar, susunan layout dan perataan item. */
 .splash {
   background: var(--g);
   display: grid;
   place-items: center;
 }
+/* Ini untuk tampilan logo-pop: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .splash .logo-pop {
   width: 48px;
   height: min(260px, 45dvh);
@@ -142,6 +155,7 @@ svg {
   mix-blend-mode: normal;
 }
 /* auth */
+/* Ini untuk tampilan hero: mengatur tinggi, posisi dan area scroll atau isi yang meluap. */
 .hero {
   height: 260px;
   position: relative;
@@ -151,9 +165,11 @@ svg {
   padding: 0 38px 30px;
   color: #fff;
 }
+/* Ini untuk tampilan short: mengatur tinggi. */
 .hero.short {
   height: 190px;
 }
+/* Ini untuk tampilan body: mengatur posisi, urutan lapisan dan lebar. */
 body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .auth-logo {
   position: absolute;
   z-index: 1;
@@ -163,16 +179,20 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   height: 132px;
   object-fit: contain;
 }
+/* Ini untuk tampilan hello: mengatur posisi. */
 .hello {
   position: relative;
 }
+/* Ini untuk tampilan hello: mengatur jenis dan ukuran huruf. */
 .hello h2 {
   font-size: 44px;
   font-weight: 600;
 }
+/* Ini untuk tampilan hello: mengatur jenis dan ukuran huruf. */
 .hello p {
   font-size: 20px;
 }
+/* Ini untuk tampilan sheet: mengatur latar, bentuk dan garis tepi dan jarak luar. */
 .sheet {
   background: #fff;
   border-radius: 40px 40px 0 0;
@@ -181,15 +201,18 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   position: relative;
   min-height: 60vh;
 }
+/* Ini untuk tampilan title: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .title {
   font-size: 36px;
   color: var(--g);
   font-weight: 700;
   margin: 6px 0 24px;
 }
+/* Ini untuk tampilan back: mengatur jenis dan ukuran huruf. */
 .back {
   font-size: 13px;
 }
+/* Ini untuk tampilan kolom formulir: mengatur susunan layout, perataan item dan jarak antaritem. */
 .field {
   display: flex;
   align-items: center;
@@ -204,10 +227,12 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
     transform 0.2s,
     box-shadow 0.2s;
 }
+/* Ini untuk tampilan kolom formulir saat elemen di dalamnya mendapat fokus: mengatur gerakan atau skala dan bayangan. */
 .field:focus-within {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--g);
 }
+/* Ini untuk tampilan input pada kolom formulir: mengatur bentuk dan garis tepi, garis fokus dan susunan layout. */
 .field input {
   border: 0;
   outline: 0;
@@ -217,13 +242,16 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   min-width: 0;
   background: none;
 }
+/* Ini untuk tampilan SVG pada kolom formulir: mengatur lebar dan tinggi. */
 .field svg {
   width: 26px;
   height: 26px;
 }
+/* Ini untuk tampilan eye: mengatur visibilitas. */
 .eye {
   opacity: 0.6;
 }
+/* Ini untuk tampilan tombol utama: mengatur lebar, latar dan warna teks. */
 .btn-main {
   width: 100%;
   background: var(--g);
@@ -238,13 +266,16 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
     transform 0.15s,
     filter 0.2s;
 }
+/* Ini untuk tampilan tombol utama saat ditekan: mengatur gerakan atau skala. */
 .btn-main:active {
   transform: scale(0.97);
 }
+/* Ini untuk tampilan tombol utama saat nonaktif: mengatur efek visual dan visibilitas. */
 .btn-main:disabled {
   filter: grayscale(0.4);
   opacity: 0.7;
 }
+/* Ini untuk tampilan err: mengatur warna teks, jenis dan ukuran huruf dan tinggi. */
 .err {
   color: #b3261e;
   font-size: 13px;
@@ -252,29 +283,36 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   margin-bottom: 6px;
   text-align: center;
 }
+/* Ini untuk tampilan err: mengatur animasi dan waktunya. */
 .err.on {
   animation: shake 0.4s;
 }
+/* Ini untuk tampilan alt: mengatur gaya dan perataan teks, jenis dan ukuran huruf dan jarak luar. */
 .alt {
   text-align: center;
   font-size: 13px;
   margin-top: 10px;
 }
+/* Ini untuk tampilan alt: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .alt a {
   color: var(--g);
   font-weight: 700;
   margin-left: 4px;
 }
+/* Ini untuk tampilan reset-sheet: mengatur jarak dalam. */
 .reset-sheet {
   padding-right: 32px;
   padding-left: 32px;
 }
+/* Ini untuk tampilan title: mengatur jenis dan ukuran huruf. */
 .reset-sheet .title {
   font-size: clamp(30px, 8vw, 36px);
 }
+/* Ini untuk tampilan reset-sheet saat disembunyikan: mengatur susunan layout. */
 .reset-sheet [hidden] {
   display: none !important;
 }
+/* Ini untuk tampilan reset-note: mengatur jenis dan ukuran huruf dan gaya dan perataan teks. */
 .reset-note,
 .reset-notice,
 .reset-error {
@@ -282,42 +320,52 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   line-height: 1.5;
   text-align: center;
 }
+/* Ini untuk tampilan reset-note: mengatur jarak luar dan warna teks. */
 .reset-note {
   margin: 0 0 18px;
   color: #777;
 }
+/* Ini untuk tampilan reset-notice: mengatur susunan layout, jarak luar dan warna teks. */
 .reset-notice {
   display: none;
   margin-top: 12px;
   color: var(--g);
 }
+/* Ini untuk tampilan reset-notice: mengatur susunan layout. */
 .reset-notice.on {
   display: block;
 }
+/* Ini untuk tampilan reset-notice: mengatur warna teks. */
 .reset-notice.error,
 .reset-error {
   color: #b3261e;
 }
+/* Ini untuk tampilan reset-error: mengatur tinggi dan jarak luar. */
 .reset-error {
   min-height: 18px;
   margin: 8px 0;
 }
+/* Ini untuk tampilan reset-error: mengatur animasi dan waktunya. */
 .reset-error.on {
   animation: shake 0.4s;
 }
+/* Ini untuk tampilan reset-link-button: mengatur susunan layout dan gaya dan perataan teks. */
 .reset-link-button {
   display: block;
   text-align: center;
 }
+/* Ini untuk tampilan reset-secondary-button: mengatur jarak luar, latar dan warna teks. */
 .reset-secondary-button {
   margin-top: 10px;
   background: #edf1eb;
   color: #43563e;
 }
+/* Ini untuk tampilan reset-secondary-button saat nonaktif: mengatur respons klik atau sentuhan dan visibilitas. */
 .reset-secondary-button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+/* Ini untuk tampilan reset-change-email: mengatur susunan layout, jarak luar dan jarak dalam. */
 .reset-change-email {
   display: block;
   margin: 14px auto 0;
@@ -331,17 +379,20 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Ini menyamakan perhitungan ukuran dan mengatur jarak bawaan elemen. */
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
 
+/* Ini untuk tampilan tampilan autentikasi: mengatur jarak dalam. */
 .app.auth,
 .app.splash {
   padding: 0;
 }
 
+/* Ini untuk tampilan SVG: mengatur lebar, tinggi dan warna isi SVG. */
 svg {
   width: 22px;
   height: 22px;
@@ -394,11 +445,13 @@ svg {
   }
 }
 
+/* Ini untuk tampilan rise: mengatur visibilitas dan animasi dan waktunya. */
 .rise {
   opacity: 0;
   animation: rise 0.6s var(--ease) forwards;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
+/* Ini untuk tampilan drift: mengatur posisi, lebar dan tinggi. */
 .drift {
   position: absolute;
   inset: 0;
@@ -407,11 +460,13 @@ svg {
   background: var(--g) url(../img/patternSeNoesa.png);
   animation: drift 30s linear infinite;
 }
+/* Ini untuk tampilan splash: mengatur latar, susunan layout dan perataan item. */
 .splash {
   background: var(--g);
   display: grid;
   place-items: center;
 }
+/* Ini untuk tampilan logo-pop: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .splash .logo-pop {
   width: 48px;
   height: min(260px, 45dvh);
@@ -435,10 +490,12 @@ svg {
   }
 }
 
+/* Ini untuk tampilan btn-ic: mengatur susunan layout. */
 .btn-ic {
   flex: none;
 }
 
+/* Ini untuk tampilan hero: mengatur tinggi, posisi dan area scroll atau isi yang meluap. */
 .hero {
   height: 260px;
   position: relative;
@@ -448,19 +505,24 @@ svg {
   padding: 0 38px 30px;
   color: #fff;
 }
+/* Ini untuk tampilan short: mengatur tinggi. */
 .hero.short {
   height: 190px;
 }
+/* Ini untuk tampilan hello: mengatur posisi. */
 .hello {
   position: relative;
 }
+/* Ini untuk tampilan hello: mengatur jenis dan ukuran huruf. */
 .hello h2 {
   font-size: 44px;
   font-weight: 600;
 }
+/* Ini untuk tampilan hello: mengatur jenis dan ukuran huruf. */
 .hello p {
   font-size: 20px;
 }
+/* Ini untuk tampilan sheet: mengatur latar, bentuk dan garis tepi dan jarak luar. */
 .sheet {
   background: #fff;
   border-radius: 40px 40px 0 0;
@@ -469,15 +531,18 @@ svg {
   position: relative;
   min-height: 60vh;
 }
+/* Ini untuk tampilan title: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .title {
   font-size: 36px;
   color: var(--g);
   font-weight: 700;
   margin: 6px 0 24px;
 }
+/* Ini untuk tampilan back: mengatur jenis dan ukuran huruf. */
 .back {
   font-size: 13px;
 }
+/* Ini untuk tampilan kolom formulir: mengatur susunan layout, perataan item dan jarak antaritem. */
 .field {
   display: flex;
   align-items: center;
@@ -492,10 +557,12 @@ svg {
     transform 0.2s,
     box-shadow 0.2s;
 }
+/* Ini untuk tampilan kolom formulir saat elemen di dalamnya mendapat fokus: mengatur gerakan atau skala dan bayangan. */
 .field:focus-within {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--g);
 }
+/* Ini untuk tampilan input pada kolom formulir: mengatur bentuk dan garis tepi, garis fokus dan susunan layout. */
 .field input {
   border: 0;
   outline: 0;
@@ -505,13 +572,16 @@ svg {
   min-width: 0;
   background: none;
 }
+/* Ini untuk tampilan SVG pada kolom formulir: mengatur lebar dan tinggi. */
 .field svg {
   width: 26px;
   height: 26px;
 }
+/* Ini untuk tampilan eye: mengatur visibilitas. */
 .eye {
   opacity: 0.6;
 }
+/* Ini untuk tampilan tombol utama: mengatur lebar, latar dan warna teks. */
 .btn-main {
   width: 100%;
   background: var(--g);
@@ -526,13 +596,16 @@ svg {
     transform 0.15s,
     filter 0.2s;
 }
+/* Ini untuk tampilan tombol utama saat ditekan: mengatur gerakan atau skala. */
 .btn-main:active {
   transform: scale(0.97);
 }
+/* Ini untuk tampilan tombol utama saat nonaktif: mengatur efek visual dan visibilitas. */
 .btn-main:disabled {
   filter: grayscale(0.4);
   opacity: 0.7;
 }
+/* Ini untuk tampilan err: mengatur warna teks, jenis dan ukuran huruf dan tinggi. */
 .err {
   color: #b3261e;
   font-size: 13px;
@@ -540,30 +613,37 @@ svg {
   margin-bottom: 6px;
   text-align: center;
 }
+/* Ini untuk tampilan err: mengatur animasi dan waktunya. */
 .err.on {
   animation: shake 0.4s;
 }
+/* Ini untuk tampilan alt: mengatur gaya dan perataan teks, jenis dan ukuran huruf dan jarak luar. */
 .alt {
   text-align: center;
   font-size: 13px;
   margin-top: 10px;
 }
+/* Ini untuk tampilan alt: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .alt a {
   color: var(--g);
   font-weight: 700;
   margin-left: 4px;
 }
 
+/* Ini untuk tampilan reset-sheet: mengatur jarak dalam. */
 .reset-sheet {
   padding-right: 32px;
   padding-left: 32px;
 }
+/* Ini untuk tampilan title: mengatur jenis dan ukuran huruf. */
 .reset-sheet .title {
   font-size: clamp(30px, 8vw, 36px);
 }
+/* Ini untuk tampilan reset-sheet saat disembunyikan: mengatur susunan layout. */
 .reset-sheet [hidden] {
   display: none !important;
 }
+/* Ini untuk tampilan reset-note: mengatur jenis dan ukuran huruf dan gaya dan perataan teks. */
 .reset-note,
 .reset-notice,
 .reset-error {
@@ -571,42 +651,52 @@ svg {
   line-height: 1.5;
   text-align: center;
 }
+/* Ini untuk tampilan reset-note: mengatur jarak luar dan warna teks. */
 .reset-note {
   margin: 0 0 18px;
   color: #777;
 }
+/* Ini untuk tampilan reset-notice: mengatur susunan layout, jarak luar dan warna teks. */
 .reset-notice {
   display: none;
   margin-top: 12px;
   color: var(--g);
 }
+/* Ini untuk tampilan reset-notice: mengatur susunan layout. */
 .reset-notice.on {
   display: block;
 }
+/* Ini untuk tampilan reset-notice: mengatur warna teks. */
 .reset-notice.error,
 .reset-error {
   color: #b3261e;
 }
+/* Ini untuk tampilan reset-error: mengatur tinggi dan jarak luar. */
 .reset-error {
   min-height: 18px;
   margin: 8px 0;
 }
+/* Ini untuk tampilan reset-error: mengatur animasi dan waktunya. */
 .reset-error.on {
   animation: shake 0.4s;
 }
+/* Ini untuk tampilan reset-link-button: mengatur susunan layout dan gaya dan perataan teks. */
 .reset-link-button {
   display: block;
   text-align: center;
 }
+/* Ini untuk tampilan reset-secondary-button: mengatur jarak luar, latar dan warna teks. */
 .reset-secondary-button {
   margin-top: 10px;
   background: #edf1eb;
   color: #43563e;
 }
+/* Ini untuk tampilan reset-secondary-button saat nonaktif: mengatur respons klik atau sentuhan dan visibilitas. */
 .reset-secondary-button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+/* Ini untuk tampilan reset-change-email: mengatur susunan layout, jarak luar dan jarak dalam. */
 .reset-change-email {
   display: block;
   margin: 14px auto 0;
@@ -621,6 +711,7 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Ini menyamakan perhitungan ukuran dan mengatur jarak bawaan elemen. */
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
@@ -628,6 +719,7 @@ svg {
 }
 
 @media (min-width: 760px) {
+  /* Ini untuk tampilan body di layar mulai 760px: mengatur perataan item, jarak dalam dan latar. */
   body[data-page="login"],
   body[data-page="register"],
   body[data-page="forgot-password"] {
@@ -636,6 +728,7 @@ svg {
     background:
       radial-gradient(circle at 14% 15%, #d6e2d4 0, transparent 34%), #eef2eb;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur susunan layout, jumlah dan ukuran kolom dan lebar. */
   .app.auth {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
@@ -648,6 +741,7 @@ svg {
     overflow: hidden;
     box-shadow: 0 24px 80px #263a2b24;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur tinggi, perataan item dan jarak dalam. */
   .app.auth .hero {
     height: 100%;
     min-height: 0;
@@ -655,10 +749,12 @@ svg {
     padding: clamp(32px, 5vw, 68px);
     overflow: hidden;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur tinggi. */
   .app.auth .hero.short {
     height: 100%;
     min-height: 0;
   }
+  /* Ini untuk tampilan body di layar mulai 760px: mengatur posisi, lebar dan tinggi. */
   body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .app.auth .auth-logo {
     top: 50%;
     left: 50%;
@@ -667,12 +763,15 @@ svg {
     height: min(300px, 34vh);
     transform: translate(-50%, -50%);
   }
+  /* Ini untuk tampilan judul pada tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf. */
   .app.auth .hello h2 {
     font-size: clamp(44px, 5vw, 62px);
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf. */
   .app.auth .hello p {
     font-size: 19px;
   }
+  /* Ini untuk tampilan penanda tambahan pada tampilan autentikasi di layar mulai 760px: mengatur isi elemen semu, posisi dan urutan lapisan. */
   .app.auth .hero.short::after {
     content: "Bergabung dengan se.noesa";
     position: relative;
@@ -683,6 +782,7 @@ svg {
     font-weight: 600;
     line-height: 1.12;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur susunan layout, perataan item dan tinggi. */
   .app.auth .sheet {
     display: flex;
     flex-direction: column;
@@ -693,29 +793,35 @@ svg {
     border-radius: 0;
     overflow-y: auto;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur lebar dan jarak luar. */
   .app.auth .sheet form {
     width: 100%;
     max-width: 440px;
     margin-inline: auto;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf dan jarak luar. */
   .app.auth .title {
     font-size: 34px;
     margin: 12px auto 26px;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur lebar dan jarak luar. */
   .app.auth .sheet > .back {
     width: 100%;
     max-width: 440px;
     margin: 0 auto;
   }
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur jarak luar. */
   .app.auth .alt {
     margin: 16px auto 0;
   }
+  /* Ini untuk tampilan kolom formulir di layar mulai 760px: mengatur jarak luar. */
   .app.auth .field {
     margin-bottom: 18px;
   }
 }
 
 @media (max-width: 759px) {
+  /* Ini untuk tampilan body di layar hingga 759px: mengatur susunan layout, tinggi dan jarak luar. */
   body[data-page="login"],
   body[data-page="register"],
   body[data-page="forgot-password"] {
@@ -728,6 +834,7 @@ svg {
     overflow-x: clip;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur susunan layout, lebar dan tinggi. */
   body[data-page="login"] .app.auth,
   body[data-page="register"] .app.auth,
   body[data-page="forgot-password"] .app.auth {
@@ -747,6 +854,7 @@ svg {
     overflow-y: visible;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur susunan layout dan jarak dalam. */
   body[data-page="login"] .app.auth .hero,
   body[data-page="register"] .app.auth .hero,
   body[data-page="forgot-password"] .app.auth .hero {
@@ -756,6 +864,7 @@ svg {
       max(clamp(20px, 6vw, 38px), env(safe-area-inset-left));
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur posisi, lebar dan tinggi. */
   body[data-page="login"] .app.auth .auth-logo,
   body[data-page="register"] .app.auth .auth-logo,
   body[data-page="forgot-password"] .app.auth .auth-logo {
@@ -766,11 +875,13 @@ svg {
     height: 168px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur posisi. */
   body[data-page="register"] .app.auth .auth-logo,
   body[data-page="forgot-password"] .app.auth .auth-logo {
     bottom: 12px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur susunan layout, tinggi dan jarak luar. */
   body[data-page="login"] .app.auth .sheet,
   body[data-page="register"] .app.auth .sheet,
   body[data-page="forgot-password"] .app.auth .sheet {
@@ -784,6 +895,7 @@ svg {
       max(clamp(20px, 6vw, 44px), env(safe-area-inset-left));
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur lebar dan jarak luar. */
   body[data-page="login"] .app.auth .sheet > .back,
   body[data-page="register"] .app.auth .sheet > .back,
   body[data-page="forgot-password"] .app.auth .sheet > .back,
@@ -801,6 +913,7 @@ svg {
     margin-inline: auto;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur jarak luar. */
   body[data-page="login"] .app.auth .title,
   body[data-page="register"] .app.auth .title,
   body[data-page="forgot-password"] .app.auth .title {
@@ -810,14 +923,17 @@ svg {
 }
 
 @media (max-width: 359px) {
+  /* Ini untuk tampilan judul pada tampilan autentikasi di layar hingga 359px: mengatur jenis dan ukuran huruf. */
   body[data-page="login"] .app.auth .hello h2 {
     font-size: 38px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 359px: mengatur jenis dan ukuran huruf. */
   body[data-page="login"] .app.auth .hello p {
     font-size: 17px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 359px: mengatur jenis dan ukuran huruf dan jarak luar. */
   body[data-page="login"] .app.auth .title,
   body[data-page="register"] .app.auth .title,
   body[data-page="forgot-password"] .app.auth .title {
@@ -825,6 +941,7 @@ svg {
     margin-bottom: 16px;
   }
 
+  /* Ini untuk tampilan kolom formulir di layar hingga 359px: mengatur jarak antaritem, jarak dalam dan jarak luar. */
   body[data-page="login"] .app.auth .field,
   body[data-page="register"] .app.auth .field,
   body[data-page="forgot-password"] .app.auth .field {
@@ -835,16 +952,19 @@ svg {
 }
 
 @media (max-width: 759px) and (max-height: 560px) {
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur tinggi dan jarak dalam. */
   body[data-page="login"] .app.auth .hero {
     height: 176px;
     padding-bottom: 18px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur tinggi. */
   body[data-page="register"] .app.auth .hero.short,
   body[data-page="forgot-password"] .app.auth .hero.short {
     height: 120px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur posisi, lebar dan tinggi. */
   body[data-page="login"] .app.auth .auth-logo {
     top: auto;
     bottom: 18px;
@@ -852,6 +972,7 @@ svg {
     height: 112px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur posisi, lebar dan tinggi. */
   body[data-page="register"] .app.auth .auth-logo,
   body[data-page="forgot-password"] .app.auth .auth-logo {
     top: auto;
@@ -860,20 +981,24 @@ svg {
     height: 92px;
   }
 
+  /* Ini untuk tampilan judul pada tampilan autentikasi di layar hingga 759px: mengatur jenis dan ukuran huruf. */
   body[data-page="login"] .app.auth .hello h2 {
     font-size: 32px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur jenis dan ukuran huruf. */
   body[data-page="login"] .app.auth .hello p {
     font-size: 16px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur jarak dalam. */
   body[data-page="login"] .app.auth .sheet,
   body[data-page="register"] .app.auth .sheet,
   body[data-page="forgot-password"] .app.auth .sheet {
     padding-top: 18px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar hingga 759px: mengatur jenis dan ukuran huruf dan jarak luar. */
   body[data-page="login"] .app.auth .title,
   body[data-page="register"] .app.auth .title,
   body[data-page="forgot-password"] .app.auth .title {
@@ -881,6 +1006,7 @@ svg {
     margin-bottom: 14px;
   }
 
+  /* Ini untuk tampilan kolom formulir di layar hingga 759px: mengatur jarak luar. */
   body[data-page="login"] .app.auth .field,
   body[data-page="register"] .app.auth .field,
   body[data-page="forgot-password"] .app.auth .field {
@@ -889,38 +1015,46 @@ svg {
 }
 
 @media (min-width: 760px) and (max-height: 540px) {
+  /* Ini untuk tampilan body di layar mulai 760px: mengatur jarak dalam. */
   body[data-page="login"],
   body[data-page="register"],
   body[data-page="forgot-password"] {
     padding: 16px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur tinggi. */
   .app.auth {
     height: calc(100vh - 32px);
     min-height: 0;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur jarak dalam. */
   .app.auth .hero {
     padding: 18px 28px;
   }
 
+  /* Ini untuk tampilan body di layar mulai 760px: mengatur tinggi. */
   body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .app.auth .auth-logo {
     height: max(134px, 34vh);
   }
 
+  /* Ini untuk tampilan judul pada tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf. */
   .app.auth .hello h2 {
     font-size: 28px;
     line-height: 1.1;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf. */
   .app.auth .hello p {
     font-size: 14px;
   }
 
+  /* Ini untuk tampilan penanda tambahan pada tampilan autentikasi di layar mulai 760px: mengatur jenis dan ukuran huruf. */
   .app.auth .hero.short::after {
     font-size: 24px;
   }
 
+  /* Ini untuk tampilan tampilan autentikasi di layar mulai 760px: mengatur perataan item dan jarak dalam. */
   .app.auth .sheet {
     justify-content: flex-start;
     padding: 20px 28px;
@@ -928,6 +1062,7 @@ svg {
 }
 
 /* Notifikasi form autentikasi berada di luar .app.auth. */
+/* Ini untuk tampilan body: mengatur posisi, urutan lapisan dan lebar. */
 body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .toast {
   position: fixed;
   left: 50%;
@@ -950,6 +1085,7 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 
+/* Ini untuk tampilan body: mengatur visibilitas dan gerakan atau skala. */
 body:is([data-page="login"], [data-page="register"], [data-page="forgot-password"]) .toast.on {
   opacity: 1;
   visibility: visible;
@@ -959,6 +1095,7 @@ body:is([data-page="login"], [data-page="register"], [data-page="forgot-password
 /* =========================================
    SPLASH SCREEN (index.php) - MOBILE & DESKTOP
    ========================================= */
+/* Ini untuk tampilan body: mengatur jarak luar, jarak dalam dan lebar. */
 body[data-page="splash"] {
   margin: 0;
   padding: 0;
@@ -969,6 +1106,7 @@ body[data-page="splash"] {
   background: var(--g);
 }
 
+/* Ini untuk tampilan wadah aplikasi: mengatur lebar, tinggi dan jarak dalam. */
 body[data-page="splash"] .app.splash {
   width: 100%;
   max-width: none; /* Menghilangkan batas 430px agar penuh di laptop & mobile */
@@ -984,6 +1122,7 @@ body[data-page="splash"] .app.splash {
 
 /* Tampilan Mobile (< 760px) */
 @media (max-width: 759px) {
+  /* Ini untuk tampilan logo-pop di layar hingga 759px: mengatur lebar dan tinggi. */
   body[data-page="splash"] .logo-pop {
     width: 44px;
     height: min(220px, 40dvh);
@@ -992,6 +1131,7 @@ body[data-page="splash"] .app.splash {
 
 /* Tampilan Laptop / Desktop (>= 760px) */
 @media (min-width: 760px) {
+  /* Ini untuk tampilan logo-pop di layar mulai 760px: mengatur lebar dan tinggi. */
   body[data-page="splash"] .logo-pop {
     width: 68px;
     height: min(320px, 48dvh);
