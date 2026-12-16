@@ -1,5 +1,11 @@
 # Handoff Se.Noesa-Web
 
+## Metode POST eksplisit pada form autentikasi (16 Desember 2026)
+
+- Form login dan registrasi di `public/login.php` dan `public/register.php` kini menetapkan `method="post"`. Jika JavaScript belum memasang handler, browser tidak lagi menaruh nilai field sensitif ke URL melalui GET.
+- Handler JavaScript yang ada tetap menangani submit normal dan mengirim permintaan POST seperti sebelumnya. Fallback autentikasi tanpa JavaScript belum menjadi alur halaman penuh.
+- Perubahan belum di-commit dan tidak menjalankan tes; tinjauan diff memastikan kedua form memiliki atribut tersebut.
+
 ## Perbaikan HTTP 302 pada endpoint API Admin (16 Desember 2026)
 
 - **Akar masalah:** Pada deployment dengan `DocumentRoot` di root proyek, `.htaccess` root me-rewrite `/admin/api/*.php` ke `public/admin/api/*.php` sehingga `%{REQUEST_URI}` berubah menjadi `/public/admin/api/...`. Pengecualian lama `RewriteCond %{REQUEST_URI} !^/admin/api/ [NC]` di `public/.htaccess` lolos dan memicu `302 Found` ke `/admin/api/<nama>`. Pada `POST /admin/api/orders.php` (`action=reject`), `fetch()` mengikuti 302 dengan mengubah method menjadi `GET` dan membuang payload JSON, lalu mendapat `200` daftar pesanan tanpa field `error` sehingga `admin.js` menganggap penolakan berhasil (*silent failure*).
