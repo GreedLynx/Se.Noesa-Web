@@ -20,6 +20,7 @@ function proof_upload_extension(array $file, bool $fromUpload = true): string
     if ($fromUpload && !is_uploaded_file($file['tmp_name'])) {
         throw new DomainException('File upload tidak valid. Silakan pilih ulang filenya.');
     }
+    // Tentukan format dari isi gambar; ekstensi dan MIME kiriman browser tidak dijadikan acuan.
     $info = @getimagesize($file['tmp_name']);
     $mime = is_array($info) ? ($info['mime'] ?? '') : '';
     $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];

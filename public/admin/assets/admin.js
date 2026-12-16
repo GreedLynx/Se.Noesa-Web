@@ -43,6 +43,7 @@ function bindOrderBack() {
         location.replace(link.href);
     });
 }
+// Membaca token sesi dari layout untuk diperiksa server saat ada perubahan data.
 const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.content || "";
 // Menyusun header CSRF untuk permintaan Admin yang mengubah data.
@@ -54,6 +55,7 @@ const csrfHeaders = (options = {}) =>
 async function api(url, options = {}) {
     if (!options.method && $('#quota-date') && /^api\/(products|orders|dashboard)\.php/.test(url) && !/[?&]tgl_kirim=/.test(url))
         url += (url.includes('?') ? '&' : '?') + 'tgl_kirim=' + encodeURIComponent($('#quota-date').value);
+    // Browser menetapkan boundary multipart sendiri; body lain dikirim sebagai JSON.
     const multipart = typeof FormData !== "undefined" && options.body instanceof FormData;
     const method = String(options.method || "GET").toUpperCase();
     const response = await fetch(url, {
@@ -62,6 +64,7 @@ async function api(url, options = {}) {
         ...options,
         body: multipart ? options.body : options.body ? JSON.stringify(options.body) : undefined,
     });
+    // Redirect dapat mengubah POST menjadi GET, sehingga respons akhirnya tidak membuktikan mutasi berhasil.
     if (method !== "GET" && response.redirected) {
         throw Error("Permintaan dialihkan server sehingga tidak diproses");
     }
@@ -92,6 +95,7 @@ async function uploadDispatchPhoto(id, photo) {
     try {
         data = JSON.parse(text);
     } catch {
+        // Beberapa server menyisipkan peringatan PHP sebelum JSON; coba baca bagian respons terakhir.
         const jsonStart = text.lastIndexOf("{");
         if (jsonStart >= 0) {
             try {
@@ -883,8 +887,10 @@ let productCategory = "",
 // Menghasilkan jalur gambar produk yang aman untuk ditampilkan di halaman Admin.
 function productImagePath(value) {
     const raw = String(value || "");
+    // Foto upload memakai path uploads/products; nama file dibatasi agar path tidak bisa keluar dari folder upload.
     if (/^uploads\/products\/[a-z0-9][a-z0-9._-]*\.(jpg|png|webp)$/i.test(raw))
         return "../" + raw;
+    // Path lama hanya boleh menyumbang nama file; karakter pemisah direktori dibuang.
     const file = raw.replace(/[^a-zA-Z0-9_.-]/g, "");
     return file
         ? "../assets/img/produk/" + file

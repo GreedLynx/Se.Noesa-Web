@@ -71,6 +71,7 @@ function expire_unpaid_orders_for_user(int $userId): int
     if ($userId < 1) return 0;
 
     // QUERY: Membaca/memeriksa data pesanan (SELECT).
+    // Proses maksimal 50 kandidat milik pelanggan ini; status diperiksa lagi setelah baris dikunci.
     $ids = q(
         "SELECT id
         FROM pesanan

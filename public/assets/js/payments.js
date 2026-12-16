@@ -41,6 +41,7 @@ if (paymentForm) {
 
     };
 
+    // Pratinjau memakai URL lokal browser; file baru dikirim saat formulir disimpan.
     paymentForm.elements.gambar.onchange = () => {
         const file = paymentForm.elements.gambar.files[0];
         if (!file) { preview.innerHTML = currentImage && safeImage(currentImage) ? `<img src="${safeImage(currentImage)}" alt="Pratinjau metode pembayaran">` : "<span>Pratinjau QR / instruksi pembayaran</span>";
@@ -62,6 +63,7 @@ if (paymentForm) {
     preview.innerHTML = "<span>Pratinjau QR / instruksi pembayaran</span>";
 
     };
+    // Kirim gambar sebagai multipart dan kunci tombol sampai penyimpanan serta pemuatan ulang selesai.
     paymentForm.onsubmit = async (event) => {
         event.preventDefault();
         error.textContent = "";

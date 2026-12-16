@@ -15,6 +15,7 @@ function password_reset_mail_configured(): bool
     $localSmtp = in_array($smtpHost, ['localhost', '127.0.0.1', '::1'], true);
     $hasUsername = trim($mail['username']) !== '';
     $hasPassword = trim($mail['password']) !== '';
+    // SMTP tanpa autentikasi dan enkripsi hanya diterima untuk server lokal.
     $smtpAuthenticationReady = $hasUsername && $hasPassword
         || ($localSmtp && $mail['secure'] === 'none' && !$hasUsername && !$hasPassword);
     $secureTransport = in_array($mail['secure'], ['tls', 'ssl'], true)

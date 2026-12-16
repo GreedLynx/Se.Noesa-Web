@@ -28,6 +28,7 @@ function reschedule_table_available(): bool
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_require();
+    // PHP dapat membuang seluruh field multipart saat batas POST terlewati; tampilkan pesan ukuran yang jelas.
     if (str_starts_with(strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? '')), 'multipart/form-data')
         && $_POST === [] && $_FILES === []
         && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 2 * 1024 * 1024) {
@@ -36,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $request = body();
 
     if (($request['action'] ?? '') === 'confirm_received') {
+        // Filter pemilik dan status pada UPDATE memastikan hanya pesanan online selesai yang bisa dikonfirmasi.
         $id = filter_var($request['id'] ?? null, FILTER_VALIDATE_INT);
         if (!$id || $id < 1) {
             json(['error' => 'ID pesanan tidak valid'], 422);

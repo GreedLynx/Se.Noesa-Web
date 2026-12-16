@@ -58,6 +58,7 @@ if (!is_string($search)) {
 }
 $search = trim($search);
 if (!empty($_GET['eligible'])) {
+    // Cari calon rekonsiliasi berdasarkan kode, lalu pisahkan pesanan ditolak/dibatalkan dari catatan yang sudah ada.
     if (!late_payment_table_available()) {
         json(['items' => [], 'feature_available' => false]);
     }

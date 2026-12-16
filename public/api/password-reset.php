@@ -64,6 +64,7 @@ if ($action === 'request') {
         json(['error' => 'Permintaan reset belum dapat diproses. Silakan coba kembali nanti.'], 500);
     }
 
+    // Kirim email setelah transaksi selesai agar koneksi SMTP tidak menahan kunci baris akun.
     if ($user && $otpId !== null && $otp !== null && $otpHash !== null) {
         try {
             send_password_reset_otp($user['email'], $otp);
@@ -82,6 +83,7 @@ if ($action === 'request') {
         }
     }
 
+    // Respons seragam menjaga agar peminta tidak dapat menebak email mana yang terdaftar.
     json([
         'message' => 'Jika email terdaftar dan email berhasil dikirim, kode OTP akan diterima. Jangan bagikan kode ini kepada siapa pun.',
     ]);

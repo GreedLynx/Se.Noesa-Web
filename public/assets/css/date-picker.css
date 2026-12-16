@@ -1,3 +1,4 @@
+/* Token kalender dipakai panel dan dialog agar status tanggal konsisten di semua role. */
 /* Ini untuk tampilan date-panel: mengatur warna teks dan jenis dan ukuran huruf. */
 .date-panel, .date-calendar {
     --date-sage: #506b55;

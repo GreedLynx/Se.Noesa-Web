@@ -74,6 +74,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $db = db();
     $db->beginTransaction();
     try {
+        // Kunci kuota sebelum notifikasi/pesanan agar perubahan jadwal memakai kapasitas yang konsisten dengan checkout.
         daily_quota_lock_tables();
         $notice = q("SELECT n.*, p.kode, p.status AS status_pesanan, p.total,
                 p.bukti_bayar, p.tgl_kirim, p.created_at
@@ -97,6 +98,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($currentDate !== (string) $notice['tanggal_asal']) {
             throw new DomainException('Jadwal pesanan sudah berubah. Muat ulang halaman.');
         }
+        // Notifikasi lama tidak boleh diproses jika Admin telah membuka kembali tanggal asal.
         $stillClosed = (bool) q("SELECT CASE WHEN EXISTS (
             SELECT 1 FROM tanggal_libur_operasional h
             WHERE h.tanggal_mulai <= ?::date AND h.tanggal_selesai >= ?::date

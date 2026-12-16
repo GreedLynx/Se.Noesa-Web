@@ -6,6 +6,7 @@ $action = $_GET['a'] ?? '';
 $request = body();
 
 if ($action === 'logout') {
+    // Hapus data sesi dan cookie browser agar ID sesi lama tidak lagi mempertahankan login.
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
@@ -30,6 +31,7 @@ if ($action === 'login') {
     if (!$user || !password_verify($request['password'] ?? '', $user['password_hash'])) {
         json(['error' => 'Email/username atau password salah'], 401);
     }
+    // Ganti ID sesi setelah autentikasi untuk mencegah pemakaian ulang ID sesi sebelum login.
     session_regenerate_id(true);
     $_SESSION['user'] = ['id' => $user['id'], 'username' => $user['username'], 'role' => $user['role']];
     $redirect = ['owner' => 'owner/dashboard.php', 'admin' => 'admin/dashboard.php', 'pelanggan' => 'pelanggan/index.php'][$user['role']] ?? 'login.php';
@@ -47,6 +49,7 @@ if ($action === 'register') {
         json(['error' => 'Format email tidak valid'], 422);
     }
     $phone = is_string($request['phone']) ? trim($request['phone']) : '';
+    // Simpan nomor tanpa pemisah; pola berikut menolak panjang tidak valid dan digit sama berulang.
     $phoneDigits = str_replace([' ', '(', ')', '.', '-'], '', $phone);
     if (!preg_match('/^\+?[0-9]{8,15}$/D', $phoneDigits)
         || preg_match('/^([0-9])\1+$/D', ltrim($phoneDigits, '+'))) {

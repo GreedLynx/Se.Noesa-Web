@@ -1,6 +1,6 @@
 <?php
 
-// Lokasi file .env
+// Prioritaskan folder induk untuk hosting; root proyek menjadi cadangan untuk pengembangan lokal.
 $parentEnvPath = dirname(__DIR__, 2) . '/.env';
 $envPath = file_exists($parentEnvPath)
     ? $parentEnvPath
@@ -11,7 +11,7 @@ if (!file_exists($envPath)) {
     die("File .env tidak ditemukan!");
 }
 
-// Membaca file .env
+// INI_SCANNER_RAW mempertahankan nilai konfigurasi sebagai teks tanpa konversi tipe otomatis.
 $env = parse_ini_file($envPath, false, INI_SCANNER_RAW);
 
 if ($env === false) {

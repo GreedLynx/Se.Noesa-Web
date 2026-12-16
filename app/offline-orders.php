@@ -49,6 +49,7 @@ function create_offline_order(array $request): array
         throw new DomainException('Maksimal 50 jenis menu per pesanan.');
     }
 
+    // Gabungkan baris produk yang sama agar validasi stok memakai jumlah porsi keseluruhan.
     $quantities = [];
     $totalPortions = 0;
     foreach ($items as $item) {
@@ -66,6 +67,7 @@ function create_offline_order(array $request): array
     ksort($quantities);
 
     $db = db();
+    // Jika dipanggil di dalam transaksi lain, commit dan rollback tetap menjadi tanggung jawab pemanggil.
     $ownsTransaction = !$db->inTransaction();
     if ($ownsTransaction) {
         $db->beginTransaction();

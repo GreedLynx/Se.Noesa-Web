@@ -13,6 +13,7 @@ deployment:
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/admin /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/api /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/assets /home/senosamy/public_html/public/
+    # Salin gambar produk contoh; -n menjaga foto yang sudah ada di hosting agar tidak tertimpa.
     - /bin/mkdir -p /home/senosamy/public_html/public/uploads/products
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/products/ayam-sambel-ijo.png /home/senosamy/public_html/public/uploads/products/
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/products/bebek-sambel-ijo.png /home/senosamy/public_html/public/uploads/products/

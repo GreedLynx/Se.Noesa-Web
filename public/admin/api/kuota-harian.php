@@ -105,6 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         json(['error' => 'Produk tidak ditemukan'], 404);
     }
 
+    // Reset menghapus override sehingga kuota default berlaku lagi; kedua jalur tetap memeriksa pesanan aktif.
     if ($action === 'reset') {
         $defaultQuota = (int) $product['kuota_harian'];
         $conflict = daily_quota_find_usage_conflict($produkId, $defaultQuota, $tanggal, $tanggalSelesai, true);

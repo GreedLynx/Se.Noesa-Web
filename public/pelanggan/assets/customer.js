@@ -41,6 +41,7 @@ async function api(url, options = {}) {
     if (response.status === 413 && options.body instanceof FormData) {
         throw Object.assign(Error('Ukuran bukti pembayaran maksimal 2 MB. Pilih gambar yang lebih kecil.'), {status: 413});
     }
+    // Respons yang tidak terbaca belum membuktikan mutasi gagal; pemanggil harus mengecek status sebelum mengulang.
     const data = await response.json().catch(() => {
         throw Object.assign(Error('Respons server tidak valid. Silakan muat ulang.'), {status: response.status, uncertain: true})
     });

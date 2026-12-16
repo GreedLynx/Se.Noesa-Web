@@ -209,6 +209,7 @@
         }
     });
 
+    // Selisih total mengikuti menu pilihan; tindak lanjut berbeda bila bukti pembayaran sudah dikirim.
     list.addEventListener("change", event => {
         const select = event.target.closest("[data-stock-replace] select");
         if (!select) return;
@@ -225,6 +226,7 @@
         }
     });
 
+    // URL WhatsApp refund diminta ke server agar mengacu pada pesanan dan notifikasi yang sah.
     list.addEventListener("click", async (event) => {
         const button = event.target.closest("[data-refund]");
         const stockRefund = event.target.closest("[data-stock-refund]");

@@ -103,6 +103,7 @@ function expire_holiday_order_notifications(?int $userId = null): int
             $userFilter = ' AND n.user_id = ?';
             $params[] = $userId;
         }
+        // Batasi satu proses ke 100 pesanan; SKIP LOCKED melewati pesanan yang sedang ditangani proses lain.
         $ids = q("SELECT p.id
             FROM pesanan p
             JOIN pemberitahuan_libur_pesanan n ON n.pesanan_id = p.id
@@ -139,6 +140,7 @@ function expire_holiday_order_notifications(?int $userId = null): int
             $active = in_array($order['status'], HOLIDAY_NOTICE_ACTIVE_STATUSES, true);
             $expired = (bool) q("SELECT CASE WHEN CAST(? AS timestamptz) <= clock_timestamp() THEN 1 ELSE 0 END", [$notice['berlaku_sampai']])->fetchColumn();
 
+            // Perubahan status, jadwal, atau libur menarik notifikasi lama tanpa membatalkan pesanan.
             if (!$active || !$stillClosed || !$sameDate) {
                 $status = $order['status'] === 'dibatalkan' ? 'pesanan_dibatalkan' : 'ditarik';
                 q("UPDATE pemberitahuan_libur_pesanan SET status = ?, direspons_at = clock_timestamp() WHERE id = ?", [$status, $notice['id']]);

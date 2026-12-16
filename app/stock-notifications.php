@@ -46,6 +46,7 @@ function expire_stock_order_notifications(?int $userId = null): int
     $owns = !$db->inTransaction();
     if ($owns) $db->beginTransaction();
     try {
+        // Kunci maksimal 100 pasangan notifikasi/pesanan, sambil melewati yang sedang diproses permintaan lain.
         $rows = q("SELECT n.id AS notice_id, n.pesanan_id, n.status AS notice_status, p.status AS order_status,
                 (n.berlaku_sampai <= clock_timestamp()) AS expired
             FROM pemberitahuan_stok_pesanan n JOIN pesanan p ON p.id = n.pesanan_id

@@ -11,6 +11,7 @@ require_once __DIR__ . '/../app/stock-notifications.php';
 $interval = max(30, (int) (getenv('EXPIRATION_INTERVAL_SECONDS') ?: 60));
 fwrite(STDOUT, "Payment expiration worker started; interval={$interval}s\n");
 
+// Satu putaran menutup tenggat pembayaran dan tawaran jadwal tanpa menghentikan worker bila gagal.
 while (true) {
     $startedAt = microtime(true);
 
@@ -33,6 +34,7 @@ while (true) {
         ));
     }
 
+    // Kurangi waktu kerja dari jeda agar interval dihitung dari awal setiap putaran.
     $remaining = $interval - (microtime(true) - $startedAt);
     if ($remaining > 0) {
         usleep((int) ($remaining * 1_000_000));
