@@ -24,6 +24,9 @@ deployment:
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-1.png /home/senosamy/public_html/storage/payments/
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-2.png /home/senosamy/public_html/storage/payments/
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-3.png /home/senosamy/public_html/storage/payments/
+    - /bin/mkdir -p /home/senosamy/public_html/public/uploads/dispatch
+    - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/dispatch/bukti-pengiriman-1.jpg /home/senosamy/public_html/public/uploads/dispatch/
+    - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/dispatch/bukti-pengiriman-2.jpg /home/senosamy/public_html/public/uploads/dispatch/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/owner /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/partials /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/pelanggan /home/senosamy/public_html/public/
