@@ -22,6 +22,7 @@ yarn-debug.log*
 # Bukti pembayaran baru disimpan di luar public dan tidak boleh masuk Git
 /storage/payments/*
 !/storage/payments/.gitkeep
+!/storage/payments/Bukti-dummy-*.png
 .opencode/docs/
 .opencode/*
 .codex/*

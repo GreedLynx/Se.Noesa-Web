@@ -20,6 +20,10 @@ deployment:
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/products/donut.png /home/senosamy/public_html/public/uploads/products/
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/products/fruit-salad.png /home/senosamy/public_html/public/uploads/products/
     - /bin/cp -n /home/senosamy/Se.Noesa-Web/public/uploads/products/matcha.png /home/senosamy/public_html/public/uploads/products/
+    - /bin/mkdir -p /home/senosamy/public_html/storage/payments
+    - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-1.png /home/senosamy/public_html/storage/payments/
+    - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-2.png /home/senosamy/public_html/storage/payments/
+    - /bin/cp -n /home/senosamy/Se.Noesa-Web/storage/payments/Bukti-dummy-3.png /home/senosamy/public_html/storage/payments/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/owner /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/partials /home/senosamy/public_html/public/
     - /bin/cp -R /home/senosamy/Se.Noesa-Web/public/pelanggan /home/senosamy/public_html/public/
