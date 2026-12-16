@@ -17,6 +17,7 @@
 
 BEGIN;
 
+-- Kosongkan data demo sebelumnya dan mulai ulang ID; gunakan hanya di database demo.
 TRUNCATE TABLE
   pembayaran_terlambat_log,
   pembayaran_terlambat,
@@ -556,6 +557,7 @@ VALUES
    NULL, NULL, NULL,
    NULL, NULL);
 
+-- Isi riwayat audit demo untuk pencatatan, verifikasi, penolakan, dan tindak lanjut.
 INSERT INTO pembayaran_terlambat_log (
   id, rekonsiliasi_id, aksi, status_sebelum, status_sesudah, alasan, actor_id, created_at
 )

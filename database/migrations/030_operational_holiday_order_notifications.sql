@@ -23,14 +23,17 @@ CREATE TABLE IF NOT EXISTS pemberitahuan_libur_pesanan (
     UNIQUE (tanggal_libur_id, pesanan_id, tanggal_asal)
 );
 
+-- Batasi satu pemberitahuan libur aktif untuk setiap pesanan.
 CREATE UNIQUE INDEX IF NOT EXISTS pemberitahuan_libur_satu_aktif_per_pesanan
     ON pemberitahuan_libur_pesanan (pesanan_id)
     WHERE status = 'menunggu_respons';
 
+-- Percepat pemuatan pemberitahuan libur yang belum dibaca oleh pelanggan.
 CREATE INDEX IF NOT EXISTS pemberitahuan_libur_user_unread
     ON pemberitahuan_libur_pesanan (user_id, dibuat_at DESC)
     WHERE status = 'menunggu_respons' AND dibaca_at IS NULL;
 
+-- Percepat pencarian pemberitahuan libur yang telah melewati tenggat respons.
 CREATE INDEX IF NOT EXISTS pemberitahuan_libur_expiration
     ON pemberitahuan_libur_pesanan (berlaku_sampai, id)
     WHERE status = 'menunggu_respons';
