@@ -1,3 +1,4 @@
+/* Ini menyimpan nilai tema bersama seperti warna, bayangan, dan pengaturan gerakan. */
 :root {
   --green: #758d76;
   --green-dark: #516b55;
@@ -14,10 +15,12 @@
   --ease: cubic-bezier(0.2, 0.8, 0.25, 1);
 }
 
+/* Ini menyamakan perhitungan ukuran dan mengatur jarak bawaan elemen. */
 * {
   box-sizing: border-box;
 }
 
+/* Ini untuk tampilan body: mengatur jarak luar, latar dan warna teks. */
 body {
   margin: 0;
   background: var(--bg);
@@ -25,6 +28,7 @@ body {
   font-family: Outfit, system-ui, sans-serif;
 }
 
+/* Ini untuk tampilan tombol: mengatur jenis dan ukuran huruf. */
 button,
 input,
 select,
@@ -32,19 +36,23 @@ textarea {
   font: inherit;
 }
 
+/* Ini untuk tampilan tombol: mengatur respons klik atau sentuhan. */
 button {
   cursor: pointer;
 }
 
+/* Ini untuk tampilan tautan: mengatur gaya dan perataan teks dan warna teks. */
 a {
   text-decoration: none;
   color: inherit;
 }
 
+/* Ini untuk tampilan customer-shell: mengatur tinggi. */
 .customer-shell {
   min-height: 100vh;
 }
 
+/* Ini untuk tampilan sidebar Pelanggan: mengatur posisi, lebar dan latar. */
 .customer-rail {
   position: fixed;
   inset: 0 auto 0 0;
@@ -58,6 +66,7 @@ a {
   color: #fff;
 }
 
+/* Ini untuk tampilan customer-logo: mengatur jenis dan ukuran huruf, lebar dan tinggi. */
 .customer-logo {
   font:
     26px Georgia,
@@ -73,9 +82,12 @@ a {
   margin-bottom: 40px;
 }
 
+/* Ini untuk tampilan customer-logo: mengatur area scroll atau isi yang meluap. */
 .customer-logo {
   overflow: hidden;
 }
+
+/* Ini untuk tampilan customer-logo: mengatur susunan layout, lebar dan tinggi. */
 .customer-logo img {
   display: block;
   width: 32px;
@@ -85,6 +97,7 @@ a {
   object-fit: contain;
 }
 
+/* Ini untuk tampilan customer-logo: mengatur lebar, tinggi dan warna isi SVG. */
 .customer-logo svg {
   width: 32px;
   height: 32px;
@@ -93,15 +106,18 @@ a {
   stroke-width: 1.8;
 }
 
+/* Ini untuk tampilan customer-logo: mengatur susunan layout. */
 .customer-logo span {
   display: none;
 }
 
+/* Ini untuk tampilan sidebar Pelanggan: mengatur susunan layout dan jarak antaritem. */
 .customer-rail nav {
   display: grid;
   gap: 16px;
 }
 
+/* Ini untuk tampilan tautan pada sidebar Pelanggan: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .customer-rail nav a,
 .rail-logout {
   width: 54px;
@@ -117,18 +133,21 @@ a {
   gap: 2px;
 }
 
+/* Ini untuk tampilan sidebar Pelanggan saat aktif atau terpilih: mengatur latar dan warna teks. */
 .customer-rail nav a.active,
 .customer-rail nav a:hover {
   background: var(--pale);
   color: var(--brown);
 }
 
+/* Ini untuk tampilan rail-logout: mengatur jarak luar, susunan layout dan respons klik atau sentuhan. */
 .rail-logout {
   margin-top: auto;
   flex-shrink: 0;
   cursor: pointer;
 }
 
+/* Ini untuk tampilan rail-logout: mengatur lebar, tinggi dan warna isi SVG. */
 .rail-logout svg {
   width: 24px;
   height: 24px;
@@ -137,39 +156,50 @@ a {
   stroke-width: 1.8;
 }
 
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .rail-logout .ui-icon {
   font-size: 24px;
 }
+
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .catalog-search-shortcut .ui-icon {
   font-size: 24px;
 }
+
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
 .cart-icon .ui-icon {
   font-size: 18px;
 }
 
+/* Ini untuk tampilan rail-logout: mengatur jenis dan ukuran huruf. */
 .rail-logout small {
   font-size: 10px;
 }
 
+/* Ini untuk tampilan rail-logout saat disorot: mengatur latar dan warna teks. */
 .rail-logout:hover,
 .rail-logout:focus-visible {
   background: var(--pale);
   color: var(--brown);
 }
 
+/* Ini untuk tampilan sidebar Pelanggan: mengatur jenis dan ukuran huruf. */
 .customer-rail nav a span,
 .rail-logout {
   font-size: 24px;
 }
 
+/* Ini untuk tampilan teks kecil pada sidebar Pelanggan: mengatur jenis dan ukuran huruf. */
 .customer-rail nav a small {
   font-size: 9px;
 }
 
+/* Ini untuk tampilan tautan pada sidebar Pelanggan: mengatur posisi. */
 .customer-rail nav a {
   position: relative;
 }
 
+/* Ini untuk tampilan customer-main: mengatur posisi, urutan lapisan dan jarak luar. */
 .customer-main {
   position: relative;
   isolation: isolate;
@@ -178,6 +208,7 @@ a {
   padding-bottom: 40px;
 }
 
+/* Ini untuk tampilan penanda tambahan pada customer-main: mengatur isi elemen semu, posisi dan urutan lapisan. */
 .customer-main::after {
   content: "";
   position: absolute;
@@ -189,6 +220,7 @@ a {
   pointer-events: none;
 }
 
+/* Ini untuk tampilan header Pelanggan: mengatur posisi, urutan lapisan dan tinggi. */
 .customer-top {
   position: sticky;
   top: 0;
@@ -202,6 +234,7 @@ a {
   border-bottom: 1px solid var(--line);
 }
 
+/* Ini untuk tampilan teks kecil pada header Pelanggan: mengatur jenis dan ukuran huruf dan warna teks. */
 .customer-top > div:first-child small {
   font-size: 20px;
   font-weight: 600;
@@ -209,12 +242,14 @@ a {
   letter-spacing: -0.2px;
 }
 
+/* Ini untuk tampilan judul pada header Pelanggan: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .customer-top h1 {
   font-size: 21px;
   color: var(--green);
   margin: 2px 0;
 }
 
+/* Ini untuk tampilan customer-user: mengatur susunan layout, perataan item dan jarak antaritem. */
 .customer-user {
   display: flex;
   align-items: center;
@@ -223,6 +258,7 @@ a {
   font-weight: 600;
 }
 
+/* Ini untuk tampilan user-icon: mengatur tinggi, lebar dan bentuk dan garis tepi. */
 .user-icon {
   height: 36px;
   width: 36px;
@@ -233,6 +269,7 @@ a {
   color: #fff;
 }
 
+/* Ini untuk tampilan logout-text: mengatur bentuk dan garis tepi, latar dan warna teks. */
 .logout-text {
   border: 0;
   border-radius: 99px;
@@ -243,6 +280,7 @@ a {
   font-size: 11px;
 }
 
+/* Ini untuk tampilan customer-content: mengatur posisi, urutan lapisan dan lebar. */
 .customer-content {
   position: relative;
   z-index: 1;
@@ -251,9 +289,12 @@ a {
   padding: 34px clamp(20px, 5vw, 70px) 60px;
 }
 
+/* Ini untuk tampilan html: mengatur area scroll atau isi yang meluap. */
 html:has(body[data-page="catalog"]) {
   scrollbar-gutter: stable;
 }
+
+/* Ini untuk tampilan catalog-intro: mengatur lebar. */
 body[data-page="catalog"] .catalog-intro,
 body[data-page="catalog"] .catalog-policy,
 body[data-page="catalog"] .date-panel--delivery {
@@ -261,6 +302,7 @@ body[data-page="catalog"] .date-panel--delivery {
   min-width: 0;
 }
 
+/* Ini untuk tampilan catalog-intro: mengatur susunan layout, perataan item dan jarak antaritem. */
 .catalog-intro {
   display: flex;
   align-items: center;
@@ -269,6 +311,7 @@ body[data-page="catalog"] .date-panel--delivery {
   margin-bottom: 25px;
 }
 
+/* Ini untuk tampilan catalog-intro: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .catalog-intro h2 {
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 500;
@@ -277,12 +320,14 @@ body[data-page="catalog"] .date-panel--delivery {
   margin: 0;
 }
 
+/* Ini untuk tampilan eyebrow: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .catalog-intro p:not(.eyebrow) {
   color: var(--muted);
   font-size: 13px;
   margin: 7px 0;
 }
 
+/* Ini untuk tampilan eyebrow: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .eyebrow {
   font-size: 10px;
   letter-spacing: 1.3px;
@@ -291,6 +336,7 @@ body[data-page="catalog"] .date-panel--delivery {
   margin: 0 0 7px;
 }
 
+/* Ini untuk tampilan history-link: mengatur susunan layout, perataan item dan jarak antaritem. */
 .history-link {
   display: inline-flex;
   align-items: center;
@@ -306,16 +352,20 @@ body[data-page="catalog"] .date-panel--delivery {
   transition: 0.2s;
 }
 
+/* Ini untuk tampilan history-link saat disorot: mengatur gerakan atau skala dan bayangan. */
 .history-link:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
 
+/* Ini untuk tampilan history-link: mengatur jenis dan ukuran huruf. */
 .history-link span {
   font-size: 17px;
 }
 
 /* Tombol tambah pesanan pada halaman riwayat dipindah ke kanan bawah (CUS-17). */
+
+/* Ini untuk tampilan history-link: mengatur posisi, urutan lapisan dan bentuk dan garis tepi. */
 body[data-page="history"] .history-link {
   position: fixed;
   right: max(20px, env(safe-area-inset-right));
@@ -325,11 +375,13 @@ body[data-page="history"] .history-link {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
+/* Ini untuk tampilan customer-content: mengatur jarak dalam. */
 body[data-page="history"] .customer-content {
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan history-link di layar hingga 700px: mengatur posisi, lebar dan tinggi. */
   body[data-page="history"] .history-link {
     right: max(14px, env(safe-area-inset-right));
     bottom: calc(74px + env(safe-area-inset-bottom));
@@ -344,11 +396,14 @@ body[data-page="history"] .customer-content {
     border-color: var(--green);
     color: #fff;
   }
+
+  /* Ini untuk tampilan history-link di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   body[data-page="history"] .history-link span {
     font-size: 22px;
   }
 }
 
+/* Ini untuk tampilan catalog-toolbar: mengatur susunan layout, perataan item dan jarak antaritem. */
 .catalog-toolbar {
   display: flex;
   justify-content: space-between;
@@ -357,6 +412,7 @@ body[data-page="history"] .customer-content {
   margin: 18px 0;
 }
 
+/* Ini untuk tampilan catalog-search-shortcut: mengatur susunan layout, perataan item dan posisi. */
 .catalog-search-shortcut:not([hidden]) {
   display: grid;
   place-items: center;
@@ -373,6 +429,8 @@ body[data-page="history"] .customer-content {
   box-shadow: var(--shadow);
   z-index: 7;
 }
+
+/* Ini untuk tampilan catalog-contact-shortcut: mengatur susunan layout, perataan item dan posisi. */
 .catalog-contact-shortcut:not([hidden]) {
   display: grid;
   place-items: center;
@@ -389,10 +447,14 @@ body[data-page="history"] .customer-content {
   z-index: 7;
   font-size: 24px;
 }
+
+/* Ini untuk tampilan catalog-contact-shortcut saat fokus: mengatur garis fokus. */
 .catalog-contact-shortcut:focus-visible {
   outline: 3px solid var(--brown);
   outline-offset: 3px;
 }
+
+/* Ini untuk tampilan catalog-search-shortcut: mengatur lebar, tinggi dan warna isi SVG. */
 .catalog-search-shortcut svg {
   width: 24px;
   height: 24px;
@@ -400,25 +462,34 @@ body[data-page="history"] .customer-content {
   stroke: currentColor;
   stroke-width: 1.8;
 }
+
+/* Ini untuk tampilan catalog-search-shortcut saat fokus: mengatur garis fokus. */
 .catalog-search-shortcut:focus-visible {
   outline: 3px solid var(--brown);
   outline-offset: 3px;
 }
+
+/* Ini untuk tampilan catalog-search-shortcut: mengatur posisi. */
 body.has-cart .catalog-search-shortcut {
   bottom: calc(116px + env(safe-area-inset-bottom));
 }
+
+/* Ini untuk tampilan catalog-contact-shortcut: mengatur posisi. */
 body.has-cart .catalog-contact-shortcut {
   bottom: calc(174px + env(safe-area-inset-bottom));
 }
 
+/* Ini untuk tampilan category-tabs: mengatur susunan layout. */
 .catalog-toolbar .category-tabs {
   flex: 1 1 auto;
 }
 
+/* Ini untuk tampilan customer-search: mengatur susunan layout. */
 .catalog-toolbar .customer-search {
   flex: 0 0 auto;
 }
 
+/* Ini untuk tampilan category-tabs: mengatur susunan layout, perataan item dan jarak antaritem. */
 .category-tabs,
 .history-tabs {
   display: flex;
@@ -427,6 +498,7 @@ body.has-cart .catalog-contact-shortcut {
   overflow: auto;
 }
 
+/* Ini untuk tampilan category-tabs: mengatur bentuk dan garis tepi, latar dan warna teks. */
 .category-tabs button,
 .history-tabs button {
   border: 1px solid var(--line);
@@ -439,6 +511,7 @@ body.has-cart .catalog-contact-shortcut {
   transition: 0.2s;
 }
 
+/* Ini untuk tampilan category-tabs saat aktif atau terpilih: mengatur latar, bentuk dan garis tepi dan warna teks. */
 .category-tabs button.active,
 .history-tabs button.active {
   background: var(--green);
@@ -446,11 +519,13 @@ body.has-cart .catalog-contact-shortcut {
   color: #fff;
 }
 
+/* Ini untuk tampilan category-tabs saat disorot: mengatur bentuk dan garis tepi. */
 .category-tabs button:hover,
 .history-tabs button:hover {
   border-color: var(--green);
 }
 
+/* Ini untuk tampilan customer-search: mengatur tinggi, lebar dan bentuk dan garis tepi. */
 .customer-search {
   height: 42px;
   width: min(280px, 40%);
@@ -464,10 +539,12 @@ body.has-cart .catalog-contact-shortcut {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan customer-search: mengatur jenis dan ukuran huruf. */
 .customer-search span {
   font-size: 20px;
 }
 
+/* Ini untuk tampilan customer-search: mengatur garis fokus, bentuk dan garis tepi dan lebar. */
 .customer-search input {
   outline: 0;
   border: 0;
@@ -476,12 +553,14 @@ body.has-cart .catalog-contact-shortcut {
   background: transparent;
 }
 
+/* Ini untuk tampilan grid kartu katalog: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
+/* Ini untuk tampilan menu-card: mengatur posisi, susunan layout dan jarak antaritem. */
 .menu-card {
   position: relative;
   display: flex;
@@ -501,42 +580,55 @@ body.has-cart .catalog-contact-shortcut {
     box-shadow 0.2s;
 }
 
+/* Ini untuk tampilan stock-nearly-full: mengatur bentuk dan garis tepi. */
 .menu-card.stock-nearly-full {
   border-color: #d8a23b;
 }
+
+/* Ini untuk tampilan daily-quota-hint: mengatur warna teks. */
 #daily-quota-hint[data-status="nearly_full"] {
   color: #8a6216;
 }
+
+/* Ini untuk tampilan daily-quota-hint: mengatur warna teks. */
 #daily-quota-hint[data-status="full"],
 #daily-quota-hint[data-status="closed"] {
   color: var(--red);
 }
+
+/* Ini untuk tampilan date-panel-hint: mengatur susunan layout. */
 .date-panel--delivery .date-panel-hint:not([hidden]) {
   flex-basis: 100%;
 }
+
+/* Ini untuk tampilan date-field: mengatur susunan layout dan lebar. */
 body[data-page="catalog"] .date-panel--delivery .date-field {
   flex: 1 1 100%;
   width: 100%;
   max-width: none;
 }
 
+/* Ini untuk tampilan menu-card saat disorot: mengatur gerakan atau skala, bentuk dan garis tepi dan bayangan. */
 .menu-card:hover {
   transform: translateY(-4px);
   border-color: var(--green);
   box-shadow: 0 14px 28px #29412d14;
 }
 
+/* Ini untuk tampilan menu-card saat fokus: mengatur garis fokus. */
 .menu-card:focus-visible {
   outline: 3px solid var(--green-dark);
   outline-offset: 3px;
 }
 
+/* Ini untuk tampilan menu-photo: mengatur lebar, tinggi dan susunan layout. */
 .menu-photo {
   width: 96px;
   height: 96px;
   flex: none;
 }
 
+/* Ini untuk tampilan menu-image: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .menu-image {
   width: 100%;
   height: 100%;
@@ -546,11 +638,13 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   flex: none;
 }
 
+/* Ini untuk tampilan menu-card-copy: mengatur lebar dan susunan layout. */
 .menu-card-copy {
   min-width: 0;
   flex: 1;
 }
 
+/* Ini untuk tampilan menu-card-copy: mengatur jenis dan ukuran huruf, jarak luar dan warna teks. */
 .menu-card-copy h3 {
   font-size: 15px;
   line-height: 1.2;
@@ -558,29 +652,34 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan menu-card-copy: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .menu-card-copy p {
   font-size: 10px;
   color: var(--muted);
   margin: 0 0 6px;
 }
 
+/* Ini untuk tampilan menu-price: mengatur jenis dan ukuran huruf. */
 .menu-price {
   font-weight: 600;
   font-size: 13px;
 }
 
+/* Ini untuk tampilan menu-stock: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .menu-stock {
   font-size: 9px;
   color: var(--green-dark);
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan menu-action: mengatur susunan layout dan perataan item. */
 .menu-action {
   display: flex;
   align-items: center;
   flex: none;
 }
 
+/* Ini untuk tampilan menu-warning: mengatur posisi, urutan lapisan dan susunan layout. */
 .menu-warning {
   position: absolute;
   top: 12px;
@@ -599,6 +698,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   letter-spacing: 0.04em;
 }
 
+/* Ini untuk tampilan menu-add: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .menu-add {
   width: 32px;
   height: 32px;
@@ -614,14 +714,18 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   transition: transform 0.2s;
 }
 
+/* Ini untuk tampilan menu-add saat nonaktif: mengatur visibilitas dan respons klik atau sentuhan. */
 .menu-add:disabled {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+/* Ini untuk tampilan menu-add saat disorot: mengatur gerakan atau skala. */
 .menu-add:not(:disabled):hover {
   transform: scale(1.1);
 }
 
+/* Ini untuk tampilan category-pill: mengatur susunan layout, gaya dan perataan teks dan warna teks. */
 .category-pill {
   display: inline-block;
   text-transform: capitalize;
@@ -632,6 +736,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 9px;
 }
 
+/* Ini untuk tampilan empty-state: mengatur letak di grid, gaya dan perataan teks dan latar. */
 .empty-state,
 .loading {
   grid-column: 1/-1;
@@ -644,6 +749,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 12px;
 }
 
+/* Ini untuk tampilan ringkasan keranjang: mengatur posisi, urutan lapisan dan gerakan atau skala. */
 .cart-bar {
   position: fixed;
   z-index: 8;
@@ -662,10 +768,12 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   animation: slideUp 0.35s var(--ease) both;
 }
 
+/* Ini untuk tampilan ringkasan keranjang saat disembunyikan: mengatur susunan layout. */
 .cart-bar[hidden] {
   display: none;
 }
 
+/* Ini untuk tampilan cart-icon: mengatur tinggi, lebar dan latar. */
 .cart-icon {
   height: 36px;
   width: 36px;
@@ -677,6 +785,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 16px;
 }
 
+/* Ini untuk tampilan cart-icon: mengatur posisi, latar dan warna teks. */
 .cart-icon b {
   position: absolute;
   right: -3px;
@@ -691,25 +800,30 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   line-height: 16px;
 }
 
+/* Ini untuk tampilan ringkasan keranjang: mengatur susunan layout. */
 .cart-bar > span {
   flex: 1;
 }
 
+/* Ini untuk tampilan teks tebal pada ringkasan keranjang: mengatur susunan layout. */
 .cart-bar strong,
 .cart-bar small {
   display: block;
 }
 
+/* Ini untuk tampilan teks tebal pada ringkasan keranjang: mengatur jenis dan ukuran huruf. */
 .cart-bar strong {
   font-size: 15px;
 }
 
+/* Ini untuk tampilan teks kecil pada ringkasan keranjang: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .cart-bar small {
   font-size: 9px;
   color: var(--brown);
   margin-top: 2px;
 }
 
+/* Ini untuk tampilan customer-button: mengatur bentuk dan garis tepi, jarak dalam dan jenis dan ukuran huruf. */
 .customer-button {
   border: 0;
   border-radius: 99px;
@@ -719,16 +833,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   transition: 0.2s;
 }
 
+/* Ini untuk tampilan customer-button saat disorot: mengatur gerakan atau skala dan efek visual. */
 .customer-button:hover {
   transform: translateY(-1px);
   filter: brightness(0.97);
 }
 
+/* Ini untuk tampilan primary: mengatur latar dan warna teks. */
 .customer-button.primary {
   background: var(--green);
   color: #fff;
 }
 
+/* Ini untuk tampilan dialog Pelanggan: mengatur lebar, bentuk dan garis tepi dan latar. */
 .customer-dialog {
   width: min(480px, calc(100% - 24px));
   border: 1px solid var(--line);
@@ -741,11 +858,13 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   animation: pop 0.25s var(--ease);
 }
 
+/* Ini untuk tampilan dialog Pelanggan: mengatur latar dan efek visual. */
 .customer-dialog::backdrop {
   background: #15201880;
   backdrop-filter: blur(4px);
 }
 
+/* Ini untuk tampilan customer-logout-confirm: mengatur lebar, jarak dalam dan bentuk dan garis tepi. */
 .customer-logout-confirm {
   width: min(630px, calc(100% - 32px));
   padding: 38px 32px;
@@ -753,9 +872,13 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   border-radius: 28px;
   text-align: center;
 }
+
+/* Ini untuk tampilan cancel-order-message: mengatur jarak luar. */
 .customer-logout-confirm .cancel-order-message {
   margin-bottom: 28px;
 }
+
+/* Ini untuk tampilan customer-logout-confirm: mengatur lebar, jarak luar dan warna teks. */
 .customer-logout-confirm h2 {
   max-width: 480px;
   margin: 0 auto 32px;
@@ -763,11 +886,15 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: clamp(22px, 3vw, 32px);
   line-height: 1.4;
 }
+
+/* Ini untuk tampilan customer-logout-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .customer-logout-actions {
   display: flex;
   justify-content: center;
   gap: 14px;
 }
+
+/* Ini untuk tampilan customer-logout-actions: mengatur lebar, jarak dalam dan bentuk dan garis tepi. */
 .customer-logout-actions button {
   min-width: 136px;
   padding: 14px 24px;
@@ -780,18 +907,26 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Ini untuk tampilan customer-logout-actions: mengatur bentuk dan garis tepi, latar dan warna teks. */
 .customer-logout-actions [data-cancel] {
   border: 3px solid #151515;
   background: #eef3ee;
   color: var(--brown);
 }
+
+/* Ini untuk tampilan customer-logout-actions: mengatur latar. */
 .customer-logout-actions [data-yes] {
   background: var(--green);
 }
+
+/* Ini untuk tampilan cancel-order-dialog: mengatur lebar dan gaya dan perataan teks. */
 .cancel-order-dialog {
   width: min(440px, calc(100% - 28px));
   text-align: center;
 }
+
+/* Ini untuk tampilan cancel-order-icon: mengatur susunan layout, perataan item dan lebar. */
 .cancel-order-icon {
   display: grid;
   place-items: center;
@@ -804,11 +939,15 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 34px;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan cancel-order-dialog: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .cancel-order-dialog h2 {
   margin: 0 0 10px;
   color: var(--ink);
   font-size: 24px;
 }
+
+/* Ini untuk tampilan cancel-order-message: mengatur jarak luar, lebar dan warna teks. */
 .cancel-order-message {
   margin: 0 auto 24px;
   max-width: 360px;
@@ -816,25 +955,34 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 14px;
   line-height: 1.6;
 }
+
+/* Ini untuk tampilan cancel-order-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .cancel-order-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
 }
+
+/* Ini untuk tampilan cancel-order-actions: mengatur susunan layout, tinggi dan bentuk dan garis tepi. */
 .cancel-order-actions button {
   flex: 1;
   min-height: 52px;
   border-radius: 16px;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan cancel-order-actions: mengatur latar dan warna teks. */
 .cancel-order-actions [data-confirm] {
   background: var(--red);
   color: #fff;
 }
+
+/* Ini untuk tampilan cancel-order-actions saat disorot: mengatur efek visual. */
 .cancel-order-actions [data-confirm]:hover {
   filter: brightness(0.92);
 }
 
+/* Ini untuk tampilan dialog-close: mengatur posisi, lebar dan tinggi. */
 .dialog-close {
   position: absolute;
   right: 15px;
@@ -848,6 +996,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 21px;
 }
 
+/* Ini untuk tampilan detail-product-image: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .detail-product-image {
   width: 100%;
   height: 210px;
@@ -857,18 +1006,21 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 8px 0 15px;
 }
 
+/* Ini untuk tampilan detail-product: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .detail-product h2 {
   font-size: 24px;
   color: var(--brown);
   margin: 5px 0;
 }
 
+/* Ini untuk tampilan detail-product: mengatur jenis dan ukuran huruf dan warna teks. */
 .detail-product > p {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.6;
 }
 
+/* Ini untuk tampilan product-facts: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .product-facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -880,17 +1032,20 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 17px 0;
 }
 
+/* Ini untuk tampilan product-facts: mengatur gaya dan perataan teks dan jenis dan ukuran huruf. */
 .product-facts span {
   text-align: center;
   font-size: 10px;
 }
 
+/* Ini untuk tampilan product-facts: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .product-facts b {
   display: block;
   font-size: 12px;
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan quantity-line: mengatur susunan layout, perataan item dan jarak luar. */
 .quantity-line {
   display: flex;
   align-items: center;
@@ -900,6 +1055,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan kontrol jumlah: mengatur susunan layout, perataan item dan jarak antaritem. */
 .quantity-control {
   display: flex;
   align-items: center;
@@ -909,6 +1065,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   padding: 5px 9px;
 }
 
+/* Ini untuk tampilan tombol pada kontrol jumlah: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .quantity-control button {
   width: 30px;
   height: 30px;
@@ -919,33 +1076,39 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 19px;
 }
 
+/* Ini untuk tampilan teks tebal pada kontrol jumlah: mengatur jenis dan ukuran huruf, lebar dan gaya dan perataan teks. */
 .quantity-control b {
   font-size: 16px;
   min-width: 18px;
   text-align: center;
 }
 
+/* Ini untuk tampilan detail-add: mengatur lebar dan jenis dan ukuran huruf. */
 .detail-add {
   width: 100%;
   font-size: 16px;
 }
 
+/* Ini untuk tampilan dialog-heading: mengatur jarak luar dan warna teks. */
 .dialog-heading h2 {
   margin: 0 0 6px;
   color: var(--green-dark);
 }
 
+/* Ini untuk tampilan muted: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .dialog-heading .muted {
   font-size: 11px;
   color: var(--muted);
   margin: 0 0 15px;
 }
 
+/* Ini untuk tampilan checkout-dialog: mengatur susunan layout dan jarak antaritem. */
 .checkout-dialog form {
   display: grid;
   gap: 12px;
 }
 
+/* Ini untuk tampilan checkout-dialog: mengatur susunan layout, jarak antaritem dan warna teks. */
 .checkout-dialog label {
   display: grid;
   gap: 6px;
@@ -954,6 +1117,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-weight: 600;
 }
 
+/* Ini untuk tampilan checkout-dialog: mengatur bentuk dan garis tepi, jarak dalam dan garis fokus. */
 .checkout-dialog input,
 .checkout-dialog textarea {
   border: 1px solid var(--line);
@@ -964,17 +1128,20 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   resize: vertical;
 }
 
+/* Ini untuk tampilan form-row: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
+/* Ini untuk tampilan optional: mengatur warna teks dan jenis dan ukuran huruf. */
 .optional {
   color: var(--muted);
   font-weight: 400;
 }
 
+/* Ini untuk tampilan schedule-note: mengatur jenis dan ukuran huruf, warna teks dan latar. */
 .schedule-note {
   font-size: 10px;
   color: var(--green-dark);
@@ -983,22 +1150,26 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   border-radius: 9px;
 }
 
+/* Ini untuk tampilan schedule-note: mengatur warna teks. */
 .schedule-note.error,
 .form-error {
   color: var(--red);
 }
 
+/* Ini untuk tampilan form-error: mengatur jenis dan ukuran huruf, tinggi dan jarak luar. */
 .form-error {
   font-size: 11px;
   min-height: 12px;
   margin: 0;
 }
 
+/* Ini untuk tampilan cart-dialog: mengatur warna teks dan jarak luar. */
 .cart-dialog h2 {
   color: var(--green-dark);
   margin: 0 0 17px;
 }
 
+/* Ini untuk tampilan cart-line: mengatur susunan layout, perataan item dan jarak antaritem. */
 .cart-line {
   display: flex;
   align-items: center;
@@ -1007,6 +1178,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   border-top: 1px solid #edf0ec;
 }
 
+/* Ini untuk tampilan cart-line: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .cart-line img {
   width: 46px;
   height: 46px;
@@ -1015,29 +1187,35 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: var(--soft);
 }
 
+/* Ini untuk tampilan cart-line: mengatur susunan layout. */
 .cart-line > span {
   flex: 1;
 }
 
+/* Ini untuk tampilan cart-line: mengatur susunan layout. */
 .cart-line b,
 .cart-line small {
   display: block;
 }
 
+/* Ini untuk tampilan cart-line: mengatur jenis dan ukuran huruf. */
 .cart-line b {
   font-size: 12px;
 }
 
+/* Ini untuk tampilan cart-line: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .cart-line small {
   font-size: 10px;
   color: var(--muted);
   margin-top: 3px;
 }
 
+/* Ini untuk tampilan cart-line: mengatur jenis dan ukuran huruf. */
 .cart-line strong {
   font-size: 11px;
 }
 
+/* Ini untuk tampilan cart-line: mengatur bentuk dan garis tepi, latar dan warna teks. */
 .cart-line button {
   border: 0;
   background: none;
@@ -1045,6 +1223,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 18px;
 }
 
+/* Ini untuk tampilan cart-total-row: mengatur susunan layout, perataan item dan bentuk dan garis tepi. */
 .cart-total-row {
   display: flex;
   justify-content: space-between;
@@ -1054,24 +1233,29 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 13px;
 }
 
+/* Ini untuk tampilan cart-total-row: mengatur warna teks. */
 .cart-total-row b {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan customer-button: mengatur lebar. */
 .cart-dialog .customer-button {
   width: 100%;
 }
 
+/* Ini untuk tampilan history-tabs: mengatur jarak luar. */
 .history-tabs {
   margin-bottom: 18px;
 }
 
+/* Ini untuk tampilan history-list: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .history-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
 }
 
+/* Ini untuk tampilan history-card: mengatur lebar, bentuk dan garis tepi dan latar. */
 .history-card {
   width: 100%;
   border: 1px solid var(--line);
@@ -1086,17 +1270,20 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   transition: 0.2s;
 }
 
+/* Ini untuk tampilan history-card saat disorot: mengatur gerakan atau skala dan bentuk dan garis tepi. */
 .history-card:hover {
   transform: translateY(-3px);
   border-color: var(--green);
 }
 
+/* Ini untuk tampilan history-card saat fokus: mengatur garis fokus dan bentuk dan garis tepi. */
 .history-card:focus-visible {
   outline: 3px solid #29412d;
   outline-offset: 3px;
   border-color: var(--green);
 }
 
+/* Ini untuk tampilan history-card-top: mengatur susunan layout, perataan item dan jarak antaritem. */
 .history-card-top,
 .history-total {
   display: flex;
@@ -1105,16 +1292,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   gap: 8px;
 }
 
+/* Ini untuk tampilan history-card-top: mengatur jenis dan ukuran huruf. */
 .history-card-top b {
   font-size: 12px;
 }
 
+/* Ini untuk tampilan history-date: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .history-date {
   font-size: 10px;
   color: var(--muted);
   margin-top: 5px;
 }
 
+/* Ini untuk tampilan status-label: mengatur jenis dan ukuran huruf, warna teks dan latar. */
 .status-label {
   font-size: 9px;
   font-weight: 700;
@@ -1123,6 +1313,8 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   border-radius: 99px;
   padding: 6px 9px;
 }
+
+/* Ini untuk tampilan status-meta-row: mengatur susunan layout, perataan item dan jarak antaritem. */
 .status-meta-row {
   display: flex;
   align-items: center;
@@ -1131,10 +1323,14 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   flex-wrap: wrap;
   margin-top: 8px;
 }
+
+/* Ini untuk tampilan history-date: mengatur jarak luar dan gaya dan perataan teks. */
 .status-meta-row .history-date {
   margin: 0;
   text-align: right;
 }
+
+/* Ini untuk tampilan payment-countdown: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .payment-countdown {
   display: grid;
   gap: 5px;
@@ -1145,28 +1341,35 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: var(--soft);
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan payment-countdown: mengatur warna teks dan jenis dan ukuran huruf. */
 .payment-countdown p,
 .payment-countdown small {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan payment-countdown: mengatur jenis dan ukuran huruf. */
 .payment-countdown strong {
   font-size: 24px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
 
+/* Ini untuk tampilan menunggu_validasi: mengatur latar dan warna teks. */
 .status-label.menunggu_validasi {
   background: #f7edda;
   color: #85692f;
 }
 
+/* Ini untuk tampilan ditolak: mengatur latar dan warna teks. */
 .status-label.ditolak {
   background: #f8e4e1;
   color: var(--red);
 }
 
+/* Ini untuk tampilan history-rejection-reason: mengatur latar, bentuk dan garis tepi dan warna teks. */
 .history-rejection-reason,
 .rejection-notice {
   background: #fff6f5;
@@ -1180,20 +1383,24 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   white-space: pre-wrap;
 }
 
+/* Ini untuk tampilan history-rejection-reason: mengatur jarak luar. */
 .history-rejection-reason {
   margin: 10px 0 2px;
 }
 
+/* Ini untuk tampilan rejection-notice: mengatur jarak luar. */
 .rejection-notice {
   margin: 16px 0;
 }
 
+/* Ini untuk tampilan history-rejection-reason: mengatur jarak luar dan warna teks. */
 .history-rejection-reason p,
 .rejection-notice p {
   margin: 4px 0 0;
   color: var(--brown);
 }
 
+/* Ini untuk tampilan history-products: mengatur susunan layout, perataan item dan jarak antaritem. */
 .history-products {
   display: flex;
   align-items: center;
@@ -1203,6 +1410,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 4px 0 10px;
 }
 
+/* Ini untuk tampilan history-products: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .history-products img {
   width: 42px;
   height: 42px;
@@ -1211,38 +1419,45 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: var(--soft);
 }
 
+/* Ini untuk tampilan history-products: mengatur susunan layout. */
 .history-products b,
 .history-products small {
   display: block;
 }
 
+/* Ini untuk tampilan history-products: mengatur jenis dan ukuran huruf. */
 .history-products b {
   font-size: 11px;
 }
 
+/* Ini untuk tampilan history-products: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .history-products small {
   font-size: 9px;
   color: var(--muted);
   margin-top: 3px;
 }
 
+/* Ini untuk tampilan history-total: mengatur susunan layout, warna teks dan jenis dan ukuran huruf. */
 .history-total small {
   display: block;
   color: var(--muted);
   font-size: 9px;
 }
 
+/* Ini untuk tampilan history-total: mengatur warna teks dan jenis dan ukuran huruf. */
 .history-total strong {
   color: var(--brown);
   font-size: 16px;
 }
 
+/* Ini untuk tampilan detail-status-line: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .detail-status-line {
   display: flex;
   gap: 4px;
   margin: 17px 0 20px;
 }
 
+/* Ini untuk tampilan detail-step: mengatur susunan layout, gaya dan perataan teks dan jenis dan ukuran huruf. */
 .detail-step {
   flex: 1;
   text-align: center;
@@ -1251,6 +1466,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   position: relative;
 }
 
+/* Ini untuk tampilan detail-step: mengatur isi elemen semu, tinggi dan bentuk dan garis tepi. */
 .detail-step:before {
   content: "";
   height: 7px;
@@ -1260,19 +1476,23 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-bottom: 7px;
 }
 
+/* Ini untuk tampilan detail-step: mengatur warna teks dan jenis dan ukuran huruf. */
 .detail-step.done {
   color: var(--green-dark);
   font-weight: 700;
 }
 
+/* Ini untuk tampilan detail-step: mengatur latar. */
 .detail-step.done:before {
   background: var(--green);
 }
 
+/* Ini untuk tampilan detail-section: mengatur jarak luar. */
 .detail-section {
   margin: 15px 0;
 }
 
+/* Ini untuk tampilan detail-section: mengatur jenis dan ukuran huruf, warna teks dan gaya dan perataan teks. */
 .detail-section h3 {
   font-size: 11px;
   color: var(--brown);
@@ -1280,6 +1500,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 0 0 8px;
 }
 
+/* Ini untuk tampilan detail-menu-line: mengatur susunan layout, perataan item dan jarak antaritem. */
 .detail-menu-line {
   display: flex;
   justify-content: space-between;
@@ -1289,18 +1510,21 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 11px;
 }
 
+/* Ini untuk tampilan detail-menu-line: mengatur susunan layout, warna teks dan jarak luar. */
 .detail-menu-line span small {
   display: block;
   color: var(--muted);
   margin-top: 3px;
 }
 
+/* Ini untuk tampilan detail-schedule: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .detail-schedule {
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
 }
 
+/* Ini untuk tampilan detail-schedule: mengatur latar, bentuk dan garis tepi dan jarak dalam. */
 .detail-schedule span {
   background: #f0ece9;
   border-radius: 10px;
@@ -1309,12 +1533,14 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan detail-schedule: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .detail-schedule b {
   display: block;
   font-size: 10px;
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan detail-total: mengatur susunan layout, perataan item dan jarak dalam. */
 .detail-total {
   display: flex;
   justify-content: space-between;
@@ -1323,6 +1549,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 14px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur bentuk dan garis tepi, jarak dalam dan latar. */
 .proof-upload {
   border: 1px dashed var(--green);
   border-radius: 14px;
@@ -1331,6 +1558,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-top: 14px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur susunan layout, jenis dan ukuran huruf dan warna teks. */
 .proof-upload label {
   display: block;
   font-size: 10px;
@@ -1338,15 +1566,18 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-bottom: 8px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur lebar dan jenis dan ukuran huruf. */
 .proof-upload input {
   width: 100%;
   font-size: 10px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur jarak luar. */
 .proof-upload button {
   margin-top: 10px;
 }
 
+/* Ini untuk tampilan uploaded-proof: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .uploaded-proof {
   max-width: 100%;
   max-height: 220px;
@@ -1355,17 +1586,20 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-top: 12px;
 }
 
+/* Ini untuk tampilan dispatch-photos: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .dispatch-photos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 10px;
 }
 
+/* Ini untuk tampilan dispatch-photo-link: mengatur susunan layout dan lebar. */
 .dispatch-photo-link {
   display: block;
   min-width: 0;
 }
 
+/* Ini untuk tampilan uploaded-proof: mengatur susunan layout, lebar dan tinggi. */
 .dispatch-photos .uploaded-proof {
   display: block;
   width: 100%;
@@ -1374,10 +1608,12 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: var(--soft);
 }
 
+/* Ini untuk tampilan customer-mobile-nav: mengatur susunan layout. */
 .customer-mobile-nav {
   display: none;
 }
 
+/* Ini untuk tampilan pesan singkat: mengatur posisi, urutan lapisan dan gerakan atau skala. */
 .toast {
   position: fixed;
   z-index: 50;
@@ -1395,6 +1631,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   box-shadow: var(--shadow);
 }
 
+/* Ini untuk tampilan pesan singkat: mengatur visibilitas dan gerakan atau skala. */
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
@@ -1434,9 +1671,12 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 @media (max-width: 1120px) {
+  /* Ini untuk tampilan grid kartu katalog di layar hingga 1120px: mengatur jumlah dan ukuran kolom. */
   .menu-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Ini untuk tampilan customer-content di layar hingga 1120px: mengatur jarak dalam. */
   .customer-content {
     padding-left: 28px;
     padding-right: 28px;
@@ -1444,111 +1684,166 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan sidebar Pelanggan di layar hingga 700px: mengatur lebar dan jarak dalam. */
   .customer-rail {
     width: 58px;
     padding: 12px 5px;
   }
+
+  /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar, tinggi dan jenis dan ukuran huruf. */
   .customer-logo {
     width: 44px;
     height: 44px;
     font-size: 21px;
   }
+
+  /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar dan tinggi. */
   .customer-logo svg {
     width: 26px;
     height: 26px;
   }
+
+  /* Ini untuk tampilan tautan pada sidebar Pelanggan di layar hingga 700px: mengatur lebar dan tinggi. */
   .customer-rail nav a,
   .rail-logout {
     width: 46px;
     height: 46px;
   }
+
+  /* Ini untuk tampilan customer-main di layar hingga 700px: mengatur jarak luar dan jarak dalam. */
   .customer-main {
     margin-left: 58px;
     padding-bottom: 76px;
   }
+
+  /* Ini untuk tampilan header Pelanggan di layar hingga 700px: mengatur tinggi dan jarak dalam. */
   .customer-top {
     height: 68px;
     padding: 0 13px;
   }
+
+  /* Ini untuk tampilan judul pada header Pelanggan di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .customer-top h1 {
     font-size: 17px;
   }
+
+  /* Ini untuk tampilan teks kecil pada header Pelanggan di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .customer-top > div:first-child small {
     font-size: 9px;
   }
+
+  /* Ini untuk tampilan user-name di layar hingga 700px: mengatur susunan layout. */
   .user-name,
   .logout-text {
     display: none;
   }
+
+  /* Ini untuk tampilan user-icon di layar hingga 700px: mengatur tinggi dan lebar. */
   .user-icon {
     height: 32px;
     width: 32px;
   }
+
+  /* Ini untuk tampilan customer-content di layar hingga 700px: mengatur jarak dalam. */
   .customer-content {
     padding: 22px 14px 40px;
   }
+
+  /* Ini untuk tampilan catalog-intro di layar hingga 700px: mengatur perataan item dan jarak luar. */
   .catalog-intro {
     align-items: flex-start;
     margin-bottom: 18px;
   }
+
+  /* Ini untuk tampilan catalog-intro di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .catalog-intro h2 {
     font-size: 28px;
     letter-spacing: -0.8px;
   }
+
+  /* Ini untuk tampilan eyebrow di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .catalog-intro p:not(.eyebrow) {
     font-size: 11px;
   }
+
+  /* Ini untuk tampilan history-link di layar hingga 700px: mengatur jarak dalam, jenis dan ukuran huruf dan jarak antaritem. */
   .history-link {
     padding: 9px 10px;
     font-size: 0;
     gap: 0;
   }
+
+  /* Ini untuk tampilan history-link di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .history-link span {
     font-size: 17px;
   }
+
+  /* Ini untuk tampilan catalog-toolbar di layar hingga 700px: mengatur perataan item dan susunan layout. */
   .catalog-toolbar {
     align-items: stretch;
     flex-direction: column;
   }
+
+  /* Ini untuk tampilan category-tabs di layar hingga 700px: mengatur jarak antaritem. */
   .category-tabs {
     gap: 5px;
   }
+
+  /* Ini untuk tampilan category-tabs di layar hingga 700px: mengatur jarak dalam dan jenis dan ukuran huruf. */
   .category-tabs button,
   .history-tabs button {
     padding: 9px 12px;
     font-size: 10px;
   }
+
+  /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur lebar. */
   .customer-search {
     width: 100%;
   }
+
+  /* Ini untuk tampilan grid kartu katalog di layar hingga 700px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
   .menu-grid {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+
+  /* Ini untuk tampilan menu-card di layar hingga 700px: mengatur tinggi, jarak dalam dan jarak antaritem. */
   .menu-card {
     min-height: 106px;
     padding: 10px;
     gap: 11px;
     border-radius: 15px;
   }
+
+  /* Ini untuk tampilan menu-image di layar hingga 700px: mengatur lebar, tinggi dan bentuk dan garis tepi. */
   .menu-image {
     width: 82px;
     height: 82px;
     border-radius: 12px;
   }
+
+  /* Ini untuk tampilan menu-card-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .menu-card-copy h3 {
     font-size: 13px;
   }
+
+  /* Ini untuk tampilan menu-card-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .menu-card-copy p {
     font-size: 9px;
   }
+
+  /* Ini untuk tampilan menu-price di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .menu-price {
     font-size: 12px;
   }
+
+  /* Ini untuk tampilan menu-add di layar hingga 700px: mengatur lebar dan tinggi. */
   .menu-add {
     width: 30px;
     height: 30px;
   }
+
+  /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur posisi, lebar dan jarak dalam. */
   .cart-bar {
     left: calc(50% + 29px);
     bottom: 75px;
@@ -1556,16 +1851,24 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     padding: 9px 10px;
     gap: 8px;
   }
+
+  /* Ini untuk tampilan teks tebal pada ringkasan keranjang di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .cart-bar strong {
     font-size: 13px;
   }
+
+  /* Ini untuk tampilan teks kecil pada ringkasan keranjang di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .cart-bar small {
     font-size: 8px;
   }
+
+  /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur jarak dalam dan jenis dan ukuran huruf. */
   .cart-bar .customer-button {
     padding: 11px 12px;
     font-size: 10px;
   }
+
+  /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur posisi, tinggi dan bentuk dan garis tepi. */
   .customer-mobile-nav {
     position: fixed;
     bottom: 0;
@@ -1579,6 +1882,8 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     align-items: center;
     z-index: 7;
   }
+
+  /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur bentuk dan garis tepi, latar dan warna teks. */
   .customer-mobile-nav a,
   .customer-mobile-nav button {
     border: 0;
@@ -1590,50 +1895,75 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     gap: 3px;
     font-size: 17px;
   }
+
+  /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .customer-mobile-nav span {
     font-size: 8px;
   }
+
+  /* Ini untuk tampilan dialog Pelanggan di layar hingga 700px: mengatur jarak dalam dan bentuk dan garis tepi. */
   .customer-dialog {
     padding: 22px 18px;
     border-radius: 20px;
   }
+
+  /* Ini untuk tampilan detail-product-image di layar hingga 700px: mengatur tinggi. */
   .detail-product-image {
     height: 170px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jarak dalam. */
   .product-facts {
     padding: 10px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .product-facts span {
     font-size: 9px;
   }
+
+  /* Ini untuk tampilan form-row di layar hingga 700px: mengatur jumlah dan ukuran kolom. */
   .form-row {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan history-tabs di layar hingga 700px: mengatur area scroll atau isi yang meluap, jarak luar dan jarak dalam. */
   .history-tabs {
     overflow: auto;
     margin-right: -14px;
     padding-bottom: 3px;
   }
+
+  /* Ini untuk tampilan history-list di layar hingga 700px: mengatur jumlah dan ukuran kolom. */
   .history-list {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan history-card di layar hingga 700px: mengatur jarak dalam. */
   .history-card {
     padding: 13px;
   }
+
+  /* Ini untuk tampilan history-dialog di layar hingga 700px: mengatur lebar. */
   .history-dialog {
     width: calc(100% - 20px);
   }
+
+  /* Ini untuk tampilan pesan singkat di layar hingga 700px: mengatur posisi, lebar dan gaya dan perataan teks. */
   .toast {
     bottom: 83px;
     left: calc(50% + 29px);
     max-width: calc(100% - 80px);
     text-align: center;
   }
+
+  /* Ini untuk tampilan cart-dialog di layar hingga 700px: mengatur jarak luar. */
   .cart-dialog {
     margin-bottom: 80px;
   }
 }
 
+/* Ini untuk tampilan payment-method-card: mengatur bentuk dan garis tepi, jarak dalam dan latar. */
 .payment-method-card {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1641,6 +1971,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: #fff;
 }
 
+/* Ini untuk tampilan payment-method-card: mengatur susunan layout, jenis dan ukuran huruf dan warna teks. */
 .payment-method-card > span {
   display: block;
   font-size: 10px;
@@ -1648,6 +1979,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-bottom: 8px;
 }
 
+/* Ini untuk tampilan qris-display: mengatur susunan layout, perataan item dan tinggi. */
 .qris-display {
   display: grid;
   place-items: center;
@@ -1658,12 +1990,14 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   background: #fff;
 }
 
+/* Ini untuk tampilan qris-display: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .qris-display img {
   max-width: 100%;
   max-height: 250px;
   object-fit: contain;
 }
 
+/* Ini untuk tampilan qris-placeholder: mengatur gaya dan perataan teks, warna teks dan jenis dan ukuran huruf. */
 .qris-placeholder {
   text-align: center;
   color: var(--brown);
@@ -1671,6 +2005,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-weight: 700;
 }
 
+/* Ini untuk tampilan qris-placeholder: mengatur susunan layout, jarak luar dan jenis dan ukuran huruf. */
 .qris-placeholder small {
   display: block;
   margin-top: 4px;
@@ -1679,6 +2014,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-weight: 400;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur tinggi, bentuk dan garis tepi dan jarak dalam. */
 .proof-upload input[type="text"] {
   height: 40px;
   border: 1px solid var(--line);
@@ -1691,10 +2027,13 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 /* Compact product detail card for the customer order flow */
+
+/* Ini untuk tampilan detail-compact: mengatur jarak dalam. */
 .detail-compact {
   padding: 0;
 }
 
+/* Ini untuk tampilan detail-compact-hero: mengatur posisi, tinggi dan jarak luar. */
 .detail-compact-hero {
   position: relative;
   min-height: 250px;
@@ -1706,6 +2045,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   overflow: hidden;
 }
 
+/* Ini untuk tampilan detail-compact-image: mengatur posisi, lebar dan tinggi. */
 .detail-compact-image {
   position: absolute;
   right: -27px;
@@ -1718,6 +2058,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   box-shadow: 0 5px 14px #263c2b66;
 }
 
+/* Ini untuk tampilan detail-compact-copy: mengatur posisi, urutan lapisan dan lebar. */
 .detail-compact-copy {
   position: relative;
   z-index: 1;
@@ -1725,11 +2066,13 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   min-height: 139px;
 }
 
+/* Ini untuk tampilan category-pill: mengatur warna teks dan latar. */
 .detail-compact-copy .category-pill {
   color: #fff;
   background: #ffffff32;
 }
 
+/* Ini untuk tampilan detail-compact-copy: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .detail-compact-copy h2 {
   font-size: 22px;
   line-height: 1.08;
@@ -1737,12 +2080,14 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 8px 0;
 }
 
+/* Ini untuk tampilan detail-compact-copy: mengatur jenis dan ukuran huruf dan warna teks. */
 .detail-compact-copy > b {
   font-size: 14px;
   font-weight: 500;
   color: #131813;
 }
 
+/* Ini untuk tampilan detail-compact-copy: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .detail-compact-copy p {
   font-size: 11px;
   line-height: 1.35;
@@ -1750,6 +2095,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 4px 0;
 }
 
+/* Ini untuk tampilan product-facts: mengatur posisi, urutan lapisan dan susunan layout. */
 .detail-compact .product-facts {
   position: relative;
   z-index: 1;
@@ -1764,18 +2110,21 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 0;
 }
 
+/* Ini untuk tampilan product-facts: mengatur jenis dan ukuran huruf, warna teks dan teks panjang. */
 .detail-compact .product-facts span {
   font-size: 10px;
   color: #fff;
   white-space: nowrap;
 }
 
+/* Ini untuk tampilan product-facts: mengatur jenis dan ukuran huruf dan jarak luar. */
 .detail-compact .product-facts b {
   font-size: 13px;
   font-weight: 500;
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan detail-compact-price: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .detail-compact-price {
   font-size: 13px;
   font-weight: 700;
@@ -1783,10 +2132,12 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin: 0 0 12px;
 }
 
+/* Ini untuk tampilan quantity-line: mengatur jarak luar. */
 .detail-compact .quantity-line {
   margin: 10px 0 15px;
 }
 
+/* Ini untuk tampilan detail-add: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .detail-compact .detail-add {
   width: 100%;
   min-height: 46px;
@@ -1794,22 +2145,28 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 17px;
 }
 
+/* Ini untuk tampilan detail-compact-image: mengatur susunan layout. */
 .detail-compact-image {
   display: block;
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan dialog Pelanggan di layar hingga 700px: mengatur lebar, tinggi dan jarak dalam. */
   .customer-dialog {
     width: calc(100% - 22px);
     max-height: 90vh;
     padding: 16px;
   }
+
+  /* Ini untuk tampilan detail-compact-hero di layar hingga 700px: mengatur tinggi, jarak luar dan jarak dalam. */
   .detail-compact-hero {
     min-height: 238px;
     margin: -16px -16px 14px 8px;
     padding: 29px 16px 13px;
     border-radius: 0 18px 0 18px;
   }
+
+  /* Ini untuk tampilan detail-compact-image di layar hingga 700px: mengatur lebar, tinggi dan posisi. */
   .detail-compact-image {
     width: 112px;
     height: 112px;
@@ -1817,46 +2174,70 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     top: -7px;
     border-width: 3px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur lebar dan tinggi. */
   .detail-compact-copy {
     width: 71%;
     min-height: 137px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .detail-compact-copy h2 {
     font-size: 20px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .detail-compact-copy > b {
     font-size: 13px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .detail-compact-copy p {
     font-size: 10px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   .detail-compact .product-facts {
     gap: 15px;
     padding-top: 10px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .detail-compact .product-facts span {
     font-size: 9px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .detail-compact .product-facts b {
     font-size: 12px;
   }
+
+  /* Ini untuk tampilan quantity-line di layar hingga 700px: mengatur jarak antaritem dan jenis dan ukuran huruf. */
   .detail-compact .quantity-line {
     gap: 6px;
     font-size: 10px;
   }
+
+  /* Ini untuk tampilan kontrol jumlah di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   .detail-compact .quantity-control {
     gap: 8px;
     padding: 4px 7px;
   }
+
+  /* Ini untuk tampilan tombol pada kontrol jumlah di layar hingga 700px: mengatur lebar dan tinggi. */
   .detail-compact .quantity-control button {
     width: 28px;
     height: 28px;
   }
+
+  /* Ini untuk tampilan input pada kontrol jumlah di layar hingga 700px: mengatur lebar, tinggi dan jenis dan ukuran huruf. */
   .detail-compact .quantity-control input {
     width: 36px;
     height: 28px;
     font-size: 16px;
   }
+
+  /* Ini untuk tampilan detail-add di layar hingga 700px: mengatur jenis dan ukuran huruf dan tinggi. */
   .detail-compact .detail-add {
     font-size: 16px;
     min-height: 43px;
@@ -1864,6 +2245,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan detail-dialog di layar hingga 700px: mengatur posisi, jarak luar dan lebar. */
   #detail-dialog {
     position: fixed;
     top: auto;
@@ -1879,6 +2261,8 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     border-radius: 25px;
     overflow-y: auto;
   }
+
+  /* Ini untuk tampilan dialog-close di layar hingga 700px: mengatur posisi, urutan lapisan dan lebar. */
   #detail-dialog > .dialog-close {
     position: absolute;
     top: 5px;
@@ -1897,17 +2281,23 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     place-items: center;
     box-shadow: 0 2px 8px #17231a25;
   }
+
+  /* Ini untuk tampilan detail-compact-hero di layar hingga 700px: mengatur jarak luar, jarak dalam dan tinggi. */
   #detail-dialog .detail-compact-hero {
     margin: 10px -12px 13px 10px;
     padding-top: 30px;
     min-height: 232px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jarak dalam. */
   #detail-dialog .detail-compact-copy {
     padding-top: 8px;
   }
 }
 
 /* Refined product detail controls and open motion */
+
+/* Ini untuk tampilan dialog-close: mengatur susunan layout, perataan item dan posisi. */
 #detail-dialog > .dialog-close {
   display: grid;
   place-items: center;
@@ -1917,33 +2307,40 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   box-shadow: 0 2px 8px #17231a22;
 }
 
+/* Ini untuk tampilan detail-dialog: mengatur tampilan kontrol bawaan. */
 #detail-dialog input[type="number"] {
   appearance: textfield;
   -moz-appearance: textfield;
 }
 
+/* Ini untuk tampilan detail-dialog: mengatur tampilan kontrol bawaan dan jarak luar. */
 #detail-dialog input[type="number"]::-webkit-inner-spin-button,
 #detail-dialog input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
+/* Ini untuk tampilan detail-compact-hero saat terbuka: mengatur animasi dan waktunya. */
 #detail-dialog[open] .detail-compact-hero {
   animation: detailRise 0.34s var(--ease) both;
 }
 
+/* Ini untuk tampilan detail-compact-image saat terbuka: mengatur animasi dan waktunya. */
 #detail-dialog[open] .detail-compact-image {
   animation: detailImageIn 0.48s var(--ease) both;
 }
 
+/* Ini untuk tampilan menu-add saat ditekan: mengatur gerakan atau skala. */
 .menu-add:active {
   transform: scale(0.82);
 }
 
+/* Ini untuk tampilan menu-image: mengatur perubahan halus. */
 .menu-image {
   transition: transform 0.24s var(--ease);
 }
 
+/* Ini untuk tampilan menu-image saat ditekan: mengatur gerakan atau skala. */
 .menu-card:active .menu-image {
   transform: scale(0.95);
 }
@@ -1971,43 +2368,60 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 /* Desktop close placement and compact phone fit */
+
+/* Ini untuk tampilan dialog-close: mengatur posisi. */
 #detail-dialog > .dialog-close {
   left: 14px;
   right: auto;
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan detail-dialog di layar hingga 700px: mengatur jarak dalam, tinggi dan area scroll atau isi yang meluap. */
   #detail-dialog {
     padding: 9px;
     max-height: calc(100dvh - 8px);
     overflow-y: auto;
   }
+
+  /* Ini untuk tampilan detail-compact-hero di layar hingga 700px: mengatur tinggi, jarak luar dan jarak dalam. */
   #detail-dialog .detail-compact-hero {
     min-height: 176px;
     margin: 10px -9px 8px 8px;
     padding: 26px 12px 9px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur lebar, tinggi dan jarak dalam. */
   #detail-dialog .detail-compact-copy {
     width: 73%;
     min-height: 95px;
     padding-top: 5px;
   }
+
+  /* Ini untuk tampilan category-pill di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak dalam. */
   #detail-dialog .detail-compact-copy .category-pill {
     font-size: 8px;
     padding: 3px 7px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak luar. */
   #detail-dialog .detail-compact-copy h2 {
     font-size: 17px;
     margin: 5px 0;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   #detail-dialog .detail-compact-copy > b {
     font-size: 11px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak luar. */
   #detail-dialog .detail-compact-copy p {
     font-size: 9px;
     line-height: 1.25;
     margin: 3px 0;
   }
+
+  /* Ini untuk tampilan detail-compact-image di layar hingga 700px: mengatur lebar, tinggi dan posisi. */
   #detail-dialog .detail-compact-image {
     width: 88px;
     height: 88px;
@@ -2015,38 +2429,56 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     top: -5px;
     border-width: 3px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   #detail-dialog .detail-compact .product-facts {
     gap: 13px;
     padding-top: 7px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   #detail-dialog .detail-compact .product-facts span {
     font-size: 8px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak luar. */
   #detail-dialog .detail-compact .product-facts b {
     font-size: 10px;
     margin-top: 2px;
   }
+
+  /* Ini untuk tampilan detail-compact-price di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak luar. */
   #detail-dialog .detail-compact-price {
     font-size: 11px;
     margin: 0 0 5px;
   }
+
+  /* Ini untuk tampilan quantity-line di layar hingga 700px: mengatur jarak luar dan jenis dan ukuran huruf. */
   #detail-dialog .detail-compact .quantity-line {
     margin: 5px 0 8px;
     font-size: 9px;
   }
+
+  /* Ini untuk tampilan kontrol jumlah di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   #detail-dialog .detail-compact .quantity-control {
     gap: 5px;
     padding: 3px 5px;
   }
+
+  /* Ini untuk tampilan tombol pada kontrol jumlah di layar hingga 700px: mengatur lebar dan tinggi. */
   #detail-dialog .detail-compact .quantity-control button {
     width: 25px;
     height: 25px;
   }
+
+  /* Ini untuk tampilan input pada kontrol jumlah di layar hingga 700px: mengatur tinggi, lebar dan jenis dan ukuran huruf. */
   #detail-dialog .detail-compact .quantity-control input {
     height: 25px;
     width: 30px;
     font-size: 14px;
   }
+
+  /* Ini untuk tampilan detail-add di layar hingga 700px: mengatur tinggi dan jenis dan ukuran huruf. */
   #detail-dialog .detail-compact .detail-add {
     min-height: 37px;
     font-size: 14px;
@@ -2054,36 +2486,48 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 }
 
 @media (max-width: 700px) and (max-height: 720px) {
+  /* Ini untuk tampilan detail-compact-hero di layar hingga 700px: mengatur tinggi dan jarak dalam. */
   #detail-dialog .detail-compact-hero {
     min-height: 154px;
     padding-top: 23px;
   }
+
+  /* Ini untuk tampilan detail-compact-copy di layar hingga 700px: mengatur tinggi. */
   #detail-dialog .detail-compact-copy {
     min-height: 78px;
   }
+
+  /* Ini untuk tampilan detail-compact-image di layar hingga 700px: mengatur lebar dan tinggi. */
   #detail-dialog .detail-compact-image {
     width: 76px;
     height: 76px;
   }
+
+  /* Ini untuk tampilan product-facts di layar hingga 700px: mengatur jarak dalam. */
   #detail-dialog .detail-compact .product-facts {
     padding-top: 5px;
   }
+
+  /* Ini untuk tampilan detail-add di layar hingga 700px: mengatur tinggi. */
   #detail-dialog .detail-compact .detail-add {
     min-height: 34px;
   }
 }
 
+/* Ini untuk tampilan kontrol jumlah: mengatur respons klik atau sentuhan. */
 #detail-dialog .quantity-control,
 #detail-dialog .quantity-control * {
   touch-action: manipulation;
 }
 
+/* Ini untuk tampilan kontrol jumlah: mengatur posisi dan urutan lapisan. */
 #detail-dialog .quantity-control {
   position: relative;
   z-index: 2;
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur posisi, urutan lapisan dan tinggi. */
   .cart-bar {
     bottom: 66px;
     z-index: 8;
@@ -2091,14 +2535,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
     padding: 7px 9px;
     box-shadow: 0 5px 20px #344a3530;
   }
+
+  /* Ini untuk tampilan customer-main di layar hingga 700px: mengatur jarak dalam. */
   body.has-cart .customer-main {
     padding-bottom: 145px;
   }
+
+  /* Ini untuk tampilan customer-content di layar hingga 700px: mengatur jarak dalam. */
   body.has-cart .customer-content {
     padding-bottom: 150px;
   }
 }
 
+/* Ini untuk tampilan field-hint: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .field-hint {
   font-size: 10px;
   color: var(--muted);
@@ -2106,6 +2555,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   margin-top: -4px;
 }
 
+/* Ini untuk tampilan qris-display: mengatur susunan layout, lebar dan tinggi. */
 .qris-display img {
   display: block;
   width: 100%;
@@ -2113,10 +2563,12 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   object-fit: contain;
 }
 
+/* Ini untuk tampilan payment-method-card: mengatur jarak luar. */
 .payment-method-card + .payment-method-card {
   margin-top: 10px;
 }
 
+/* Ini untuk tampilan checkout-dialog: mengatur bentuk dan garis tepi, jarak dalam dan garis fokus. */
 .checkout-dialog select {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -2127,15 +2579,18 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--ink);
 }
 
+/* Ini untuk tampilan address-fields: mengatur susunan layout dan jarak antaritem. */
 .checkout-dialog #address-fields {
   display: grid;
   gap: 12px;
 }
 
+/* Ini untuk tampilan address-fields saat disembunyikan: mengatur susunan layout. */
 .checkout-dialog #address-fields[hidden] {
   display: none;
 }
 
+/* Ini untuk tampilan save-address-option: mengatur susunan layout, perataan item dan jarak antaritem. */
 .checkout-dialog .save-address-option {
   display: flex;
   align-items: center;
@@ -2144,6 +2599,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-weight: 500;
 }
 
+/* Ini untuk tampilan save-address-option: mengatur lebar, tinggi dan jarak luar. */
 .checkout-dialog .save-address-option input {
   width: 15px;
   height: 15px;
@@ -2151,19 +2607,23 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   accent-color: var(--green);
 }
 
+/* Ini untuk tampilan secondary: mengatur latar dan warna teks. */
 .customer-button.secondary {
   background: var(--soft);
   color: var(--brown);
 }
 
+/* Ini untuk tampilan proof-upload saat disembunyikan: mengatur susunan layout. */
 .proof-upload[hidden] {
   display: none;
 }
 
+/* Ini untuk tampilan replace-proof: mengatur jarak luar. */
 .replace-proof {
   margin-top: 10px;
 }
 
+/* Ini untuk tampilan proof-display-row: mengatur susunan layout, perataan item dan jarak antaritem. */
 .proof-display-row {
   display: flex;
   align-items: flex-end;
@@ -2171,6 +2631,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   flex-wrap: wrap;
 }
 
+/* Ini untuk tampilan uploaded-proof: mengatur susunan layout, lebar dan tinggi. */
 .proof-display-row .uploaded-proof {
   display: block;
   width: auto;
@@ -2180,28 +2641,33 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   object-fit: contain;
 }
 
+/* Ini untuk tampilan replace-proof: mengatur susunan layout dan jarak luar. */
 .proof-display-row .replace-proof {
   flex: none;
   margin: 0 0 2px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur susunan layout dan jarak antaritem. */
 .proof-upload {
   display: grid;
   gap: 8px;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur tinggi, jenis dan ukuran huruf dan jarak luar. */
 .proof-upload input[type="text"] {
   height: 38px;
   font-size: 13px;
   margin: 0;
 }
 
+/* Ini untuk tampilan proof-upload: mengatur lebar dan jenis dan ukuran huruf. */
 .proof-upload input[type="file"] {
   width: 100%;
   max-width: 100%;
   font-size: 11px;
 }
 
+/* Ini untuk tampilan upload-hint: mengatur susunan layout, jenis dan ukuran huruf dan warna teks. */
 .proof-upload .upload-hint {
   display: block;
   font-size: 10px;
@@ -2209,33 +2675,43 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--muted);
 }
 
+/* Ini untuk tampilan proof-upload: mengatur perataan item dan jarak luar. */
 .proof-upload button {
   justify-self: start;
   margin: 2px 0 0;
 }
 
+/* Ini untuk tampilan form-error: mengatur jenis dan ukuran huruf. */
 .proof-upload .form-error {
   font-size: 10px;
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan proof-display-row di layar hingga 700px: mengatur perataan item dan jarak antaritem. */
   .proof-display-row {
     align-items: flex-end;
     gap: 10px;
   }
+
+  /* Ini untuk tampilan uploaded-proof di layar hingga 700px: mengatur lebar dan tinggi. */
   .proof-display-row .uploaded-proof {
     max-width: 42%;
     max-height: 170px;
   }
+
+  /* Ini untuk tampilan replace-proof di layar hingga 700px: mengatur jarak dalam dan jenis dan ukuran huruf. */
   .proof-display-row .replace-proof {
     padding: 10px 14px;
     font-size: 11px;
   }
+
+  /* Ini untuk tampilan upload-hint di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .proof-upload .upload-hint {
     font-size: 9px;
   }
 }
 
+/* Ini untuk tampilan catalog-policy: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .catalog-policy {
   margin: 0 0 14px;
   padding: 11px 14px;
@@ -2248,30 +2724,37 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   line-height: 1.45;
 }
 
+/* Ini untuk tampilan penanda tambahan pada catalog-policy: mengatur isi elemen semu dan jenis dan ukuran huruf. */
 .catalog-policy::before {
   content: "Info pemesanan: ";
   font-weight: 700;
 }
 
+/* Ini untuk tampilan catalog-policy: mengatur jarak luar dan jarak dalam. */
 .catalog-policy ul {
   margin: 4px 0 0;
   padding-left: 18px;
 }
 
+/* Ini untuk tampilan catalog-policy: mengatur jarak luar. */
 .catalog-policy li + li {
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan catalog-policy--catalog: mengatur jarak luar. */
 .catalog-policy--catalog {
   margin: 0 0 16px;
 }
 
 @media (max-width: 700px) {
+  /* Ini untuk tampilan catalog-policy di layar hingga 700px: mengatur jarak luar, jarak dalam dan jenis dan ukuran huruf. */
   .catalog-policy {
     margin-bottom: 11px;
     padding: 9px 11px;
     font-size: 10px;
   }
+
+  /* Ini untuk tampilan catalog-policy--catalog di layar hingga 700px: mengatur jarak luar. */
   .catalog-policy--catalog {
     margin: 0 0 12px;
   }
@@ -2279,6 +2762,8 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 
 @media (prefers-reduced-motion: reduce) {
   /* Honor the operating-system motion preference over component effects. */
+
+  /* Ini untuk tampilan elemen ini: mengatur animasi dan waktunya, perubahan halus dan area scroll atau isi yang meluap. */
   *,
   *::before,
   *::after {
@@ -2289,6 +2774,7 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   }
 }
 
+/* Ini untuk tampilan dibatalkan: mengatur latar, warna teks dan gaya dan perataan teks. */
 .status-label.dibatalkan {
   background: #f0f0f0;
   color: #666;
@@ -2298,11 +2784,15 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 /* =========================================
    TAMBAHAN: Tombol Filter Dibatalkan Warna Merah
    ========================================= */
+
+/* Ini untuk tampilan history-tabs saat aktif atau terpilih: mengatur latar, bentuk dan garis tepi dan warna teks. */
 .history-tabs button[data-status="dibatalkan"].active {
   background: var(--red);
   border-color: var(--red);
   color: #fff;
 }
+
+/* Ini untuk tampilan history-tabs saat disorot: mengatur bentuk dan garis tepi. */
 .history-tabs button[data-status="dibatalkan"]:hover {
   border-color: var(--red);
 }
@@ -2310,6 +2800,8 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
 /* =========================================
    TAMBAHAN: Pemberitahuan Tenggat Pembayaran Habis & WA Admin
    ========================================= */
+
+/* Ini untuk tampilan payment-expired-notice: mengatur latar, bentuk dan garis tepi dan jarak dalam. */
 .payment-expired-notice {
   background: #fff8eb;
   border: 1px solid #f0d7a8;
@@ -2320,16 +2812,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--brown);
 }
 
+/* Ini untuk tampilan payment-expired-notice: mengatur warna teks, susunan layout dan jarak luar. */
 .payment-expired-notice b {
   color: var(--red);
   display: block;
   margin-bottom: 4px;
 }
 
+/* Ini untuk tampilan payment-expired-notice: mengatur jarak luar. */
 .payment-expired-notice p {
   margin: 4px 0;
 }
 
+/* Ini untuk tampilan admin-wa-text: mengatur susunan layout, perataan item dan jarak antaritem. */
 .payment-expired-notice .admin-wa-text {
   display: flex;
   justify-content: space-between;
@@ -2343,26 +2838,38 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 12px;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan admin-wa-text saat disorot: mengatur bentuk dan garis tepi dan latar. */
 .payment-expired-notice a.admin-wa-text:hover {
   border-color: var(--green-dark);
   background: var(--green-pale);
 }
+
+/* Ini untuk tampilan admin-wa-text: mengatur jenis dan ukuran huruf. */
 .payment-expired-notice .admin-wa-text span {
   font-size: 11px;
 }
+
+/* Ini untuk tampilan admin-socials: mengatur jarak luar. */
 .admin-socials {
   margin-top: 10px;
 }
+
+/* Ini untuk tampilan admin-socials: mengatur warna teks dan jenis dan ukuran huruf. */
 .admin-socials > small {
   color: var(--muted);
   font-size: 10px;
 }
+
+/* Ini untuk tampilan admin-socials: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .admin-socials > div {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 5px;
 }
+
+/* Ini untuk tampilan admin-socials: mengatur susunan layout, perataan item dan jarak antaritem. */
 .admin-socials a {
   display: inline-flex;
   align-items: center;
@@ -2375,15 +2882,20 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   font-size: 10px;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan admin-socials saat disorot: mengatur bentuk dan garis tepi dan warna teks. */
 .admin-socials a:hover {
   border-color: var(--green);
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan admin-socials: mengatur jenis dan ukuran huruf. */
 .admin-socials i {
   font-size: 13px;
   font-style: normal;
 }
 
+/* Ini untuk tampilan cancellation-terms: mengatur jarak dalam, bentuk dan garis tepi dan latar. */
 .cancellation-terms {
   padding: 12px;
   border-radius: 10px;
@@ -2393,13 +2905,19 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   line-height: 1.5;
   text-align: left;
 }
+
+/* Ini untuk tampilan cancellation-terms: mengatur respons klik atau sentuhan dan jenis dan ukuran huruf. */
 .cancellation-terms summary {
   cursor: pointer;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan cancellation-terms-content: mengatur jarak dalam. */
 .cancellation-terms-content {
   padding-top: 8px;
 }
+
+/* Ini untuk tampilan admin-wa-text: mengatur susunan layout, perataan item dan jarak antaritem. */
 .cancellation-terms-content .admin-wa-text {
   display: flex;
   justify-content: space-between;
@@ -2412,12 +2930,18 @@ body[data-page="catalog"] .date-panel--delivery .date-field {
   color: var(--green-dark);
   font-weight: 700;
 }
+
+/* Ini untuk tampilan admin-socials: mengatur jarak luar. */
 .cancellation-terms-content .admin-socials {
   margin-top: 10px;
 }
+
+/* Ini untuk tampilan reschedule-deadline: mengatur jarak luar. */
 .reschedule-deadline {
   margin: 12px 0 8px;
 }
+
+/* Ini untuk tampilan reschedule-payment-help: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .reschedule-payment-help {
   margin: 10px 0 14px;
   color: var(--muted);

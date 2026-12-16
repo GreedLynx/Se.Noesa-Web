@@ -1,4 +1,5 @@
 /* SVG menjadi mask; currentColor membuat ikon mengikuti warna teks komponen pemakainya. */
+/* Ini untuk tampilan ikon bersama: mengatur susunan layout, lebar dan tinggi. */
 .ui-icon {
   display: inline-block;
   width: 1em;
@@ -9,51 +10,192 @@
   -webkit-mask: var(--ui-icon) center / contain no-repeat;
   mask: var(--ui-icon) center / contain no-repeat;
 }
-.icon-menu-makanan { --ui-icon: url("./menu-makanan.svg"); }
-.icon-riwayat { --ui-icon: url("./riwayat.svg"); }
-.icon-notifikasi { --ui-icon: url("./notifikasi.svg"); }
-.icon-dashboard { --ui-icon: url("./dashboard.svg"); }
-.icon-pesanan { --ui-icon: url("./pesanan.svg"); }
-.icon-terlambat { --ui-icon: url("./terlambat.svg"); }
-.icon-produk { --ui-icon: url("./produk.svg"); }
-.icon-kalender { --ui-icon: url("./kalender.svg"); }
-.icon-cari { --ui-icon: url("./cari.svg"); }
-.icon-whatsapp { --ui-icon: url("./whatsapp.svg"); }
-.icon-keranjang { --ui-icon: url("./keranjang.svg"); }
-.icon-profil { --ui-icon: url("./profil.svg"); }
-.icon-pembayaran { --ui-icon: url("./pembayaran.svg"); }
-.icon-laporan { --ui-icon: url("./laporan.svg"); }
-.icon-alamat { --ui-icon: url("./alamat.svg"); }
-.icon-keluar { --ui-icon: url("./keluar.svg"); }
-.icon-kapasitas { --ui-icon: url("./kapasitas.svg"); }
-.icon-dapur { --ui-icon: url("./dapur.svg"); }
-.icon-detail { --ui-icon: url("./detail.svg"); }
-.icon-menu-navigasi { --ui-icon: url("./menu-navigasi.svg"); }
-.icon-musik-sosial { --ui-icon: url("./musik-sosial.svg"); }
-.icon-panah-kanan { --ui-icon: url("./panah-kanan.svg"); }
-.icon-panah-kiri { --ui-icon: url("./panah-kiri.svg"); }
-.icon-chevron-kanan { --ui-icon: url("./chevron-kanan.svg"); }
-.icon-chevron-kiri { --ui-icon: url("./chevron-kiri.svg"); }
-.icon-chevron-atas { --ui-icon: url("./chevron-atas.svg"); }
-.icon-chevron-bawah { --ui-icon: url("./chevron-bawah.svg"); }
-.icon-tutup { --ui-icon: url("./tutup.svg"); }
-.icon-tambah { --ui-icon: url("./tambah.svg"); }
-.icon-kurang { --ui-icon: url("./kurang.svg"); }
-.icon-hapus { --ui-icon: url("./hapus.svg"); }
-.icon-mata { --ui-icon: url("./mata.svg"); }
-.icon-mata-tutup { --ui-icon: url("./mata-tutup.svg"); }
-.icon-centang { --ui-icon: url("./centang.svg"); }
-.icon-validasi { --ui-icon: url("./validasi.svg"); }
-.icon-edit { --ui-icon: url("./edit.svg"); }
-.icon-unggah { --ui-icon: url("./unggah.svg"); }
-.icon-segarkan { --ui-icon: url("./segarkan.svg"); }
-.icon-filter { --ui-icon: url("./filter.svg"); }
-.icon-informasi { --ui-icon: url("./informasi.svg"); }
-.icon-peringatan { --ui-icon: url("./peringatan.svg"); }
-.icon-gagal { --ui-icon: url("./gagal.svg"); }
-.icon-berhasil { --ui-icon: url("./berhasil.svg"); }
-.icon-menunggu { --ui-icon: url("./menunggu.svg"); }
-.icon-kritis { --ui-icon: url("./kritis.svg"); }
-.icon-kosong { --ui-icon: url("./kosong.svg"); }
-.icon-lunas { --ui-icon: url("./lunas.svg"); }
+/* Ini memilih SVG untuk ikon menu makanan. */
+.icon-menu-makanan {
+  --ui-icon: url("./menu-makanan.svg");
+}
+/* Ini memilih SVG untuk ikon riwayat. */
+.icon-riwayat {
+  --ui-icon: url("./riwayat.svg");
+}
+/* Ini memilih SVG untuk ikon notifikasi. */
+.icon-notifikasi {
+  --ui-icon: url("./notifikasi.svg");
+}
+/* Ini memilih SVG untuk ikon dashboard. */
+.icon-dashboard {
+  --ui-icon: url("./dashboard.svg");
+}
+/* Ini memilih SVG untuk ikon pesanan. */
+.icon-pesanan {
+  --ui-icon: url("./pesanan.svg");
+}
+/* Ini memilih SVG untuk ikon terlambat. */
+.icon-terlambat {
+  --ui-icon: url("./terlambat.svg");
+}
+/* Ini memilih SVG untuk ikon produk. */
+.icon-produk {
+  --ui-icon: url("./produk.svg");
+}
+/* Ini memilih SVG untuk ikon kalender. */
+.icon-kalender {
+  --ui-icon: url("./kalender.svg");
+}
+/* Ini memilih SVG untuk ikon cari. */
+.icon-cari {
+  --ui-icon: url("./cari.svg");
+}
+/* Ini memilih SVG untuk ikon whatsapp. */
+.icon-whatsapp {
+  --ui-icon: url("./whatsapp.svg");
+}
+/* Ini memilih SVG untuk ikon keranjang. */
+.icon-keranjang {
+  --ui-icon: url("./keranjang.svg");
+}
+/* Ini memilih SVG untuk ikon profil. */
+.icon-profil {
+  --ui-icon: url("./profil.svg");
+}
+/* Ini memilih SVG untuk ikon pembayaran. */
+.icon-pembayaran {
+  --ui-icon: url("./pembayaran.svg");
+}
+/* Ini memilih SVG untuk ikon laporan. */
+.icon-laporan {
+  --ui-icon: url("./laporan.svg");
+}
+/* Ini memilih SVG untuk ikon alamat. */
+.icon-alamat {
+  --ui-icon: url("./alamat.svg");
+}
+/* Ini memilih SVG untuk ikon keluar. */
+.icon-keluar {
+  --ui-icon: url("./keluar.svg");
+}
+/* Ini memilih SVG untuk ikon kapasitas. */
+.icon-kapasitas {
+  --ui-icon: url("./kapasitas.svg");
+}
+/* Ini memilih SVG untuk ikon dapur. */
+.icon-dapur {
+  --ui-icon: url("./dapur.svg");
+}
+/* Ini memilih SVG untuk ikon detail. */
+.icon-detail {
+  --ui-icon: url("./detail.svg");
+}
+/* Ini memilih SVG untuk ikon menu navigasi. */
+.icon-menu-navigasi {
+  --ui-icon: url("./menu-navigasi.svg");
+}
+/* Ini memilih SVG untuk ikon musik sosial. */
+.icon-musik-sosial {
+  --ui-icon: url("./musik-sosial.svg");
+}
+/* Ini memilih SVG untuk ikon panah kanan. */
+.icon-panah-kanan {
+  --ui-icon: url("./panah-kanan.svg");
+}
+/* Ini memilih SVG untuk ikon panah kiri. */
+.icon-panah-kiri {
+  --ui-icon: url("./panah-kiri.svg");
+}
+/* Ini memilih SVG untuk ikon chevron kanan. */
+.icon-chevron-kanan {
+  --ui-icon: url("./chevron-kanan.svg");
+}
+/* Ini memilih SVG untuk ikon chevron kiri. */
+.icon-chevron-kiri {
+  --ui-icon: url("./chevron-kiri.svg");
+}
+/* Ini memilih SVG untuk ikon chevron atas. */
+.icon-chevron-atas {
+  --ui-icon: url("./chevron-atas.svg");
+}
+/* Ini memilih SVG untuk ikon chevron bawah. */
+.icon-chevron-bawah {
+  --ui-icon: url("./chevron-bawah.svg");
+}
+/* Ini memilih SVG untuk ikon tutup. */
+.icon-tutup {
+  --ui-icon: url("./tutup.svg");
+}
+/* Ini memilih SVG untuk ikon tambah. */
+.icon-tambah {
+  --ui-icon: url("./tambah.svg");
+}
+/* Ini memilih SVG untuk ikon kurang. */
+.icon-kurang {
+  --ui-icon: url("./kurang.svg");
+}
+/* Ini memilih SVG untuk ikon hapus. */
+.icon-hapus {
+  --ui-icon: url("./hapus.svg");
+}
+/* Ini memilih SVG untuk ikon mata. */
+.icon-mata {
+  --ui-icon: url("./mata.svg");
+}
+/* Ini memilih SVG untuk ikon mata tutup. */
+.icon-mata-tutup {
+  --ui-icon: url("./mata-tutup.svg");
+}
+/* Ini memilih SVG untuk ikon centang. */
+.icon-centang {
+  --ui-icon: url("./centang.svg");
+}
+/* Ini memilih SVG untuk ikon validasi. */
+.icon-validasi {
+  --ui-icon: url("./validasi.svg");
+}
+/* Ini memilih SVG untuk ikon edit. */
+.icon-edit {
+  --ui-icon: url("./edit.svg");
+}
+/* Ini memilih SVG untuk ikon unggah. */
+.icon-unggah {
+  --ui-icon: url("./unggah.svg");
+}
+/* Ini memilih SVG untuk ikon segarkan. */
+.icon-segarkan {
+  --ui-icon: url("./segarkan.svg");
+}
+/* Ini memilih SVG untuk ikon filter. */
+.icon-filter {
+  --ui-icon: url("./filter.svg");
+}
+/* Ini memilih SVG untuk ikon informasi. */
+.icon-informasi {
+  --ui-icon: url("./informasi.svg");
+}
+/* Ini memilih SVG untuk ikon peringatan. */
+.icon-peringatan {
+  --ui-icon: url("./peringatan.svg");
+}
+/* Ini memilih SVG untuk ikon gagal. */
+.icon-gagal {
+  --ui-icon: url("./gagal.svg");
+}
+/* Ini memilih SVG untuk ikon berhasil. */
+.icon-berhasil {
+  --ui-icon: url("./berhasil.svg");
+}
+/* Ini memilih SVG untuk ikon menunggu. */
+.icon-menunggu {
+  --ui-icon: url("./menunggu.svg");
+}
+/* Ini memilih SVG untuk ikon kritis. */
+.icon-kritis {
+  --ui-icon: url("./kritis.svg");
+}
+/* Ini memilih SVG untuk ikon kosong. */
+.icon-kosong {
+  --ui-icon: url("./kosong.svg");
+}
+/* Ini memilih SVG untuk ikon lunas. */
+.icon-lunas {
+  --ui-icon: url("./lunas.svg");
+}
 

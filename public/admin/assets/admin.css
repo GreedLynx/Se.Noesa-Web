@@ -1,3 +1,4 @@
+/* Ini menyimpan nilai tema bersama seperti warna, bayangan, dan pengaturan gerakan. */
 :root {
   --green: #758d76;
   --green-dark: #506b55;
@@ -12,27 +13,38 @@
   --shadow: 0 10px 28px rgba(40, 62, 43, 0.06);
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
+/* Ini menyamakan perhitungan ukuran dan mengatur jarak bawaan elemen. */
 * {
   box-sizing: border-box;
 }
+
+/* Ini untuk tampilan body: mengatur jarak luar, latar dan warna teks. */
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: Outfit, system-ui, sans-serif;
 }
+
+/* Ini untuk tampilan tautan: mengatur warna teks dan gaya dan perataan teks. */
 a {
   color: inherit;
   text-decoration: none;
 }
+
+/* Ini untuk tampilan tombol: mengatur jenis dan ukuran huruf. */
 button,
 input,
 select {
   font: inherit;
 }
+
+/* Ini untuk tampilan tombol: mengatur respons klik atau sentuhan. */
 button {
   cursor: pointer;
 }
+
+/* Ini untuk tampilan sidebar: mengatur posisi, lebar dan latar. */
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -44,6 +56,8 @@ button {
   flex-direction: column;
   z-index: 20;
 }
+
+/* Ini untuk tampilan brand: mengatur susunan layout, jarak antaritem dan perataan item. */
 .brand {
   display: flex;
   gap: 12px;
@@ -53,10 +67,14 @@ button {
   font-weight: 700;
   padding: 4px 9px 30px;
 }
+
+/* Ini untuk tampilan brand-mark: mengatur jenis dan ukuran huruf. */
 .brand > span:not(.brand-mark) {
   font-family: "Belleza", Georgia, serif;
   font-weight: 400;
 }
+
+/* Ini untuk tampilan brand: mengatur susunan layout, jenis dan ukuran huruf dan warna teks. */
 .brand small {
   display: block;
   font-family: Outfit, system-ui, sans-serif;
@@ -66,6 +84,8 @@ button {
   color: var(--green);
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan brand-mark: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .brand-mark {
   width: 40px;
   height: 40px;
@@ -78,12 +98,16 @@ button {
     25px Georgia,
     serif;
 }
+
+/* Ini untuk tampilan brand-mark: mengatur susunan layout, lebar dan tinggi. */
 .brand-mark img {
   display: block;
   width: 22px;
   height: 30px;
   object-fit: contain;
 }
+
+/* Ini untuk tampilan side-label: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .side-label,
 .eyebrow {
   font-size: 10px;
@@ -92,14 +116,20 @@ button {
   color: var(--green);
   margin: 0 0 8px;
 }
+
+/* Ini untuk tampilan side-label: mengatur jarak dalam dan warna teks. */
 .side-label {
   padding: 0 12px 10px;
   color: #9a9f98;
 }
+
+/* Ini untuk tampilan navigasi sidebar: mengatur susunan layout dan jarak antaritem. */
 .side-nav {
   display: grid;
   gap: 6px;
 }
+
+/* Ini untuk tampilan tautan pada navigasi sidebar: mengatur tinggi, jarak dalam dan bentuk dan garis tepi. */
 .side-nav a {
   height: 46px;
   padding: 0 12px;
@@ -111,12 +141,16 @@ button {
   color: #5f645f;
   transition: 0.2s;
 }
+
+/* Ini untuk tampilan tautan pada navigasi sidebar saat disorot: mengatur latar, warna teks dan jenis dan ukuran huruf. */
 .side-nav a:hover,
 .side-nav a.active {
   background: var(--green-pale);
   color: var(--green-dark);
   font-weight: 600;
 }
+
+/* Ini untuk tampilan nav-icon: mengatur jenis dan ukuran huruf, lebar dan gaya dan perataan teks. */
 .nav-icon {
   font-size: 19px;
   width: 22px;
@@ -125,12 +159,29 @@ button {
   align-items: center;
   justify-content: center;
 }
+
+/* Ini untuk tampilan signout: mengatur perataan item. */
 .signout svg {
   vertical-align: middle;
 }
-.signout .ui-icon { font-size:18px; vertical-align:middle; }
-.nav-icon .ui-icon { font-size:20px; }
-.search .ui-icon { font-size:20px; }
+
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf dan perataan item. */
+.signout .ui-icon {
+  font-size:18px;
+  vertical-align:middle;
+}
+
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
+.nav-icon .ui-icon {
+  font-size:20px;
+}
+
+/* Ini untuk tampilan ikon bersama: mengatur jenis dan ukuran huruf. */
+.search .ui-icon {
+  font-size:20px;
+}
+
+/* Ini untuk tampilan navigasi sidebar: mengatur jenis dan ukuran huruf, jarak luar dan bentuk dan garis tepi. */
 .side-nav i {
   font-style: normal;
   margin-left: auto;
@@ -141,49 +192,71 @@ button {
   padding: 2px 7px;
 }
 /* Badge kosong jangan meninggalkan strip pada menu Pesanan (ADM-18). */
+
+/* Ini untuk tampilan navigasi sidebar: mengatur susunan layout. */
 .side-nav i:empty {
   display: none;
 }
 /* Username lebih menonjol daripada kode pesanan (ADM-17). */
+
+/* Ini untuk tampilan order-user: mengatur jenis dan ukuran huruf. */
 td b.order-user {
   font-size: 14px;
 }
+
+/* Ini untuk tampilan order-code: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 td small.order-code {
   font-size: 10px;
   color: var(--muted);
   margin-top: 4px;
 }
+
+/* Ini untuk tampilan mobile-order-user: mengatur jenis dan ukuran huruf dan warna teks. */
 .mobile-order > strong.mobile-order-user {
   font-size: 15px;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan order-code: mengatur jenis dan ukuran huruf dan warna teks. */
 .mobile-order small.order-code {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan sidebar-bottom: mengatur jarak luar, bentuk dan garis tepi dan jarak dalam. */
 .sidebar-bottom {
   margin-top: auto;
   border-top: 1px solid #edf1ec;
   padding-top: 17px;
 }
+
+/* Ini untuk tampilan admin-profile: mengatur susunan layout, jarak antaritem dan perataan item. */
 .admin-profile {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 7px 5px 13px;
 }
+
+/* Ini untuk tampilan admin-profile: mengatur susunan layout. */
 .admin-profile b,
 .admin-profile small {
   display: block;
 }
+
+/* Ini untuk tampilan admin-profile: mengatur jenis dan ukuran huruf. */
 .admin-profile b {
   font-size: 13px;
 }
+
+/* Ini untuk tampilan admin-profile: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .admin-profile small {
   font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
 }
+
+/* Ini untuk tampilan avatar: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .avatar {
   width: 38px;
   height: 38px;
@@ -194,6 +267,8 @@ td small.order-code {
   color: #fff;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan signout: mengatur lebar, gaya dan perataan teks dan latar. */
 .signout {
   width: 100%;
   text-align: left;
@@ -204,13 +279,19 @@ td small.order-code {
   font-size: 13px;
   border-radius: 10px;
 }
+
+/* Ini untuk tampilan signout saat disorot: mengatur latar. */
 .signout:hover {
   background: #f7efeb;
 }
+
+/* Ini untuk tampilan area konten utama: mengatur jarak luar dan tinggi. */
 .main-panel {
   margin-left: 252px;
   min-height: 100vh;
 }
+
+/* Ini untuk tampilan header Admin: mengatur tinggi, latar dan bentuk dan garis tepi. */
 .topbar {
   height: 91px;
   background: #fff;
@@ -223,37 +304,53 @@ td small.order-code {
   top: 0;
   z-index: 10;
 }
+
+/* Ini untuk tampilan top-copy: mengatur jenis dan ukuran huruf dan warna teks. */
 .top-copy small {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan top-copy: mengatur jenis dan ukuran huruf, jarak luar dan warna teks. */
 .top-copy h1 {
   font-size: 23px;
   margin: 3px 0 0;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan top-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .top-actions {
   display: flex;
   align-items: center;
   gap: 18px;
 }
+
+/* Ini untuk tampilan today-label: mengatur warna teks dan jenis dan ukuran huruf. */
 .today-label {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Ini untuk tampilan top-avatar: mengatur latar dan warna teks. */
 .top-avatar {
   background: var(--green-pale);
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan menu-toggle: mengatur susunan layout. */
 .menu-toggle,
 .sidebar-backdrop {
   display: none;
 }
+
+/* Ini untuk tampilan page-content: mengatur lebar, jarak dalam dan jarak luar. */
 .page-content {
   max-width: 1440px;
   padding: 28px clamp(24px, 4vw, 56px) 58px;
   margin: auto;
 }
+
+/* Ini untuk tampilan welcome-row: mengatur susunan layout, perataan item dan jarak antaritem. */
 .welcome-row,
 .page-intro {
   display: flex;
@@ -262,16 +359,22 @@ td small.order-code {
   gap: 20px;
   margin-bottom: 24px;
 }
+
+/* Ini untuk tampilan welcome-row: mengatur jenis dan ukuran huruf dan jarak luar. */
 .welcome-row h2,
 .page-intro h2 {
   font-size: 24px;
   margin: 4px 0;
 }
+
+/* Ini untuk tampilan muted: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .muted {
   color: var(--muted);
   font-size: 13px;
   margin: 6px 0 0;
 }
+
+/* Ini untuk tampilan button: mengatur bentuk dan garis tepi, jarak dalam dan jenis dan ukuran huruf. */
 .button {
   border: 0;
   border-radius: 10px;
@@ -287,40 +390,58 @@ td small.order-code {
     background 0.18s,
     box-shadow 0.18s;
 }
+
+/* Ini untuk tampilan button saat disorot: mengatur gerakan atau skala. */
 .button:hover {
   transform: translateY(-1px);
 }
+
+/* Ini untuk tampilan primary: mengatur latar, warna teks dan bayangan. */
 .button.primary {
   background: var(--green);
   color: #fff;
   box-shadow: 0 4px 10px #758d762c;
 }
+
+/* Ini untuk tampilan primary saat disorot: mengatur latar. */
 .button.primary:hover {
   background: var(--green-dark);
 }
+
+/* Ini untuk tampilan secondary: mengatur latar dan warna teks. */
 .button.secondary {
   background: var(--green-pale);
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan danger-outline: mengatur latar, bentuk dan garis tepi dan warna teks. */
 .button.danger-outline {
   background: #fff;
   border: 1px solid #e3c6c1;
   color: var(--red);
 }
+
+/* Ini untuk tampilan small: mengatur jarak dalam dan jenis dan ukuran huruf. */
 .button.small {
   padding: 8px 11px;
   font-size: 11px;
 }
+
+/* Ini untuk tampilan button saat nonaktif: mengatur visibilitas dan respons klik atau sentuhan. */
 .button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Ini untuk tampilan grid kartu statistik: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 19px;
 }
+
+/* Ini untuk tampilan stat-card: mengatur latar, bentuk dan garis tepi dan bayangan. */
 .stat-card,
 .panel {
   background: #fff;
@@ -328,6 +449,8 @@ td small.order-code {
   border-radius: 18px;
   box-shadow: var(--shadow);
 }
+
+/* Ini untuk tampilan stat-card: mengatur jarak dalam, tinggi dan posisi. */
 .stat-card {
   padding: 17px 18px;
   min-height: 145px;
@@ -335,15 +458,23 @@ td small.order-code {
   overflow: hidden;
   animation: rise 0.45s var(--ease) both;
 }
+
+/* Ini untuk tampilan stat-card: mengatur animasi dan waktunya. */
 .stat-card:nth-child(2) {
   animation-delay: 50ms;
 }
+
+/* Ini untuk tampilan stat-card: mengatur animasi dan waktunya. */
 .stat-card:nth-child(3) {
   animation-delay: 100ms;
 }
+
+/* Ini untuk tampilan stat-card: mengatur animasi dan waktunya. */
 .stat-card:nth-child(4) {
   animation-delay: 150ms;
 }
+
+/* Ini untuk tampilan stat-icon: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .stat-icon {
   width: 36px;
   height: 36px;
@@ -355,11 +486,15 @@ td small.order-code {
   font-size: 18px;
   margin-bottom: 11px;
 }
+
+/* Ini untuk tampilan stat-label: mengatur susunan layout, warna teks dan jenis dan ukuran huruf. */
 .stat-label {
   display: block;
   color: var(--brown);
   font-size: 12px;
 }
+
+/* Ini untuk tampilan stat-value: mengatur susunan layout, jenis dan ukuran huruf dan jarak luar. */
 .stat-value {
   display: block;
   font-size: 29px;
@@ -367,10 +502,14 @@ td small.order-code {
   margin: 4px 0;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan stat-hint: mengatur jenis dan ukuran huruf dan warna teks. */
 .stat-hint {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan indikator kapasitas: mengatur tinggi, latar dan bentuk dan garis tepi. */
 .meter,
 .stock-meter {
   height: 6px;
@@ -379,6 +518,8 @@ td small.order-code {
   overflow: hidden;
   margin-top: 9px;
 }
+
+/* Ini untuk tampilan indikator kapasitas: mengatur tinggi, susunan layout dan latar. */
 .meter i,
 .stock-meter i {
   height: 100%;
@@ -387,16 +528,22 @@ td small.order-code {
   border-radius: 99px;
   transition: width 0.8s var(--ease);
 }
+
+/* Ini untuk tampilan content-grid: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(330px, 0.9fr);
   gap: 18px;
   margin-bottom: 18px;
 }
+
+/* Ini untuk tampilan panel: mengatur jarak dalam dan jarak luar. */
 .panel {
   padding: 20px;
   margin-bottom: 18px;
 }
+
+/* Ini untuk tampilan panel-heading: mengatur susunan layout, perataan item dan jarak antaritem. */
 .panel-heading {
   display: flex;
   justify-content: space-between;
@@ -404,22 +551,32 @@ td small.order-code {
   gap: 12px;
   margin-bottom: 17px;
 }
+
+/* Ini untuk tampilan panel-heading: mengatur jenis dan ukuran huruf dan jarak luar. */
 .panel-heading h2 {
   font-size: 17px;
   margin: 0;
 }
+
+/* Ini untuk tampilan panel-heading: mengatur jenis dan ukuran huruf dan warna teks. */
 .panel-heading a {
   font-size: 12px;
   font-weight: 600;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan eyebrow: mengatur jarak luar. */
 .panel-heading .eyebrow {
   margin-bottom: 5px;
 }
+
+/* Ini untuk tampilan production-list: mengatur susunan layout dan jarak antaritem. */
 .production-list {
   display: grid;
   gap: 10px;
 }
+
+/* Ini untuk tampilan production-item: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
 .production-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -428,33 +585,47 @@ td small.order-code {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan production-item: mengatur jarak luar dan jenis dan ukuran huruf. */
 .production-item h3 {
   margin: 0 0 4px;
   font-size: 14px;
 }
+
+/* Ini untuk tampilan production-item: mengatur warna teks dan jenis dan ukuran huruf. */
 .production-item > div > strong {
   color: var(--green-dark);
   font-size: 13px;
 }
+
+/* Ini untuk tampilan production-item: mengatur warna teks, respons klik atau sentuhan dan jenis dan ukuran huruf. */
 .production-item details summary {
   color: var(--green-dark);
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Ini untuk tampilan production-item: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .production-item details ul {
   display: grid;
   gap: 8px;
   margin: 10px 0 0;
   padding-left: 18px;
 }
+
+/* Ini untuk tampilan production-item: mengatur jenis dan ukuran huruf. */
 .production-item details li {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan production-item: mengatur warna teks dan jenis dan ukuran huruf. */
 .production-item details li a {
   color: var(--green-dark);
   font-weight: 600;
 }
+
+/* Ini untuk tampilan pill: mengatur jenis dan ukuran huruf, bentuk dan garis tepi dan jarak dalam. */
 .pill,
 .tag {
   font-size: 10px;
@@ -463,11 +634,15 @@ td small.order-code {
   padding: 6px 10px;
   white-space: nowrap;
 }
+
+/* Ini untuk tampilan soft: mengatur latar dan warna teks. */
 .pill.soft,
 .tag.soft {
   background: #f0f3ef;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan chart: mengatur tinggi, susunan layout dan perataan item. */
 .chart {
   height: 220px;
   display: flex;
@@ -477,6 +652,8 @@ td small.order-code {
   padding: 15px 4px 0;
   border-bottom: 1px solid #edf0ec;
 }
+
+/* Ini untuk tampilan chart-column: mengatur susunan layout, perataan item dan jarak antaritem. */
 .chart-column {
   flex: 1;
   display: flex;
@@ -486,10 +663,14 @@ td small.order-code {
   gap: 8px;
   min-width: 20px;
 }
+
+/* Ini untuk tampilan chart-count: mengatur jenis dan ukuran huruf dan warna teks. */
 .chart-count {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan chart-column: mengatur susunan layout, lebar dan tinggi. */
 .chart-column i {
   display: block;
   width: min(34px, 72%);
@@ -500,14 +681,20 @@ td small.order-code {
   animation: grow 0.75s var(--ease) var(--delay) both;
   transform-origin: bottom;
 }
+
+/* Ini untuk tampilan chart-column: mengatur latar. */
 .chart-column:nth-last-child(1) i {
   background: var(--green);
 }
+
+/* Ini untuk tampilan chart-column: mengatur jenis dan ukuran huruf, warna teks dan jarak dalam. */
 .chart-column small {
   font-size: 10px;
   color: var(--muted);
   padding-bottom: 9px;
 }
+
+/* Ini untuk tampilan priority-item: mengatur susunan layout, bentuk dan garis tepi dan jarak dalam. */
 .priority-item {
   display: block;
   border: 1px solid var(--line);
@@ -516,11 +703,15 @@ td small.order-code {
   margin: 9px 0;
   transition: 0.18s;
 }
+
+/* Ini untuk tampilan priority-item saat disorot: mengatur bentuk dan garis tepi, gerakan atau skala dan bayangan. */
 .priority-item:hover {
   border-color: var(--green);
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
+
+/* Ini untuk tampilan priority-main: mengatur susunan layout, perataan item dan jarak antaritem. */
 .priority-main,
 .row-between {
   display: flex;
@@ -528,21 +719,31 @@ td small.order-code {
   align-items: center;
   gap: 8px;
 }
+
+/* Ini untuk tampilan priority-main: mengatur jenis dan ukuran huruf. */
 .priority-main b {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan priority-item: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .priority-item p {
   font-size: 11px;
   color: var(--brown);
   margin: 8px 0;
 }
+
+/* Ini untuk tampilan priority-item: mengatur jenis dan ukuran huruf. */
 .priority-item > strong {
   font-size: 13px;
 }
+
+/* Ini untuk tampilan tag: mengatur latar dan warna teks. */
 .tag.warning {
   background: #f4ead5;
   color: var(--amber);
 }
+
+/* Ini untuk tampilan status-badge: mengatur susunan layout, jarak dalam dan bentuk dan garis tepi. */
 .status-badge {
   display: inline-flex;
   padding: 6px 9px;
@@ -553,22 +754,32 @@ td small.order-code {
   background: #f4ead5;
   color: var(--amber);
 }
+
+/* Ini untuk tampilan diproses: mengatur latar dan warna teks. */
 .status-badge.diproses {
   background: #e5eef2;
   color: #496879;
 }
+
+/* Ini untuk tampilan selesai: mengatur latar dan warna teks. */
 .status-badge.selesai {
   background: #e4efe5;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan ditolak: mengatur latar dan warna teks. */
 .status-badge.ditolak {
   background: #f7e6e3;
   color: var(--red);
 }
+
+/* Ini untuk tampilan dibatalkan: mengatur latar dan warna teks. */
 .status-badge.dibatalkan {
   background: #ecefe9;
   color: #50584f;
 }
+
+/* Ini untuk tampilan cancellation-filter: mengatur susunan layout, perataan item dan jarak antaritem. */
 .cancellation-filter {
   display: flex;
   align-items: center;
@@ -577,9 +788,13 @@ td small.order-code {
   margin-bottom: 16px;
   font-size: 12px;
 }
+
+/* Ini untuk tampilan cancellation-filter saat disembunyikan: mengatur susunan layout. */
 .cancellation-filter[hidden] {
   display: none;
 }
+
+/* Ini untuk tampilan cancellation-filter: mengatur lebar, bentuk dan garis tepi dan jarak dalam. */
 .cancellation-filter select {
   max-width: 100%;
   border: 1px solid var(--line);
@@ -588,12 +803,16 @@ td small.order-code {
   background: #fff;
   color: var(--ink);
 }
+
+/* Ini untuk tampilan cancellation-summary: mengatur susunan layout, jarak luar dan warna teks. */
 .cancellation-summary small {
   display: block;
   margin-top: 4px;
   color: var(--muted);
   font-size: 11px;
 }
+
+/* Ini untuk tampilan cancellation-alert: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
 .cancellation-alert {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -608,43 +827,59 @@ td small.order-code {
   font-size: 13px;
   transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
+
+/* Ini untuk tampilan cancellation-alert saat disorot: mengatur bentuk dan garis tepi, latar dan bayangan. */
 .cancellation-alert:hover,
 .cancellation-alert:focus-visible {
   border-color: var(--green);
   background: #fbfdfb;
   box-shadow: var(--shadow);
 }
+
+/* Ini untuk tampilan cancellation-alert saat fokus: mengatur garis fokus. */
 .cancellation-alert:focus-visible {
   outline: 3px solid var(--green);
   outline-offset: 2px;
 }
+
+/* Ini untuk tampilan cancellation-alert: mengatur susunan layout, jarak luar dan warna teks. */
 .cancellation-alert small {
   display: block;
   margin-top: 5px;
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Ini untuk tampilan cancellation-alert: mengatur warna teks dan jenis dan ukuran huruf. */
 .cancellation-alert p,
 .cancellation-attention {
   color: var(--brown);
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan cancellation-alert: mengatur letak di grid dan jarak luar. */
 .cancellation-alert p {
   grid-column: 1;
   margin: 0;
 }
+
+/* Ini untuk tampilan cancellation-open: mengatur warna teks dan jenis dan ukuran huruf. */
 .cancellation-open,
 .cancellation-reviewed {
   color: var(--green-dark);
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Ini untuk tampilan cancellation-open: mengatur letak di grid dan gaya dan perataan teks. */
 .cancellation-open {
   grid-column: 2;
   grid-row: 2;
   text-align: right;
 }
+
+/* Ini untuk tampilan cancellation-intro: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .cancellation-intro {
   margin: -4px 0 14px;
   padding: 11px 13px;
@@ -655,6 +890,8 @@ td small.order-code {
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan cancellation-panel: mengatur susunan layout, lebar dan tinggi. */
 .cancellation-panel h2 span {
   display: inline-grid;
   min-width: 30px;
@@ -667,19 +904,27 @@ td small.order-code {
   font-size: 14px;
   vertical-align: middle;
 }
+
+/* Ini untuk tampilan cancellation-detail: mengatur letak di grid dan bentuk dan garis tepi. */
 .cancellation-detail {
   grid-column: 1 / -1;
   border-top: 3px solid var(--amber);
 }
+
+/* Ini untuk tampilan panel-heading: mengatur perataan item dan jarak luar. */
 .cancellation-detail .panel-heading {
   justify-content: flex-start;
   margin-bottom: 8px;
 }
+
+/* Ini untuk tampilan cancellation-meta: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .cancellation-meta {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 20px;
 }
+
+/* Ini untuk tampilan cancellation-next-step: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .cancellation-next-step {
   margin: 14px 0 10px;
   padding: 13px 15px;
@@ -689,20 +934,30 @@ td small.order-code {
   color: var(--brown);
   font-size: 13px;
 }
+
+/* Ini untuk tampilan cancellation-next-step: mengatur jarak luar dan jenis dan ukuran huruf. */
 .cancellation-next-step p {
   margin: 5px 0 0;
   line-height: 1.55;
 }
+
+/* Ini untuk tampilan muted: mengatur jenis dan ukuran huruf. */
 .cancellation-detail > .muted {
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan review-cancellation-error: mengatur jarak luar dan susunan layout. */
 #review-cancellation-error {
   margin: 0;
   flex-basis: 100%;
 }
+
+/* Ini untuk tampilan review-cancellation-error: mengatur susunan layout. */
 #review-cancellation-error:empty {
   display: none;
 }
+
+/* Ini untuk tampilan activity-row: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
 .activity-row {
   display: grid;
   grid-template-columns: minmax(150px, 1fr) auto auto;
@@ -711,21 +966,31 @@ td small.order-code {
   padding: 12px 2px;
   border-top: 1px solid #edf0ec;
 }
+
+/* Ini untuk tampilan activity-row: mengatur susunan layout. */
 .activity-row > span b,
 .activity-row > span small {
   display: block;
 }
+
+/* Ini untuk tampilan activity-row: mengatur jenis dan ukuran huruf. */
 .activity-row > span b {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan activity-row: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .activity-row > span small {
   font-size: 10px;
   color: var(--muted);
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan activity-row: mengatur jenis dan ukuran huruf. */
 .activity-row > strong {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan loading: mengatur gaya dan perataan teks, warna teks dan jarak dalam. */
 .loading,
 .empty-state {
   text-align: center;
@@ -733,19 +998,27 @@ td small.order-code {
   padding: 26px 12px;
   font-size: 12px;
 }
+
+/* Ini untuk tampilan page-intro: mengatur jarak luar. */
 .page-intro {
   margin-bottom: 20px;
 }
+
+/* Ini untuk tampilan capacity-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .capacity-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
+/* Ini untuk tampilan order-source: mengatur susunan layout, jarak luar dan perataan item. */
 .order-source {
   display: inline-flex;
   margin-left: 7px;
   vertical-align: middle;
 }
+
+/* Ini untuk tampilan capacity-chip: mengatur susunan layout, perataan item dan jarak antaritem. */
 .capacity-chip {
   display: flex;
   align-items: center;
@@ -755,21 +1028,31 @@ td small.order-code {
   border-radius: 14px;
   padding: 10px 14px;
 }
+
+/* Ini untuk tampilan stat-icon: mengatur jarak luar. */
 .capacity-chip .stat-icon {
   margin: 0;
 }
+
+/* Ini untuk tampilan capacity-chip: mengatur susunan layout. */
 .capacity-chip b,
 .capacity-chip small {
   display: block;
 }
+
+/* Ini untuk tampilan capacity-chip: mengatur jenis dan ukuran huruf. */
 .capacity-chip b {
   font-size: 13px;
 }
+
+/* Ini untuk tampilan capacity-chip: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .capacity-chip small {
   font-size: 10px;
   color: var(--muted);
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan toolbar: mengatur susunan layout, perataan item dan jarak antaritem. */
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -778,6 +1061,8 @@ td small.order-code {
   margin-bottom: 16px;
   min-width: 0;
 }
+
+/* Ini untuk tampilan tabs: mengatur susunan layout, perataan item dan jarak antaritem. */
 .tabs,
 .filter-chips {
   display: flex;
@@ -787,6 +1072,8 @@ td small.order-code {
   border-radius: 11px;
   padding: 4px;
 }
+
+/* Ini untuk tampilan order-tabs: mengatur susunan layout, lebar dan area scroll atau isi yang meluap. */
 #order-tabs {
   flex: 1 1 auto;
   min-width: 0;
@@ -794,7 +1081,13 @@ td small.order-code {
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
-#order-tabs button { flex: 0 0 auto; }
+
+/* Ini untuk tampilan order-tabs: mengatur susunan layout. */
+#order-tabs button {
+  flex: 0 0 auto;
+}
+
+/* Ini untuk tampilan tabs: mengatur bentuk dan garis tepi, jarak dalam dan latar. */
 .tabs button,
 .filter-chips button {
   border: 0;
@@ -805,6 +1098,8 @@ td small.order-code {
   font-size: 11px;
   white-space: nowrap;
 }
+
+/* Ini untuk tampilan late-payment-tab: mengatur susunan layout, perataan item dan jarak antaritem. */
 .tabs .late-payment-tab {
   display: inline-flex;
   align-items: center;
@@ -813,32 +1108,48 @@ td small.order-code {
   background: var(--green-pale);
   font-weight: 600;
 }
+
+/* Ini untuk tampilan late-payment-tab saat disorot: mengatur latar, bayangan dan garis fokus. */
 .tabs .late-payment-tab:hover,
 .tabs .late-payment-tab:focus-visible {
   background: #fff;
   box-shadow: 0 1px 4px #0001;
   outline: none;
 }
+
+/* Ini untuk tampilan late-payment-tab: mengatur warna teks. */
 .tabs .late-payment-tab b {
   color: inherit;
 }
+
+/* Ini untuk tampilan late-payment-view: mengatur area scroll atau isi yang meluap. */
 .late-payment-view {
   overflow: auto;
 }
+
+/* Ini untuk tampilan late-payment-view: mengatur lebar. */
 .late-payment-view table {
   min-width: 680px;
 }
+
+/* Ini untuk tampilan late-payment-view: mengatur perataan item. */
 .late-payment-view td {
   vertical-align: middle;
 }
+
+/* Ini untuk tampilan late-payment-meta: mengatur susunan layout dan jarak antaritem. */
 .late-payment-view .late-payment-meta {
   display: grid;
   gap: 3px;
 }
+
+/* Ini untuk tampilan late-payment-meta: mengatur warna teks dan jenis dan ukuran huruf. */
 .late-payment-view .late-payment-meta small {
   color: var(--muted);
   font-size: 10px;
 }
+
+/* Ini untuk tampilan late-payment-status: mengatur susunan layout, perataan item dan lebar. */
 .late-payment-view .late-payment-status {
   display: inline-flex;
   align-items: center;
@@ -848,18 +1159,26 @@ td small.order-code {
   font-size: 10px;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan pending: mengatur warna teks dan latar. */
 .late-payment-status.pending {
   color: var(--amber);
   background: #f7f0df;
 }
+
+/* Ini untuk tampilan verified: mengatur warna teks dan latar. */
 .late-payment-status.verified {
   color: var(--green-dark);
   background: var(--green-pale);
 }
+
+/* Ini untuk tampilan invalid: mengatur warna teks dan latar. */
 .late-payment-status.invalid {
   color: var(--red);
   background: #f8e9e7;
 }
+
+/* Ini untuk tampilan tabs saat aktif atau terpilih: mengatur latar, bayangan dan warna teks. */
 .tabs button.active,
 .filter-chips button.active {
   background: #fff;
@@ -867,11 +1186,15 @@ td small.order-code {
   color: var(--green-dark);
   font-weight: 700;
 }
+
+/* Ini untuk tampilan tabs: mengatur jarak luar dan warna teks. */
 .tabs b,
 .filter-chips b {
   margin-left: 4px;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan search: mengatur tinggi, bentuk dan garis tepi dan susunan layout. */
 .search {
   height: 48px;
   border: 1px solid var(--line);
@@ -887,19 +1210,33 @@ td small.order-code {
   background: #fff;
   transition: border-color .2s, box-shadow .2s, background .2s;
 }
+
+/* Ini untuk tampilan search saat elemen di dalamnya mendapat fokus: mengatur bentuk dan garis tepi, latar dan bayangan. */
 .search:focus-within {
   border-color: var(--green);
   background: #fff;
   box-shadow: 0 0 0 3px rgba(117, 141, 118, .12);
 }
+
+/* Ini untuk tampilan late-page-head: mengatur susunan layout, perataan item dan jarak antaritem. */
 .late-page-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
-.late-page-copy { max-width:600px; }
-.late-page-copy h2 { margin-bottom:7px; }
+
+/* Ini untuk tampilan late-page-copy: mengatur lebar. */
+.late-page-copy {
+  max-width:600px;
+}
+
+/* Ini untuk tampilan late-page-copy: mengatur jarak luar. */
+.late-page-copy h2 {
+  margin-bottom:7px;
+}
+
+/* Ini untuk tampilan late-process: mengatur susunan layout, perataan item dan jarak antaritem. */
 .late-process {
   display: flex;
   align-items: center;
@@ -910,6 +1247,8 @@ td small.order-code {
   border-radius: 14px;
   background: linear-gradient(135deg, #fff 0%, var(--green-pale) 100%);
 }
+
+/* Ini untuk tampilan late-process-icon: mengatur susunan layout, perataan item dan lebar. */
 .late-process-icon {
   display: grid;
   place-items: center;
@@ -921,20 +1260,30 @@ td small.order-code {
   color: #fff;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan late-process: mengatur susunan layout. */
 .late-process b,.late-process small {
   display: block;
 }
+
+/* Ini untuk tampilan late-process: mengatur jenis dan ukuran huruf. */
 .late-process b {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan late-process: mengatur jarak luar, jenis dan ukuran huruf dan warna teks. */
 .late-process small {
   margin-top: 3px;
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan late-record-panel: mengatur area scroll atau isi yang meluap. */
 .late-record-panel {
   overflow: hidden;
 }
+
+/* Ini untuk tampilan penanda tambahan pada late-record-panel: mengatur isi elemen semu, susunan layout dan tinggi. */
 .late-record-panel::before {
   content: "";
   display: block;
@@ -942,12 +1291,18 @@ td small.order-code {
   margin: -20px -20px 19px;
   background: linear-gradient(90deg,var(--green-dark),#a9bfa9 55%,transparent);
 }
+
+/* Ini untuk tampilan late-panel-heading: mengatur perataan item. */
 .late-panel-heading {
   align-items: flex-start;
 }
+
+/* Ini untuk tampilan late-panel-heading: mengatur jarak luar. */
 .late-panel-heading h2 {
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan late-panel-heading: mengatur jarak luar, lebar dan jenis dan ukuran huruf. */
 .late-panel-heading p {
   margin: 5px 0 0;
   max-width: 580px;
@@ -955,24 +1310,32 @@ td small.order-code {
   line-height: 1.5;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan late-section-kicker: mengatur warna teks dan jenis dan ukuran huruf. */
 .late-section-kicker {
   color: var(--green);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.1px;
 }
+
+/* Ini untuk tampilan late-form: mengatur susunan layout, jarak antaritem dan lebar. */
 .late-form {
   display: grid;
   gap: 16px;
   width: 100%;
   min-width: 0;
 }
+
+/* Ini untuk tampilan late-form-grid: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .late-form-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 20px 18px;
   width: 100%;
 }
+
+/* Ini untuk tampilan late-form: mengatur susunan layout, jarak antaritem dan jenis dan ukuran huruf. */
 .late-form label {
   display: grid;
   gap: 6px;
@@ -981,18 +1344,26 @@ td small.order-code {
   min-width: 0;
   color: var(--ink);
 }
+
+/* Ini untuk tampilan late-form: mengatur jenis dan ukuran huruf dan warna teks. */
 .late-form label small {
   font-weight: 400;
   color: var(--muted);
   font-size: 10px;
   line-height: 1.35;
 }
+
+/* Ini untuk tampilan late-optional: mengatur jenis dan ukuran huruf. */
 .late-form label .late-optional {
   font-size: inherit;
 }
+
+/* Ini untuk tampilan late-field-wide: mengatur letak di grid. */
 .late-field-wide {
   grid-column: 1 / -1;
 }
+
+/* Ini untuk tampilan late-form: mengatur lebar, jarak dalam dan bentuk dan garis tepi. */
 .late-form input,.late-form select,.late-form textarea {
   width: 100%;
   min-width: 0;
@@ -1003,15 +1374,21 @@ td small.order-code {
   outline-color: var(--green);
   background: #fcfdfb;
 }
+
+/* Ini untuk tampilan late-form: mengatur tampilan kontrol bawaan. */
 .late-form textarea {
   resize: vertical;
 }
+
+/* Ini untuk tampilan late-form: mengatur jarak dalam, latar dan bentuk dan garis tepi. */
 .late-form input[type="file"] {
   padding: 8px;
   background: var(--green-pale);
   border-style: dashed;
   cursor: pointer;
 }
+
+/* Ini untuk tampilan late-order-search: mengatur susunan layout, jarak antaritem dan jarak dalam. */
 .late-order-search {
   display: grid;
   gap: 9px;
@@ -1020,25 +1397,35 @@ td small.order-code {
   border-radius: 14px;
   background: linear-gradient(135deg,#fff 0%,#f7faf6 100%);
 }
+
+/* Ini untuk tampilan late-order-search-controls: mengatur susunan layout, perataan item dan jarak antaritem. */
 .late-order-search-controls {
   display: flex;
   align-items: stretch;
   gap: 10px;
 }
+
+/* Ini untuk tampilan late-order-search-controls: mengatur susunan layout dan lebar. */
 .late-order-search-controls input {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* Ini untuk tampilan late-order-search-controls: mengatur susunan layout dan lebar. */
 .late-order-search-controls button {
   flex: 0 0 auto;
   min-width: 145px;
 }
+
+/* Ini untuk tampilan late-order-search: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .late-order-search > small {
   margin-top: -3px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan late-order-search: mengatur tinggi, jarak luar dan warna teks. */
 .late-order-search > p {
   min-height: 0;
   margin: 0;
@@ -1046,13 +1433,19 @@ td small.order-code {
   font-size: 12px;
   line-height: 1.45;
 }
+
+/* Ini untuk tampilan late-order-search: mengatur jarak luar. */
 .late-order-search > label[for="late-order"] {
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan late-order-search saat nonaktif: mengatur warna teks dan latar. */
 .late-order-search select:disabled {
   color: var(--muted);
   background: #f5f7f4;
 }
+
+/* Ini untuk tampilan late-subsection-heading: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .late-subsection-heading {
   display: grid;
   gap: 4px;
@@ -1060,35 +1453,53 @@ td small.order-code {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan late-subsection-heading: mengatur jenis dan ukuran huruf. */
 .late-subsection-heading b {
   font-size: 14px;
 }
+
+/* Ini untuk tampilan late-subsection-heading: mengatur warna teks dan jenis dan ukuran huruf. */
 .late-subsection-heading span {
   color: var(--muted);
   font-size: 11px;
   font-weight: 400;
 }
+
+/* Ini untuk tampilan late-form-grid: mengatur perataan item dan jarak antaritem. */
 .late-form > .late-form-grid > label {
   align-content: start;
   gap: 8px;
 }
+
+/* Ini untuk tampilan late-form: mengatur tinggi. */
 .late-form input, .late-form select, .late-form textarea {
   min-height: 44px;
 }
+
+/* Ini untuk tampilan late-form: mengatur tinggi dan jenis dan ukuran huruf. */
 .late-form textarea {
   min-height: 90px;
   line-height: 1.5;
 }
+
+/* Ini untuk tampilan late-form: mengatur tinggi. */
 .late-form input[type="file"] {
   min-height: 46px;
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur lebar dan jenis dan ukuran huruf. */
 .late-form-footer p {
   max-width: 620px;
   font-size: 12px;
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur jarak dalam. */
 .late-form-footer button {
   padding-inline: 22px;
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur susunan layout, perataan item dan jarak antaritem. */
 .late-form-footer {
   display: flex;
   align-items: center;
@@ -1098,6 +1509,8 @@ td small.order-code {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur jarak luar, lebar dan warna teks. */
 .late-form-footer p {
   margin: 0;
   max-width: 470px;
@@ -1105,21 +1518,31 @@ td small.order-code {
   font-size: 11px;
   line-height: 1.45;
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur tinggi dan teks panjang. */
 .late-form-footer button {
   min-height: 44px;
   white-space: nowrap;
 }
+
+/* Ini untuk tampilan late-form-footer: mengatur jarak luar dan jenis dan ukuran huruf. */
 .late-form-footer button span {
   margin-left: 6px;
   font-size: 16px;
 }
+
+/* Ini untuk tampilan late-list: mengatur area scroll atau isi yang meluap dan lebar. */
 .late-list {
   overflow: auto;
   max-width: 100%;
 }
+
+/* Ini untuk tampilan late-list: mengatur lebar. */
 .late-list table {
   min-width: 520px;
 }
+
+/* Ini untuk tampilan late-empty: mengatur susunan layout, perataan item dan tinggi. */
 .late-list .late-empty {
   display: grid;
   place-items: center;
@@ -1130,12 +1553,16 @@ td small.order-code {
   background: linear-gradient(135deg,#fff,var(--green-pale));
   color: var(--muted);
 }
+
+/* Ini untuk tampilan late-empty: mengatur susunan layout, jarak luar dan warna teks. */
 .late-empty strong {
   display: block;
   margin-bottom: 5px;
   color: var(--ink);
   font-size: 13px;
 }
+
+/* Ini untuk tampilan late-empty: mengatur susunan layout, perataan item dan lebar. */
 .late-empty span {
   display: grid;
   place-items: center;
@@ -1147,6 +1574,8 @@ td small.order-code {
   color: var(--green-dark);
   font-size: 18px;
 }
+
+/* Ini untuk tampilan late-status: mengatur susunan layout, perataan item dan jarak antaritem. */
 .late-status {
   display: inline-flex;
   align-items: center;
@@ -1157,6 +1586,8 @@ td small.order-code {
   font-size: 10px;
   font-weight: 700;
 }
+
+/* Ini untuk tampilan penanda tambahan pada late-status: mengatur isi elemen semu, lebar dan tinggi. */
 .late-status::before {
   content: "";
   width: 6px;
@@ -1164,23 +1595,33 @@ td small.order-code {
   border-radius: 50%;
   background: currentColor;
 }
+
+/* Ini untuk tampilan pending: mengatur warna teks dan latar. */
 .late-status.pending {
   color: var(--amber);
   background: #f7f0df;
 }
+
+/* Ini untuk tampilan verified: mengatur warna teks dan latar. */
 .late-status.verified {
   color: var(--green-dark);
   background: var(--green-pale);
 }
+
+/* Ini untuk tampilan invalid: mengatur warna teks dan latar. */
 .late-status.invalid {
   color: var(--red);
   background: #f8e9e7;
 }
+
+/* Ini untuk tampilan late-grid: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .late-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr));
   gap: 10px;
 }
+
+/* Ini untuk tampilan late-grid: mengatur susunan layout, jarak antaritem dan jarak dalam. */
 .late-grid > div {
   display: grid;
   gap: 3px;
@@ -1190,37 +1631,53 @@ td small.order-code {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Ini untuk tampilan late-grid: mengatur jenis dan ukuran huruf dan warna teks. */
 .late-grid b {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan late-actions: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .late-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0;
 }
+
+/* Ini untuk tampilan late-detail-panel saat disembunyikan: mengatur susunan layout. */
 #late-detail-panel[hidden] {
   display: none !important;
 }
+
+/* Ini untuk tampilan late-detail-panel: mengatur susunan layout, jarak antaritem dan jarak dalam. */
 #late-detail-panel {
   display: grid;
   gap: 20px;
   padding: clamp(18px,3vw,30px);
 }
+
+/* Ini untuk tampilan panel-heading: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 #late-detail-panel > .panel-heading {
   margin: 0;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan late-detail: mengatur susunan layout, jarak antaritem dan lebar. */
 #late-detail {
   display: grid;
   gap: 18px;
   min-width: 0;
 }
+
+/* Ini untuk tampilan late-proof-link: mengatur jarak luar. */
 .late-proof-link {
   margin-top: -4px;
 }
+
+/* Ini untuk tampilan late-detail-section: mengatur susunan layout, jarak antaritem dan lebar. */
 .late-detail-section {
   display: grid;
   gap: 14px;
@@ -1230,11 +1687,15 @@ td small.order-code {
   border-radius: 16px;
   background: #fff;
 }
+
+/* Ini untuk tampilan late-detail-section: mengatur jarak luar dan jenis dan ukuran huruf. */
 .late-detail-section h3 {
   margin: 0;
   font-size: 16px;
   line-height: 1.35;
 }
+
+/* Ini untuk tampilan late-verify-note: mengatur susunan layout, jarak luar dan warna teks. */
 .late-verify-note label {
   display: block;
   margin-bottom: 7px;
@@ -1242,6 +1703,8 @@ td small.order-code {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Ini untuk tampilan late-verify-note: mengatur susunan layout, lebar dan tinggi. */
 .late-verify-note textarea {
   display: block;
   width: 100%;
@@ -1254,6 +1717,8 @@ td small.order-code {
   line-height: 1.5;
   resize: vertical;
 }
+
+/* Ini untuk tampilan late-follow-hint: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .late-follow-hint {
   margin: 0;
   padding: 12px 14px;
@@ -1263,12 +1728,16 @@ td small.order-code {
   font-size: 12px;
   line-height: 1.55;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 #late-follow-form {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 16px;
   align-items: start;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur susunan layout, perataan item dan jarak antaritem. */
 #late-follow-form > label {
   display: grid;
   align-content: start;
@@ -1279,12 +1748,16 @@ td small.order-code {
   font-weight: 600;
   line-height: 1.4;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur letak di grid. */
 #late-follow-form > label:first-child,
 #late-follow-form > .late-follow-note,
 #late-follow-form > .late-confirm-check,
 #late-follow-form > button {
   grid-column: 1 / -1;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur susunan layout, lebar dan tinggi. */
 #late-follow-form input:not([type="checkbox"]),
 #late-follow-form select,
 #late-follow-form textarea {
@@ -1299,11 +1772,15 @@ td small.order-code {
   color: var(--ink);
   font: inherit;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur tinggi, jenis dan ukuran huruf dan tampilan kontrol bawaan. */
 #late-follow-form textarea {
   min-height: 104px;
   line-height: 1.5;
   resize: vertical;
 }
+
+/* Ini untuk tampilan late-confirm-check: mengatur susunan layout, perataan item dan jarak antaritem. */
 #late-follow-form .late-confirm-check {
   display: flex;
   align-items: flex-start;
@@ -1314,6 +1791,8 @@ td small.order-code {
   background: #f8faf7;
   cursor: pointer;
 }
+
+/* Ini untuk tampilan late-confirm-check: mengatur susunan layout, lebar dan tinggi. */
 #late-follow-form .late-confirm-check input[type="checkbox"] {
   flex: 0 0 18px;
   width: 18px;
@@ -1323,123 +1802,187 @@ td small.order-code {
   padding: 0;
   accent-color: var(--green-dark);
 }
+
+/* Ini untuk tampilan late-confirm-check: mengatur jenis dan ukuran huruf. */
 #late-follow-form .late-confirm-check span {
   font-weight: 500;
 }
+
+/* Ini untuk tampilan late-follow-form: mengatur perataan item, lebar dan tinggi. */
 #late-follow-form > button {
   justify-self: start;
   min-width: 210px;
   min-height: 46px;
 }
+
+/* Ini untuk tampilan late-recorded-follow: mengatur latar. */
 .late-recorded-follow {
   background: #f8faf7;
 }
+
+/* Ini untuk tampilan late-recorded-follow: mengatur jarak luar, teks panjang dan jenis dan ukuran huruf. */
 .late-recorded-follow p {
   margin: 0;
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
+
+/* Ini untuk tampilan late-history: mengatur jarak dalam dan area scroll atau isi yang meluap. */
 .late-history {
   padding: 0;
   overflow: hidden;
 }
+
+/* Ini untuk tampilan late-history: mengatur jarak dalam. */
 .late-history h3 {
   padding: 18px 20px 0;
 }
+
+/* Ini untuk tampilan late-history-table: mengatur lebar dan area scroll atau isi yang meluap. */
 .late-history-table {
   max-width: 100%;
   overflow: auto;
 }
+
+/* Ini untuk tampilan late-history-table: mengatur lebar. */
 .late-history-table table {
   min-width: 650px;
 }
+
+/* Ini untuk tampilan late-history-table: mengatur jarak dalam. */
 .late-history-table th,
 .late-history-table td {
   padding: 11px 12px;
 }
+
+/* Ini untuk tampilan muted: mengatur teks panjang. */
 .page-head .muted, .late-form label {
   overflow-wrap: anywhere;
 }
+
+/* Ini untuk tampilan panel-heading: mengatur lebar dan teks panjang. */
 .panel-heading h2 {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
+  /* Ini untuk tampilan late-page-head di layar hingga 700px: mengatur perataan item, susunan layout dan jarak antaritem. */
   .late-page-head {
     align-items: stretch;
     flex-direction: column;
     gap: 13px;
   }
+
+  /* Ini untuk tampilan late-process di layar hingga 700px: mengatur lebar. */
   .late-process {
     min-width: 0;
   }
+
+  /* Ini untuk tampilan late-form-grid di layar hingga 700px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
   .late-form-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  /* Ini untuk tampilan late-field-wide di layar hingga 700px: mengatur letak di grid. */
   .late-field-wide {
     grid-column: auto;
   }
+
+  /* Ini untuk tampilan late-form-footer di layar hingga 700px: mengatur perataan item, susunan layout dan jarak antaritem. */
   .late-form-footer {
     align-items: stretch;
     flex-direction: column;
     gap: 14px;
   }
+
+  /* Ini untuk tampilan late-form-footer di layar hingga 700px: mengatur lebar. */
   .late-form-footer button {
     width: 100%;
   }
+
+  /* Ini untuk tampilan late-panel-heading di layar hingga 700px: mengatur jarak antaritem. */
   .late-panel-heading {
     gap: 10px;
   }
+
+  /* Ini untuk tampilan button di layar hingga 700px: mengatur susunan layout. */
   .late-panel-heading > .button {
     flex: 0 0 auto;
   }
+
+  /* Ini untuk tampilan late-order-search di layar hingga 700px: mengatur jarak dalam. */
   .late-order-search {
     padding: 14px;
   }
+
+  /* Ini untuk tampilan late-order-search-controls di layar hingga 700px: mengatur susunan layout. */
   .late-order-search-controls {
     flex-direction: column;
   }
+
+  /* Ini untuk tampilan late-order-search-controls di layar hingga 700px: mengatur lebar. */
   .late-order-search-controls button {
     width: 100%;
   }
+
+  /* Ini untuk tampilan late-subsection-heading di layar hingga 700px: mengatur jarak luar. */
   .late-subsection-heading {
     margin-top: 4px;
   }
+
+  /* Ini untuk tampilan late-form di layar hingga 700px: mengatur jenis dan ukuran huruf. */
   .late-form input, .late-form select, .late-form textarea {
     font-size: 16px;
   }
+
+  /* Ini untuk tampilan late-detail-panel di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   #late-detail-panel {
     gap: 15px;
     padding: 16px;
   }
+
+  /* Ini untuk tampilan late-grid di layar hingga 700px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
   .late-grid {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+
+  /* Ini untuk tampilan late-grid di layar hingga 700px: mengatur jarak dalam. */
   .late-grid > div {
     padding: 11px 12px;
   }
+
+  /* Ini untuk tampilan late-detail-section di layar hingga 700px: mengatur jarak antaritem dan jarak dalam. */
   .late-detail-section {
     gap: 12px;
     padding: 15px;
   }
+
+  /* Ini untuk tampilan late-follow-form di layar hingga 700px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
   #late-follow-form {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+
+  /* Ini untuk tampilan late-follow-form di layar hingga 700px: mengatur letak di grid. */
   #late-follow-form > label:first-child, #late-follow-form > .late-follow-new, #late-follow-form > .late-follow-refund, #late-follow-form > .late-follow-note, #late-follow-form > .late-confirm-check, #late-follow-form > button {
     grid-column: 1;
   }
+
+  /* Ini untuk tampilan late-follow-form di layar hingga 700px: mengatur perataan item dan lebar. */
   #late-follow-form > button {
     justify-self: stretch;
     width: 100%;
   }
+
+  /* Ini untuk tampilan late-history di layar hingga 700px: mengatur jarak dalam. */
   .late-history h3 {
     padding: 15px 15px 0;
   }
 }
 
+/* Ini untuk tampilan search: mengatur jenis dan ukuran huruf, susunan layout dan perataan item. */
 .search span {
   font-size: 20px;
   display: inline-flex;
@@ -1447,6 +1990,8 @@ td small.order-code {
   flex: 0 0 auto;
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan search: mengatur lebar, bentuk dan garis tepi dan garis fokus. */
 .search input {
   width: 100%;
   min-width: 0;
@@ -1457,15 +2002,26 @@ td small.order-code {
   font-size: 13px;
   color: var(--ink);
 }
-.search input::placeholder { color: var(--muted); opacity: 1; }
+
+/* Ini untuk tampilan search: mengatur warna teks dan visibilitas. */
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Ini untuk tampilan table-wrap: mengatur area scroll atau isi yang meluap. */
 .table-wrap {
   overflow: auto;
 }
+
+/* Ini untuk tampilan table: mengatur lebar, bentuk dan garis tepi dan gaya dan perataan teks. */
 table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
 }
+
+/* Ini untuk tampilan th: mengatur jenis dan ukuran huruf, warna teks dan jarak dalam. */
 th {
   font-size: 10px;
   color: #858b83;
@@ -1473,42 +2029,60 @@ th {
   padding: 11px 9px;
   border-bottom: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan sel tabel: mengatur jenis dan ukuran huruf, jarak dalam dan bentuk dan garis tepi. */
 td {
   font-size: 11px;
   padding: 13px 9px;
   border-bottom: 1px solid #eef1ed;
 }
+
+/* Ini untuk tampilan teks tebal: mengatur susunan layout. */
 td b,
 td small {
   display: block;
 }
+
+/* Ini untuk tampilan teks kecil: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 td small {
   font-size: 10px;
   color: var(--muted);
   margin-top: 4px;
 }
+
+/* Ini untuk tampilan mobile-order-list: mengatur susunan layout. */
 .mobile-order-list {
   display: none;
 }
+
+/* Ini untuk tampilan detail-heading: mengatur susunan layout, perataan item dan jarak luar. */
 .detail-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
 }
+
+/* Ini untuk tampilan back-link: mengatur jenis dan ukuran huruf dan warna teks. */
 .back-link {
   font-size: 12px;
   color: var(--green-dark);
   font-weight: 600;
 }
+
+/* Ini untuk tampilan detail-grid: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
+
+/* Ini untuk tampilan panel: mengatur jarak luar. */
 .detail-grid .panel {
   margin: 0;
 }
+
+/* Ini untuk tampilan detail-pair: mengatur susunan layout, perataan item dan jarak antaritem. */
 .detail-pair {
   display: flex;
   justify-content: space-between;
@@ -1517,43 +2091,61 @@ td small {
   padding: 11px 0;
   font-size: 12px;
 }
+
+/* Ini untuk tampilan detail-pair: mengatur warna teks. */
 .detail-pair span {
   color: var(--muted);
 }
+
+/* Ini untuk tampilan detail-pair: mengatur gaya dan perataan teks. */
 .detail-pair b {
   text-align: right;
 }
+
+/* Ini untuk tampilan rejection-reason: mengatur jarak luar, bentuk dan garis tepi dan latar. */
 .rejection-reason {
   margin: 0;
   border-color: #efcaca;
   background: #fff8f8;
 }
+
+/* Ini untuk tampilan rejection-reason: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
 .rejection-reason p {
   margin: 7px 0 0;
   color: var(--brown);
   font-size: 12px;
   white-space: pre-wrap;
 }
+
+/* Ini untuk tampilan reschedule-tag: mengatur susunan layout dan jarak luar. */
 .reschedule-tag {
   display: inline-flex;
   margin: 6px 0 0 6px;
 }
+
+/* Ini untuk tampilan reschedule-detail: mengatur letak di grid, bentuk dan garis tepi dan latar. */
 .reschedule-detail {
   grid-column: 1 / -1;
   border-color: #d5dfd2;
   background: #fbfdf9;
 }
+
+/* Ini untuk tampilan reschedule-reason: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .reschedule-reason {
   margin-top: 14px;
   padding: 12px;
   border-radius: 12px;
   background: var(--green-pale);
 }
+
+/* Ini untuk tampilan reschedule-reason: mengatur jarak luar dan teks panjang. */
 .reschedule-reason p,
 .reschedule-warning {
   margin: 6px 0 0;
   white-space: pre-wrap;
 }
+
+/* Ini untuk tampilan reschedule-warning: mengatur jarak dalam, bentuk dan garis tepi dan latar. */
 .reschedule-warning {
   padding: 12px;
   border: 1px solid #e5c783;
@@ -1561,24 +2153,36 @@ td small {
   background: #fff9e8;
   color: var(--brown);
 }
+
+/* Ini untuk tampilan reject-order-dialog: mengatur lebar. */
 .reject-order-dialog {
   width: min(460px, calc(100% - 28px));
 }
+
+/* Ini untuk tampilan dialog-actions: mengatur perataan item. */
 .reject-order-dialog .dialog-actions {
   justify-content: flex-end;
 }
+
+/* Ini untuk tampilan order-summary: mengatur jenis dan ukuran huruf dan jarak luar. */
 .order-summary h3 {
   font-size: 14px;
   margin: 20px 0 5px;
 }
+
+/* Ini untuk tampilan total-row: mengatur bentuk dan garis tepi, jarak dalam dan jenis dan ukuran huruf. */
 .detail-pair.total-row {
   border: 0;
   padding-top: 15px;
   font-size: 14px;
 }
+
+/* Ini untuk tampilan total-row: mengatur warna teks. */
 .total-row b {
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan menu-line: mengatur susunan layout, perataan item dan jarak antaritem. */
 .menu-line {
   display: flex;
   justify-content: space-between;
@@ -1587,14 +2191,20 @@ td small {
   padding: 12px 0;
   font-size: 11px;
 }
+
+/* Ini untuk tampilan menu-line: mengatur susunan layout. */
 .menu-line b,
 .menu-line small {
   display: block;
 }
+
+/* Ini untuk tampilan menu-line: mengatur warna teks dan jarak luar. */
 .menu-line small {
   color: var(--muted);
   margin-top: 4px;
 }
+
+/* Ini untuk tampilan proof-image: mengatur susunan layout, bentuk dan garis tepi dan area scroll atau isi yang meluap. */
 .proof-image {
   display: block;
   border: 1px dashed var(--green);
@@ -1603,12 +2213,16 @@ td small {
   background: var(--green-pale);
   min-height: 270px;
 }
+
+/* Ini untuk tampilan proof-image: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .proof-image img {
   width: 100%;
   height: 100%;
   min-height: 270px;
   object-fit: contain;
 }
+
+/* Ini untuk tampilan proof-empty: mengatur tinggi, bentuk dan garis tepi dan latar. */
 .proof-empty {
   height: 270px;
   border: 1px dashed var(--green);
@@ -1621,13 +2235,19 @@ td small {
   color: var(--brown);
   gap: 8px;
 }
+
+/* Ini untuk tampilan proof-empty: mengatur jenis dan ukuran huruf. */
 .proof-empty span {
   font-size: 38px;
 }
+
+/* Ini untuk tampilan proof-empty: mengatur jenis dan ukuran huruf dan warna teks. */
 .proof-empty small {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan detail-actions: mengatur posisi, susunan layout dan perataan item. */
 .detail-actions {
   position: sticky;
   bottom: 16px;
@@ -1642,14 +2262,20 @@ td small {
   margin-top: 18px;
   backdrop-filter: blur(8px);
 }
+
+/* Ini untuk tampilan detail-actions saat disembunyikan: mengatur susunan layout. */
 .detail-actions[hidden] {
   display: none;
 }
+
+/* Ini untuk tampilan product-grid: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+
+/* Ini untuk tampilan product-card: mengatur susunan layout, jarak antaritem dan bentuk dan garis tepi. */
 .product-card {
   display: flex;
   gap: 12px;
@@ -1658,6 +2284,8 @@ td small {
   padding: 14px;
   animation: rise 0.35s var(--ease) both;
 }
+
+/* Ini untuk tampilan product-code: mengatur lebar, tinggi dan susunan layout. */
 .product-code {
   width: 48px;
   height: 48px;
@@ -1670,33 +2298,47 @@ td small {
   font-weight: 700;
   flex: none;
 }
+
+/* Ini untuk tampilan product-info: mengatur lebar dan susunan layout. */
 .product-info {
   min-width: 0;
   flex: 1;
 }
+
+/* Ini untuk tampilan product-info: mengatur jenis dan ukuran huruf dan jarak luar. */
 .product-info h3 {
   font-size: 13px;
   margin: 8px 0 4px;
 }
+
+/* Ini untuk tampilan product-info: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .product-info p {
   font-size: 10px;
   color: var(--brown);
   margin: 0;
 }
+
+/* Ini untuk tampilan category-label: mengatur gaya dan perataan teks, jenis dan ukuran huruf dan warna teks. */
 .category-label {
   text-transform: capitalize;
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan product-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .product-actions {
   display: flex;
   justify-content: flex-end;
   gap: 7px;
   margin-top: 11px;
 }
+
+/* Ini untuk tampilan stock-meter: mengatur jarak luar. */
 .stock-meter {
   margin-top: 9px;
 }
+
+/* Ini untuk tampilan product-dialog: mengatur lebar, bentuk dan garis tepi dan jarak dalam. */
 .product-dialog {
   width: min(520px, calc(100% - 28px));
   border: 1px solid var(--line);
@@ -1704,30 +2346,42 @@ td small {
   padding: 22px;
   box-shadow: 0 24px 90px #10241433;
 }
+
+/* Ini untuk tampilan product-dialog: mengatur latar dan efek visual. */
 .product-dialog::backdrop {
   background: #15201877;
   backdrop-filter: blur(3px);
 }
+
+/* Ini untuk tampilan product-dialog: mengatur susunan layout dan jarak antaritem. */
 .product-dialog form {
   display: grid;
   gap: 14px;
 }
+
+/* Ini untuk tampilan dialog-heading: mengatur susunan layout, perataan item dan jarak luar. */
 .dialog-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 3px;
 }
+
+/* Ini untuk tampilan dialog-heading: mengatur jenis dan ukuran huruf dan jarak luar. */
 .dialog-heading h2 {
   font-size: 19px;
   margin: 0;
 }
+
+/* Ini untuk tampilan icon-close: mengatur bentuk dan garis tepi, latar dan jenis dan ukuran huruf. */
 .icon-close {
   border: 0;
   background: none;
   font-size: 26px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan product-dialog: mengatur susunan layout, jarak antaritem dan jenis dan ukuran huruf. */
 .product-dialog label {
   display: grid;
   gap: 6px;
@@ -1735,6 +2389,8 @@ td small {
   font-weight: 600;
   color: var(--brown);
 }
+
+/* Ini untuk tampilan product-dialog: mengatur lebar, bentuk dan garis tepi dan latar. */
 .product-dialog input,
 .product-dialog select,
 .product-dialog textarea {
@@ -1745,28 +2401,40 @@ td small {
   outline-color: var(--green);
   font-size: 12px;
 }
+
+/* Ini untuk tampilan product-dialog: mengatur tinggi dan jarak dalam. */
 .product-dialog input,
 .product-dialog select {
   height: 40px;
   padding: 0 10px;
 }
+
+/* Ini untuk tampilan product-dialog: mengatur tampilan kontrol bawaan dan jarak dalam. */
 .product-dialog textarea {
   resize: vertical;
   padding: 10px;
 }
+
+/* Ini untuk tampilan offline-order-dialog: mengatur lebar, tinggi dan area scroll atau isi yang meluap. */
 .offline-order-dialog {
   width: min(720px, calc(100% - 28px));
   max-height: min(90vh, 900px);
   overflow: auto;
 }
+
+/* Ini untuk tampilan offline-menu-section: mengatur susunan layout, jarak antaritem dan lebar. */
 .offline-menu-section {
   display: grid;
   gap: 10px;
   min-width: 0;
 }
+
+/* Ini untuk tampilan row-between: mengatur jarak antaritem. */
 .offline-menu-section > .row-between {
   gap: 10px;
 }
+
+/* Ini untuk tampilan offline-menu-list: mengatur susunan layout, jarak antaritem dan tinggi. */
 .offline-menu-list {
   display: grid;
   gap: 7px;
@@ -1774,6 +2442,8 @@ td small {
   overflow: auto;
   padding: 2px;
 }
+
+/* Ini untuk tampilan offline-menu-item: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
 .offline-menu-item {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) 92px;
@@ -1784,43 +2454,61 @@ td small {
   border-radius: 10px;
   background: #fff;
 }
+
+/* Ini untuk tampilan offline-menu-item: mengatur susunan layout. */
 .offline-menu-item span,
 .offline-menu-item small {
   display: block;
 }
+
+/* Ini untuk tampilan offline-menu-item: mengatur warna teks, jenis dan ukuran huruf dan jarak luar. */
 .offline-menu-item small {
   color: var(--muted);
   font-size: 10px;
   font-weight: 400;
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan offline-menu-item: mengatur tinggi. */
 .offline-menu-item input {
   height: 36px !important;
 }
+
+/* Ini untuk tampilan offline-total: mengatur jarak dalam, bentuk dan garis tepi dan jenis dan ukuran huruf. */
 .offline-total {
   padding-top: 12px;
   border-top: 1px solid var(--line);
   font-size: 13px;
 }
+
+/* Ini untuk tampilan offline-total: mengatur warna teks dan jenis dan ukuran huruf. */
 .offline-total b {
   color: var(--green-dark);
   font-size: 16px;
 }
+
+/* Ini untuk tampilan form-row: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
+/* Ini untuk tampilan form-error: mengatur warna teks, jenis dan ukuran huruf dan tinggi. */
 .form-error {
   color: var(--red);
   font-size: 11px;
   min-height: 14px;
 }
+
+/* Ini untuk tampilan dialog-actions: mengatur susunan layout, perataan item dan jarak antaritem. */
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 9px;
 }
+
+/* Ini untuk tampilan pesan singkat: mengatur posisi, gerakan atau skala dan visibilitas. */
 .toast {
   position: fixed;
   bottom: 24px;
@@ -1836,10 +2524,14 @@ td small {
   z-index: 90;
   transition: 0.25s;
 }
+
+/* Ini untuk tampilan pesan singkat: mengatur visibilitas dan gerakan atau skala. */
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* Ini untuk tampilan product-card-image: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .product-card-image {
   width: 62px;
   height: 62px;
@@ -1848,17 +2540,23 @@ td small {
   background: var(--green-pale);
   flex: none;
 }
+
+/* Ini untuk tampilan image-upload-label: mengatur tinggi, jarak dalam dan latar. */
 .product-dialog .image-upload-label input[type="file"] {
   height: auto;
   padding: 9px;
   background: #f8faf7;
 }
+
+/* Ini untuk tampilan image-upload-label: mengatur jenis dan ukuran huruf dan warna teks. */
 .product-dialog .image-upload-label small {
   font-size: 10px;
   line-height: 1.4;
   color: var(--muted);
   font-weight: 400;
 }
+
+/* Ini untuk tampilan product-image-preview: mengatur lebar, tinggi dan ukuran gambar dalam kotak. */
 .product-image-preview {
   width: 100%;
   max-height: 190px;
@@ -1887,39 +2585,57 @@ td small {
   }
 }
 @media (max-width: 1100px) {
+  /* Ini untuk tampilan sidebar di layar hingga 1100px: mengatur lebar. */
   .sidebar {
     width: 220px;
   }
+
+  /* Ini untuk tampilan area konten utama di layar hingga 1100px: mengatur jarak luar. */
   .main-panel {
     margin-left: 220px;
   }
+
+  /* Ini untuk tampilan grid kartu statistik di layar hingga 1100px: mengatur jumlah dan ukuran kolom. */
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  /* Ini untuk tampilan content-grid di layar hingga 1100px: mengatur jumlah dan ukuran kolom. */
   .content-grid {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan priority-panel di layar hingga 1100px: mengatur susunan layout. */
   .priority-panel {
     order: -1;
   }
 }
 @media (max-width: 720px) {
+  /* Ini untuk tampilan sidebar di layar hingga 720px: mengatur gerakan atau skala, perubahan halus dan bayangan. */
   .sidebar {
     transform: translateX(-102%);
     transition: transform 0.25s var(--ease);
     box-shadow: var(--shadow);
   }
+
+  /* Ini untuk tampilan sidebar saat terbuka di layar hingga 720px: mengatur gerakan atau skala. */
   .sidebar.open {
     transform: none;
   }
+
+  /* Ini untuk tampilan area konten utama di layar hingga 720px: mengatur jarak luar dan jarak dalam. */
   .main-panel {
     margin-left: 0;
     padding-bottom: 32px;
   }
+
+  /* Ini untuk tampilan sidebar di layar hingga 720px: mengatur tinggi. */
   .sidebar {
     height: 100vh;
     height: 100dvh;
   }
+
+  /* Ini untuk tampilan sidebar-bottom di layar hingga 720px: mengatur susunan layout, jarak luar dan jarak dalam. */
   .sidebar-bottom {
     display: block;
     flex: 0 0 auto;
@@ -1928,6 +2644,8 @@ td small {
     padding-bottom: max(4px, env(safe-area-inset-bottom));
     background: #fff;
   }
+
+  /* Ini untuk tampilan signout di layar hingga 720px: mengatur susunan layout, perataan item dan jarak antaritem. */
   .sidebar-bottom .signout {
     display: flex;
     align-items: center;
@@ -1938,24 +2656,34 @@ td small {
     background: #fbf5f2;
     font-weight: 600;
   }
+
+  /* Ini untuk tampilan header Admin di layar hingga 720px: mengatur tinggi, jarak dalam dan perataan item. */
   .topbar {
     height: 74px;
     padding: 0 17px;
     justify-content: flex-start;
     gap: 13px;
   }
+
+  /* Ini untuk tampilan top-copy di layar hingga 720px: mengatur area scroll atau isi yang meluap, jenis dan ukuran huruf dan teks panjang. */
   .top-copy h1 {
     overflow: hidden;
     font-size: clamp(16px, 4.6vw, 19px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  /* Ini untuk tampilan top-actions di layar hingga 720px: mengatur jarak antaritem. */
   .top-actions {
     gap: 0;
   }
+
+  /* Ini untuk tampilan today-label di layar hingga 720px: mengatur susunan layout. */
   .today-label {
     display: none;
   }
+
+  /* Ini untuk tampilan menu-toggle di layar hingga 720px: mengatur susunan layout, perataan item dan lebar. */
   .menu-toggle {
     display: grid;
     place-items: center;
@@ -1970,10 +2698,14 @@ td small {
     font-size: 20px;
     box-shadow: 0 3px 10px rgba(40, 62, 43, 0.06);
   }
+
+  /* Ini untuk tampilan menu-toggle saat fokus di layar hingga 720px: mengatur garis fokus. */
   .menu-toggle:focus-visible {
     outline: 3px solid rgba(80, 107, 85, 0.3);
     outline-offset: 2px;
   }
+
+  /* Ini untuk tampilan sidebar di layar hingga 720px: mengatur urutan lapisan, lebar dan jarak dalam. */
   .sidebar {
     z-index: 42;
     width: min(300px, 84vw);
@@ -1981,6 +2713,8 @@ td small {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+
+  /* Ini untuk tampilan lapisan di belakang sidebar di layar hingga 720px: mengatur posisi, urutan lapisan dan susunan layout. */
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
@@ -1994,85 +2728,134 @@ td small {
     transition: opacity 0.22s ease, visibility 0.22s ease;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* Ini untuk tampilan lapisan di belakang sidebar saat terbuka di layar hingga 720px: mengatur visibilitas. */
   .sidebar-backdrop.open {
     opacity: 1;
     visibility: visible;
   }
+
+  /* Ini untuk tampilan menu-open di layar hingga 720px: mengatur area scroll atau isi yang meluap. */
   body.menu-open {
     overflow: hidden;
   }
+
+  /* Ini untuk tampilan top-copy di layar hingga 720px: mengatur susunan layout dan lebar. */
   .top-copy {
     flex: 1;
     min-width: 0;
   }
+
+  /* Ini untuk tampilan page-content di layar hingga 720px: mengatur jarak dalam. */
   .page-content {
     padding: 20px 15px 35px;
   }
+
+  /* Ini untuk tampilan welcome-row di layar hingga 720px: mengatur susunan layout dan perataan item. */
   .welcome-row {
     flex-direction: column;
     align-items: stretch;
   }
+
+  /* Ini untuk tampilan button di layar hingga 720px: mengatur lebar. */
   .welcome-row .button {
     width: 100%;
   }
+
+  /* Ini untuk tampilan welcome-row di layar hingga 720px: mengatur jenis dan ukuran huruf. */
   .welcome-row h2,
   .page-intro h2 {
     font-size: 21px;
   }
+
+  /* Ini untuk tampilan grid kartu statistik di layar hingga 720px: mengatur jarak antaritem. */
   .stats-grid {
     gap: 10px;
   }
+
+  /* Ini untuk tampilan stat-card di layar hingga 720px: mengatur tinggi dan jarak dalam. */
   .stat-card {
     min-height: 134px;
     padding: 14px;
   }
+
+  /* Ini untuk tampilan stat-value di layar hingga 720px: mengatur jenis dan ukuran huruf. */
   .stat-value {
     font-size: 25px;
   }
+
+  /* Ini untuk tampilan content-grid di layar hingga 720px: mengatur jarak antaritem. */
   .content-grid {
     gap: 0;
   }
+
+  /* Ini untuk tampilan panel di layar hingga 720px: mengatur jarak dalam dan jarak luar. */
   .panel {
     padding: 16px;
     margin-bottom: 13px;
   }
+
+  /* Ini untuk tampilan chart di layar hingga 720px: mengatur tinggi. */
   .chart {
     height: 190px;
   }
+
+  /* Ini untuk tampilan activity-row di layar hingga 720px: mengatur jumlah dan ukuran kolom dan jarak antaritem. */
   .activity-row {
     grid-template-columns: minmax(105px, 1fr) auto;
     gap: 8px;
   }
+
+  /* Ini untuk tampilan activity-row di layar hingga 720px: mengatur susunan layout. */
   .activity-row > strong {
     display: none;
   }
+
+  /* Ini untuk tampilan toolbar di layar hingga 720px: mengatur perataan item, susunan layout dan lebar. */
   .toolbar {
     align-items: stretch;
     flex-direction: column;
     min-width: 0;
   }
-  #order-tabs { width: 100%; flex: 0 0 auto; }
+
+  /* Ini untuk tampilan order-tabs di layar hingga 720px: mengatur lebar dan susunan layout. */
+  #order-tabs {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  /* Ini untuk tampilan tabs di layar hingga 720px: mengatur area scroll atau isi yang meluap dan lebar. */
   .tabs,
   .filter-chips {
     overflow: auto;
     max-width: 100%;
   }
+
+  /* Ini untuk tampilan tabs di layar hingga 720px: mengatur jarak dalam. */
   .tabs button,
   .filter-chips button {
     padding: 9px 10px;
   }
+
+  /* Ini untuk tampilan search di layar hingga 720px: mengatur lebar dan susunan layout. */
   .search {
     min-width: 0;
     width: 100%;
     flex: 0 0 auto;
   }
+
+  /* Ini untuk tampilan table-wrap di layar hingga 720px: mengatur susunan layout. */
   .table-wrap {
     display: none;
   }
+
+  /* Ini untuk tampilan mobile-order-list di layar hingga 720px: mengatur susunan layout dan jarak antaritem. */
   .mobile-order-list {
     display: grid;
     gap: 10px;
   }
+
+  /* Ini untuk tampilan mobile-order di layar hingga 720px: mengatur susunan layout, jarak antaritem dan bentuk dan garis tepi. */
   .mobile-order {
     display: grid;
     gap: 8px;
@@ -2080,83 +2863,125 @@ td small {
     border-radius: 13px;
     padding: 13px;
   }
+
+  /* Ini untuk tampilan mobile-order di layar hingga 720px: mengatur jenis dan ukuran huruf. */
   .mobile-order > b {
     font-size: 12px;
   }
+
+  /* Ini untuk tampilan mobile-order di layar hingga 720px: mengatur jenis dan ukuran huruf dan warna teks. */
   .mobile-order small {
     font-size: 10px;
     color: var(--muted);
   }
+
+  /* Ini untuk tampilan mobile-order di layar hingga 720px: mengatur jenis dan ukuran huruf. */
   .mobile-order strong {
     font-size: 12px;
   }
+
+  /* Ini untuk tampilan page-intro di layar hingga 720px: mengatur jarak antaritem. */
   .page-intro {
     gap: 10px;
   }
+
+  /* Ini untuk tampilan capacity-actions di layar hingga 720px: mengatur susunan layout, perataan item dan jarak antaritem. */
   .capacity-actions {
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: 8px;
   }
+
+  /* Ini untuk tampilan button di layar hingga 720px: mengatur teks panjang, jenis dan ukuran huruf dan jarak dalam. */
   .capacity-actions > .button {
     white-space: nowrap;
     font-size: 10px;
     padding: 10px;
   }
+
+  /* Ini untuk tampilan capacity-chip di layar hingga 720px: mengatur susunan layout. */
   .capacity-chip {
     display: none;
   }
+
+  /* Ini untuk tampilan detail-grid di layar hingga 720px: mengatur jumlah dan ukuran kolom. */
   .detail-grid {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan detail-actions di layar hingga 720px: mengatur posisi, jarak antaritem dan jarak dalam. */
   .detail-actions {
     bottom: 8px;
     gap: 6px;
     padding: 9px;
   }
+
+  /* Ini untuk tampilan button di layar hingga 720px: mengatur jenis dan ukuran huruf dan jarak dalam. */
   .detail-actions .button {
     font-size: 10px;
     padding: 10px;
   }
+
+  /* Ini untuk tampilan product-grid di layar hingga 720px: mengatur jumlah dan ukuran kolom. */
   .product-grid {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan offline-order-dialog di layar hingga 720px: mengatur jarak dalam. */
   .offline-order-dialog {
     padding: 16px;
   }
+
+  /* Ini untuk tampilan form-row di layar hingga 720px: mengatur jumlah dan ukuran kolom. */
   .offline-order-dialog .form-row {
     grid-template-columns: 1fr;
   }
+
+  /* Ini untuk tampilan top-avatar di layar hingga 720px: mengatur lebar dan tinggi. */
   .top-avatar {
     width: 34px;
     height: 34px;
   }
+
+  /* Ini untuk tampilan panel-heading di layar hingga 720px: mengatur perataan item. */
   .panel-heading {
     align-items: flex-start;
   }
+
+  /* Ini untuk tampilan cancellation-alert di layar hingga 720px: mengatur jumlah dan ukuran kolom, jarak antaritem dan jarak dalam. */
   .cancellation-alert {
     grid-template-columns: minmax(0, 1fr);
     gap: 7px;
     padding: 13px;
   }
+
+  /* Ini untuk tampilan cancellation-alert di layar hingga 720px: mengatur letak di grid dan gaya dan perataan teks. */
   .cancellation-alert p,
   .cancellation-open {
     grid-column: 1;
     grid-row: auto;
     text-align: left;
   }
+
+  /* Ini untuk tampilan cancellation-meta di layar hingga 720px: mengatur jumlah dan ukuran kolom. */
   .cancellation-meta {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Ini untuk tampilan priority-main di layar hingga 720px: mengatur perataan item. */
   .priority-main {
     align-items: flex-start;
   }
+
+  /* Ini untuk tampilan priority-main di layar hingga 720px: mengatur lebar. */
   .priority-main b {
     max-width: 60%;
   }
 }
 
 /* Order validation and dispatch checklist */
+
+/* Ini untuk tampilan dispatch-item: mengatur susunan layout, jumlah dan ukuran kolom dan perataan item. */
 .dispatch-item {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
@@ -2166,6 +2991,8 @@ td small {
   padding: 13px 4px;
   cursor: pointer;
 }
+
+/* Ini untuk tampilan dispatch-item: mengatur tampilan kontrol bawaan, lebar dan tinggi. */
 .dispatch-item input {
   appearance: none;
   width: 30px;
@@ -2177,35 +3004,51 @@ td small {
   place-items: center;
   cursor: pointer;
 }
+
+/* Ini untuk tampilan dispatch-item saat dicentang: mengatur latar dan bentuk dan garis tepi. */
 .dispatch-item input:checked {
   background: var(--green);
   border-color: var(--green);
 }
+
+/* Ini untuk tampilan dispatch-item saat dicentang: mengatur isi elemen semu, warna teks dan jenis dan ukuran huruf. */
 .dispatch-item input:checked:after {
   content: "\2713";
   color: white;
   font-weight: 800;
   font-size: 19px;
 }
+
+/* Ini untuk tampilan dispatch-item saat nonaktif: mengatur visibilitas dan respons klik atau sentuhan. */
 .dispatch-item input:disabled {
   opacity: 0.8;
   cursor: default;
 }
+
+/* Ini untuk tampilan dispatch-item: mengatur susunan layout. */
 .dispatch-item span b,
 .dispatch-item span small {
   display: block;
 }
+
+/* Ini untuk tampilan dispatch-item: mengatur jenis dan ukuran huruf. */
 .dispatch-item span b {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan dispatch-item: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .dispatch-item span small {
   font-size: 10px;
   color: var(--muted);
   margin-top: 3px;
 }
+
+/* Ini untuk tampilan dispatch-item: mengatur jenis dan ukuran huruf. */
 .dispatch-item strong {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan dispatch-upload: mengatur susunan layout, jarak antaritem dan jarak luar. */
 .dispatch-upload {
   display: grid;
   gap: 9px;
@@ -2215,31 +3058,45 @@ td small {
   border-radius: 13px;
   background: #f7faf6;
 }
+
+/* Ini untuk tampilan dispatch-upload: mengatur jenis dan ukuran huruf dan warna teks. */
 .dispatch-upload label {
   font-size: 12px;
   font-weight: 600;
   color: var(--brown);
 }
+
+/* Ini untuk tampilan dispatch-upload: mengatur jenis dan ukuran huruf. */
 .dispatch-upload input {
   font-size: 12px;
 }
+
+/* Ini untuk tampilan dispatch-upload: mengatur jenis dan ukuran huruf dan warna teks. */
 .dispatch-upload small {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Ini untuk tampilan button: mengatur perataan item. */
 .dispatch-upload .button {
   justify-self: start;
 }
+
+/* Ini untuk tampilan dispatch-photos: mengatur susunan layout, jumlah dan ukuran kolom dan jarak antaritem. */
 .dispatch-photos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
   margin: 10px 0 12px;
 }
+
+/* Ini untuk tampilan dispatch-photo-link: mengatur susunan layout dan lebar. */
 .dispatch-photo-link {
   display: block;
   min-width: 0;
 }
+
+/* Ini untuk tampilan dispatch-photo: mengatur susunan layout, lebar dan tinggi. */
 .dispatch-photo {
   display: block;
   width: 100%;
@@ -2249,34 +3106,46 @@ td small {
   background: var(--green-pale);
 }
 
+/* Ini untuk tampilan hidden saat disembunyikan: mengatur susunan layout. */
 [hidden] {
   display: none !important;
 }
 
+/* Ini untuk tampilan form-section: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
 .form-section {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan form-section: mengatur jarak luar dan jenis dan ukuran huruf. */
 .form-section h3 {
   margin: 0 0 0.75rem;
   font-size: 1rem;
 }
+
+/* Ini untuk tampilan kuota-table: mengatur lebar, bentuk dan garis tepi dan jarak luar. */
 .kuota-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 0.5rem;
   font-size: 0.875rem;
 }
+
+/* Ini untuk tampilan kuota-table: mengatur gaya dan perataan teks, jarak dalam dan bentuk dan garis tepi. */
 .kuota-table th, .kuota-table td {
   text-align: left;
   padding: 0.4rem 0.5rem;
   border-bottom: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan kuota-table: mengatur jarak dalam dan jenis dan ukuran huruf. */
 .kuota-table button {
   padding: 0.2rem 0.5rem;
   font-size: 0.8rem;
 }
+
+/* Ini untuk tampilan stock-incident-action: mengatur susunan layout, perataan item dan jarak antaritem. */
 .stock-incident-action {
   display: flex;
   align-items: center;
@@ -2288,13 +3157,30 @@ td small {
   border-radius: 14px;
   background: #fffaf5;
 }
-.stock-incident-action div { display: grid; gap: .2rem; }
-.stock-incident-action small { color: var(--muted); }
-@media (max-width: 600px) { .stock-incident-action { align-items: flex-start; flex-direction: column; } }
+
+/* Ini untuk tampilan stock-incident-action: mengatur susunan layout dan jarak antaritem. */
+.stock-incident-action div {
+  display: grid;
+  gap: .2rem;
+}
+
+/* Ini untuk tampilan stock-incident-action: mengatur warna teks. */
+.stock-incident-action small {
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  /* Ini untuk tampilan stock-incident-action di layar hingga 600px: mengatur perataan item dan susunan layout. */
+  .stock-incident-action {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 
 /* =========================================
    CUSTOM CONFIRMATION DIALOG (MODERN)
    ========================================= */
+
+/* Ini untuk tampilan confirm-dialog: mengatur lebar, bentuk dan garis tepi dan jarak dalam. */
 .confirm-dialog {
   max-width: 380px;
   border-radius: 24px;
@@ -2303,16 +3189,22 @@ td small {
   border: none;
   box-shadow: 0 24px 90px rgba(10, 25, 15, 0.2);
 }
+
+/* Ini untuk tampilan confirm-dialog: mengatur latar, efek visual dan animasi dan waktunya. */
 .confirm-dialog::backdrop {
   background: #15201888;
   backdrop-filter: blur(4px);
   animation: fadeIn 0.2s ease-out;
 }
+
+/* Ini untuk tampilan confirm-content: mengatur susunan layout dan perataan item. */
 .confirm-content {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+
+/* Ini untuk tampilan confirm-icon: mengatur lebar, tinggi dan bentuk dan garis tepi. */
 .confirm-icon {
   width: 65px;
   height: 65px;
@@ -2325,20 +3217,28 @@ td small {
   color: var(--green-dark);
   animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
+
+/* Ini untuk tampilan danger: mengatur latar dan warna teks. */
 .confirm-icon.danger {
   background: #fbeaea;
   color: var(--red);
 }
+
+/* Ini untuk tampilan primary: mengatur latar dan warna teks. */
 .confirm-icon.primary {
   background: var(--green-pale);
   color: var(--green-dark);
 }
+
+/* Ini untuk tampilan dialog-actions: mengatur susunan layout, jarak antaritem dan lebar. */
 .confirm-dialog .dialog-actions {
   display: flex;
   gap: 12px;
   width: 100%;
   margin-top: 5px;
 }
+
+/* Ini untuk tampilan button: mengatur susunan layout, jarak dalam dan bentuk dan garis tepi. */
 .confirm-dialog .button {
   flex: 1;
   padding: 14px;
@@ -2346,50 +3246,78 @@ td small {
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Ini untuk tampilan secondary: mengatur latar dan warna teks. */
 .confirm-dialog .button.secondary {
   background: #f0f3ef;
   color: var(--brown);
 }
+
+/* Ini untuk tampilan secondary saat disorot: mengatur latar. */
 .confirm-dialog .button.secondary:hover {
   background: #e2e8e1;
 }
+
+/* Ini untuk tampilan danger: mengatur latar, warna teks dan bayangan. */
 #confirm-yes-btn.danger {
   background: var(--red);
   color: #fff;
   box-shadow: 0 6px 16px rgba(163, 66, 55, 0.3);
 }
+
+/* Ini untuk tampilan danger saat disorot: mengatur latar. */
 #confirm-yes-btn.danger:hover {
   background: #8c3329;
 }
+
+/* Ini untuk tampilan primary: mengatur latar, warna teks dan bayangan. */
 #confirm-yes-btn.primary {
   background: var(--green);
   color: #fff;
   box-shadow: 0 6px 16px rgba(117, 141, 118, 0.3);
 }
+
+/* Ini untuk tampilan primary saat disorot: mengatur latar. */
 #confirm-yes-btn.primary:hover {
   background: var(--green-dark);
 }
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Schedule Toggle Switch */
+
+/* Ini untuk tampilan toggle-switch: mengatur posisi, susunan layout dan lebar. */
 .toggle-switch {
   position: relative;
   display: inline-block;
   width: 40px;
   height: 22px;
 }
+
+/* Ini untuk tampilan toggle-switch: mengatur visibilitas, lebar dan tinggi. */
 .toggle-switch input {
   opacity: 0;
   width: 0;
   height: 0;
 }
+
+/* Ini untuk tampilan slider: mengatur posisi, respons klik atau sentuhan dan latar. */
 .slider {
   position: absolute;
   cursor: pointer;
@@ -2401,6 +3329,8 @@ td small {
   transition: .4s;
   border-radius: 34px;
 }
+
+/* Ini untuk tampilan slider: mengatur posisi, isi elemen semu dan tinggi. */
 .slider:before {
   position: absolute;
   content: "";
@@ -2412,37 +3342,105 @@ td small {
   transition: .4s;
   border-radius: 50%;
 }
+
+/* Ini untuk tampilan slider saat dicentang: mengatur latar. */
 input:checked + .slider {
   background-color: var(--green);
 }
+
+/* Ini untuk tampilan slider saat dicentang: mengatur gerakan atau skala. */
 input:checked + .slider:before {
   transform: translateX(18px);
 }
+
+/* Ini untuk tampilan checkbox-label: mengatur jenis dan ukuran huruf dan warna teks. */
 .checkbox-label {
   font-size: 12px;
   color: var(--brown);
   font-weight: 600;
 }
+
+/* Ini untuk tampilan table-wrap: mengatur area scroll atau isi yang meluap. */
 .schedules-panel .table-wrap {
   overflow-x: auto;
 }
-.holiday-impact { margin: 16px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface, #fff); text-align: left; }
-.holiday-impact > b { display: block; margin-bottom: 10px; color: var(--brown); }
-.holiday-impact-pills { display: flex; flex-wrap: wrap; gap: 8px; max-height: 176px; overflow-y: auto; padding: 2px; }
-.holiday-impact-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #f4f6f1; color: var(--brown); font-size: 13px; line-height: 1.35; }
-.holiday-impact-pill strong { white-space: nowrap; }
-.holiday-impact-pill span { overflow-wrap: anywhere; }
-.holiday-impact > p, .holiday-impact-empty { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* Ini untuk tampilan holiday-impact: mengatur jarak luar, jarak dalam dan bentuk dan garis tepi. */
+.holiday-impact {
+  margin: 16px 0 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  text-align: left;
+}
+
+/* Ini untuk tampilan holiday-impact: mengatur susunan layout, jarak luar dan warna teks. */
+.holiday-impact > b {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--brown);
+}
+
+/* Ini untuk tampilan holiday-impact-pills: mengatur susunan layout, jarak antaritem dan tinggi. */
+.holiday-impact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 176px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+/* Ini untuk tampilan holiday-impact-pill: mengatur susunan layout, perataan item dan jarak antaritem. */
+.holiday-impact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f4f6f1;
+  color: var(--brown);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Ini untuk tampilan holiday-impact-pill: mengatur teks panjang. */
+.holiday-impact-pill strong {
+  white-space: nowrap;
+}
+
+/* Ini untuk tampilan holiday-impact-pill: mengatur teks panjang. */
+.holiday-impact-pill span {
+  overflow-wrap: anywhere;
+}
+
+/* Ini untuk tampilan holiday-impact: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
+.holiday-impact > p, .holiday-impact-empty {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Ini untuk tampilan schedules-panel: mengatur lebar dan bentuk dan garis tepi. */
 .schedules-panel table {
   width: 100%;
   border-collapse: collapse;
 }
+
+/* Ini untuk tampilan schedules-panel: mengatur gaya dan perataan teks, jarak dalam dan bentuk dan garis tepi. */
 .schedules-panel th,
 .schedules-panel td {
   text-align: left;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--line);
 }
+
+/* Ini untuk tampilan schedules-panel: mengatur jenis dan ukuran huruf, gaya dan perataan teks dan warna teks. */
 .schedules-panel th {
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -2453,6 +3451,8 @@ input:checked + .slider:before {
 /* =========================================
    CUSTOM DATE FILTER STYLING (VERTIKAL)
    ========================================= */
+
+/* Ini untuk tampilan date-filter-wrapper: mengatur susunan layout, perataan item dan jarak antaritem. */
 .date-filter-wrapper {
   display: flex;
   flex-direction: column;
@@ -2461,6 +3461,7 @@ input:checked + .slider:before {
   margin-bottom: 24px;
 }
 
+/* Ini untuk tampilan date-filter-hint: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .date-filter-hint {
   font-size: 11px;
   color: var(--muted);
@@ -2468,6 +3469,7 @@ input:checked + .slider:before {
   line-height: 1.5;
 }
 
+/* Ini untuk tampilan date-filter-label: mengatur jenis dan ukuran huruf, warna teks dan jarak luar. */
 .date-filter-label {
   font-size: 13px;
   color: var(--brown);
@@ -2475,6 +3477,7 @@ input:checked + .slider:before {
   margin-top: 4px;
 }
 
+/* Ini untuk tampilan date-filter-input: mengatur tampilan kontrol bawaan, latar dan bentuk dan garis tepi. */
 .date-filter-input {
   appearance: none;
   -webkit-appearance: none;
@@ -2494,16 +3497,19 @@ input:checked + .slider:before {
   margin-top: 2px;
 }
 
+/* Ini untuk tampilan date-filter-input saat disorot: mengatur bentuk dan garis tepi dan bayangan. */
 .date-filter-input:hover {
   border-color: var(--green);
   box-shadow: 0 4px 12px rgba(40, 62, 43, 0.08);
 }
 
+/* Ini untuk tampilan date-filter-input saat fokus: mengatur bentuk dan garis tepi dan bayangan. */
 .date-filter-input:focus {
   border-color: var(--green);
   box-shadow: 0 0 0 3px var(--green-pale);
 }
 
+/* Ini untuk tampilan date-filter-input: mengatur respons klik atau sentuhan, visibilitas dan perubahan halus. */
 .date-filter-input::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.5;
@@ -2511,6 +3517,7 @@ input:checked + .slider:before {
   filter: invert(36%) sepia(14%) saturate(1154%) hue-rotate(83deg) brightness(94%) contrast(88%);
 }
 
+/* Ini untuk tampilan date-filter-input saat disorot: mengatur visibilitas dan gerakan atau skala. */
 .date-filter-input::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
   transform: scale(1.1);

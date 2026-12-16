@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS
   tanggal_libur_operasional,
   pesanan_foto_kiriman,
   detail_pesanan,
+  kuota_harian,
   penawaran_jadwal_ulang,
   pesanan,
   jadwal_po,
@@ -70,6 +71,20 @@ CREATE TABLE produk (
   terpakai INT NOT NULL DEFAULT 0,
   gambar VARCHAR(120)
 );
+
+-- DDL: kuota override per produk dan tanggal pengiriman.
+CREATE TABLE kuota_harian (
+  id SERIAL PRIMARY KEY,
+  produk_id INT NOT NULL REFERENCES produk(id) ON DELETE CASCADE,
+  tanggal DATE NOT NULL,
+  kuota INT NOT NULL DEFAULT 0
+    CONSTRAINT kuota_harian_kuota_nonnegative_check CHECK (kuota >= 0),
+  UNIQUE (produk_id, tanggal)
+);
+-- Indeks ini mempercepat pembacaan seluruh kuota pada tanggal pengiriman tertentu.
+CREATE INDEX idx_kuota_harian_tanggal ON kuota_harian(tanggal);
+-- Indeks ini mempercepat pencarian riwayat kuota untuk satu produk.
+CREATE INDEX idx_kuota_harian_produk ON kuota_harian(produk_id);
 
 -- DDL: tabel jadwal pre-order dan kapasitasnya.
 -- QUERY: Membuat tabel jadwal_po beserta kolom dan constraint.
@@ -149,12 +164,15 @@ CREATE TABLE pemberitahuan_libur_pesanan (
   UNIQUE (tanggal_libur_id, pesanan_id, tanggal_asal)
 );
 
+-- Batasi satu notifikasi libur aktif untuk setiap pesanan.
 CREATE UNIQUE INDEX pemberitahuan_libur_satu_aktif_per_pesanan
   ON pemberitahuan_libur_pesanan (pesanan_id)
   WHERE status = 'menunggu_respons';
+-- Indeks ini mempercepat pemuatan notifikasi libur yang belum dibaca oleh pelanggan.
 CREATE INDEX pemberitahuan_libur_user_unread
   ON pemberitahuan_libur_pesanan (user_id, dibuat_at DESC)
   WHERE status = 'menunggu_respons' AND dibaca_at IS NULL;
+-- Indeks ini membantu proses pencarian notifikasi libur yang telah melewati tenggat.
 CREATE INDEX pemberitahuan_libur_expiration
   ON pemberitahuan_libur_pesanan (berlaku_sampai, id)
   WHERE status = 'menunggu_respons';
@@ -182,12 +200,15 @@ CREATE INDEX pemberitahuan_libur_expiration
     dibaca_at TIMESTAMPTZ,
     direspons_at TIMESTAMPTZ
   );
+  -- Batasi satu pemberitahuan stok aktif per pesanan, produk, dan tanggal kirim.
   CREATE UNIQUE INDEX pemberitahuan_stok_satu_aktif_per_order_produk
     ON pemberitahuan_stok_pesanan (pesanan_id, produk_id, tanggal_kirim)
     WHERE status = 'menunggu_respons';
+  -- Indeks ini mempercepat pemuatan pemberitahuan stok belum dibaca milik pelanggan.
   CREATE INDEX pemberitahuan_stok_user_unread
     ON pemberitahuan_stok_pesanan (user_id, dibuat_at DESC)
     WHERE status = 'menunggu_respons' AND dibaca_at IS NULL;
+  -- Indeks ini membantu worker menemukan pemberitahuan stok yang sudah kedaluwarsa.
   CREATE INDEX pemberitahuan_stok_expiration
     ON pemberitahuan_stok_pesanan (berlaku_sampai, id)
     WHERE status = 'menunggu_respons';

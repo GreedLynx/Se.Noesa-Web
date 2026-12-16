@@ -1,3 +1,4 @@
+-- Catat respons pelanggan saat produk dalam pesanan tidak lagi tersedia.
 CREATE TABLE IF NOT EXISTS pemberitahuan_stok_pesanan (
     id BIGSERIAL PRIMARY KEY,
     pesanan_id INT NOT NULL REFERENCES pesanan(id) ON DELETE CASCADE,
@@ -20,12 +21,15 @@ CREATE TABLE IF NOT EXISTS pemberitahuan_stok_pesanan (
     dibaca_at TIMESTAMPTZ,
     direspons_at TIMESTAMPTZ
 );
+-- Cegah pemberitahuan stok aktif ganda untuk item pesanan yang sama.
 CREATE UNIQUE INDEX IF NOT EXISTS pemberitahuan_stok_satu_aktif_per_order_produk
     ON pemberitahuan_stok_pesanan (pesanan_id, produk_id, tanggal_kirim)
     WHERE status = 'menunggu_respons';
+-- Percepat pencarian pemberitahuan yang belum dibaca oleh pelanggan.
 CREATE INDEX IF NOT EXISTS pemberitahuan_stok_user_unread
     ON pemberitahuan_stok_pesanan (user_id, dibuat_at DESC)
     WHERE status = 'menunggu_respons' AND dibaca_at IS NULL;
+-- Percepat pencarian pemberitahuan yang sudah melewati batas waktu respons.
 CREATE INDEX IF NOT EXISTS pemberitahuan_stok_expiration
     ON pemberitahuan_stok_pesanan (berlaku_sampai, id)
     WHERE status = 'menunggu_respons';

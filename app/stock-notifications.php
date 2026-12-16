@@ -32,7 +32,6 @@ function stock_notice_close_for_order(int $orderId): int
         WHERE pesanan_id = ? AND status = 'menunggu_respons'", [$orderId])->rowCount();
 }
 
-/** Expire stock incident notices and cancel impacted orders after their 24h response window. */
 /** Membatalkan pesanan yang tidak merespons pemberitahuan stok sampai batas waktunya. */
 function expire_stock_order_notifications(?int $userId = null): int
 {

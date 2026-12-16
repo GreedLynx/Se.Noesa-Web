@@ -1,17 +1,24 @@
 @media (max-width: 700px) {
+    /* Ini untuk tampilan customer-shell di layar hingga 700px: mengatur tinggi. */
     body[data-page="catalog"] .customer-shell {
         min-height: 100dvh;
     }
+
+    /* Ini untuk tampilan sidebar Pelanggan di layar hingga 700px: mengatur lebar, tinggi dan jarak dalam. */
     body[data-page="catalog"] .customer-rail {
         width: 62px;
         height: 100dvh;
         padding: 14px 5px;
     }
+
+    /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar, tinggi dan jarak luar. */
     body[data-page="catalog"] .customer-logo {
         width: 44px;
         height: 44px;
         margin: 0 0 18px;
     }
+
+    /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar, tinggi dan warna isi SVG. */
     body[data-page="catalog"] .customer-logo svg {
         width: 26px;
         height: 26px;
@@ -19,13 +26,19 @@
         stroke: var(--brown);
         stroke-width: 1.8;
     }
+
+    /* Ini untuk tampilan customer-page-nav di layar hingga 700px: mengatur jarak antaritem. */
     body[data-page="catalog"] .customer-page-nav {
         gap: 10px;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur posisi dan tinggi. */
     body[data-page="catalog"] .customer-mobile-nav {
         left: 62px;
         height: 62px;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur lebar, tinggi dan warna isi SVG. */
     body[data-page="catalog"] .customer-mobile-nav svg {
         width: 18px;
         height: 18px;
@@ -35,10 +48,14 @@
         stroke-linecap: round;
         stroke-linejoin: round;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav saat aktif atau terpilih di layar hingga 700px: mengatur warna teks dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .customer-mobile-nav a.active {
         color: var(--green);
         font-weight: 600;
     }
+
+    /* Ini untuk tampilan customer-main di layar hingga 700px: mengatur susunan layout, posisi dan tinggi. */
     body[data-page="catalog"] .customer-main {
         display: flex;
         flex-direction: column;
@@ -48,6 +65,8 @@
         padding-bottom: 0;
         background: transparent;
     }
+
+    /* Ini untuk tampilan penanda tambahan pada customer-main di layar hingga 700px: mengatur posisi, urutan lapisan dan isi elemen semu. */
     body[data-page="catalog"] .customer-main::before {
         position: absolute;
         z-index: 0;
@@ -56,6 +75,8 @@
         background: #fff;
         pointer-events: none;
     }
+
+    /* Ini untuk tampilan header Pelanggan di layar hingga 700px: mengatur posisi, urutan lapisan dan susunan layout. */
     body[data-page="catalog"] .customer-top {
         position: sticky;
         top: 0;
@@ -63,6 +84,8 @@
         display: flex;
         flex: none;
     }
+
+    /* Ini untuk tampilan customer-content di layar hingga 700px: mengatur posisi, urutan lapisan dan susunan layout. */
     body[data-page="catalog"] .customer-content {
         position: relative;
         z-index: 1;
@@ -77,9 +100,13 @@
         padding: 22px 14px 18px;
         overflow: visible;
     }
+
+    /* Ini untuk tampilan customer-content di layar hingga 700px: mengatur jarak dalam. */
     body[data-page="catalog"].has-cart .customer-content {
         padding-bottom: 110px;
     }
+
+    /* Ini untuk tampilan catalog-intro di layar hingga 700px: mengatur posisi, perataan item dan gaya dan perataan teks. */
     body[data-page="catalog"] .catalog-intro {
         position: relative;
         align-items: center;
@@ -88,9 +115,13 @@
         margin: 0 0 18px;
         min-height: 106px;
     }
+
+    /* Ini untuk tampilan eyebrow di layar hingga 700px: mengatur susunan layout. */
     body[data-page="catalog"] .catalog-intro .eyebrow, body[data-page="catalog"] .catalog-description {
         display: block;
     }
+
+    /* Ini untuk tampilan catalog-intro di layar hingga 700px: mengatur warna teks dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .catalog-intro h2 {
         color: var(--green);
         font-size: clamp(46px, 13vw, 58px);
@@ -98,6 +129,8 @@
         letter-spacing: -2.5px;
         line-height: .95;
     }
+
+    /* Ini untuk tampilan choice-subtitle di layar hingga 700px: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .catalog-intro .choice-subtitle {
         margin: 3px 0 0;
         color: var(--green);
@@ -105,6 +138,8 @@
         font-weight: 400;
         line-height: 1.05;
     }
+
+    /* Ini untuk tampilan catalog-toolbar di layar hingga 700px: mengatur susunan layout, perataan item dan jarak luar. */
     body[data-page="catalog"] .catalog-toolbar {
         display: flex;
         flex-direction: column;
@@ -113,6 +148,8 @@
         margin: 0 0 16px;
         gap: 10px;
     }
+
+    /* Ini untuk tampilan category-tabs di layar hingga 700px: mengatur susunan layout, jarak antaritem dan area scroll atau isi yang meluap. */
     body[data-page="catalog"] .category-tabs {
         display: flex;
         flex-wrap: nowrap;
@@ -122,9 +159,13 @@
         padding-bottom: 2px;
         justify-content: flex-start;
     }
+
+    /* Ini untuk tampilan category-tabs di layar hingga 700px: mengatur susunan layout. */
     body[data-page="catalog"] .category-tabs::-webkit-scrollbar {
         display: none;
     }
+
+    /* Ini untuk tampilan category-tabs di layar hingga 700px: mengatur susunan layout, lebar dan bentuk dan garis tepi. */
     body[data-page="catalog"] .category-tabs button {
         flex: none;
         width: 84px;
@@ -139,11 +180,15 @@
         text-align: center;
         transition: .2s;
     }
+
+    /* Ini untuk tampilan category-tabs saat aktif atau terpilih di layar hingga 700px: mengatur latar, bentuk dan garis tepi dan warna teks. */
     body[data-page="catalog"] .category-tabs button.active {
         background: var(--green);
         border-color: var(--green);
         color: #fff;
     }
+
+    /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur posisi, lebar dan tinggi. */
     body[data-page="catalog"] .customer-search {
         position: relative;
         width: 100%;
@@ -155,6 +200,8 @@
         border-radius: 99px;
         background: #fff;
     }
+
+    /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur lebar, tinggi dan jarak dalam. */
     body[data-page="catalog"] .customer-search input {
         min-width: 0;
         height: 100%;
@@ -163,9 +210,13 @@
         border-radius: 99px;
         background: transparent;
     }
+
+    /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur warna teks. */
     body[data-page="catalog"] .customer-search input::placeholder {
         color: #b3b7b3;
     }
+
+    /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur susunan layout, posisi dan lebar. */
     body[data-page="catalog"] .customer-search span {
         display: grid;
         position: absolute;
@@ -179,6 +230,8 @@
         color: var(--brown);
         background: var(--green);
     }
+
+    /* Ini untuk tampilan customer-search di layar hingga 700px: mengatur lebar, tinggi dan warna isi SVG. */
     body[data-page="catalog"] .customer-search svg {
         width: 23px;
         height: 23px;
@@ -186,6 +239,8 @@
         stroke: currentColor;
         stroke-width: 1.6;
     }
+
+    /* Ini untuk tampilan grid kartu katalog di layar hingga 700px: mengatur susunan layout, lebar dan tinggi. */
     body[data-page="catalog"] .menu-grid {
         display: grid;
         flex: none;
@@ -199,9 +254,13 @@
         align-content: start;
         scrollbar-width: none;
     }
+
+    /* Ini untuk tampilan grid kartu katalog di layar hingga 700px: mengatur susunan layout. */
     body[data-page="catalog"] .menu-grid::-webkit-scrollbar {
         display: none;
     }
+
+    /* Ini untuk tampilan menu-card di layar hingga 700px: mengatur susunan layout, lebar dan jumlah dan ukuran kolom. */
     body[data-page="catalog"] .menu-card {
         display: grid;
         width: 100%;
@@ -217,11 +276,15 @@
         background: #fff;
         box-shadow: var(--shadow);
     }
+
+    /* Ini untuk tampilan menu-card saat disorot di layar hingga 700px: mengatur gerakan atau skala, bentuk dan garis tepi dan bayangan. */
     body[data-page="catalog"] .menu-card:hover {
         transform: none;
         border-color: transparent;
         box-shadow: none;
     }
+
+    /* Ini untuk tampilan menu-photo di layar hingga 700px: mengatur letak di grid, perataan item dan lebar. */
     body[data-page="catalog"] .menu-photo {
         grid-column: 1 / -1;
         grid-row: 1;
@@ -229,6 +292,8 @@
         width: min(100%, 238px);
         height: 205px;
     }
+
+    /* Ini untuk tampilan menu-image di layar hingga 700px: mengatur lebar, tinggi dan bentuk dan garis tepi. */
     body[data-page="catalog"] .menu-image {
         width: 100%;
         height: 100%;
@@ -236,35 +301,49 @@
         object-fit: contain;
         background: transparent;
     }
+
+    /* Ini untuk tampilan menu-card-copy di layar hingga 700px: mengatur letak di grid, lebar dan jarak dalam. */
     body[data-page="catalog"] .menu-card-copy {
         grid-column: 1;
         grid-row: 2;
         min-width: 0;
         padding-left: 0;
     }
+
+    /* Ini untuk tampilan category-pill di layar hingga 700px: mengatur susunan layout. */
     body[data-page="catalog"] .menu-card-copy .category-pill {
         display: none;
     }
+
+    /* Ini untuk tampilan menu-card-copy di layar hingga 700px: mengatur jarak luar, warna teks dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .menu-card-copy h3 {
         margin: 0 0 2px;
         color: var(--brown);
         font-size: 17px;
         line-height: 1.2;
     }
+
+    /* Ini untuk tampilan menu-card-copy di layar hingga 700px: mengatur jarak luar dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .menu-card-copy p {
         margin: 0 0 5px;
         font-size: 10px;
     }
+
+    /* Ini untuk tampilan menu-price di layar hingga 700px: mengatur warna teks dan jenis dan ukuran huruf. */
     body[data-page="catalog"] .menu-price {
         color: #111;
         font-size: 12px;
     }
+
+    /* Ini untuk tampilan menu-action di layar hingga 700px: mengatur letak di grid dan perataan item. */
     body[data-page="catalog"] .menu-action {
         grid-column: 2;
         grid-row: 2;
         justify-self: end;
         align-items: flex-end;
     }
+
+    /* Ini untuk tampilan menu-add di layar hingga 700px: mengatur lebar, tinggi dan jarak luar. */
     body[data-page="catalog"] .menu-add {
         width: 28px;
         height: 28px;
@@ -272,9 +351,13 @@
         background: var(--green);
         font-size: 21px;
     }
+
+    /* Ini untuk tampilan empty-state di layar hingga 700px: mengatur jarak luar. */
     body[data-page="catalog"] .empty-state {
         margin-top: 8px;
     }
+
+    /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur posisi dan lebar. */
     body[data-page="catalog"] .cart-bar {
         left: 50%;
         width: calc(100% - 28px);
@@ -282,6 +365,7 @@
 }
 
 @media (min-width: 701px) {
+    /* Ini untuk tampilan customer-logo di layar mulai 701px: mengatur lebar, tinggi dan warna isi SVG. */
     .customer-logo svg {
         width: 32px;
         height: 32px;
@@ -292,26 +376,34 @@
 }
 
 @media (max-width: 360px) {
+    /* Ini untuk tampilan catalog-intro di layar hingga 360px: mengatur jenis dan ukuran huruf. */
     body[data-page="catalog"] .catalog-intro h2 {
         font-size: 46px;
     }
 }
 
 @media (max-width: 700px) {
+    /* Ini untuk tampilan body di layar hingga 700px: mengatur latar. */
     body[data-page="history"] {
         background: #fff;
     }
+
+    /* Ini untuk tampilan sidebar Pelanggan di layar hingga 700px: mengatur lebar, tinggi dan jarak dalam. */
     body[data-page="history"] .customer-rail {
         width: 62px;
         height: 100dvh;
         padding: 15px 6px;
         overflow: visible;
     }
+
+    /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar, tinggi dan jarak luar. */
     body[data-page="history"] .customer-logo {
         width: 44px;
         height: 44px;
         margin: 0;
     }
+
+    /* Ini untuk tampilan customer-logo di layar hingga 700px: mengatur lebar, tinggi dan warna isi SVG. */
     body[data-page="history"] .customer-logo svg {
         width: 26px;
         height: 26px;
@@ -319,24 +411,34 @@
         stroke: var(--brown);
         stroke-width: 1.8;
     }
+
+    /* Ini untuk tampilan customer-page-nav di layar hingga 700px: mengatur susunan layout, jarak luar dan jarak antaritem. */
     body[data-page="history"] .customer-page-nav {
         display: grid;
         margin-top:18px;
         gap:10px;
     }
+
+    /* Ini untuk tampilan customer-main di layar hingga 700px: mengatur tinggi, jarak luar dan jarak dalam. */
     body[data-page="history"] .customer-main {
         min-height: 100dvh;
         margin-left: 62px;
         padding-bottom: 76px;
         background: #fff;
     }
+
+    /* Ini untuk tampilan customer-content di layar hingga 700px: mengatur jarak dalam. */
     body[data-page="history"] .customer-content {
         padding: 22px 14px 40px;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur posisi dan tinggi. */
     body[data-page="history"] .customer-mobile-nav {
         left: 62px;
         height: 62px;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav di layar hingga 700px: mengatur lebar, tinggi dan warna isi SVG. */
     body[data-page="history"] .customer-mobile-nav svg {
         width: 18px;
         height: 18px;
@@ -346,6 +448,8 @@
         stroke-linecap: round;
         stroke-linejoin: round;
     }
+
+    /* Ini untuk tampilan customer-mobile-nav saat aktif atau terpilih di layar hingga 700px: mengatur warna teks dan jenis dan ukuran huruf. */
     body[data-page="history"] .customer-mobile-nav a.active {
         color: var(--green);
         font-weight: 600;
@@ -356,6 +460,7 @@
    MOBILE DATE INPUT STYLING (FIXED)
    ========================================= */
 @media (max-width: 700px) {
+  /* Ini untuk tampilan date-field-container di layar hingga 700px: mengatur susunan layout, perataan item dan jarak antaritem. */
   .date-field-container {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -363,12 +468,14 @@
     width: 100% !important;
     margin: 12px 0 18px 0 !important;
   }
-  
+
+  /* Ini untuk tampilan date-field-container di layar hingga 700px: mengatur jenis dan ukuran huruf dan jarak luar. */
   .date-field-container label {
     font-size: 12px !important;
     margin: 0 !important;
   }
 
+  /* Ini untuk tampilan date-field-container di layar hingga 700px: mengatur lebar, jarak dalam dan jenis dan ukuran huruf. */
   .date-field-container input[type="date"] {
     width: 100% !important;
     padding: 12px 16px !important;
@@ -376,6 +483,7 @@
     border-radius: 14px !important;
   }
 
+  /* Ini untuk tampilan date-field-container di layar hingga 700px: mengatur latar, lebar dan tinggi. */
   .date-field-container input[type="date"]::-webkit-calendar-picker-indicator {
     background-size: 18px !important;
     width: 24px !important;
@@ -384,6 +492,8 @@
 }
 
 /* Sidebar Pelanggan dapat dibuka dari hamburger pada mobile. */
+
+/* Ini untuk tampilan customer-sidebar-toggle: mengatur susunan layout. */
 .customer-sidebar-toggle,
 .customer-sidebar-close,
 .customer-sidebar-backdrop {
@@ -391,6 +501,7 @@
 }
 
 @media (max-width: 700px) {
+    /* Ini untuk tampilan sidebar Pelanggan di layar hingga 700px: mengatur lebar, tinggi dan urutan lapisan. */
     body[data-page] .customer-rail {
         width: 82px;
         height: 100dvh;
@@ -401,25 +512,37 @@
         padding-bottom: calc(16px + env(safe-area-inset-bottom));
         overflow-y: auto;
     }
+
+    /* Ini untuk tampilan sidebar Pelanggan saat terbuka di layar hingga 700px: mengatur perubahan halus, gerakan atau skala dan visibilitas. */
     body[data-page] .customer-rail.is-open {
         transition-delay: 0s;
         transform: translateX(0);
         visibility: visible;
     }
+
+    /* Ini untuk tampilan customer-main di layar hingga 700px: mengatur jarak luar dan jarak dalam. */
     body[data-page] .customer-main {
         margin-left: 0;
         padding-bottom: 0;
     }
+
+    /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur posisi dan gerakan atau skala. */
     body[data-page="catalog"] .cart-bar {
         left: 50%;
         transform: translateX(-50%);
     }
+
+    /* Ini untuk tampilan ringkasan keranjang di layar hingga 700px: mengatur posisi. */
     body[data-page] .cart-bar {
         bottom: calc(14px + env(safe-area-inset-bottom));
     }
+
+    /* Ini untuk tampilan history-link di layar hingga 700px: mengatur posisi. */
     body[data-page="history"] .history-link {
         bottom: calc(20px + env(safe-area-inset-bottom));
     }
+
+    /* Ini untuk tampilan customer-sidebar-toggle di layar hingga 700px: mengatur susunan layout, perataan item dan lebar. */
     .customer-sidebar-toggle,
     .customer-sidebar-close {
         display: grid;
@@ -434,10 +557,14 @@
         font-size: 24px;
         cursor: pointer;
     }
+
+    /* Ini untuk tampilan customer-sidebar-close di layar hingga 700px: mengatur warna teks dan jarak luar. */
     .customer-sidebar-close {
         color: #fff;
         margin-bottom: 12px;
     }
+
+    /* Ini untuk tampilan customer-sidebar-backdrop di layar hingga 700px: mengatur susunan layout, posisi dan urutan lapisan. */
     .customer-sidebar-backdrop,
     .customer-sidebar-backdrop[hidden] {
         display: block;
@@ -451,11 +578,21 @@
         pointer-events: none;
         transition: opacity .24s ease, visibility 0s .24s;
     }
-    .customer-sidebar-backdrop:not([hidden]) { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+
+    /* Ini untuk tampilan customer-sidebar-backdrop di layar hingga 700px: mengatur visibilitas, respons klik atau sentuhan dan perubahan halus. */
+    .customer-sidebar-backdrop:not([hidden]) {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    /* Ini untuk tampilan sidebar Pelanggan: mengatur perubahan halus. */
     body[data-page] .customer-rail,
-    .customer-sidebar-backdrop { transition: none; }
+    .customer-sidebar-backdrop {
+        transition: none;
+    }
 }
 /* Penyesuaian katalog dan navigasi pada layar kecil; aturan dasar tetap berasal dari customer.css. */
