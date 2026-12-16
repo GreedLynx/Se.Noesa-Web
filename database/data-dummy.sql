@@ -157,7 +157,7 @@ VALUES
 
   -- #5: diproses (online, semua checklist selesai + 2 foto kiriman, siap ditandai selesai)
   (5, '#SN-1005', 4, 1, 'Sari Dewi Lestari', 'Jamuan tamu kantor 24 porsi', 24, 756000, 'online',
-   'diproses', 'storage/payments/Bukti-dummy-1.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/dispatch-14-e35bddaca15dcf28c4ee.png',
+   'diproses', 'storage/payments/Bukti-dummy-1.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/bukti-pengiriman-1.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date + 11)::timestamp + time '10:30') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '18 hours', now() - interval '1 day',
    'Jl. Ijen No. 25, Klojen, Kota Malang', '081298765432',
@@ -181,7 +181,7 @@ VALUES
 
   -- #8: selesai (online, siap dikonfirmasi diterima oleh pelanggan)
   (8, '#SN-1008', 3, 1, 'Andi Pratama', 'Konsumsi diskusi pagi 20 porsi', 20, 470000, 'online',
-   'selesai', 'storage/payments/Bukti-dummy-2.png', 'Andi Pratama', NULL, 'uploads/dispatch/dispatch-24-7032d83850af8d6db3da.jpg',
+   'selesai', 'storage/payments/Bukti-dummy-2.png', 'Andi Pratama', NULL, 'uploads/dispatch/bukti-pengiriman-2.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date)::timestamp + time '08:30') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '2 hours', now() - interval '2 days',
    'Jl. Melati No. 14, Lowokwaru, Kota Malang', '0811111111',
@@ -189,7 +189,7 @@ VALUES
 
   -- #9: diterima (hari ini — grafik 7 hari & rekap produksi hari ini)
   (9, '#SN-1009', 3, 1, 'Andi Pratama', 'Sarapan panitia lomba 10 porsi', 10, 450000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-3.png', 'Andi Pratama', NULL, 'uploads/dispatch/dispatch-37-f96a3370a8ac36787db8.jpg',
+   'diterima', 'storage/payments/Bukti-dummy-3.png', 'Andi Pratama', NULL, 'uploads/dispatch/bukti-pengiriman-1.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date)::timestamp + time '07:30') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '4 hours', now() - interval '5 hours',
    'Jl. Soekarno Hatta No. 88, Lowokwaru, Kota Malang', '0811111111',
@@ -197,7 +197,7 @@ VALUES
 
   -- #10: diterima (H-2)
   (10, '#SN-1010', 4, 1, 'Sari Dewi Lestari', 'Konsumsi arisan bulanan 20 porsi', 20, 630000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-1.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/dispatch-82-d44440c71b3162cd85b9.png',
+   'diterima', 'storage/payments/Bukti-dummy-1.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/bukti-pengiriman-2.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date - 2)::timestamp + time '11:00') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '2 days', now() - interval '2 days',
    'Jl. Ijen No. 25, Klojen, Kota Malang', '081298765432',
@@ -205,7 +205,7 @@ VALUES
 
   -- #11: diterima (H-4)
   (11, '#SN-1011', 3, 1, 'Andi Pratama', 'Syukuran ulang tahun kantor 20 porsi', 20, 380000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-2.png', 'Andi Pratama', NULL, 'uploads/dispatch/dispatch-88-dfa58f997345d0f4db77.png',
+   'diterima', 'storage/payments/Bukti-dummy-2.png', 'Andi Pratama', NULL, 'uploads/dispatch/bukti-pengiriman-1.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date - 4)::timestamp + time '12:00') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '4 days', now() - interval '4 days',
    'Jl. Melati No. 14, Lowokwaru, Kota Malang', '0811111111',
@@ -213,7 +213,7 @@ VALUES
 
   -- #12: diterima (H-6)
   (12, '#SN-1012', 4, 1, 'Sari Dewi Lestari', 'Konsumsi pelatihan staf 24 porsi', 24, 684000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-3.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/dispatch-112-f70d1f3dc9f40c96095b.jpg',
+   'diterima', 'storage/payments/Bukti-dummy-3.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/bukti-pengiriman-2.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date - 6)::timestamp + time '10:00') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '6 days', now() - interval '6 days',
    'Jl. Ijen No. 25, Klojen, Kota Malang', '081298765432',
@@ -221,7 +221,7 @@ VALUES
 
   -- #13: diterima (H-12, bulan berjalan untuk grafik Owner)
   (13, '#SN-1013', 3, 1, 'Andi Pratama', 'Pertemuan mitra bisnis 30 porsi', 30, 705000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-1.png', 'Andi Pratama', NULL, 'uploads/dispatch/dispatch-113-32f95ad873f05405d888.jpg',
+   'diterima', 'storage/payments/Bukti-dummy-1.png', 'Andi Pratama', NULL, 'uploads/dispatch/bukti-pengiriman-1.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date - 12)::timestamp + time '11:30') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '12 days', now() - interval '12 days',
    'Jl. Soekarno Hatta No. 88, Lowokwaru, Kota Malang', '0811111111',
@@ -229,7 +229,7 @@ VALUES
 
   -- #14: diterima (bulan lalu untuk perbandingan pertumbuhan Owner)
   (14, '#SN-1014', 4, 1, 'Sari Dewi Lestari', 'Konsumsi rapat akhir bulan 30 porsi', 30, 830000, 'online',
-   'diterima', 'storage/payments/Bukti-dummy-2.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/dispatch-22-a99d8c060b89aa88a555.jpg',
+   'diterima', 'storage/payments/Bukti-dummy-2.png', 'Sari Dewi Lestari', NULL, 'uploads/dispatch/bukti-pengiriman-2.jpg',
    (((NOW() AT TIME ZONE 'Asia/Jakarta')::date - 35)::timestamp + time '10:00') AT TIME ZONE 'Asia/Jakarta',
    now() - interval '35 days', now() - interval '35 days',
    'Jl. Ijen No. 25, Klojen, Kota Malang', '081298765432',
@@ -408,16 +408,16 @@ VALUES
 -- ============================================================================
 INSERT INTO pesanan_foto_kiriman (id, pesanan_id, path, created_at)
 VALUES
-  (1,  5,  'uploads/dispatch/dispatch-14-e35bddaca15dcf28c4ee.png', now() - interval '12 hours'),
-  (2,  5,  'uploads/dispatch/dispatch-22-a99d8c060b89aa88a555.jpg', now() - interval '12 hours'),
-  (3,  8,  'uploads/dispatch/dispatch-24-7032d83850af8d6db3da.jpg', now() - interval '2 hours'),
-  (4,  8,  'uploads/dispatch/dispatch-37-f96a3370a8ac36787db8.jpg', now() - interval '2 hours'),
-  (5,  9,  'uploads/dispatch/dispatch-37-f96a3370a8ac36787db8.jpg', now() - interval '4 hours'),
-  (6,  10, 'uploads/dispatch/dispatch-82-d44440c71b3162cd85b9.png', now() - interval '2 days'),
-  (7,  11, 'uploads/dispatch/dispatch-88-dfa58f997345d0f4db77.png', now() - interval '4 days'),
-  (8,  12, 'uploads/dispatch/dispatch-112-f70d1f3dc9f40c96095b.jpg', now() - interval '6 days'),
-  (9,  13, 'uploads/dispatch/dispatch-113-32f95ad873f05405d888.jpg', now() - interval '12 days'),
-  (10, 14, 'uploads/dispatch/dispatch-22-a99d8c060b89aa88a555.jpg', now() - interval '35 days');
+  (1,  5,  'uploads/dispatch/bukti-pengiriman-1.jpg', now() - interval '12 hours'),
+  (2,  5,  'uploads/dispatch/bukti-pengiriman-2.jpg', now() - interval '12 hours'),
+  (3,  8,  'uploads/dispatch/bukti-pengiriman-2.jpg', now() - interval '2 hours'),
+  (4,  8,  'uploads/dispatch/bukti-pengiriman-1.jpg', now() - interval '2 hours'),
+  (5,  9,  'uploads/dispatch/bukti-pengiriman-1.jpg', now() - interval '4 hours'),
+  (6,  10, 'uploads/dispatch/bukti-pengiriman-2.jpg', now() - interval '2 days'),
+  (7,  11, 'uploads/dispatch/bukti-pengiriman-1.jpg', now() - interval '4 days'),
+  (8,  12, 'uploads/dispatch/bukti-pengiriman-2.jpg', now() - interval '6 days'),
+  (9,  13, 'uploads/dispatch/bukti-pengiriman-1.jpg', now() - interval '12 days'),
+  (10, 14, 'uploads/dispatch/bukti-pengiriman-2.jpg', now() - interval '35 days');
 
 -- ============================================================================
 -- 11. PENAWARAN JADWAL ULANG

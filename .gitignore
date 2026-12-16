@@ -19,6 +19,9 @@ yarn-debug.log*
 /public/uploads/payments/*
 !/public/uploads/payments/.htaccess
 !/public/uploads/payments/web.config
+!/public/uploads/dispatch/
+/public/uploads/dispatch/*
+!/public/uploads/dispatch/bukti-pengiriman-*.jpg
 # Bukti pembayaran baru disimpan di luar public dan tidak boleh masuk Git
 /storage/payments/*
 !/storage/payments/.gitkeep
